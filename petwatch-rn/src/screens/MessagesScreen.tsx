@@ -1,4 +1,3 @@
-import HeaderSurface, { roundedScreenPanel } from '../components/HeaderSurface';
 import NotificationButton from '../components/NotificationButton';
 import Toast from 'react-native-toast-message';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -8,6 +7,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import ArchiveDialog from '../components/ArchiveDialog';
+import Svg, { Path } from 'react-native-svg';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { format, isToday, isYesterday, isValid } from 'date-fns';
 import { useAuth } from '../context/AuthContext';
@@ -186,15 +186,14 @@ export default function MessagesScreen({ navigation }: any) {
   };
 
   return <SafeAreaView style={s.safe} edges={['top', 'left', 'right']}>
-    <HeaderSurface>
-      <View style={s.header}>
-        <View style={s.headerRow}>
-          <TouchableOpacity accessibilityLabel="Go back" onPress={() => navigation.canGoBack() ? navigation.goBack() : navigation.navigate('Main', { screen: 'Home' })} style={s.back}><Ionicons name="arrow-back" size={25} color={colors.ink} /></TouchableOpacity>
-          <Text style={s.title}>Inbox</Text>
-          <TouchableOpacity accessibilityLabel="Search inbox" accessibilityState={{ expanded: searching }} onPress={() => { setSearching(!searching); setSearch(''); }} style={s.headerButton}><Ionicons name="search-outline" size={28} color={colors.ink} /></TouchableOpacity>
-          <NotificationButton />
-        </View>
-        <Text style={s.subtitle}>Messages and shared records from your clinic.</Text>
+    <View style={s.header}>
+      <LinearGradient colors={['#005638', '#004A30', '#005638']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
+      <View pointerEvents="none" style={s.wave}><Svg width="100%" height="100%" viewBox="0 0 502 28" preserveAspectRatio="none"><Path d="M0 0 C120 40 260 8 380 3 C450 -1 485 5 502 24 L502 40 L0 40Z" fill="#087B50" /></Svg></View>
+      <View style={s.headerRow}>
+        <TouchableOpacity accessibilityLabel="Go back" onPress={() => navigation.canGoBack() ? navigation.goBack() : navigation.navigate('Main', { screen: 'Home' })} style={s.back}><Ionicons name="arrow-back" size={25} color="#FFFFFF" /></TouchableOpacity>
+        <Text style={s.title}>Inbox</Text>
+        <TouchableOpacity accessibilityLabel="Search inbox" accessibilityState={{ expanded: searching }} onPress={() => { setSearching(!searching); setSearch(''); }} style={s.headerButton}><Ionicons name="search-outline" size={28} color="#FFFFFF" /></TouchableOpacity>
+        <NotificationButton />
       </View>
     </HeaderSurface>
     <View style={s.panel}>
@@ -203,9 +202,9 @@ export default function MessagesScreen({ navigation }: any) {
       </View>
       {searching && <View style={s.searchBox}><Ionicons name="search-outline" size={20} color={tc.textSecondary} /><TextInput accessibilityLabel="Search inbox messages" autoFocus placeholder="Search clinic, pet, or message" placeholderTextColor={tc.textMuted} value={search} onChangeText={setSearch} style={s.searchInput} /><TouchableOpacity accessibilityLabel="Close inbox search" onPress={() => { setSearch(''); setSearching(false); }}><Ionicons name="close" size={21} color={tc.textSecondary} /></TouchableOpacity></View>}
       {!!error && <TouchableOpacity onPress={() => { void load(true); void refreshNotifications(); }} style={s.errorBox}><Text style={s.error}>{error} Tap to retry.</Text></TouchableOpacity>}
-      <TouchableOpacity accessibilityRole="button" onPress={() => { setShowArchived(!showArchived); setTab('all'); }} style={s.errorBox}><Text style={{ color: isDark ? colors.chart2 : GREEN, fontWeight: '600' }}>{showArchived ? 'Back to inbox' : 'Archived conversations'}</Text></TouchableOpacity>
+      <TouchableOpacity accessibilityRole="button" onPress={() => { setShowArchived(!showArchived); setTab('all'); }} style={s.errorBox}><Text style={{ color: isDark ? '#9EDDBB' : GREEN, fontWeight: '600' }}>{showArchived ? 'Back to inbox' : 'Archived conversations'}</Text></TouchableOpacity>
       <FlatList data={shown} keyExtractor={item => item.key} refreshing={loading} onRefresh={() => { void load(true); void refreshNotifications(); }} contentContainerStyle={s.list} keyboardShouldPersistTaps="handled" renderItem={({ item }) => <TouchableOpacity accessibilityLabel={`Open message from ${item.clinicName}`} style={[s.card, !item.read && s.unreadCard]} onPress={() => void openItem(item)} onLongPress={() => { setArchiveTarget(item); setArchiveError(''); }} delayLongPress={250} accessibilityHint="Long press to archive or restore this conversation.">
-        <LinearGradient colors={gradients.brand} style={s.avatar}><Text style={s.initials}>{initials(item.clinicName)}</Text></LinearGradient>
+        <LinearGradient colors={['#005638', '#00804A', '#005638']} style={s.avatar}><Text style={s.initials}>{initials(item.clinicName)}</Text></LinearGradient>
         <View style={s.cardContent}>
           <View style={s.cardHeading}>{!item.read && <View style={s.unreadDot} />}<Text style={s.clinicName} numberOfLines={1}>{item.clinicName}</Text><Text style={s.time}>{timestamp(item.date)}</Text></View>
           <Text style={s.message} numberOfLines={2}>{item.message}</Text>
@@ -214,7 +213,7 @@ export default function MessagesScreen({ navigation }: any) {
         </View>
         <Ionicons name="chevron-forward" size={21} color={tc.text} style={s.chevron} />
       </TouchableOpacity>} ListEmptyComponent={<View style={s.empty}>{loading ? <ActivityIndicator color={GREEN} /> : <Ionicons name="mail-outline" size={40} color={tc.textMuted} />}<Text style={s.emptyTitle}>{loading ? 'Loading your inbox...' : query ? 'No matching messages' : tab === 'unread' ? 'You’re all caught up' : tab === 'updates' ? 'No clinic updates yet' : showArchived ? 'No archived conversations' : 'No messages yet'}</Text>{!loading && <Text style={s.emptyText}>{query ? 'Try another clinic, pet, or search term.' : 'Messages and shared records from your clinic will appear here.'}</Text>}</View>} />
-      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Compose message to a clinic" style={s.compose} onPress={() => void openCompose()}><LinearGradient colors={gradients.brand} style={s.composeGradient}><Ionicons name="create-outline" size={35} color={colors.white} /></LinearGradient></TouchableOpacity>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Compose message to a clinic" style={s.compose} onPress={() => void openCompose()}><LinearGradient colors={['#00804A', '#00643B']} style={s.composeGradient}><Ionicons name="create-outline" size={35} color="#FFFFFF" /></LinearGradient></TouchableOpacity>
     </View>
 
     <ArchiveDialog visible={!!archiveTarget}
