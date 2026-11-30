@@ -7,8 +7,8 @@
 .record-payment-dialog header p { margin: 7px 30px 0 20px; color: var(--muted); font-size: .94rem; line-height: 1.5; }
 .record-payment-close { position: absolute; top: 18px; right: 20px; width: 32px; height: 32px; background: transparent; border: 0; color: var(--muted); font: inherit; font-size: 1.6rem; cursor: pointer; }
 .record-payment-body { padding: 22px 30px 0; overflow-y: auto; min-height: 0; }
-.record-payment-totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding-bottom: 20px; border-bottom: 1px solid #e3ebe6; }
-.record-payment-totals > div { display: grid; gap: 5px; padding: 15px 18px; background: #f1f7f3; border-radius: 12px; }
+.record-payment-totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding-bottom: 20px; border-bottom: 1px solid var(--border, #e3ebe6); }
+.record-payment-totals > div { display: grid; gap: 5px; padding: 15px 18px; background: var(--hover-row, #f1f7f3); border-radius: 12px; }
 .record-payment-totals span { color: var(--muted); font-size: .85rem; }
 .record-payment-totals strong { font-size: 1.2rem; }
 .record-payment-totals > div:last-child strong { color: var(--color-botanical-teal); }
@@ -18,9 +18,9 @@
 .record-payment-fields input, .record-payment-fields select, .record-payment-notes textarea, .record-payment-fields .lab-date-time-trigger { display: block; width: 100%; min-height: 43px; margin-top: 8px; padding: 10px 13px; border: 1px solid var(--border); border-radius: 10px; background: white; color: var(--ink); font: inherit; font-size: .94rem; font-weight: 400; }
 .record-payment-fields .lab-date-time-trigger { display: flex; align-items: center; gap: 9px; text-align: left; }
 .record-payment-fields .lab-date-time-trigger svg { width: 18px; height: 18px; flex-shrink: 0; }
-.record-payment-qr-toggle { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; border: 1px solid var(--color-eucalyptus); border-radius: 10px; background: #f1f8f3; color: var(--color-deep-forest); font: inherit; font-size: .94rem; font-weight: 600; text-align: left; cursor: pointer; }
+.record-payment-qr-toggle { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 18px; border: 1px solid var(--color-eucalyptus); border-radius: 10px; background: var(--hover-row, #f1f8f3); color: var(--color-deep-forest); font: inherit; font-size: .94rem; font-weight: 600; text-align: left; cursor: pointer; }
 .record-payment-qr-toggle > span:last-child { font-size: 1.4rem; line-height: 1; }
-.record-payment-qr { display: grid; justify-items: center; gap: 10px; margin-top: 12px; padding: 16px; background: #f6f9f6; border-radius: 10px; color: var(--muted); font-size: .86rem; text-align: center; }
+.record-payment-qr { display: grid; justify-items: center; gap: 10px; margin-top: 12px; padding: 16px; background: var(--hover-row, #f6f9f6); border-radius: 10px; color: var(--muted); font-size: .86rem; text-align: center; }
 .record-payment-qr img { width: min(250px, 100%); max-height: 280px; object-fit: contain; }
 .record-payment-notes { display: block; margin-top: 22px; font-size: .94rem; font-weight: 600; }
 .record-payment-notes textarea { min-height: 76px; max-height: 160px; resize: vertical; }

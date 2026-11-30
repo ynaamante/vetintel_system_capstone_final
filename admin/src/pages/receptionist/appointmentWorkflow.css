@@ -1,15 +1,15 @@
-.reception-workflow-dialog { width: min(720px, calc(100vw - 32px)); max-height: 90vh; padding: 0; border: 1px solid #dce5df; border-radius: 22px; color: #122a24; background: #fff; box-shadow: 0 24px 80px #10251b40; }
+.reception-workflow-dialog { width: min(720px, calc(100vw - 32px)); max-height: 90vh; padding: 0; border: 1px solid var(--border, #dce5df); border-radius: 22px; color: var(--ink, #122a24); background: #fff; box-shadow: 0 24px 80px #10251b40; }
 .reception-new-appointment-dialog {
   box-sizing: border-box;
   width: min(575px, calc(100vw - 32px));
   max-height: min(90dvh, 760px);
   overflow: auto;
   padding: 0;
-  border: 1px solid #dce9e5;
+  border: 1px solid var(--border, #dce9e5);
   border-radius: 14px;
   background: #fff;
   box-shadow: 0 22px 65px rgba(15, 45, 48, .24);
-  color: #111827;
+  color: var(--ink, #111827);
   font-family: 'DM Sans', sans-serif;
 }
 .reception-new-appointment-header {
@@ -21,8 +21,8 @@
   justify-content: space-between;
   gap: 16px;
   padding: 17px 22px 14px;
-  border-bottom: 1px solid #dce9e5;
-  background: linear-gradient(110deg, #f4faf8, #fff 72%);
+  border-bottom: 1px solid var(--border, #dce9e5);
+  background: linear-gradient(110deg, var(--hover-row, #f4faf8), #fff 72%);
 }
 .reception-new-appointment-header::after {
   position: absolute;
@@ -32,13 +32,13 @@
   width: 320px;
   height: 92px;
   border-radius: 0 0 0 60%;
-  background: #d8efe0;
+  background: var(--primary-soft, #d8efe0);
   content: '';
   transform: rotate(-4deg);
   pointer-events: none;
 }
 .reception-new-appointment-header > * { position: relative; z-index: 1; }
-.reception-new-appointment-header h2 { margin: 0; color: #064d35; font-size: 20px; font-weight: 700; line-height: 1.3; }
+.reception-new-appointment-header h2 { margin: 0; color: var(--primary-hover, #064d35); font-size: 20px; font-weight: 700; line-height: 1.3; }
 .reception-new-appointment-header p { margin: 4px 0 0; color: #64748b; font-size: 12px; }
 .reception-new-appointment-header .reception-new-appointment-close {
   display: grid;
@@ -46,18 +46,18 @@
   height: 32px;
   flex: 0 0 32px;
   place-items: center;
-  border: 1px solid #d5e3dd;
+  border: 1px solid var(--border, #d5e3dd);
   border-radius: 8px;
   background: #fff;
-  color: #086b50;
+  color: var(--primary, #086b50);
   cursor: pointer;
   overflow: hidden;
   font-size: 0;
 }
 .reception-new-appointment-header .reception-new-appointment-close > svg { display: block; width: 14px; height: 14px; stroke: currentColor; stroke-width: 2; }
 .reception-new-appointment-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px 16px; padding: 18px 22px 20px; }
-.reception-new-appointment-grid label { display: grid; min-width: 0; gap: 7px; color: #086b50; font-size: 12px; font-weight: 650; }
-.reception-new-appointment-grid .reception-appointment-field { display: grid; min-width: 0; gap: 7px; color: #086b50; font-size: 12px; font-weight: 650; }
+.reception-new-appointment-grid label { display: grid; min-width: 0; gap: 7px; color: var(--primary, #086b50); font-size: 12px; font-weight: 650; }
+.reception-new-appointment-grid .reception-appointment-field { display: grid; min-width: 0; gap: 7px; color: var(--primary, #086b50); font-size: 12px; font-weight: 650; }
 .reception-new-appointment-grid label.is-wide,
 .reception-new-appointment-grid .reception-appointment-field.is-wide { grid-column: 1 / -1; }
 .reception-new-appointment-grid .system-required-star { color: #b42318; }
@@ -67,33 +67,33 @@
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
-  border: 1px solid #cfdce9;
+  border: 1px solid var(--input-border, #cfdce9);
   border-radius: 8px;
-  background: #f8fafc;
-  color: #172b25;
+  background: var(--hover-row, #f8fafc);
+  color: var(--ink, #172b25);
   font: inherit;
   font-size: 13px;
   box-shadow: inset 0 1px 3px rgba(15, 45, 48, .09), 0 1px 2px rgba(15, 45, 48, .06);
 }
 .reception-new-appointment-grid select { min-height: 42px; padding: 0 12px; }
 .reception-new-appointment-grid .lab-date-time-trigger { min-height: 42px; padding: 0 12px; }
-.reception-new-appointment-grid .lab-date-time-trigger > svg { color: #17645b; }
+.reception-new-appointment-grid .lab-date-time-trigger > svg { color: var(--primary-hover, #17645b); }
 .reception-new-appointment-grid textarea { min-height: 82px; padding: 10px 12px; resize: vertical; }
 .reception-new-appointment-grid select:focus,
 .reception-new-appointment-grid textarea:focus,
 .reception-new-appointment-grid .lab-date-time-trigger:focus,
 .reception-new-appointment-grid .lab-date-time-trigger:focus-visible,
 .reception-new-appointment-grid .lab-date-time-trigger[aria-expanded="true"] {
-  border-color: #78b7a1 !important;
+  border-color: var(--input-border, #78b7a1) !important;
   outline: none !important;
   box-shadow: none !important;
 }
-.reception-new-appointment-footer { display: flex; justify-content: flex-end; gap: 9px; padding: 12px 22px; border-top: 1px solid #dce9e5; }
-.reception-new-appointment-footer button { min-height: 36px; padding: 7px 13px; border: 1px solid #b9d9ce; border-radius: 8px; background: #fff; color: #086b57; font: 600 12px 'DM Sans', sans-serif; cursor: pointer; }
-.reception-new-appointment-footer button[type="submit"] { border-color: #086b50; background: #086b50; color: #fff; }
-.reception-new-appointment-footer button[type="submit"]:disabled { border-color: #dbe5e1; background: #e7eeeb; color: #81918b; cursor: not-allowed; }
-.reception-new-appointment-footer button:hover:not(:disabled) { background: #eff8f4; }
-.reception-new-appointment-footer button[type="submit"]:hover:not(:disabled) { background: #075b45; }
+.reception-new-appointment-footer { display: flex; justify-content: flex-end; gap: 9px; padding: 12px 22px; border-top: 1px solid var(--border, #dce9e5); }
+.reception-new-appointment-footer button { min-height: 36px; padding: 7px 13px; border: 1px solid var(--border, #b9d9ce); border-radius: 8px; background: #fff; color: var(--primary-hover, #086b57); font: 600 12px 'DM Sans', sans-serif; cursor: pointer; }
+.reception-new-appointment-footer button[type="submit"] { border-color: var(--primary, #086b50); background: var(--primary, #086b50); color: #fff; }
+.reception-new-appointment-footer button[type="submit"]:disabled { border-color: var(--border, #dbe5e1); background: var(--hover-row, #e7eeeb); color: var(--text-muted, #81918b); cursor: not-allowed; }
+.reception-new-appointment-footer button:hover:not(:disabled) { background: var(--hover-row, #eff8f4); }
+.reception-new-appointment-footer button[type="submit"]:hover:not(:disabled) { background: var(--primary-hover, #075b45); }
 .reception-workflow-dialog::backdrop { background: #10251b66; }
 dialog.reception-workflow-dialog {
   position: fixed;
@@ -103,56 +103,56 @@ dialog.reception-workflow-dialog {
   max-height: calc(100dvh - 32px);
 }
 .reception-workflow-dialog header, .reception-workflow-dialog footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 24px; }
-.reception-workflow-dialog h2 { margin: 0; color: #064d35; font-size: 1.6rem; }
+.reception-workflow-dialog h2 { margin: 0; color: var(--primary-hover, #064d35); font-size: 1.6rem; }
 .reception-workflow-dialog p { margin: 8px 0; line-height: 1.5; }
-.reception-workflow-dialog button { border: 1px solid #c5d1cc; border-radius: 9px; padding: 10px 16px; background: white; color: #172b25; font: inherit; cursor: pointer; }
+.reception-workflow-dialog button { border: 1px solid var(--border, #c5d1cc); border-radius: 9px; padding: 10px 16px; background: white; color: var(--ink, #172b25); font: inherit; cursor: pointer; }
 .reception-workflow-dialog button:disabled { opacity: .5; cursor: wait; }
 .reception-workflow-body { padding: 0 24px 24px; }
-.reception-workflow-dialog footer { border-top: 1px solid #dce5df; justify-content: flex-end; }
+.reception-workflow-dialog footer { border-top: 1px solid var(--border, #dce5df); justify-content: flex-end; }
 .reception-workflow-body label { display: grid; gap: 8px; margin: 12px 0; }
-.reception-workflow-body textarea { min-height: 85px; border: 1px solid #bcd5c9; border-radius: 9px; padding: 12px; font: inherit; width: 100%; box-sizing: border-box; }
+.reception-workflow-body textarea { min-height: 85px; border: 1px solid var(--input-border, #bcd5c9); border-radius: 9px; padding: 12px; font: inherit; width: 100%; box-sizing: border-box; }
 .reception-workflow-body .reception-checkbox { display: flex; align-items: flex-start; gap: 10px; line-height: 1.5; }
 .reception-schedule-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
-.reception-workflow-body dt { color: #62736d; font-size: .8rem; margin-top: 12px; }
+.reception-workflow-body dt { color: var(--text-muted, #62736d); font-size: .8rem; margin-top: 12px; }
 .reception-workflow-body dd { margin: 4px 0 0; overflow-wrap: anywhere; }
 .reception-audit-list { display: grid; gap: 16px; padding-left: 20px; }
 .reception-audit-list span { display: block; margin-top: 4px; font-size: .85rem; }
 .reception-action-error { color: #b42318; background: #fff0ee; padding: 12px; border-radius: 9px; }
-.reception-workflow-dialog .is-save { background: #086b50; color: white; }
+.reception-workflow-dialog .is-save { background: var(--primary, #086b50); color: white; }
 .reception-workflow-dialog .is-danger { background: #b42318; color: white; }
-.reception-action-summary { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; padding: 16px; background: #f0f3fb; border-radius: 16px; margin-bottom: 18px; }
-.reception-action-summary .patient-icon { width: 58px; height: 58px; border-radius: 50%; background: #e3eee5; display: grid; place-items: center; flex-shrink: 0; }
+.reception-action-summary { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; padding: 16px; background: var(--hover-row, #f0f3fb); border-radius: 16px; margin-bottom: 18px; }
+.reception-action-summary .patient-icon { width: 58px; height: 58px; border-radius: 50%; background: var(--hover-row, #e3eee5); display: grid; place-items: center; flex-shrink: 0; }
 .reception-action-summary .patient-icon svg { width: 30px; height: 30px; }
-.reception-action-summary strong { display: block; font-size: 1.3rem; color: #075333; }
+.reception-action-summary strong { display: block; font-size: 1.3rem; color: var(--primary-hover, #075333); }
 .reception-action-summary p { font-size: .85rem; }
 .reception-action-menu { display: grid; gap: 12px; }
-.reception-action-menu button { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: #edf6f1; border-color: #c8e4d6; color: #075333; text-align: left; padding: 13px 20px; border-radius: 15px; }
+.reception-action-menu button { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: var(--hover-row, #edf6f1); border-color: var(--border, #c8e4d6); color: var(--primary-hover, #075333); text-align: left; padding: 13px 20px; border-radius: 15px; }
 .reception-action-menu button strong { display: block; font-size: 1.15rem; }
-.reception-action-menu button small { display: block; color: #14271e; margin-top: 3px; line-height: 1.4; }
+.reception-action-menu button small { display: block; color: var(--ink, #14271e); margin-top: 3px; line-height: 1.4; }
 .reception-action-menu button.danger { background: #fff0f1; color: #b00000; border-color: #ffc8cd; }
 @media (max-width: 520px) { .reception-schedule-fields { grid-template-columns: 1fr; } .reception-workflow-dialog header, .reception-workflow-dialog footer { padding: 16px; } .reception-workflow-body { padding: 0 16px 16px; } }
 
 /* Action destinations share the Local Clinic Records detail surface. */
-.visit-workflow-panel { padding: 14px; border: 1px solid #c8e4d6; border-radius: 10px; background: #f2fbf8; }
+.visit-workflow-panel { padding: 14px; border: 1px solid var(--border, #c8e4d6); border-radius: 10px; background: var(--hover-row, #f2fbf8); }
 .visit-workflow-panel dl { margin: 12px 0 !important; }
 .visit-workflow-buttons { display: flex; gap: 10px; margin-top: 14px; }
 .visit-workflow-buttons button { flex: 1; }
-.visit-workflow-panel select { width: 100%; padding: 9px 10px; border: 1px solid #cfdce9; border-radius: 7px; background: #fff; font: inherit; }
+.visit-workflow-panel select { width: 100%; padding: 9px 10px; border: 1px solid var(--input-border, #cfdce9); border-radius: 7px; background: #fff; font: inherit; }
 .reception-workflow-dialog.clinic-record-details-modal {
-  border: 1px solid #dbe3ee;
-  color: #111827;
+  border: 1px solid var(--border, #dbe3ee);
+  color: var(--ink, #111827);
   box-shadow: 0 20px 55px rgba(15, 23, 42, .25);
 }
 .reception-workflow-dialog.clinic-record-details-modal::backdrop { background: rgba(15, 23, 42, .5); }
 .reception-workflow-dialog .clinic-record-details-header {
-  border-bottom: 1px solid #dbe3ee;
+  border-bottom: 1px solid var(--border, #dbe3ee);
   align-items: flex-start;
   margin-bottom: 14px;
 }
-.reception-workflow-dialog .clinic-record-details-header h2 { color: #111827; font-weight: 600; line-height: 1.25; }
+.reception-workflow-dialog .clinic-record-details-header h2 { color: var(--ink, #111827); font-weight: 600; line-height: 1.25; }
 .reception-workflow-dialog .clinic-record-details-header p { color: #64748b; font-size: 12px; margin: 5px 0 0; }
 .reception-workflow-dialog.clinic-record-details-modal button {
-  border-color: #cfdce9;
+  border-color: var(--border, #cfdce9);
   border-radius: 7px;
   padding: 8px 15px;
   font-size: .78rem;
@@ -163,8 +163,8 @@ dialog.reception-workflow-dialog {
   isolation: isolate;
   overflow: hidden;
   margin-bottom: 10px;
-  border-bottom-color: #dcebe2;
-  background: linear-gradient(110deg, #f5fbf7, #fff 74%);
+  border-bottom-color: var(--border, #dcebe2);
+  background: linear-gradient(110deg, var(--hover-row, #f5fbf7), #fff 74%);
 }
 .reception-workflow-dialog.reception-schedule-dialog .clinic-record-details-header::after {
   position: absolute;
@@ -174,16 +174,16 @@ dialog.reception-workflow-dialog {
   width: 320px;
   height: 92px;
   border-radius: 0 0 0 60%;
-  background: #d8efe0;
+  background: var(--primary-soft, #d8efe0);
   content: '';
   transform: rotate(-4deg);
   pointer-events: none;
 }
 .reception-workflow-dialog.reception-schedule-dialog .clinic-record-details-header > * { position: relative; z-index: 1; }
-.reception-workflow-dialog.reception-schedule-dialog .clinic-record-details-header h2 { color: #075b43; }
+.reception-workflow-dialog.reception-schedule-dialog .clinic-record-details-header h2 { color: var(--primary-hover, #075b43); }
 .reception-schedule-dialog .reception-schedule-fields label,
 .reception-schedule-dialog .reception-workflow-body > label:not(.reception-checkbox) {
-  color: #086b50;
+  color: var(--primary, #086b50);
   font-weight: 650;
 }
 .reception-visit-detail-dialog {
@@ -208,8 +208,8 @@ dialog.reception-workflow-dialog {
   overflow: hidden;
   margin: 0;
   padding: 16px 20px 12px;
-  border-bottom-color: #dcebe2;
-  background: linear-gradient(110deg, #f5fbf7, #fff 74%);
+  border-bottom-color: var(--border, #dcebe2);
+  background: linear-gradient(110deg, var(--hover-row, #f5fbf7), #fff 74%);
 }
 .reception-workflow-dialog.reception-visit-detail-dialog .clinic-record-details-header::after {
   position: absolute;
@@ -219,14 +219,14 @@ dialog.reception-workflow-dialog {
   width: 320px;
   height: 92px;
   border-radius: 0 0 0 60%;
-  background: #d8efe0;
+  background: var(--primary-soft, #d8efe0);
   content: '';
   transform: rotate(-4deg);
   pointer-events: none;
 }
 .reception-workflow-dialog.reception-visit-detail-dialog .clinic-record-details-header h2,
 .reception-workflow-dialog.reception-visit-detail-dialog .clinic-record-details-header p { position: relative; z-index: 1; }
-.reception-workflow-dialog.reception-visit-detail-dialog .clinic-record-details-header h2 { color: #075b43; font-size: 20px; font-weight: 750; }
+.reception-workflow-dialog.reception-visit-detail-dialog .clinic-record-details-header h2 { color: var(--primary-hover, #0f6764); font-size: 20px; font-weight: 750; }
 .reception-workflow-dialog.reception-visit-detail-dialog .record-details-content {
   min-height: 0;
   max-height: none;
@@ -253,13 +253,13 @@ dialog.reception-workflow-dialog {
   align-items: baseline;
 }
 .reception-workflow-dialog .record-details-content dt { margin: 0; color: #64748b; font-size: 11px; font-weight: 600; }
-.reception-workflow-dialog .record-details-content dd { color: #111827; margin: 5px 0 0; font-size: 13px; line-height: 1.5; }
-.reception-workflow-dialog .record-details-content h3 { color: #111827; font-size: 14px; margin: 0; }
-.reception-workflow-dialog .record-details-content .record-detail-section > h3 { color: #075b4d; background: #e8f4f1; font-weight: 750; }
+.reception-workflow-dialog .record-details-content dd { color: var(--ink, #111827); margin: 5px 0 0; font-size: 13px; line-height: 1.5; }
+.reception-workflow-dialog .record-details-content h3 { color: var(--ink, #111827); font-size: 14px; margin: 0; }
+.reception-workflow-dialog .record-details-content .record-detail-section > h3 { color: var(--primary-hover, #075b4d); background: var(--hover-row, #e8f4f1); font-weight: 750; }
 .reception-workflow-dialog.clinic-record-details-modal .record-details-content .reception-visit-profile { min-height: 0 !important; align-items: flex-start; padding: 0 8px 10px !important; }
-.reception-workflow-dialog.clinic-record-details-modal footer { border-top: 1px solid #dbe3ee; padding: 14px 24px; }
+.reception-workflow-dialog.clinic-record-details-modal footer { border-top: 1px solid var(--border, #dbe3ee); padding: 14px 24px; }
 .reception-workflow-dialog .reception-audit-list { margin: 0; padding-left: 22px; }
-.reception-workflow-dialog .reception-audit-list li { padding: 10px 12px; border: 1px solid #dbe3ee; border-radius: 9px; }
+.reception-workflow-dialog .reception-audit-list li { padding: 10px 12px; border: 1px solid var(--border, #dbe3ee); border-radius: 9px; }
 .reception-workflow-dialog .reception-audit-list span { color: #64748b; font-size: 12px; }
 .reception-appointment-audit-panel { display: grid; align-content: start; gap: 8px; }
 .reception-appointment-audit-panel .reception-audit-created {
@@ -268,13 +268,13 @@ dialog.reception-workflow-dialog {
   justify-content: space-between;
   gap: 12px;
   padding: 9px 12px;
-  border: 1px solid #dce9e5;
+  border: 1px solid var(--border, #dce9e5);
   border-radius: 8px;
-  background: #f4faf8;
+  background: var(--hover-row, #f4faf8);
   color: #52627a;
   font-size: 12px;
 }
-.reception-appointment-audit-panel .reception-audit-created span { color: #075b4d; font-weight: 700; }
+.reception-appointment-audit-panel .reception-audit-created span { color: var(--primary-hover, #075b4d); font-weight: 700; }
 .reception-appointment-audit-panel .reception-audit-created time { text-align: right; }
 .reception-appointment-audit-panel .clinic-record-audit-timeline { min-width: 0; margin-top: 0; }
 .reception-appointment-audit-panel .clinic-record-audit-timeline > p { color: #64748b; font-size: 13px; }
@@ -310,12 +310,12 @@ dialog.reception-workflow-dialog.clinic-record-details-modal.reception-appointme
   margin: 0 -18px;
   padding: 13px 36px 11px;
   border: 0;
-  border-bottom: 1px solid #dcebe2;
+  border-bottom: 1px solid var(--border, #dcebe2);
   border-radius: 15px 15px 0 0;
-  background: radial-gradient(ellipse 67% 94px at 91% -49px, #ccecdf 99%, transparent 100%), #fbfdfc;
+  background: radial-gradient(ellipse 67% 94px at 91% -49px, var(--hover-row, #ccecdf) 99%, transparent 100%), var(--hover-row, #fbfdfc);
 }
-.reception-workflow-dialog.reception-appointment-audit-dialog .clinic-record-details-header h2 { color: #075b43 !important; font-size: 22px !important; }
-.reception-workflow-dialog.reception-appointment-audit-dialog .clinic-record-details-header p { color: #43544d !important; font-size: 14px !important; }
+.reception-workflow-dialog.reception-appointment-audit-dialog .clinic-record-details-header h2 { color: var(--primary-hover, #075b43) !important; font-size: 22px !important; }
+.reception-workflow-dialog.reception-appointment-audit-dialog .clinic-record-details-header p { color: var(--ink, #43544d) !important; font-size: 14px !important; }
 .reception-workflow-dialog.reception-appointment-audit-dialog .record-details-content {
   box-sizing: border-box;
   width: 100%;
@@ -349,7 +349,7 @@ dialog.reception-workflow-dialog.clinic-record-details-modal.reception-appointme
   .clinic-record-details-modal.clinic-record-audit-modal.lab-audit-dialog .reception-appointment-audit-panel .clinic-record-audit-timeline ol::before { left: 10px !important; }
 }
 .reception-workflow-dialog .reception-schedule-fields label { font-size: 12px; font-weight: 600; }
-.reception-workflow-dialog .record-details-content textarea { border-color: #dbe3ee; background: #f8fafc; font-size: 13px; }
+.reception-workflow-dialog .record-details-content textarea { border-color: var(--input-border, #dbe3ee); background: var(--hover-row, #f8fafc); font-size: 13px; }
 .reception-schedule-dialog .reception-workflow-body {
   gap: 16px !important;
   padding: 4px 24px 22px !important;
@@ -359,35 +359,35 @@ dialog.reception-workflow-dialog.clinic-record-details-modal.reception-appointme
 .reception-schedule-dialog .reception-workflow-body > label {
   gap: 7px;
   margin: 0;
-  color: #086b50;
+  color: var(--primary, #086b50);
   font-size: 12px;
   font-weight: 650;
 }
 .reception-schedule-dialog .lab-date-time-trigger {
   min-height: 44px;
-  border-color: #cfdce9;
+  border-color: var(--border, #cfdce9);
   border-radius: 8px;
-  background: #f8fafc;
-  color: #173f3d;
+  background: var(--hover-row, #f8fafc);
+  color: var(--primary-hover, #173f3d);
 }
 .reception-schedule-dialog .reception-workflow-body textarea {
   min-height: 96px;
-  border-color: #cfdce9;
+  border-color: var(--input-border, #cfdce9);
   border-radius: 8px;
-  background: #f8fafc;
-  color: #111827;
+  background: var(--hover-row, #f8fafc);
+  color: var(--ink, #111827);
   resize: vertical;
 }
 .reception-schedule-dialog .reception-workflow-body textarea:focus {
-  border-color: #83bcae;
-  outline: 2px solid #d8eee8;
+  border-color: var(--input-border, #83bcae);
+  outline: 2px solid var(--input-border, #d8eee8);
 }
 .reception-schedule-dialog.clinic-record-details-modal footer {
   gap: 10px;
   padding: 12px 24px !important;
 }
-.reception-schedule-dialog footer .is-save { border-color: #086b50; background: #086b50; }
-.reception-schedule-dialog footer .is-save:hover:not(:disabled) { background: #075b45; }
+.reception-schedule-dialog footer .is-save { border-color: var(--primary, #086b50); background: var(--primary, #086b50); }
+.reception-schedule-dialog footer .is-save:hover:not(:disabled) { background: var(--primary-hover, #075b45); }
 .reception-schedule-dialog .lab-date-time-popover:not(.time-only) {
   width: min(340px, calc(100vw - 16px));
   gap: 10px;
@@ -395,7 +395,7 @@ dialog.reception-workflow-dialog.clinic-record-details-modal.reception-appointme
   border-radius: 11px;
 }
 .reception-schedule-dialog .lab-date-time-popover:not(.time-only) .lab-date-time-calendar-header button {
-  width: 18px; height: 38px; padding: 0; border: 0; background: transparent; color: #17645b; box-shadow: none; font-size: 20px;
+  width: 18px; height: 38px; padding: 0; border: 0; background: transparent; color: var(--primary-hover, #17645b); box-shadow: none; font-size: 20px;
 }
 .reception-schedule-dialog .lab-date-time-popover:not(.time-only) .lab-date-time-month-year select:first-child {
   width: 120px; min-width: 0; box-sizing: border-box; padding: 0 6px;
@@ -406,21 +406,21 @@ dialog.reception-workflow-dialog.clinic-record-details-modal.reception-appointme
 .reception-schedule-dialog .lab-date-time-popover:not(.time-only) .lab-date-time-calendar-header { gap: 4px; }
 .reception-schedule-dialog .lab-date-time-popover:not(.time-only) .lab-date-time-month-year { gap: 4px; }
 .reception-schedule-dialog .lab-date-time-popover:not(.time-only) .lab-date-time-month-year select {
-  min-height: 38px; border-color: #d5e3dd; border-radius: 8px; color: #344b43; font-size: 12px;
+  min-height: 38px; border-color: var(--border, #d5e3dd); border-radius: 8px; color: var(--ink, #344b43); font-size: 12px;
 }
 .reception-schedule-dialog .lab-date-time-popover:not(.time-only) .lab-date-time-calendar-grid > span { min-height: 32px; color: #56747c; }
 .reception-schedule-dialog .lab-date-time-popover:not(.time-only) .lab-date-time-calendar-grid > span.empty-day { min-height: 38px; }
 .reception-schedule-dialog .lab-date-time-popover:not(.time-only) .lab-date-time-calendar-grid > button {
   min-height: 38px; padding: 0; border: 1px solid transparent; border-radius: 8px; background: transparent; color: #365960; box-shadow: none;
 }
-.reception-schedule-dialog .lab-date-time-popover:not(.time-only) .lab-date-time-calendar-grid > button:hover:not(:disabled) { background: #eff7f4; }
+.reception-schedule-dialog .lab-date-time-popover:not(.time-only) .lab-date-time-calendar-grid > button:hover:not(:disabled) { background: var(--hover-row, #eff7f4); }
 .reception-schedule-dialog .lab-date-time-popover:not(.time-only) .lab-date-time-calendar-grid > button.today { box-shadow: inset 0 0 0 1px #80b8a9; }
-.reception-schedule-dialog .lab-date-time-popover:not(.time-only) .lab-date-time-calendar-grid > button.selected { border-color: #7cb8aa; background: #fff; color: #365960; }
-.reception-schedule-dialog .lab-date-time-popover:not(.time-only) .lab-date-time-calendar-grid > button:disabled { color: #b3c0bc; text-decoration: none; }
+.reception-schedule-dialog .lab-date-time-popover:not(.time-only) .lab-date-time-calendar-grid > button.selected { border-color: var(--input-border, #7cb8aa); background: #fff; color: #365960; }
+.reception-schedule-dialog .lab-date-time-popover:not(.time-only) .lab-date-time-calendar-grid > button:disabled { color: var(--text-muted, #b3c0bc); text-decoration: none; }
 .reception-schedule-dialog .lab-date-time-popover:not(.time-only) .lab-date-time-actions { gap: 8px; padding-top: 2px; }
 .reception-schedule-dialog .lab-date-time-popover:not(.time-only) .lab-date-time-actions button { min-height: 40px; padding: 0 13px; border-radius: 8px; font-size: 12px; }
 .reception-schedule-dialog .lab-date-time-popover:not(.time-only) .lab-date-time-actions button.clear { margin-right: auto; }
-.reception-schedule-dialog .lab-date-time-popover:not(.time-only) .lab-date-time-actions button.apply { background: #086b50; }
+.reception-schedule-dialog .lab-date-time-popover:not(.time-only) .lab-date-time-actions button.apply { background: var(--primary, #086b50); }
 .lab-date-time-popover.reception-appointment-calendar:not(.time-only) {
   width: min(340px, calc(100vw - 16px));
   gap: 10px;
@@ -429,11 +429,11 @@ dialog.reception-workflow-dialog.clinic-record-details-modal.reception-appointme
 }
 .lab-date-time-popover.reception-appointment-calendar:not(.time-only) .lab-date-time-calendar-header { gap: 4px; }
 .lab-date-time-popover.reception-appointment-calendar:not(.time-only) .lab-date-time-calendar-header button {
-  width: 18px; height: 38px; padding: 0; border: 0; background: transparent; color: #17645b; box-shadow: none; font-size: 20px;
+  width: 18px; height: 38px; padding: 0; border: 0; background: transparent; color: var(--primary-hover, #17645b); box-shadow: none; font-size: 20px;
 }
 .lab-date-time-popover.reception-appointment-calendar:not(.time-only) .lab-date-time-month-year { gap: 4px; }
 .lab-date-time-popover.reception-appointment-calendar:not(.time-only) .lab-date-time-month-year select {
-  min-height: 38px; border-color: #d5e3dd; border-radius: 8px; color: #344b43; font-size: 12px;
+  min-height: 38px; border-color: var(--border, #d5e3dd); border-radius: 8px; color: var(--ink, #344b43); font-size: 12px;
 }
 .lab-date-time-popover.reception-appointment-calendar:not(.time-only) .lab-date-time-month-year select:first-child {
   width: 120px; min-width: 0; box-sizing: border-box; padding: 0 6px;
@@ -446,42 +446,42 @@ dialog.reception-workflow-dialog.clinic-record-details-modal.reception-appointme
 .lab-date-time-popover.reception-appointment-calendar:not(.time-only) .lab-date-time-calendar-grid > button {
   min-height: 38px; padding: 0; border: 1px solid transparent; border-radius: 8px; background: transparent; color: #365960; box-shadow: none;
 }
-.lab-date-time-popover.reception-appointment-calendar:not(.time-only) .lab-date-time-calendar-grid > button:hover:not(:disabled) { background: #eff7f4; }
+.lab-date-time-popover.reception-appointment-calendar:not(.time-only) .lab-date-time-calendar-grid > button:hover:not(:disabled) { background: var(--hover-row, #eff7f4); }
 .lab-date-time-popover.reception-appointment-calendar:not(.time-only) .lab-date-time-calendar-grid > button.today { box-shadow: inset 0 0 0 1px #80b8a9; }
-.lab-date-time-popover.reception-appointment-calendar:not(.time-only) .lab-date-time-calendar-grid > button.selected { border-color: #7cb8aa; background: #fff; color: #365960; }
-.lab-date-time-popover.reception-appointment-calendar:not(.time-only) .lab-date-time-calendar-grid > button:disabled { color: #b3c0bc; opacity: .5; text-decoration: none; }
+.lab-date-time-popover.reception-appointment-calendar:not(.time-only) .lab-date-time-calendar-grid > button.selected { border-color: var(--input-border, #7cb8aa); background: #fff; color: #365960; }
+.lab-date-time-popover.reception-appointment-calendar:not(.time-only) .lab-date-time-calendar-grid > button:disabled { color: var(--text-muted, #b3c0bc); opacity: .5; text-decoration: none; }
 .lab-date-time-popover.reception-appointment-calendar:not(.time-only) .lab-date-time-actions { gap: 8px; padding-top: 2px; }
 .lab-date-time-popover.reception-appointment-calendar:not(.time-only) .lab-date-time-actions button { min-height: 40px; padding: 0 13px; border-radius: 8px; font-size: 12px; }
 .lab-date-time-popover.reception-appointment-calendar:not(.time-only) .lab-date-time-actions button.clear { margin-right: auto; }
-.lab-date-time-popover.reception-appointment-calendar:not(.time-only) .lab-date-time-actions button.apply { background: #086b50; }
+.lab-date-time-popover.reception-appointment-calendar:not(.time-only) .lab-date-time-actions button.apply { background: var(--primary, #086b50); }
 :is(.reception-schedule-dialog .lab-date-time-popover.time-only, .lab-date-time-popover.reception-appointment-time-picker.time-only) { width: min(488px, calc(100vw - 24px)); gap: 8px; padding: 10px; border-radius: 12px; }
-:is(.reception-schedule-dialog .lab-date-time-popover.time-only, .lab-date-time-popover.reception-appointment-time-picker.time-only) .lab-date-time-time-header { color: #173f3d; font-size: 13px; }
-:is(.reception-schedule-dialog .lab-date-time-popover.time-only, .lab-date-time-popover.reception-appointment-time-picker.time-only) .lab-date-time-time-header strong { color: #007b68; font-size: 16px; }
-:is(.reception-schedule-dialog .lab-date-time-popover.time-only, .lab-date-time-popover.reception-appointment-time-picker.time-only) .lab-date-time-time-tabs { gap: 3px; padding: 3px; border-radius: 11px; background: #e8eeeb; }
+:is(.reception-schedule-dialog .lab-date-time-popover.time-only, .lab-date-time-popover.reception-appointment-time-picker.time-only) .lab-date-time-time-header { color: var(--primary-hover, #173f3d); font-size: 13px; }
+:is(.reception-schedule-dialog .lab-date-time-popover.time-only, .lab-date-time-popover.reception-appointment-time-picker.time-only) .lab-date-time-time-header strong { color: var(--primary-hover, #007b68); font-size: 16px; }
+:is(.reception-schedule-dialog .lab-date-time-popover.time-only, .lab-date-time-popover.reception-appointment-time-picker.time-only) .lab-date-time-time-tabs { gap: 3px; padding: 3px; border-radius: 11px; background: var(--hover-row, #e8eeeb); }
 :is(.reception-schedule-dialog .lab-date-time-popover.time-only, .lab-date-time-popover.reception-appointment-time-picker.time-only) .lab-date-time-time-tabs button { min-height: 38px; padding: 0 6px; border: 0; border-radius: 8px; background: transparent; color: #31545a; box-shadow: none; font-size: 11px; }
-:is(.reception-schedule-dialog .lab-date-time-popover.time-only, .lab-date-time-popover.reception-appointment-time-picker.time-only) .lab-date-time-time-tabs button[aria-selected="true"] { background: #fff; color: #005b4e; box-shadow: 0 1px 4px rgba(20, 49, 43, .18); }
-:is(.reception-schedule-dialog .lab-date-time-popover.time-only, .lab-date-time-popover.reception-appointment-time-picker.time-only) .lab-date-time-period-tabs { border-bottom: 1px solid #d9e3df; }
+:is(.reception-schedule-dialog .lab-date-time-popover.time-only, .lab-date-time-popover.reception-appointment-time-picker.time-only) .lab-date-time-time-tabs button[aria-selected="true"] { background: #fff; color: var(--primary-hover, #005b4e); box-shadow: 0 1px 4px rgba(20, 49, 43, .18); }
+:is(.reception-schedule-dialog .lab-date-time-popover.time-only, .lab-date-time-popover.reception-appointment-time-picker.time-only) .lab-date-time-period-tabs { border-bottom: 1px solid var(--border, #d9e3df); }
 :is(.reception-schedule-dialog .lab-date-time-popover.time-only, .lab-date-time-popover.reception-appointment-time-picker.time-only) .lab-date-time-period-tabs button { min-height: 34px; gap: 2px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; color: #24494e; box-shadow: none; font-size: 10px; }
 :is(.reception-schedule-dialog .lab-date-time-popover.time-only, .lab-date-time-popover.reception-appointment-time-picker.time-only) .lab-date-time-period-tabs button span { font-size: 9px; }
-:is(.reception-schedule-dialog .lab-date-time-popover.time-only, .lab-date-time-popover.reception-appointment-time-picker.time-only) .lab-date-time-period-tabs button[aria-selected="true"] { border-bottom-color: #007763; color: #007263; }
+:is(.reception-schedule-dialog .lab-date-time-popover.time-only, .lab-date-time-popover.reception-appointment-time-picker.time-only) .lab-date-time-period-tabs button[aria-selected="true"] { border-bottom-color: var(--input-border, #007763); color: var(--primary-hover, #007263); }
 :is(.reception-schedule-dialog .lab-date-time-popover.time-only, .lab-date-time-popover.reception-appointment-time-picker.time-only) .lab-date-time-slot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-:is(.reception-schedule-dialog .lab-date-time-popover.time-only, .lab-date-time-popover.reception-appointment-time-picker.time-only) .lab-date-time-slot-grid button { min-height: 36px; padding: 2px; border: 1px solid #cbd9d4; border-radius: 8px; background: #fff; color: #31565b; box-shadow: none; font-size: 11px; }
-:is(.reception-schedule-dialog .lab-date-time-popover.time-only, .lab-date-time-popover.reception-appointment-time-picker.time-only) .lab-date-time-slot-grid button:hover:not(:disabled) { border-color: #168873; background: #f1faf7; }
-:is(.reception-schedule-dialog .lab-date-time-popover.time-only, .lab-date-time-popover.reception-appointment-time-picker.time-only) .lab-date-time-slot-grid button.selected { border-color: #007763; background: #e4f2ed; color: #005b4e; box-shadow: inset 0 0 0 1px #007763; }
+:is(.reception-schedule-dialog .lab-date-time-popover.time-only, .lab-date-time-popover.reception-appointment-time-picker.time-only) .lab-date-time-slot-grid button { min-height: 36px; padding: 2px; border: 1px solid var(--border, #cbd9d4); border-radius: 8px; background: #fff; color: #31565b; box-shadow: none; font-size: 11px; }
+:is(.reception-schedule-dialog .lab-date-time-popover.time-only, .lab-date-time-popover.reception-appointment-time-picker.time-only) .lab-date-time-slot-grid button:hover:not(:disabled) { border-color: var(--primary, #168873); background: var(--hover-row, #f1faf7); }
+:is(.reception-schedule-dialog .lab-date-time-popover.time-only, .lab-date-time-popover.reception-appointment-time-picker.time-only) .lab-date-time-slot-grid button.selected { border-color: var(--input-border, #007763); background: var(--primary-soft, #e4f2ed); color: var(--primary-hover, #005b4e); box-shadow: inset 0 0 0 1px #007763; }
 :is(.reception-schedule-dialog .lab-date-time-popover.time-only, .lab-date-time-popover.reception-appointment-time-picker.time-only) .lab-date-time-custom { gap: 7px; padding: 0; }
 :is(.reception-schedule-dialog .lab-date-time-popover.time-only, .lab-date-time-popover.reception-appointment-time-picker.time-only) .lab-date-time-custom-label { color: #56747c; font-size: 11px; font-weight: 650; }
-:is(.reception-schedule-dialog .lab-date-time-popover.time-only, .lab-date-time-popover.reception-appointment-time-picker.time-only) .lab-date-time-custom-label small { color: #789097; font-size: 10px; }
-:is(.reception-schedule-dialog .lab-date-time-popover.time-only, .lab-date-time-popover.reception-appointment-time-picker.time-only) .lab-date-time-period-toggle { gap: 3px; padding: 3px; border-radius: 8px; background: #e8eeeb; }
+:is(.reception-schedule-dialog .lab-date-time-popover.time-only, .lab-date-time-popover.reception-appointment-time-picker.time-only) .lab-date-time-custom-label small { color: var(--text-muted, #789097); font-size: 10px; }
+:is(.reception-schedule-dialog .lab-date-time-popover.time-only, .lab-date-time-popover.reception-appointment-time-picker.time-only) .lab-date-time-period-toggle { gap: 3px; padding: 3px; border-radius: 8px; background: var(--hover-row, #e8eeeb); }
 :is(.reception-schedule-dialog .lab-date-time-popover.time-only, .lab-date-time-popover.reception-appointment-time-picker.time-only) .lab-date-time-period-toggle button { min-width: 42px; min-height: 32px; padding: 0 8px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #31545a; box-shadow: none; font-size: 11px; }
-:is(.reception-schedule-dialog .lab-date-time-popover.time-only, .lab-date-time-popover.reception-appointment-time-picker.time-only) .lab-date-time-period-toggle button[aria-pressed="true"] { border-color: #d5e3dd; background: #fff; color: #005b4e; box-shadow: 0 1px 3px rgba(20, 49, 43, .14); }
+:is(.reception-schedule-dialog .lab-date-time-popover.time-only, .lab-date-time-popover.reception-appointment-time-picker.time-only) .lab-date-time-period-toggle button[aria-pressed="true"] { border-color: var(--border, #d5e3dd); background: #fff; color: var(--primary-hover, #005b4e); box-shadow: 0 1px 3px rgba(20, 49, 43, .14); }
 :is(.reception-schedule-dialog .lab-date-time-popover.time-only, .lab-date-time-popover.reception-appointment-time-picker.time-only) .lab-date-time-custom-number-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
 :is(.reception-schedule-dialog .lab-date-time-popover.time-only, .lab-date-time-popover.reception-appointment-time-picker.time-only) .lab-date-time-custom-number-grid button { min-height: 34px; padding: 0; border: 1px solid transparent; border-radius: 7px; background: transparent; color: #365960; box-shadow: none; font-size: 11px; }
-:is(.reception-schedule-dialog .lab-date-time-popover.time-only, .lab-date-time-popover.reception-appointment-time-picker.time-only) .lab-date-time-custom-number-grid button:hover:not(:disabled) { background: #eff7f4; }
-:is(.reception-schedule-dialog .lab-date-time-popover.time-only, .lab-date-time-popover.reception-appointment-time-picker.time-only) .lab-date-time-custom-number-grid button.selected { border-color: #7cb8aa; background: #fff; color: #365960; box-shadow: none; }
-:is(.reception-schedule-dialog .lab-date-time-popover.time-only, .lab-date-time-popover.reception-appointment-time-picker.time-only) .lab-date-time-custom-number-grid button:disabled { color: #b3c0bc; text-decoration: none; }
-:is(.reception-schedule-dialog .lab-date-time-popover.time-only, .lab-date-time-popover.reception-appointment-time-picker.time-only) .lab-date-time-actions { gap: 6px; padding-top: 4px; border-top: 1px solid #dfe7e3; }
+:is(.reception-schedule-dialog .lab-date-time-popover.time-only, .lab-date-time-popover.reception-appointment-time-picker.time-only) .lab-date-time-custom-number-grid button:hover:not(:disabled) { background: var(--hover-row, #eff7f4); }
+:is(.reception-schedule-dialog .lab-date-time-popover.time-only, .lab-date-time-popover.reception-appointment-time-picker.time-only) .lab-date-time-custom-number-grid button.selected { border-color: var(--input-border, #7cb8aa); background: #fff; color: #365960; box-shadow: none; }
+:is(.reception-schedule-dialog .lab-date-time-popover.time-only, .lab-date-time-popover.reception-appointment-time-picker.time-only) .lab-date-time-custom-number-grid button:disabled { color: var(--text-muted, #b3c0bc); text-decoration: none; }
+:is(.reception-schedule-dialog .lab-date-time-popover.time-only, .lab-date-time-popover.reception-appointment-time-picker.time-only) .lab-date-time-actions { gap: 6px; padding-top: 4px; border-top: 1px solid var(--border, #dfe7e3); }
 :is(.reception-schedule-dialog .lab-date-time-popover.time-only, .lab-date-time-popover.reception-appointment-time-picker.time-only) .lab-date-time-actions button { min-width: 72px; min-height: 36px; padding: 0 9px; border-radius: 8px; font-size: 11px; }
-:is(.reception-schedule-dialog .lab-date-time-popover.time-only, .lab-date-time-popover.reception-appointment-time-picker.time-only) .lab-date-time-actions button.apply { background: #087460; }
+:is(.reception-schedule-dialog .lab-date-time-popover.time-only, .lab-date-time-popover.reception-appointment-time-picker.time-only) .lab-date-time-actions button.apply { background: var(--primary, #087460); }
 .lab-date-time-popover.reception-appointment-time-picker.time-only:has(.lab-date-time-custom) { gap: 5px; padding: 8px; }
 .lab-date-time-popover.reception-appointment-time-picker.time-only:has(.lab-date-time-custom) .lab-date-time-time-header { font-size: 12px; }
 .lab-date-time-popover.reception-appointment-time-picker.time-only:has(.lab-date-time-custom) .lab-date-time-time-header strong { font-size: 15px; }
@@ -499,35 +499,35 @@ dialog.reception-workflow-dialog.clinic-record-details-modal.reception-appointme
 .lab-date-time-popover.reception-appointment-time-picker.time-only:has(.lab-date-time-custom) .lab-date-time-actions button { min-width: 64px; min-height: 30px; padding: 0 7px; font-size: 10px; }
 .reception-schedule-dialog .lab-date-time-popover .lab-date-time-actions button.apply,
 .lab-date-time-popover.reception-appointment-calendar .lab-date-time-actions button.apply,
-.lab-date-time-popover.reception-appointment-time-picker .lab-date-time-actions button.apply { border-color: #087460; background: #087460; }
+.lab-date-time-popover.reception-appointment-time-picker .lab-date-time-actions button.apply { border-color: var(--primary, #087460); background: var(--primary, #087460); }
 .reception-schedule-dialog .lab-date-time-popover .lab-date-time-actions button.apply:hover:not(:disabled),
 .lab-date-time-popover.reception-appointment-calendar .lab-date-time-actions button.apply:hover:not(:disabled),
-.lab-date-time-popover.reception-appointment-time-picker .lab-date-time-actions button.apply:hover:not(:disabled) { border-color: #075b45; background: #075b45; }
+.lab-date-time-popover.reception-appointment-time-picker .lab-date-time-actions button.apply:hover:not(:disabled) { border-color: var(--primary-hover, #075b45); background: var(--primary-hover, #075b45); }
 
 /* Visit / General Check-up details follow the grouped clinic record reference. */
 .reception-workflow-dialog.reception-visit-detail-dialog {
   width: min(820px, calc(100vw - 32px)) !important;
   max-height: min(840px, calc(100dvh - 24px)) !important;
-  border-color: #cfe4df !important;
+  border-color: var(--border, #cfe4df) !important;
   border-radius: 16px !important;
   background: #fff !important;
-  color: #183b3b !important;
+  color: var(--ink, #183b3b) !important;
 }
 .reception-workflow-dialog.reception-visit-detail-dialog .clinic-record-details-header {
   align-items: flex-start;
   margin: 0 !important;
   padding: 18px 26px 14px !important;
-  border-bottom: 1px solid #d9e9e6 !important;
-  background: linear-gradient(120deg, #e7f5f2, #f8fcfb 70%) !important;
+  border-bottom: 1px solid var(--border, #d9e9e6) !important;
+  background: linear-gradient(120deg, var(--hover-row, #e7f5f2), var(--hover-row, #f8fcfb) 70%) !important;
 }
 .reception-workflow-dialog.reception-visit-detail-dialog .clinic-record-details-header h2 {
-  color: #104d4a !important;
+  color: var(--primary-hover, #104d4a) !important;
   font-size: 25px !important;
   font-weight: 750 !important;
 }
 .reception-workflow-dialog.reception-visit-detail-dialog .clinic-record-details-header p {
   margin: 5px 0 3px !important;
-  color: #4c6c6c !important;
+  color: var(--text-muted, #4c6c6c) !important;
   font-size: 14px !important;
 }
 .reception-workflow-dialog.reception-visit-detail-dialog .clinic-record-details-header .status-indicator {
@@ -542,7 +542,7 @@ dialog.reception-workflow-dialog.clinic-record-details-modal.reception-appointme
   padding: 5px 0 !important;
   border: 0 !important;
   background: transparent !important;
-  color: #087a72 !important;
+  color: var(--primary-hover, #087a72) !important;
   font-size: 14px !important;
   font-weight: 650;
 }
@@ -556,14 +556,14 @@ dialog.reception-workflow-dialog.clinic-record-details-modal.reception-appointme
 .reception-workflow-dialog.reception-visit-detail-dialog .visit-detail-section {
   min-width: 0;
   overflow: hidden;
-  border: 1px solid #d4e9e5;
+  border: 1px solid var(--border, #d4e9e5);
   border-radius: 15px;
-  background: linear-gradient(120deg, #f5faf9, #edf7f5);
+  background: linear-gradient(120deg, var(--hover-row, #f5faf9), var(--hover-row, #edf7f5));
 }
 .reception-workflow-dialog.reception-visit-detail-dialog .visit-detail-section > h3 {
   padding: 7px 18px;
-  background: #dff1ed;
-  color: #104b49 !important;
+  background: var(--hover-row, #dff1ed);
+  color: var(--primary-hover, #104b49) !important;
   font-size: 17px !important;
   font-weight: 750;
 }
@@ -578,20 +578,20 @@ dialog.reception-workflow-dialog.clinic-record-details-modal.reception-appointme
   padding: 0 16px;
 }
 .reception-workflow-dialog.reception-visit-detail-dialog .visit-detail-grid > div:nth-child(odd) {
-  border-right: 1px solid #c3dcd7;
+  border-right: 1px solid var(--border, #c3dcd7);
 }
 .reception-workflow-dialog.reception-visit-detail-dialog .visit-detail-grid > div:nth-child(even) { padding-left: 28px; }
 .reception-workflow-dialog.reception-visit-detail-dialog .visit-detail-grid > div:nth-child(n+3) { margin-top: 12px; }
 .reception-workflow-dialog.reception-visit-detail-dialog .visit-detail-grid dt,
 .reception-workflow-dialog.reception-visit-detail-dialog .visit-consultation-grid dt {
-  color: #53676f !important;
+  color: var(--text-muted, #53676f) !important;
   font-size: 12px !important;
   font-weight: 600;
 }
 .reception-workflow-dialog.reception-visit-detail-dialog .visit-detail-grid dd,
 .reception-workflow-dialog.reception-visit-detail-dialog .visit-consultation-grid dd {
   margin: 2px 0 0 !important;
-  color: #142b34 !important;
+  color: var(--ink, #142b34) !important;
   font-size: 14px !important;
   font-weight: 650;
   line-height: 1.45;
@@ -600,7 +600,7 @@ dialog.reception-workflow-dialog.clinic-record-details-modal.reception-appointme
 .reception-workflow-dialog.reception-visit-detail-dialog .visit-related-section > p,
 .reception-workflow-dialog.reception-visit-detail-dialog .visit-workflow-panel > p {
   margin: 7px 20px 8px !important;
-  color: #455a66 !important;
+  color: var(--text-muted, #455a66) !important;
   font-size: 13px;
 }
 .reception-workflow-dialog.reception-visit-detail-dialog .visit-related-actions {
@@ -612,49 +612,49 @@ dialog.reception-workflow-dialog.clinic-record-details-modal.reception-appointme
 .reception-workflow-dialog.reception-visit-detail-dialog .visit-related-actions button {
   min-height: 36px;
   padding: 7px 16px !important;
-  border: 1px solid #a9d2ca !important;
+  border: 1px solid var(--border, #a9d2ca) !important;
   border-radius: 9px !important;
   background: #fff !important;
-  color: #164c4b !important;
+  color: var(--primary-hover, #164c4b) !important;
   font-size: 12px !important;
   font-weight: 650;
 }
-.reception-workflow-dialog.reception-visit-detail-dialog .visit-related-actions button:hover { background: #e8f5f2 !important; }
-.reception-workflow-dialog.reception-visit-detail-dialog .visit-workflow-panel { padding: 0 0 14px !important; border-color: #d4e9e5 !important; background: linear-gradient(120deg, #f5faf9, #edf7f5) !important; }
+.reception-workflow-dialog.reception-visit-detail-dialog .visit-related-actions button:hover { background: var(--hover-row, #e8f5f2) !important; }
+.reception-workflow-dialog.reception-visit-detail-dialog .visit-workflow-panel { padding: 0 0 14px !important; border-color: var(--border, #d4e9e5) !important; background: linear-gradient(120deg, var(--hover-row, #f5faf9), var(--hover-row, #edf7f5)) !important; }
 .reception-workflow-dialog.reception-visit-detail-dialog .visit-consultation-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin: 12px 16px 14px !important;
 }
 .reception-workflow-dialog.reception-visit-detail-dialog .visit-consultation-grid > div { min-width: 0; padding: 0 14px; }
-.reception-workflow-dialog.reception-visit-detail-dialog .visit-consultation-grid > div + div { border-left: 1px solid #c3dcd7; }
+.reception-workflow-dialog.reception-visit-detail-dialog .visit-consultation-grid > div + div { border-left: 1px solid var(--border, #c3dcd7); }
 .reception-workflow-dialog.reception-visit-detail-dialog .visit-workflow-buttons { gap: 12px; margin: 0 20px; }
 .reception-workflow-dialog.reception-visit-detail-dialog .visit-workflow-buttons button {
   min-height: 44px;
-  border: 1px solid #087a70 !important;
+  border: 1px solid var(--primary, #087a70) !important;
   border-radius: 10px !important;
-  background: #087a70 !important;
+  background: var(--primary, #087a70) !important;
   color: #fff !important;
   font-weight: 700;
 }
 .reception-workflow-dialog.reception-visit-detail-dialog .visit-workflow-buttons button:disabled {
-  border-color: #d7eae5 !important;
-  background: #e2f0ed !important;
-  color: #93a9a7 !important;
+  border-color: var(--border, #d7eae5) !important;
+  background: var(--hover-row, #e2f0ed) !important;
+  color: var(--text-muted, #93a9a7) !important;
   opacity: 1;
 }
 .reception-workflow-dialog.reception-visit-detail-dialog footer {
   min-height: 66px;
   padding: 12px 24px !important;
-  border-top: 1px solid #d9e9e6 !important;
+  border-top: 1px solid var(--border, #d9e9e6) !important;
 }
 .reception-workflow-dialog.reception-visit-detail-dialog footer button {
   min-width: 90px;
   min-height: 40px;
-  border: 1px solid #9fcfc5 !important;
+  border: 1px solid var(--border, #9fcfc5) !important;
   border-radius: 9px !important;
   background: #fff !important;
-  color: #075b52 !important;
+  color: var(--primary-hover, #075b52) !important;
   font-size: 13px !important;
   font-weight: 650;
 }
@@ -667,6 +667,7 @@ dialog.reception-workflow-dialog.clinic-record-details-modal.reception-appointme
   .reception-workflow-dialog.reception-visit-detail-dialog .visit-consultation-grid > div { padding: 0; border: 0 !important; }
   .reception-workflow-dialog.reception-visit-detail-dialog .visit-workflow-buttons { flex-direction: column; }
 }
+
 @media (max-width: 520px) {
   .reception-workflow-dialog .record-details-content { padding: 0 16px 16px; }
   .reception-workflow-dialog .record-details-content dl:has(> div) { grid-template-columns: 1fr; }

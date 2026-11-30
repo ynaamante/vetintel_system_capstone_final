@@ -78,8 +78,8 @@ export default function ClientManagementPage({ user }) {
               <div style={s.pageSub}>You do not have permission to view this page.</div>
             </div>
           </div>
-          <div style={{ background: '#fff', border: '1px solid #e8ecf0', borderRadius: 14, padding: 28, color: '#475569' }}>
-            <h2 style={{ margin: 0, fontSize: '1.1rem', color: '#0f172a' }}>Access denied</h2>
+          <div style={{ background: '#fff', border: '1px solid var(--border, #e8ecf0)', borderRadius: 14, padding: 28, color: 'var(--text-muted, #475569)' }}>
+            <h2 style={{ margin: 0, fontSize: '1.1rem', color: 'var(--ink, #0f172a)' }}>Access denied</h2>
             <p style={{ marginTop: 12 }}>Your role (<strong>{user.role}</strong>) does not currently have permission to view Client Management.</p>
           </div>
         </div>
@@ -104,7 +104,7 @@ export default function ClientManagementPage({ user }) {
                   <span style={{ width: 17, height: 17, display: 'flex', color: c.iconColor }}>{c.icon}</span>
                 </div>
                 <div>
-                  <div style={{ fontSize: '.7rem', color: '#64748b', fontWeight: 500 }}>{c.label}</div>
+                  <div style={{ fontSize: '.7rem', color: 'var(--text-muted, #64748b)', fontWeight: 500 }}>{c.label}</div>
                   <div style={{ fontFamily: "'DM Sans',sans-serif", fontSize: '1.6rem', fontWeight: 700, letterSpacing: '-.02em', lineHeight: 1.2 }}>{c.value}</div>
                 </div>
               </div>
@@ -119,7 +119,7 @@ export default function ClientManagementPage({ user }) {
           </div>
           <div style={s.tableTitle}>All Clients ({filteredClients.length})</div>
           {loading ? (
-            <div style={{ padding: 40, color: '#64748b' }}>Loading clients…</div>
+            <div style={{ padding: 40, color: 'var(--text-muted, #64748b)' }}>Loading clients…</div>
           ) : error ? (
             <div style={{ padding: 40, color: '#dc2626' }}>{error}</div>
           ) : (
@@ -129,7 +129,7 @@ export default function ClientManagementPage({ user }) {
               </thead>
               <tbody>
                 {filteredClients.length === 0 ? (
-                  <tr><td colSpan={7} style={{ ...s.td, color: '#64748b' }}>No clients match your search.</td></tr>
+                  <tr><td colSpan={7} style={{ ...s.td, color: 'var(--text-muted, #64748b)' }}>No clients match your search.</td></tr>
                 ) : (
                   filteredClients.map((client) => (
                     <tr key={client.id}>
@@ -137,13 +137,13 @@ export default function ClientManagementPage({ user }) {
                       <td style={{ ...s.td, fontWeight: 600 }}>{client.name}</td>
                       <td style={s.tdMuted}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-                          <span style={{ width: 12, height: 12, display: 'flex', color: '#64748b' }}>{Icons.mail}</span>
+                          <span style={{ width: 12, height: 12, display: 'flex', color: 'var(--text-muted, #64748b)' }}>{Icons.mail}</span>
                           {client.email || 'N/A'}
                         </div>
                       </td>
                       <td style={s.tdMuted}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-                          <span style={{ width: 12, height: 12, display: 'flex', color: '#64748b' }}>{Icons.phone}</span>
+                          <span style={{ width: 12, height: 12, display: 'flex', color: 'var(--text-muted, #64748b)' }}>{Icons.phone}</span>
                           {client.phone || 'N/A'}
                         </div>
                       </td>
@@ -168,18 +168,18 @@ export default function ClientManagementPage({ user }) {
 }
 
 const s = {
-  main: { flex: 1, overflowY: 'auto', background: '#f1f6ef' },
+  main: { flex: 1, overflowY: 'auto', background: 'var(--hover-row, #f1f6ef)' },
   page: { padding: '24px 28px' },
   statsGrid: { display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 14, marginBottom: 20 },
-  statCard: { background: '#fff', border: '1px solid #e8ecf0', borderRadius: 14, padding: '16px 20px' },
-  card: { background: '#fff', border: '1px solid #e8ecf0', borderRadius: 14, padding: '20px 24px' },
+  statCard: { background: '#fff', border: '1px solid var(--border, #e8ecf0)', borderRadius: 14, padding: '16px 20px' },
+  card: { background: '#fff', border: '1px solid var(--border, #e8ecf0)', borderRadius: 14, padding: '20px 24px' },
   searchWrap: { position: 'relative', marginBottom: 20 },
-  searchIcon: { position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', width: 13, height: 13, color: '#64748b', display: 'flex' },
-  search: { width: '100%', padding: '10px 14px 10px 36px', border: '1px solid #e8ecf0', borderRadius: 8, fontSize: '.82rem', background: '#f1f6ef', outline: 'none' },
-  tableTitle: { fontSize: '.9rem', fontWeight: 600, color: '#0f1117', marginBottom: 16 },
+  searchIcon: { position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', width: 13, height: 13, color: 'var(--text-muted, #64748b)', display: 'flex' },
+  search: { width: '100%', padding: '10px 14px 10px 36px', border: '1px solid var(--border, #e8ecf0)', borderRadius: 8, fontSize: '.82rem', background: 'var(--hover-row, #f1f6ef)', outline: 'none' },
+  tableTitle: { fontSize: '.9rem', fontWeight: 600, color: 'var(--ink, #0f1117)', marginBottom: 16 },
   table: { width: '100%', borderCollapse: 'collapse' },
-  th: { textAlign: 'left', fontSize: '.7rem', fontWeight: 600, color: '#64748b', textTransform: 'uppercase', letterSpacing: '.06em', paddingBottom: 10, borderBottom: '1px solid #f1f5f9' },
-  td: { padding: '13px 0', fontSize: '.82rem', color: '#0f1117', borderBottom: '1px solid #f8fafc', verticalAlign: 'middle' },
-  tdMuted: { padding: '13px 0', fontSize: '.82rem', color: '#64748b', borderBottom: '1px solid #f8fafc', verticalAlign: 'middle' },
-  viewBtn: { display: 'flex', alignItems: 'center', gap: 5, padding: '5px 10px', background: '#f8fafc', border: '1px solid #e8ecf0', borderRadius: 6, fontSize: '.75rem', color: '#0f1117', cursor: 'pointer' },
+  th: { textAlign: 'left', fontSize: '.7rem', fontWeight: 600, color: 'var(--text-muted, #64748b)', textTransform: 'uppercase', letterSpacing: '.06em', paddingBottom: 10, borderBottom: '1px solid var(--hover-row, #f1f5f9)' },
+  td: { padding: '13px 0', fontSize: '.82rem', color: 'var(--ink, #0f1117)', borderBottom: '1px solid var(--hover-row, #f8fafc)', verticalAlign: 'middle' },
+  tdMuted: { padding: '13px 0', fontSize: '.82rem', color: 'var(--text-muted, #64748b)', borderBottom: '1px solid var(--hover-row, #f8fafc)', verticalAlign: 'middle' },
+  viewBtn: { display: 'flex', alignItems: 'center', gap: 5, padding: '5px 10px', background: 'var(--hover-row, #f8fafc)', border: '1px solid var(--border, #e8ecf0)', borderRadius: 6, fontSize: '.75rem', color: 'var(--ink, #0f1117)', cursor: 'pointer' },
 };

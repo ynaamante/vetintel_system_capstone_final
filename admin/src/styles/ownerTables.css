@@ -9,8 +9,8 @@
   height: 40px;
   padding: 8px 12px !important;
   border: 0 !important;
-  background: #eaf3ec !important;
-  color: #143c2d !important;
+  background: var(--table-head) !important;
+  color: var(--ink) !important;
   font-size: 12px !important;
   font-weight: 700 !important;
   white-space: nowrap;
@@ -26,8 +26,8 @@
 .owner-content table td {
   height: 46px;
   padding: 8px 12px !important;
-  border-bottom: 1px solid #e3ece6 !important;
-  color: #172b25;
+  border-bottom: 1px solid var(--border) !important;
+  color: var(--text);
   font-size: 12px !important;
   line-height: 1.4;
   vertical-align: middle;
@@ -35,12 +35,12 @@
 
 .owner-content table td:first-child { padding-left: 20px !important; }
 .owner-content table tbody tr:last-child td { border-bottom: 0 !important; }
-.owner-content table tbody tr:has(> td[colspan]) td { height: 82px; color: #64756d; text-align: center; }
+.owner-content table tbody tr:has(> td[colspan]) td { height: 82px; color: var(--text-muted); text-align: center; }
 
 .owner-content .owner-client-table-wrap {
   overflow-x: auto;
   padding: 10px;
-  border: 1px solid #e0e9e3;
+  border: 1px solid var(--border);
   border-radius: 11px;
 }
 
@@ -61,7 +61,7 @@
   min-width: 0;
   overflow-x: auto;
   padding: 10px;
-  border: 1px solid #e0e9e3;
+  border: 1px solid var(--border);
   border-radius: 11px;
 }
 
@@ -100,8 +100,8 @@
   height: 40px;
   padding: 8px 12px !important;
   border: 0 !important;
-  background: #eaf3ec !important;
-  color: #143c2d !important;
+  background: var(--table-head) !important;
+  color: var(--ink) !important;
   font-size: 12px !important;
   font-weight: 700 !important;
   white-space: nowrap;
@@ -152,8 +152,8 @@
 ) > table > tbody > tr > td {
   height: 46px;
   padding: 8px 12px !important;
-  border-bottom: 1px solid #e3ece6 !important;
-  color: #172b25;
+  border-bottom: 1px solid var(--border) !important;
+  color: var(--text);
   font-size: 12px !important;
   line-height: 1.4;
   vertical-align: middle;
@@ -201,7 +201,7 @@
   .diagnosis-record-table,
   .records-table-wrap
 ) > table > tbody > tr:not(:has([colspan])):hover {
-  background: #f5faf6 !important;
+  background: var(--hover-row) !important;
 }
 
 .owner-content :is(
@@ -217,7 +217,7 @@
   .records-table-wrap
 ) > table > tbody > tr:has(> td[colspan]) > td {
   height: 82px;
-  color: #64756d;
+  color: var(--text-muted);
   text-align: center;
 }
 

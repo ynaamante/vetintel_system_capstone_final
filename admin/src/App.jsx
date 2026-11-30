@@ -328,11 +328,15 @@ export default function App() {
     }
   }
 
-  const doctorThemeActive = isDoctorRole(user?.role);
+  const role = normalizeRoleName(user?.role);
+  const ownerContent = ['owner', 'clinic_owner'].includes(role);
+  const doctorContent = isDoctorRole(role);
+  const staffContent = doctorContent || role === 'receptionist';
+  const clinicThemeActive = ownerContent || staffContent;
   useEffect(() => {
-    document.body.classList.toggle('doctor-theme-active', doctorThemeActive);
-    return () => document.body.classList.remove('doctor-theme-active');
-  }, [doctorThemeActive]);
+    document.body.classList.toggle('clinic-theme-active', clinicThemeActive);
+    return () => document.body.classList.remove('clinic-theme-active');
+  }, [clinicThemeActive]);
 
   if (!user) {
     return <LoginPage onLogin={handleLogin} />;
@@ -362,11 +366,6 @@ export default function App() {
     setPage(currentPage);
   }
 
-  const role = normalizeRoleName(user.role);
-  const ownerContent = ['owner', 'clinic_owner'].includes(role);
-  const doctorContent = doctorThemeActive;
-  const staffContent = doctorContent || role === 'receptionist';
-
   return (
     <div style={{ position: 'fixed', inset: 0, display: 'flex', overflow: 'hidden' }}>
       <GlobalSelectMenus />
@@ -381,7 +380,7 @@ export default function App() {
         }}
       />
 
-      <main key={JSON.stringify([page, user.token, user.id, user.clinic_id, user.role, user.permissions])} className={`admin-content ${ownerContent ? 'owner-content' : ''} ${doctorContent ? 'doctor-content' : ''} ${staffContent ? 'staff-content' : ''} ${ownerContent || staffContent ? 'themed-page-headers' : ''} ${page === 'inbox' ? 'inbox-content' : ''} ${page === 'clinics' ? 'owner-overview-content' : ''}`}>
+      <main key={JSON.stringify([page, user.token, user.id, user.clinic_id, user.role, user.permissions])} className={`admin-content ${ownerContent ? 'owner-content' : ''} ${doctorContent ? 'doctor-content' : ''} ${staffContent ? 'staff-content' : ''} ${clinicThemeActive ? 'clinic-theme-content themed-page-headers' : ''} ${page === 'inbox' ? 'inbox-content' : ''} ${page === 'clinics' ? 'owner-overview-content' : ''}`}>
         {page === 'dashboard' && <DashboardPage user={user} initialFilters={monitoringFilters} onFiltersChange={setMonitoringFilters} onNavigate={navigateSurveillance} />}
         {page === 'disease' && <DiseaseMonitoringPage user={user} initialFilters={monitoringFilters} onFiltersChange={setMonitoringFilters} onNavigate={navigateSurveillance} />}
         {page === 'clinic' && <ClinicLayout user={user} initialTab={clinicInitialTab} initialInvoiceId={clinicInitialInvoiceId} onNavigate={(nextPage, context) => { if (nextPage === 'patient-records') setInboxPatientRequest(context); if (nextPage === 'clinic') { setClinicInitialTab(context?.tab || 'dashboard'); setClinicInitialInvoiceId(context?.invoiceId || null); } setPage(nextPage); }} />}

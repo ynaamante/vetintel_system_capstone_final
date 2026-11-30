@@ -119,6 +119,7 @@ router.patch('/notifications/:id/read', auth.required, patientRegistrations.mark
 router.patch('/clinic-records/clients/:id/archive', auth.required, clinicRecords.archiveClient);
 router.put('/clinic-records/clients/:id', auth.required, clinicRecords.updateClient);
 router.get('/clinic-records/pets', auth.required, clinicRecords.listPets);
+router.get('/clinic-records/pets/:id/summary', auth.required, clinicRecords.getPatientSummary);
 router.get('/clinic-records/pets/:id/clinical-alerts', auth.required, clinicRecords.getPatientClinicalAlerts);
 router.get('/clinic-records/pets/:id/documents', auth.required, clinicRecords.listPatientDocuments);
 router.post('/clinic-records/pets', auth.required, clinicRecords.createPet);
@@ -148,6 +149,7 @@ router.post('/clinic-records/inventory/import-pdf', auth.required, require('../c
 router.post('/clinic-records/vaccine-inventory', auth.required, require('../controllers/vaccineInventoryController').create);
 router.get('/clinic-records/events', auth.required, require('../utils/clinicEvents').stream);
 router.get('/clinic-records/appointments/:id/visit-workflow', auth.required, require('../controllers/visitWorkflowController').get);
+router.get('/clinic-records/appointments/:id/related-records', auth.required, clinicRecords.getVisitRelatedRecords);
 router.post('/clinic-records/appointments/:id/visit-workflow', auth.required, require('../controllers/visitWorkflowController').act);
 router.get('/clinic-records/dashboard/alerts', auth.required, clinicRecords.listDashboardAlerts);
 router.get('/disease-intelligence/summary', auth.required, clinicRecords.getDiseaseIntelligenceSummary);
@@ -228,6 +230,7 @@ router.get('/clinic-records/attachments/:id/content', auth.required, clinicRecor
 // Audit Trail endpoints
 router.get('/audit-trail', auth.required, audit.list);
 router.get('/audit-trail/filter', auth.required, audit.getByFilter);
+router.get('/clinic-records/record-audit/:table/:id', auth.required, audit.recordHistory);
 router.post('/audit-trail', auth.required, audit.create);
 
 // Announcements endpoints
@@ -251,6 +254,7 @@ router.get('/reports/platform', auth.required, auth.superAdmin, dashboard.getPla
 // Roles endpoints
 router.get('/roles', auth.required, roles.list);
 router.get('/roles/:id', auth.required, roles.getById);
+router.patch('/roles/:id/permissions', auth.required, roles.updatePermissions);
 router.post('/roles', auth.required, roles.create);
 router.put('/roles/:id', auth.required, roles.update);
 router.delete('/roles/:id', auth.required, roles.delete);

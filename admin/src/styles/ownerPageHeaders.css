@@ -27,14 +27,12 @@
   gap: 12px !important;
   align-items: center !important;
   border: 0 !important;
-  background:
-    radial-gradient(ellipse 42% 43px at 70% 80px, #087d51 99%, transparent 100%),
-    linear-gradient(100deg, #006543, #004d32) !important;
+  background: var(--header-surface) !important;
 }
 
 .themed-page-headers :is(.page-topbar, .payment-qr-page-heading) > div:first-child :is(h1, h2) {
   margin: 0 !important;
-  color: #fff !important;
+  color: var(--ink) !important;
   font-size: 26px !important;
   line-height: 31px !important;
   font-weight: 700 !important;
@@ -43,7 +41,7 @@
 
 .themed-page-headers :is(.page-topbar, .payment-qr-page-heading) > div:first-child p {
   margin: 0 !important;
-  color: #edf8f1 !important;
+  color: var(--text-muted) !important;
   font-size: 14px !important;
   line-height: 20px !important;
 }
@@ -64,10 +62,10 @@
 
 .themed-page-headers :is(.payment-qr-page-heading > button, .page-topbar-heading > .records-back) {
   padding: 9px 14px !important;
-  border: 1px solid #e2ece7 !important;
+  border: 1px solid var(--sidebar-border) !important;
   border-radius: 10px !important;
   background: #fff !important;
-  color: #005334 !important;
+  color: var(--primary) !important;
   font-size: 13px;
   font-weight: 700;
   box-shadow: 0 2px 4px #0001;
@@ -80,12 +78,12 @@
   align-items: center;
   justify-content: center;
   border-radius: 50% !important;
-  background: rgb(255 255 255 / 12%) !important;
-  color: #fff !important;
+  background: var(--hover-menu) !important;
+  color: var(--ink) !important;
 }
 
 .themed-page-headers .page-topbar-notifications[aria-expanded="true"] {
-  background: rgb(255 255 255 / 18%) !important;
+  background: var(--primary-soft) !important;
 }
 
 .themed-page-headers .page-topbar-actions > label:has(input:is([type="search"], [type="text"], :not([type]))) {
@@ -100,19 +98,19 @@
   min-height: 42px;
   max-width: 100%;
   padding: 5px 12px;
-  border: 1px solid rgb(182 235 211 / 23%);
+  border: 1px solid var(--sidebar-border);
   border-radius: 22px;
-  background: rgb(255 255 255 / 8%);
-  color: #fff;
+  background: var(--hover-menu);
+  color: var(--ink);
   font: 13px 'DM Sans', sans-serif;
 }
 
 .themed-page-headers .page-topbar-actions :is(.appointment-date-display, .clinic-dashboard-date) :is(small, svg) {
-  color: #e0f5ed;
+  color: var(--text-muted);
 }
 
 .themed-page-headers .page-topbar-actions :is(.appointment-date-display, .clinic-dashboard-date) strong {
-  color: #fff;
+  color: var(--ink);
   font-size: 12px;
 }
 
@@ -121,7 +119,7 @@
 }
 
 .themed-page-headers .page-topbar-notifications:focus-visible {
-  outline: 2px solid #b4dec4;
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
@@ -135,8 +133,8 @@
   box-sizing: border-box;
   min-height: 42px;
   padding: 3px 12px !important;
-  background: rgb(255 255 255 / 8%);
-  border-color: rgb(182 235 211 / 23%) !important;
+  background: var(--hover-menu);
+  border-color: var(--sidebar-border) !important;
   font-family: 'DM Sans', sans-serif;
 }
 
@@ -144,17 +142,17 @@
   width: 34px !important;
   height: 34px !important;
   flex-shrink: 0;
-  background: #004633 !important;
+  background: var(--primary) !important;
 }
 
 .themed-page-headers .page-topbar-account-name {
-  color: #fff !important;
+  color: var(--ink) !important;
   font-size: 14px !important;
   font-weight: 600 !important;
 }
 
 .themed-page-headers .page-topbar-account-role {
-  color: #e0f5ed !important;
+  color: var(--text-muted) !important;
   font-size: 10px !important;
   text-transform: capitalize;
 }
@@ -168,7 +166,7 @@
   flex: 0 0 14px;
   width: 14px;
   height: 14px;
-  color: #e0f5ed;
+  color: var(--text-muted);
 }
 
 @media (max-width: 900px) {

@@ -499,13 +499,30 @@ exports.archiveClient = async (req, res, next) => {
   }
 };
 
-exports.listPets = async (req, res, next) => {
+const listClinicPets = async (req, res, next, patientSummary = false) => {
   try {
     const clinicId = requireClinicId(req, res);
     if (!clinicId) return;
 
+    const petId = patientSummary ? Number(req.params.id) : null;
+    if (patientSummary && (!/^\d+$/.test(req.params.id) || !Number.isSafeInteger(petId) || petId < 1 || petId > 2147483647)) {
+      return res.status(400).json({ error: 'Invalid pet ID.' });
+    }
+
     const result = await db.query(
-      `SELECT p.id,
+      `SELECT ${patientSummary ? `
+              p.id AS pet_id,
+              latest_encounter.visit_at AS last_visit_at,
+              latest_encounter.reason AS last_visit_reason,
+              next_appointment.start_time AS next_appointment_at,
+              next_appointment.reason AS next_appointment_reason,
+              latest_weight.weight,
+              latest_weight.measured_at AS weight_measured_at,
+              p.metadata->>'weight_target' AS weight_target,
+              vaccination.vaccine_name AS last_vaccine_name,
+              TO_CHAR(vaccination.date_given, 'YYYY-MM-DD') AS last_vaccination_date,
+              TO_CHAR(vaccination.next_due, 'YYYY-MM-DD') AS next_vaccine_dose_due
+              ` : `p.id,
               p.name,
               p.species,
               p.breed,
@@ -518,6 +535,7 @@ exports.listPets = async (req, res, next) => {
               p.metadata->>'weight' AS weight,
               p.metadata->>'weight_target' AS weight_target,
               COALESCE(p.metadata->>'allergies', 'Not recorded') AS allergies,
+              COALESCE(p.metadata->'medical_alerts', '[]'::jsonb) AS medical_alerts,
               COALESCE((p.metadata->>'archived')::boolean, false) AS archived,
               last_visit.visit_at AS last_visit_at,
               next_appointment.start_time AS next_appointment_at,
@@ -530,11 +548,11 @@ exports.listPets = async (req, res, next) => {
               c.phone AS owner_phone,
               c.email AS owner_email,
               p.created_at,
-              p.updated_at
+              p.updated_at`}
        FROM pets p
        LEFT JOIN clients c ON p.client_id = c.id AND c.clinic_id = p.clinic_id
        LEFT JOIN LATERAL (
-         SELECT COALESCE(co.completed_at, a.start_time) AS visit_at
+         SELECT COALESCE(co.completed_at, a.start_time) AS visit_at, a.reason
          FROM appointments a
          LEFT JOIN consultations co ON co.appointment_id = a.id AND co.clinic_id = a.clinic_id
          WHERE a.clinic_id = p.clinic_id AND a.pet_id = p.id
@@ -543,7 +561,7 @@ exports.listPets = async (req, res, next) => {
            AND (LOWER(COALESCE(a.status::text, '')) IN ('completed', 'complete')
              OR LOWER(COALESCE(co.status, '')) IN ('completed', 'complete')
              OR co.completed_at IS NOT NULL)
-         ORDER BY COALESCE(co.completed_at, a.start_time) DESC
+         ORDER BY COALESCE(co.completed_at, a.start_time) DESC, a.id DESC
          LIMIT 1
        ) last_visit ON true
        LEFT JOIN LATERAL (
@@ -554,10 +572,61 @@ exports.listPets = async (req, res, next) => {
            AND COALESCE(a.archived, false) = false
            AND a.start_time > now()
            AND LOWER(COALESCE(a.status::text, '')) NOT IN ('completed', 'complete', 'cancelled', 'canceled', 'no_show', 'no-show', 'rescheduled')
-         ORDER BY a.start_time ASC
+         ORDER BY a.start_time ASC, a.id ASC
          LIMIT 1
        ) next_appointment ON true
+       ${patientSummary ? `LEFT JOIN LATERAL (
+         SELECT v.vaccine_name, v.date_given, v.next_due
+         FROM vaccinations v
+         WHERE v.clinic_id = p.clinic_id AND v.pet_id = p.id
+           AND COALESCE(v.archived, false) = false
+           AND v.date_given <= CURRENT_DATE
+           AND LOWER(COALESCE(v.status::text, '')) NOT IN ('scheduled', 'cancelled', 'canceled')
+         ORDER BY v.date_given DESC, v.id DESC
+         LIMIT 1
+       ) vaccination ON true
        LEFT JOIN LATERAL (
+         SELECT encounter.visit_at, encounter.reason
+         FROM (
+           SELECT last_visit.visit_at, last_visit.reason, 1 AS priority
+           UNION ALL
+           SELECT COALESCE(s.admitted_at, s.admitted_on::timestamp), s.admission_reason, 2
+           FROM clinic_inpatient_stays s
+           WHERE s.clinic_id = p.clinic_id AND s.pet_id = p.id
+             AND LOWER(COALESCE(s.status::text, '')) NOT IN ('cancelled', 'canceled')
+           UNION ALL
+           SELECT vaccination.date_given::timestamp, COALESCE(vaccination.vaccine_name, 'Vaccination'), 3
+         ) encounter
+         WHERE encounter.visit_at <= now()
+         ORDER BY encounter.visit_at DESC, encounter.priority
+         LIMIT 1
+       ) latest_encounter ON true
+       LEFT JOIN LATERAL (
+         SELECT measurement.weight, measurement.measured_at
+         FROM (
+           SELECT p.metadata->>'weight' AS weight,
+                  (p.metadata->>'weight_measured_at')::timestamptz AS measured_at,
+                  p.id, 4 AS priority
+           UNION ALL
+           SELECT o.vitals->>'weight', o.observed_at, o.id, 1
+           FROM diagnosis_observations o
+           WHERE o.clinic_id = p.clinic_id AND o.pet_id = p.id
+           UNION ALL
+           SELECT d.clinical_assessment->>'weight', d.recorded_at, d.id, 2
+           FROM patient_diagnoses d
+           WHERE d.clinic_id = p.clinic_id AND d.pet_id = p.id AND d.record_status = 'finalized'
+           UNION ALL
+           SELECT s.patient_weight::text, COALESCE(s.admitted_at, s.admitted_on::timestamp), s.id, 3
+           FROM clinic_inpatient_stays s
+           WHERE s.clinic_id = p.clinic_id AND s.pet_id = p.id
+             AND LOWER(COALESCE(s.status::text, '')) NOT IN ('cancelled', 'canceled')
+         ) measurement
+         WHERE CASE WHEN BTRIM(measurement.weight) ~ '^[0-9]*[.]?[0-9]+$'
+                    THEN BTRIM(measurement.weight)::numeric > 0 ELSE false END
+           AND (measurement.measured_at IS NULL OR measurement.measured_at <= now())
+         ORDER BY measurement.measured_at DESC NULLS LAST, measurement.priority, measurement.id DESC
+         LIMIT 1
+       ) latest_weight ON true` : `LEFT JOIN LATERAL (
          SELECT a.id
          FROM attachments a
          WHERE a.clinic_id = p.clinic_id
@@ -566,15 +635,98 @@ exports.listPets = async (req, res, next) => {
            AND a.metadata->>'source' = 'pet_profile_photo'
          ORDER BY a.uploaded_at DESC, a.id DESC
          LIMIT 1
-       ) profile_photo ON true
+       ) profile_photo ON true`}
        WHERE p.clinic_id = $1
-       ORDER BY p.name ASC`,
-      [clinicId]
+       ${patientSummary ? 'AND p.id = $2' : 'ORDER BY p.name ASC'}`,
+      patientSummary ? [clinicId, petId] : [clinicId]
     );
 
+    if (patientSummary) {
+      if (!result.rows.length) return res.status(404).json({ error: 'Patient not found.' });
+      return res.json(result.rows[0]);
+    }
     res.json(result.rows.map(withPetAge));
   } catch (e) {
     next(e);
+  }
+};
+
+exports.listPets = (req, res, next) => listClinicPets(req, res, next);
+exports.getPatientSummary = (req, res, next) => listClinicPets(req, res, next, true);
+
+exports.getVisitRelatedRecords = async (req, res, next) => {
+  try {
+    const clinicId = requireClinicId(req, res);
+    if (!clinicId) return;
+    const appointmentId = Number(req.params.id);
+    if (!/^\d+$/.test(req.params.id) || !Number.isInteger(appointmentId) || appointmentId < 1 || appointmentId > 2147483647) {
+      return res.status(400).json({ error: 'Invalid appointment ID.' });
+    }
+
+    const canViewVaccinations = hasPermission(req.user, 'View Vaccinations');
+    const canViewTreatments = hasPermission(req.user, 'View Treatment Plans');
+    const canViewLabs = hasPermission(req.user, 'View Laboratory Results');
+    const canViewAdmissions = hasPermission(req.user, 'View Inpatient Care');
+    const { rows: [records] } = await db.query(
+      `WITH visit AS (
+         SELECT id, clinic_id, pet_id FROM appointments
+         WHERE clinic_id = $1 AND id = $2 AND COALESCE(archived, false) = false
+       ), vaccines AS (
+         SELECT v.sticker_attachment_id FROM vaccinations v JOIN visit a
+           ON v.clinic_id = a.clinic_id AND v.pet_id = a.pet_id AND v.appointment_id = a.id
+         WHERE $3::boolean AND COALESCE(v.archived, false) = false
+       ), labs AS (
+         SELECT l.id FROM lab_results l JOIN visit a
+           ON l.clinic_id = a.clinic_id AND l.pet_id = a.pet_id
+           AND COALESCE(NULLIF(l.metadata->>'appointment_id', ''), l.metadata->>'appointmentId') = a.id::text
+         WHERE $5::boolean AND COALESCE(l.metadata->>'archived', 'false') <> 'true'
+       ), admissions AS (
+         SELECT s.id FROM clinic_inpatient_stays s JOIN visit a
+           ON s.clinic_id = a.clinic_id AND s.pet_id = a.pet_id AND s.appointment_id = a.id
+       ), files AS (
+         SELECT f.id, f.filename, f.content_type, f.uploaded_at
+         FROM attachments f JOIN visit a ON f.clinic_id = a.clinic_id
+         WHERE (f.owner_table = 'lab_results' AND f.metadata->>'source' = 'lab_result_report'
+                  AND f.owner_id IN (SELECT id FROM labs))
+            OR (f.owner_table = 'vaccinations' AND f.metadata->>'source' = 'vaccination_sticker'
+                  AND f.id IN (SELECT sticker_attachment_id FROM vaccines))
+            OR ($6::boolean AND f.owner_table = 'clinic_inpatient_stays' AND f.metadata->>'source' = 'inpatient_attachment'
+                  AND f.owner_id IN (SELECT id FROM admissions))
+       )
+       SELECT CASE WHEN $3 THEN (SELECT COUNT(*)::int FROM vaccines) END AS vaccinations,
+              CASE WHEN $4 THEN (
+                SELECT COUNT(*)::int FROM treatment_records t
+                WHERE t.clinic_id = a.clinic_id AND t.pet_id = a.pet_id AND t.appointment_id = a.id
+                  AND COALESCE(t.archived, false) = false
+              ) END AS treatments,
+              CASE WHEN $4 THEN (
+                SELECT COUNT(*)::int FROM prescriptions p
+                WHERE p.clinic_id = a.clinic_id AND p.pet_id = a.pet_id AND COALESCE(p.archived, false) = false
+                  AND (p.metadata->>'appointment_id' = a.id::text OR p.inpatient_stay_id IN (SELECT id FROM admissions))
+              ) END AS medications,
+              CASE WHEN $5 THEN (SELECT COUNT(*)::int FROM labs) END AS labs,
+              CASE WHEN $6 THEN (SELECT COUNT(*)::int FROM admissions) END AS admissions,
+              COALESCE((SELECT jsonb_agg(f ORDER BY f.uploaded_at DESC, f.id DESC) FROM files f), '[]'::jsonb) AS files
+       FROM visit a`,
+      [clinicId, appointmentId, canViewVaccinations, canViewTreatments, canViewLabs, canViewAdmissions]
+    );
+    if (!records) return res.status(404).json({ error: 'Visit not found.' });
+
+    const { files, ...counts } = records;
+    res.setHeader('Cache-Control', 'private, no-store');
+    return res.json({
+      counts: { ...counts, files: files.length },
+      attachments: files.map(file => ({
+        attachmentId: file.id,
+        title: file.filename,
+        fileName: file.filename,
+        contentType: file.content_type,
+        date: file.uploaded_at,
+        downloadEndpoint: `/clinic-records/attachments/${file.id}/content`,
+      })),
+    });
+  } catch (error) {
+    return next(error);
   }
 };
 
@@ -751,6 +903,25 @@ exports.updatePet = async (req, res, next) => {
       archived: req.body.archived === undefined ? previousMetadata.archived : req.body.archived === true,
     };
     if (metadata.weight && (!Number.isFinite(Number(metadata.weight)) || Number(metadata.weight) <= 0)) return res.status(422).json({ error: 'Enter a valid weight.' });
+    if (req.body.medical_alerts !== undefined) {
+      const alerts = req.body.medical_alerts;
+      const categories = ['medication', 'vaccine', 'anesthesia', 'food', 'precaution'];
+      if (!Array.isArray(alerts) || alerts.length > 20 || alerts.some(alert =>
+        !alert || !categories.includes(alert.category)
+        || !['warning', 'urgent'].includes(alert.priority)
+        || !['unspecified', 'owner_reported', 'clinic_documented'].includes(alert.source)
+        || typeof alert.trigger !== 'string' || !alert.trigger.trim() || alert.trigger.length > 120
+        || typeof alert.details !== 'string' || alert.details.length > 500
+      )) {
+        return res.status(422).json({ error: 'Enter up to 20 medical alerts with a valid category, priority, source, and trigger.' });
+      }
+      metadata.medical_alerts = alerts.map(({ category, priority, source, trigger, details }) => ({
+        category, priority, source, trigger: trigger.trim(), details: details.trim(),
+      }));
+    }
+    if (req.body.weight !== undefined && Number(metadata.weight) !== Number(previousMetadata.weight)) {
+      metadata.weight_measured_at = metadata.weight ? new Date().toISOString() : null;
+    }
     const result = await db.query(
       `UPDATE pets SET client_id = $1, name = $2, species = $3, breed = $4, sex = $5::sex_type,
          birth_date = $6, color = NULLIF($7, ''), microchip = NULLIF($8, ''), notes = NULLIF($9, ''),
@@ -1787,12 +1958,12 @@ exports.completeConsultation = async (req, res, next) => {
         } else if (catalogItem.item_type === 'medication') {
           await client.query(
             `INSERT INTO prescriptions
-              (pet_id, clinic_id, medication, dosage, quantity, instructions, issued_by, issued_at, status)
-             VALUES ($1,$2,$3,$4,$5,$6,$7,now(),'active')`,
+              (pet_id, clinic_id, medication, dosage, quantity, instructions, issued_by, issued_at, status, metadata)
+             VALUES ($1,$2,$3,$4,$5,$6,$7,now(),'active',jsonb_build_object('appointment_id', $8::integer))`,
             [current.pet_id, clinicId, catalogItem.name,
               item.clinicalDetails || String(notes.medications || 'See consultation notes').trim(),
               Number.isInteger(item.quantity) ? item.quantity : null,
-              String(notes.followUpInstructions || '').trim() || null, req.user.id || null]
+              String(notes.followUpInstructions || '').trim() || null, req.user.id || null, appointmentId]
           );
         } else if (catalogItem.item_type === 'vaccination') {
           const vaccinationDetails = appointmentNotes.vaccination_details && typeof appointmentNotes.vaccination_details === 'object'
@@ -1812,26 +1983,30 @@ exports.completeConsultation = async (req, res, next) => {
             [clinicId, current.pet_id, catalogItem.name]
           );
           if (!linkedScheduled.rows.length && !duplicate.rows.length) {
-            await client.query(
+            const vaccination = await client.query(
               `INSERT INTO vaccinations
                 (pet_id, clinic_id, vaccine_name, date_given, next_due, batch_number, manufacturer,
                  expiry_date, dose, administered_by, notes, status)
-               VALUES ($1,$2,$3,CURRENT_DATE,$4,$5,$6,$7,$8,$9,$10,'administered')`,
+               VALUES ($1,$2,$3,CURRENT_DATE,$4,$5,$6,$7,$8,$9,$10,'administered')
+               RETURNING id, clinic_id, pet_id, vaccine_name, status`,
               [current.pet_id, clinicId, catalogItem.name, vaccinationDetails.next_due || notes.followUpDate || null,
                 vaccinationDetails.lot_number || null, vaccinationDetails.manufacturer || null,
                 vaccinationDetails.expiry_date || null, vaccinationDetails.dose || null,
                 req.user.id || null, item.clinicalDetails || String(notes.vaccinations || '').trim() || null]
             );
+            await writeClinicalAudit(client, req, 'create', 'vaccinations', vaccination.rows[0].id, vaccination.rows[0]);
           }
         } else if (catalogItem.item_type === 'lab_test') {
-          await client.query(
+          const labTest = await client.query(
             `INSERT INTO lab_results (pet_id, clinic_id, test_name, results, metadata)
-             VALUES ($1,$2,$3,$4::jsonb,$5::jsonb)`,
+             VALUES ($1,$2,$3,$4::jsonb,$5::jsonb)
+             RETURNING id, clinic_id, pet_id, test_name`,
             [current.pet_id, clinicId, catalogItem.name,
               JSON.stringify({ summary: 'Awaiting laboratory result', measurements: [] }),
               JSON.stringify({ status: 'ordered', appointment_id: appointmentId, requestedBy: req.user.name || 'Clinic veterinarian',
                 orderDateTime: new Date().toISOString(), indication: item.clinicalDetails })]
           );
+          await writeClinicalAudit(client, req, 'create', 'lab_results', labTest.rows[0].id, { ...labTest.rows[0], status: 'ordered' });
         } else if (catalogItem.item_type === 'inpatient') {
           inpatientItems.push({ catalogItem, invoiceItemId: invoiceItem.rows[0].id });
         }
@@ -1855,14 +2030,16 @@ exports.completeConsultation = async (req, res, next) => {
       );
       issuedInvoice = invoiceTotals.rows[0];
       for (const inpatient of inpatientItems) {
-        await client.query(
+        const stay = await client.query(
           `INSERT INTO clinic_inpatient_stays
             (clinic_id, pet_id, appointment_id, consultation_id, catalog_item_id, invoice_id, daily_price)
            VALUES ($1,$2,$3,$4,$5,$6,$7)
-           ON CONFLICT (consultation_id, catalog_item_id) DO NOTHING`,
+           ON CONFLICT (consultation_id, catalog_item_id) DO NOTHING
+           RETURNING id, clinic_id, pet_id, status`,
           [clinicId, current.pet_id, appointmentId, consultation.id, inpatient.catalogItem.id,
             invoiceId, inpatient.catalogItem.unit_price]
         );
+        if (stay.rows.length) await writeClinicalAudit(client, req, 'create', 'clinic_inpatient_stays', stay.rows[0].id, stay.rows[0]);
       }
     } else if (existingLinkedInvoice.rows.length) {
       issuedInvoice = existingLinkedInvoice.rows[0];
@@ -1873,6 +2050,11 @@ exports.completeConsultation = async (req, res, next) => {
       [req.user.id, appointmentId, clinicId]
     );
     await client.query(`UPDATE appointments SET status='completed', updated_at=now() WHERE id=$1 AND clinic_id=$2`, [appointmentId, clinicId]);
+    await writeClinicalAudit(client, req, 'complete', 'appointments', appointmentId, {
+      clinic_id: clinicId,
+      pet_id: current.pet_id,
+      status: 'completed',
+    });
     await client.query(
       `UPDATE patient_queue SET status='completed', updated_at=now()
        WHERE appointment_id=$1 AND clinic_id=$2`,
@@ -3240,12 +3422,19 @@ exports.createInpatientStay = async (req, res, next) => {
       if (!doctor.rows.length) return res.status(422).json({ error: 'Choose a valid attending veterinarian.' });
     }
     const result = await db.query(
-      `INSERT INTO clinic_inpatient_stays
+      `WITH saved_stay AS (
+        INSERT INTO clinic_inpatient_stays
         (clinic_id, pet_id, ward, admitted_at, admission_reason, initial_assessment, attending_veterinarian_id,
          treatment_plan_id, expected_discharge_at, admitted_by, consent_status, consent_notes, estimated_cost,
          urgency_level, presenting_complaint, provisional_diagnosis, patient_weight, temperature, heart_rate,
          respiratory_rate, physical_notes, known_allergies, relevant_medical_history, estimated_add_ons, authorized_limit)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25) RETURNING id`,
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$25)
+       RETURNING id, clinic_id, pet_id, status
+      ), recorded_audit AS (
+        INSERT INTO audit_trail(user_id, action, table_name, record_id, new_data)
+        SELECT $10, 'create', 'clinic_inpatient_stays', id, to_jsonb(saved_stay) FROM saved_stay
+      )
+      SELECT id FROM saved_stay`,
       [clinicId, petId, ward, admittedAt.toISOString(), reason, String(req.body.initial_assessment || '').trim() || null,
         doctorId, planId, req.body.expected_discharge_at || null, req.user?.id || null, consentStatus,
         String(req.body.consent_notes || '').trim() || null, estimatedCost, urgencyLevel, presentingComplaint,
@@ -3561,6 +3750,11 @@ exports.dischargeInpatientStay = async (req, res, next) => {
         error: exists.rows.length ? 'This inpatient stay has already been discharged.' : 'Inpatient stay not found.',
       });
     }
+    await writeClinicalAudit(client, req, 'discharge', 'clinic_inpatient_stays', stayId, {
+      clinic_id: clinicId,
+      status: stay.rows[0].status,
+      discharged_at: stay.rows[0].discharged_at,
+    });
     await client.query('COMMIT');
     return res.json(stay.rows[0]);
   } catch (error) {
@@ -3742,6 +3936,11 @@ exports.listPayments = async (req, res, next) => {
   try {
     const clinicId = requireClinicId(req, res);
     if (!clinicId) return;
+    const { invoice_id: rawInvoiceId } = req.query;
+    const invoiceId = rawInvoiceId === undefined ? null : Number(rawInvoiceId);
+    if (rawInvoiceId !== undefined && (typeof rawInvoiceId !== 'string' || !/^\d+$/.test(rawInvoiceId) || !Number.isSafeInteger(invoiceId) || invoiceId < 1 || invoiceId > 2147483647)) {
+      return res.status(400).json({ error: 'A valid invoice_id is required.' });
+    }
 
     const result = await db.query(
       `SELECT pay.id,
@@ -3762,8 +3961,9 @@ exports.listPayments = async (req, res, next) => {
          CASE WHEN i.metadata->>'pet_id' ~ '^[0-9]+$' THEN (i.metadata->>'pet_id')::integer END)
        LEFT JOIN clients c ON i.client_id = c.id
        WHERE pay.clinic_id = $1
+         AND ($2::integer IS NULL OR (pay.invoice_id = $2 AND i.clinic_id = $1))
        ORDER BY pay.paid_at DESC`,
-      [clinicId]
+      [clinicId, invoiceId]
     );
 
     res.json(result.rows);
@@ -4220,7 +4420,6 @@ const mapLabTest = row => {
   const results = row.results && typeof row.results === 'object' ? row.results : {};
   return {
     id: `LAB-${String(row.id).padStart(3, '0')}`,
-    databaseId: row.id,
     patientId: row.pet_id,
     pet: row.pet,
     owner: row.owner,
@@ -4228,6 +4427,7 @@ const mapLabTest = row => {
     date: metadata.orderDateTime || row.collected_at || row.reported_at,
     laboratory: metadata.laboratory || 'In-house',
     ...metadata,
+    databaseId: row.id,
     summary: results.summary || (metadata.status === 'cancelled' ? 'Test cancelled.' : 'Awaiting laboratory result'),
     status: metadata.status || (row.reported_at ? 'results-ready' : 'ordered'),
     interpretation: results.interpretation || '',
@@ -4350,6 +4550,7 @@ exports.completeLabTestService = async (req, res, next) => {
     const updatedMetadata = {
       ...metadata,
       serviceCompleted: true,
+      serviceCompletedAt: invoice.issued_at,
       serviceInvoiceId: invoice.id,
       serviceCatalogItemId: catalogItem.id,
     };
@@ -4545,10 +4746,18 @@ exports.createLabTest = async (req, res, next) => {
     delete metadata.pet_id;
     delete metadata.results;
     const result = await db.query(
-      `INSERT INTO lab_results (pet_id, clinic_id, test_name, results, metadata)
+      `WITH saved_lab AS (
+       INSERT INTO lab_results (pet_id, clinic_id, test_name, results, metadata)
        VALUES ($1, $2, $3, $4::jsonb, $5::jsonb)
-       RETURNING id, pet_id, test_name, results, collected_at, reported_at, metadata`,
-      [petId, clinicId, testName, JSON.stringify({ summary: 'Awaiting laboratory result', measurements: [] }), JSON.stringify(metadata)]
+       RETURNING id, pet_id, clinic_id, test_name, results, collected_at, reported_at, metadata
+      ), recorded_audit AS (
+       INSERT INTO audit_trail(user_id, action, table_name, record_id, new_data)
+       SELECT $6, 'create', 'lab_results', id,
+              jsonb_build_object('clinic_id', clinic_id, 'pet_id', pet_id, 'test_name', test_name, 'status', 'ordered')
+       FROM saved_lab
+      )
+      SELECT * FROM saved_lab`,
+      [petId, clinicId, testName, JSON.stringify({ summary: 'Awaiting laboratory result', measurements: [] }), JSON.stringify(metadata), req.user.id]
     );
     const joined = await db.query(`SELECT p.name AS pet, c.name AS owner FROM pets p LEFT JOIN clients c ON c.id=p.client_id WHERE p.id=$1 AND p.clinic_id=$2`, [petId, clinicId]);
     return res.status(201).json(mapLabTest({ ...result.rows[0], ...joined.rows[0] }));

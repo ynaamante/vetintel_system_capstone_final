@@ -12,16 +12,8 @@
 .patient-records-page .records-detail .detail-action { min-height: 33px; border-color: var(--border); border-radius: 8px; color: var(--color-deep-forest); font-weight: 650; font-size: 11px; background: #fff; }
 .patient-records-page .records-detail .detail-action.primary { color: white; border-color: var(--color-botanical-teal); background: linear-gradient(135deg, var(--color-deep-forest), var(--color-botanical-teal)); }
 .patient-records-page .records-detail .detail-action.archive { color: #a62d30; border-color: #dc9298; }
-.patient-records-page .records-detail .detail-summary { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 0; margin: 16px 0; overflow: hidden; border: 1px solid #d2e5d9; border-radius: 18px; background: linear-gradient(110deg,#fcfefd,#eff8f0); }
-.patient-records-page .records-detail .detail-summary::after { position: absolute; z-index: -1; right: -45px; bottom: -82px; width: 28%; height: 140px; border-radius: 50%; background: #d5eddc; content: ''; transform: rotate(-15deg); }
-.patient-records-page .records-detail .detail-summary-card { display: flex; min-width: 0; min-height: 116px; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; padding: 14px 22px; border: 0; border-radius: 0; background: transparent; }
-.patient-records-page .records-detail .detail-summary-card + .detail-summary-card { border-left: 1px solid #bfd4c6; }
-.patient-records-page .records-detail .detail-summary-icon { display: none; }
-.patient-records-page .records-detail .detail-summary-text { min-width: 0; }
-.patient-records-page .records-detail .detail-summary-label { color: #00866b; font-size: 14px; font-weight: 500; }
-.patient-records-page .records-detail .detail-summary-value { margin-top: 4px; color: #172b24; font-size: 28px; line-height: 1.15; font-weight: 800; }
-.patient-records-page .records-detail .detail-summary-value.is-text { font-size: clamp(15px, 1vw, 18px); line-height: 1.25; font-weight: 700; white-space: nowrap; }
-.patient-records-page .records-detail .detail-summary-note { margin-top: 6px; color: #7183a1; font-size: 13px; line-height: 1.4; }
+.patient-records-page .records-detail .detail-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 16px 0; }
+.patient-records-page .records-detail .detail-summary .overview-stats-value.is-text { font-size: 18px; line-height: 1.25; overflow-wrap: anywhere; }
 .patient-records-page .records-detail .detail-tabs { margin-bottom: 22px; border-radius: 12px; }
 .patient-records-page .records-detail .detail-tab { height: 38px; font-size: clamp(10px,.72vw,12px); padding: 8px; }
 .patient-records-page .detail-overview-columns { grid-template-columns: 1.02fr 1fr; gap: 18px; }
@@ -51,5 +43,5 @@
 .patient-records-page .detail-overview-columns .patient-intake-metric { min-width: 70px; padding-left: 12px; }
 .patient-records-page .detail-overview-columns .patient-intake-indicator { font-size: 10px; }
 @media(max-width:1100px) { .patient-records-page .records-detail .detail-hero { flex-wrap: wrap; }.patient-records-page .records-detail .detail-actions { margin-left: 0; max-width: none; }.patient-records-page .detail-overview-columns .detail-information { gap: 0 12px; }.patient-records-page .detail-overview-columns .detail-information > div { grid-template-columns: 1fr; }.patient-records-page .detail-overview-columns .detail-owner { grid-template-columns: 44px 1fr; }.patient-records-page .detail-overview-columns .detail-owner-info:last-child { grid-column: 2; } }
-@media(max-width:850px) { .patient-records-page .detail-overview-columns { grid-template-columns: 1fr; }.patient-records-page .records-detail .detail-summary { grid-template-columns: 1fr 1fr; }.patient-records-page .detail-overview-columns .detail-information > div { grid-template-columns: minmax(95px,.85fr) minmax(0,1.15fr); } }
-@media(max-width:500px) { .patient-records-page .records-detail { padding: 12px; }.patient-records-page .records-detail .detail-summary { grid-template-columns: 1fr; }.patient-records-page .detail-overview-columns .detail-information { grid-template-columns: 1fr; }.patient-records-page .records-detail .detail-actions { justify-content: flex-start; } }
+@media(max-width:850px) { .patient-records-page .detail-overview-columns { grid-template-columns: 1fr; }.patient-records-page .detail-overview-columns .detail-information > div { grid-template-columns: minmax(95px,.85fr) minmax(0,1.15fr); } }
+@media(max-width:500px) { .patient-records-page .records-detail { padding: 12px; }.patient-records-page .detail-overview-columns .detail-information { grid-template-columns: 1fr; }.patient-records-page .records-detail .detail-actions { justify-content: flex-start; } }

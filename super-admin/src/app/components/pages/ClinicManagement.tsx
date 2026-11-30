@@ -51,6 +51,7 @@ export type ClinicRecord = {
   application?: {
   ownerEmail?: string;
   ownerPhone?: string;
+  applicantRole?: string | null;
   staffCount?: number;
   requestedRoles?: Array<{ role?: string; count?: number }>;
   plan?: string;
@@ -1218,7 +1219,7 @@ export function ClinicManagement() {
                     <p><strong>Owner Name:</strong> <span className="text-[#526B62]">{viewingClinic.owner}</span></p>
                     <p><strong>Email:</strong> <span className="text-[#526B62]">{viewingClinic.ownerEmail || viewingClinic.application?.ownerEmail || '—'}</span></p>
                     <p><strong>Phone:</strong> <span className="text-[#526B62]">{viewingClinic.application?.ownerPhone || '—'}</span></p>
-                    <p><strong>Position:</strong> <span className="text-[#526B62]">Clinic Owner</span></p>
+                    <p><strong>Position:</strong> <span className="text-[#526B62]">{viewingClinic.application?.applicantRole || 'Clinic Owner'}</span></p>
                   </div>
                 </section>
               </div>

@@ -6,13 +6,15 @@ import PatientIntakeSummary from '../components/PatientIntakeSummary';
 import PatientDiagnosisPanel from '../components/PatientDiagnosisPanel';
 import { dateFilterValue } from '../utils/dateFilters';
 import { hasAction } from '../utils/permissionUtils';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { jsPDF } from 'jspdf';
 import Topbar from '../components/Topbar';
 import PetHistoryQr from '../components/PetHistoryQr';
 import StatusIndicator from '../components/StatusIndicator';
 import ClinicAttachmentImage from '../components/ClinicAttachmentImage';
 import VaccinationRecordDrawer, { VaccinationVerificationDialog } from '../components/VaccinationRecordDrawer';
+import PatientBillingHistoryDrawer from '../components/PatientBillingHistoryDrawer';
+import { invoiceNumber, invoiceType } from '../utils/billingView';
 import FilterSelect from '../components/FilterSelect';
 import LabDateTimePicker from '../components/LabDateTimePicker';
 import DateRangePopoverFields from '../components/DateRangePopoverFields';
@@ -48,6 +50,34 @@ function getVaccinationDueDate(value) {
     ? new Date(`${dateText}T00:00:00`)
     : new Date(value);
   return Number.isNaN(date.getTime()) ? null : date;
+}
+
+const medicalAlertCategories = {
+  medication: 'Medication reaction',
+  vaccine: 'Vaccine reaction',
+  anesthesia: 'Sedation or anesthesia reaction',
+  food: 'Food allergy',
+  precaution: 'Clinical precaution',
+};
+const medicalAlertSources = {
+  unspecified: 'Source unspecified',
+  owner_reported: 'Owner reported',
+  clinic_documented: 'Clinic documented',
+};
+const newMedicalAlert = { category: 'precaution', priority: 'warning', source: 'unspecified', trigger: '', details: '' };
+
+function getPatientMedicalAlerts(record) {
+  const saved = record.clinicalAlerts || [];
+  const allergyNames = record.medicalAlerts || String(record.alert || '').split(',');
+  const allergies = allergyNames.map(value => value.trim()).filter(value =>
+    value && !/^(none( reported| known)?|no known allergies|not recorded|n\/?a|unknown|[-—])$/i.test(value)
+    && !saved.some(alert => ['food', 'medication'].includes(alert.category)
+      && alert.trigger.toLowerCase() === value.toLowerCase())
+  );
+  return [
+    ...saved,
+    ...allergies.map(trigger => ({ trigger, category: 'allergy', priority: 'warning', source: 'unspecified' })),
+  ];
 }
 
 function getVaccinationFamily(value) {
@@ -115,12 +145,12 @@ const styles = `
   .patient-records-page .records-topbar h2 { font-size: 22px !important; }
   .patient-records-page .records-topbar p { font-size: 13px !important; }
   .patient-records-page .records-content { padding: 12px 13px 10px; }
-  .patient-records-page .records-add { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 34px; padding: 0 14px; border: 0; border-radius: 7px; background: #086b50; color: #fff; font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; white-space: nowrap; box-shadow: 0 2px 5px #075F4F22; }
+  .patient-records-page .records-add { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 34px; padding: 0 14px; border: 0; border-radius: 7px; background: var(--primary, #137a76); color: #fff; font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; white-space: nowrap; box-shadow: 0 2px 5px color-mix(in srgb, var(--primary, #137a76) 13.3%, transparent); }
   .patient-records-page .records-add svg { width: 13px; height: 13px; }
   .patient-records-page .records-stats.overview-stats-band { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 0; margin-bottom: 10px; }
   .patient-records-page .records-stat.overview-stats-cell { min-height: 88px; padding: 0 18px; }
-  .patient-records-page .records-stat + .records-stat { border-left: 1px solid #c5d8cb; }
-  .patient-records-page .records-stat .overview-stats-value { color: #071c10; }
+  .patient-records-page .records-stat + .records-stat { border-left: 1px solid var(--border, #d4e9e6); }
+  .patient-records-page .records-stat .overview-stats-value { color: var(--ink, #0d4a48); }
   .patient-records-page .records-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; margin-bottom: 13px; padding: 5px; border: 1px solid #e2edf1; border-radius: 9px; background: #fff; box-shadow: 0 2px 7px #173f4b06; }
   .patient-records-page .records-search { display: flex; align-items: center; gap: 8px; height: 36px; min-width: min(280px, 100%); flex: 2 1 320px; padding: 0 12px; border: 1px solid #e3edf1; border-radius: 7px; color: #536571; }
   .patient-records-page .records-search svg { flex: 0 0 16px; width: 16px; height: 16px; }
@@ -130,13 +160,13 @@ const styles = `
   .patient-records-page .records-sort { width: 180px; flex-basis: 180px; }
   .patient-records-page .patient-archive-tabs { display: flex; align-items: center; gap: 20px; margin: 0 0 11px; border-bottom: 1px solid #e2edf1; }
   .patient-records-page .patient-archive-tabs > button { display: inline-flex; align-items: center; gap: 7px; min-height: 39px; padding: 0 2px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #526571; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
-  .patient-records-page .patient-archive-tabs > button.active { border-bottom-color: #078673; color: #076b5b; }
+  .patient-records-page .patient-archive-tabs > button.active { border-bottom-color: var(--primary, #137a76); color: var(--primary-hover, #0f6764); }
   .patient-records-page .patient-archive-tabs > button span { padding: 2px 7px; border-radius: 999px; background: #edf3f1; color: #526762; font-size: 11px; }
-  .patient-records-page .patient-archive-tabs > button.active span { background: #e0f3ec; color: #076b5b; }
+  .patient-records-page .patient-archive-tabs > button.active span { background: var(--hover-band, #e6f5f2); color: var(--primary-hover, #0f6764); }
   .patient-records-page .patient-records-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
   .patient-records-page .records-view-toggle { display: flex; flex: 0 0 auto; gap: 3px; margin-left: auto; padding: 2px; border: 1px solid #e4edf0; border-radius: 6px; }
   .patient-records-page .records-view-toggle button { display: grid; width: 20px; height: 20px; place-items: center; padding: 0; border: 0; border-radius: 4px; background: #fff; color: #91a7b4; cursor: pointer; }
-  .patient-records-page .records-view-toggle button[aria-pressed="true"] { background: #086b50; color: #fff; }
+  .patient-records-page .records-view-toggle button[aria-pressed="true"] { background: var(--primary-hover, #0f6764); color: #fff; }
   .patient-records-page .records-view-toggle svg { width: 12px; height: 12px; }
   .patient-records-page .records-list-heading { margin: 0 2px 8px; color: #111820; font-size: 16px; font-weight: 750; }
   .patient-records-page .records-table-wrap { overflow-x: auto; border: 1px solid #dfebef; border-radius: 9px; background: #fff; box-shadow: 0 2px 7px #173f4b06; }
@@ -172,13 +202,13 @@ const styles = `
   .patient-records-page .records-alert-none svg { width: 10px; height: 10px; }
   .patient-records-page .records-alert { display: inline-flex; align-items: center; gap: 4px; padding: 5px 7px; border-radius: 12px; background: #fff0f1; color: #d94b59; font-size: 10px; white-space: nowrap; }
   .patient-records-page .records-alert svg { width: 9px; height: 9px; }
-  .patient-records-page .records-view { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 104px; height: 34px; padding: 0 9px; border: 0; border-radius: 6px; background: #005f50; color: #fff; font: inherit; font-size: 11px; font-weight: 650; cursor: pointer; white-space: nowrap; }
+  .patient-records-page .records-view { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 104px; height: 34px; padding: 0 9px; border: 0; border-radius: 6px; background: var(--primary-hover, #0f6764); color: #fff; font: inherit; font-size: 11px; font-weight: 650; cursor: pointer; white-space: nowrap; }
   .patient-records-page .records-view svg { width: 11px; height: 11px; }
   .patient-records-page .records-footer { display: flex; align-items: center; justify-content: space-between; min-height: 34px; padding: 0 9px; border-top: 1px solid #e9f0f2; color: #303a40; font-size: 10px; }
   .patient-records-page .records-pagination { display: flex; align-items: center; gap: 5px; }
   .patient-records-page .records-pagination button, .patient-records-page .records-pagination span { display: grid; min-width: 18px; height: 18px; place-items: center; padding: 0 4px; border: 1px solid #e2ebee; border-radius: 4px; background: #fff; color: #7992a0; font: inherit; }
   .patient-records-page .records-pagination button { cursor: pointer; }
-  .patient-records-page .records-pagination span { border-color: #005f50; background: #005f50; color: #fff; }
+  .patient-records-page .records-pagination span { border-color: var(--primary, #137a76); background: var(--primary-hover, #0f6764); color: #fff; }
   .patient-records-page .records-empty { padding: 30px !important; text-align: center; color: #8298a5 !important; }
   .patient-records-page .records-table-wrap:has(.records-grid) { overflow: visible; padding: 12px; }
   .patient-records-page .records-grid-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 2px 0 12px; border-bottom: 1px solid #e9f0f2; }
@@ -207,7 +237,7 @@ const styles = `
   }
   .patient-records-page .detail-integrated-tab .medication-search input {
     height: 34px;
-    color: #172b25;
+    color: var(--ink, #0d4a48);
     font: inherit;
     font-size: 13px;
   }
@@ -225,7 +255,7 @@ const styles = `
     color: #334155 !important;
     font-size: 12px !important;
   }
-  .patient-records-page .detail-integrated-tab .vaccine-name { color: #172b25 !important; }
+  .patient-records-page .detail-integrated-tab .vaccine-name { color: var(--ink, #0d4a48) !important; }
   .patient-records-page .detail-integrated-tab .vaccine-secondary { color: #334155 !important; }
   .patient-records-page .detail-integrated-tab table tbody tr:hover { background: #f8fafc; }
   .patient-records-page .records-detail .vaccine-records-wrap { border-color: #e2e8f0; border-radius: 9px; }
@@ -241,7 +271,7 @@ const styles = `
     color: #334155;
     font-size: 12px;
   }
-  .patient-records-page .records-detail .vaccine-name { color: #172b25; }
+  .patient-records-page .records-detail .vaccine-name { color: var(--ink, #0d4a48); }
   .patient-records-page .records-detail .vaccine-secondary { color: #334155; }
   .patient-records-page .records-detail .detail-visit-doctor,
   .patient-records-page .records-detail .detail-visit-date,
@@ -253,12 +283,11 @@ const styles = `
   .patient-records-page .records-detail .detail-visit-button > span:nth-child(2) small { color: #334155; }
   .patient-records-page .detail-panel-heading { color: #1f2937; }
   .patient-records-page .detail-field-label,
-  .patient-records-page .detail-summary-label,
   .patient-records-page .detail-visit-doctor { color: #64748b; }
   .patient-records-page .detail-field-value,
   .patient-records-page .detail-visit,
   .patient-records-page .detail-visit-button { color: #334155; }
-  .patient-records-page .detail-visit-button > span:nth-child(2) strong { color: #172b25; }
+  .patient-records-page .detail-visit-button > span:nth-child(2) strong { color: var(--ink, #0d4a48); }
   .patient-records-page .detail-visit-button > span:nth-child(2) small { color: #64748b; }
   .patient-records-page .detail-visit-button:hover,
   .patient-records-page .detail-visit-button.selected { background: #f8fafc; }
@@ -271,7 +300,7 @@ const styles = `
   .patient-records-page:has(.visit-detail-panel) .records-detail-topbar,
   .patient-records-page:has(.medication-detail-panel) .records-detail,
   .patient-records-page:has(.medication-detail-panel) .records-detail-topbar { width: 100%; }
-  .patient-records-page .records-back { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 12px; padding: 0; border: 0; background: transparent; color: #013826; font: inherit; font-size: 14px; cursor: pointer; }
+  .patient-records-page .records-back { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 12px; padding: 0; border: 0; background: transparent; color: var(--ink, #0d4a48); font: inherit; font-size: 14px; cursor: pointer; }
   .patient-records-page .records-back svg { width: 15px; height: 15px; transform: rotate(180deg); }
   .patient-records-page .detail-hero { display: flex; align-items: center; gap: 15px; min-width: 0; }
   .patient-records-page .detail-avatar { width: 88px; height: 88px; flex: 0 0 88px; border: 1px solid #e2ece9; border-radius: 50%; object-fit: cover; }
@@ -284,42 +313,42 @@ const styles = `
   .patient-records-page .detail-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; margin-left: auto; }
   .patient-records-page .detail-action { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 0 11px; border: 1px solid #dce8ec; border-radius: 7px; background: #fff; color: #263238; font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; }
   .patient-records-page .detail-action svg { width: 14px; height: 14px; }
-  .patient-records-page .detail-action.primary { border-color: #005f50; background: #005f50; color: #fff; }
+  .patient-records-page .detail-action.primary { border-color: var(--primary, #137a76); background: var(--primary-hover, #0f6764); color: #fff; }
   .patient-records-page .detail-action.archive { border-color: #e7c7c2; color: #a33b2e; }
   .patient-records-page .detail-action:disabled { opacity: .6; cursor: wait; }
   .patient-records-page .patient-archive-error { margin: 0 18px 12px; padding: 10px 12px; border: 1px solid #f3c9c5; border-radius: 8px; background: #fff5f4; color: #a33b2e; font-size: 13px; }
-  .patient-records-page .detail-alert-banner { display: flex; align-items: flex-start; gap: 10px; margin: 2px 0 12px; padding: 10px 13px; border: 1px solid #ffd4d5; border-radius: 11px; background: #fff0f1; color: #c73742; font-size: 13px; }
+  .patient-records-page .detail-alert-banner { margin: 2px 0 12px; padding: 10px 13px; border: 1px solid #ebd39e; border-radius: 11px; background: #fff8e8; color: #714800; font-size: 13px; }
+  .patient-records-page .detail-alert-banner.is-urgent { border-color: #ffd4d5; background: #fff0f1; color: #a32935; }
+  .patient-records-page .detail-alert-banner ul { display: grid; gap: 4px; margin: 4px 0 0; padding: 0; list-style: none; }
+  .patient-records-page .records-alert-warning { color: #714800; overflow-wrap: anywhere; }
+  .patient-records-page .patient-edit-alert-editor { padding: 11px 15px 14px; }
+  .patient-records-page .patient-edit-alert-fields { margin: 0 0 12px; padding: 12px; border: 1px solid var(--border, #c5d8cb); border-radius: 9px; min-width: 0; }
+  .patient-records-page .patient-edit-alert-action { margin-top: 8px; }
   .patient-records-page .detail-alert-label { font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
-  .patient-records-page .detail-summary { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; margin: 13px 0 11px; }
-  .patient-records-page .detail-summary-card { min-height: 68px; padding: 12px; border: 1px solid #e1ebef; border-radius: 9px; background: #fff; }
-  .patient-records-page .detail-summary-label { color: #4c6674; font-size: 12px; }
-  .patient-records-page .detail-summary-value { margin-top: 4px; color: #152f3a; font-size: 15px; font-weight: 700; }
   .patient-records-page .detail-summary-note { margin-top: 3px; color: #334155; font-size: 11px; }
-  .patient-records-page .detail-tabs { display: flex; flex-wrap: nowrap; align-items: stretch; gap: 3px; margin: 0 0 14px; padding: 2px; border: 1px solid #dceee5; border-radius: 13px; background: linear-gradient(180deg,#f5fbf7 0%,#e8f4ed 52%,#d5e9de 100%); }
+  .patient-records-page .detail-tabs { display: flex; flex-wrap: nowrap; align-items: stretch; gap: 3px; margin: 0 0 14px; padding: 2px; border: 1px solid var(--border, #d4e9e6); border-radius: 13px; background: linear-gradient(180deg,#f5fbf7 0%,var(--hover-band, #e6f5f2) 52%,var(--hover-band, #e6f5f2) 100%); }
   .patient-records-page .detail-tab { flex: 1 0 auto; min-width: max-content; display: inline-flex; justify-content: center; align-items: center; gap: 6px; height: 40px; padding: 8px 9px; border: 0; border-radius: 10px; background: transparent; color: #141e19; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; line-height: 1.25; transition: background .15s, color .15s; }
   .patient-records-page .detail-tab:hover { background: #ffffff75; }
-  .patient-records-page .detail-tab.active { background: linear-gradient(150deg,#168b52,#006d3d 70%,#087741); color: #fff; box-shadow: inset 0 1px 0 #ffffff30,0 1px 3px #0b633820; }
-  .patient-records-page .detail-tab:focus-visible { outline: 2px solid #087741; outline-offset: -3px; }
+  .patient-records-page .detail-tab.active { background: linear-gradient(150deg,var(--primary, #137a76),var(--primary-hover, #0f6764) 70%,var(--primary-hover, #0f6764)); color: #fff; box-shadow: inset 0 1px 0 #ffffff30,0 1px 3px color-mix(in srgb, var(--primary, #137a76) 12.5%, transparent); }
+  .patient-records-page .detail-tab:focus-visible { outline: 2px solid var(--primary, #137a76); outline-offset: -3px; }
   .patient-records-page .detail-columns { display: grid; grid-template-columns: 1.05fr 1fr; gap: 12px; }
   .patient-records-page .detail-column { display: grid; align-content: start; gap: 12px; min-width: 0; }
   .patient-records-page .detail-panel { padding: 13px; border: 1px solid #e1ebef; border-radius: 9px; background: #fff; }
   .patient-records-page .detail-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; color: #152f3a; font-size: 15px; font-weight: 700; }
   .patient-records-page .detail-edit { display: inline-flex; align-items: center; gap: 5px; padding: 6px 8px; border: 1px solid #dce8ec; border-radius: 6px; background: #fff; color: #263b45; font: inherit; font-size: 11px; cursor: pointer; }
-  .patient-records-page .detail-edit.patient-primary-add { min-height: 34px; padding: 0 11px; border-color: #013826; background: #086b50; color: #fff; font-size: 12px; font-weight: 650; }
-  .patient-records-page .detail-edit.patient-primary-add:hover:not(:disabled) { border-color: #064e3b; background: #064e3b; }
+  .patient-records-page .detail-edit.patient-primary-add { min-height: 34px; padding: 0 11px; border-color: var(--primary, #137a76); background: var(--primary-hover, #0f6764); color: #fff; font-size: 12px; font-weight: 650; }
+  .patient-records-page .detail-edit.patient-primary-add:hover:not(:disabled) { border-color: var(--primary, #137a76); background: var(--primary-hover, #0f6764); }
   .patient-records-page .detail-edit.patient-primary-add:disabled { opacity: .55; cursor: not-allowed; }
   .patient-records-page .detail-edit svg { width: 12px; height: 12px; }
   .patient-records-page .detail-information { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 13px 16px; }
   .patient-records-page .detail-field-label { color: #4b626e; font-size: 11px; }
   .patient-records-page .detail-field-value { margin-top: 3px; color: #172e39; font-size: 13px; font-weight: 600; }
-  .patient-records-page .detail-alert-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 13px; padding: 9px; border: 1px solid #ffd8da; border-radius: 8px; background: #fff5f5; }
-  .patient-records-page .detail-alert-pill { padding: 5px 8px; border: 1px solid #ffd8da; border-radius: 14px; background: #fff; color: #b52e38; font-size: 11px; }
   .patient-records-page .detail-owner { display: grid; grid-template-columns: 52px 1fr 1fr; align-items: center; gap: 12px; }
-  .patient-records-page .detail-owner-avatar { display: grid; width: 48px; height: 48px; place-items: center; border-radius: 50%; background: #005f50; color: #fff; }
+  .patient-records-page .detail-owner-avatar { display: grid; width: 48px; height: 48px; place-items: center; border-radius: 50%; background: var(--primary-hover, #0f6764); color: #fff; }
   .patient-records-page .detail-owner-avatar svg { width: 22px; height: 22px; }
   .patient-records-page .detail-owner-info { display: grid; gap: 5px; color: #263b45; font-size: 12px; }
   .patient-records-page .detail-appointment { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px; border-radius: 8px; background: #effaf7; color: #263b45; }
-  .patient-records-page .detail-appointment-date { padding: 8px; border-radius: 7px; background: #d9f7eb; color: #013826; text-align: center; font-size: 12px; font-weight: 700; }
+  .patient-records-page .detail-appointment-date { padding: 8px; border-radius: 7px; background: var(--hover-band, #e6f5f2); color: var(--ink, #0d4a48); text-align: center; font-size: 12px; font-weight: 700; }
   .patient-records-page .detail-appointment-name { font-size: 13px; font-weight: 700; }
   .patient-records-page .detail-appointment-meta { margin-top: 4px; color: #40545e; font-size: 11px; }
   .patient-records-page .detail-visits { display: grid; }
@@ -330,7 +359,7 @@ const styles = `
   .patient-records-page .detail-visit-button { display: grid; width: 100%; grid-template-columns: 85px minmax(0, 1fr) auto auto 18px; align-items: center; gap: 10px; min-height: 62px; padding: 7px; border: 0; border-top: 1px solid #edf2f3; background: #fff; color: #263b45; text-align: left; font: inherit; font-size: 14px; cursor: pointer; }
   .patient-records-page .detail-visit-button:hover,
   .patient-records-page .detail-visit-button.selected { background: #eaf7f4; }
-  .patient-records-page .detail-visit-button.selected { box-shadow: inset 3px 0 #078673; }
+  .patient-records-page .detail-visit-button.selected { box-shadow: inset 3px 0 var(--primary, #137a76); }
   .patient-records-page .detail-visit-button > span:first-child { color: #334155; font-size: 13px; }
   .patient-records-page .detail-visit-button > span:nth-child(2) { min-width: 0; }
   .patient-records-page .detail-visit-button > span:nth-child(2) strong { display: block; color: #173d4a; font-size: 14px; }
@@ -340,15 +369,15 @@ const styles = `
   .patient-records-page .visit-list-status .status-indicator-dot { width: 8px; height: 8px; flex-basis: 8px; }
   .patient-records-page .detail-visit-chevron { color: #758b91; font-size: 18px; }
   .patient-records-page .record-side-panel-backdrop { position: fixed; z-index: 39; inset: 0; background: rgba(15, 38, 42, .18); }
-  .patient-records-page .visit-detail-panel { position: fixed; z-index: 40; inset: 0 0 0 auto; display: flex; width: min(460px, 100vw); flex-direction: column; border-left: 1px solid #dce8e5; background: #fff; color: #173d37; box-shadow: -10px 0 32px rgba(20, 48, 43, .12); }
+  .patient-records-page .visit-detail-panel { position: fixed; z-index: 40; inset: 0 0 0 auto; display: flex; width: min(460px, 100vw); flex-direction: column; border-left: 1px solid #dce8e5; background: #fff; color: var(--ink, #0d4a48); box-shadow: -10px 0 32px rgba(20, 48, 43, .12); }
   .patient-records-page .visit-detail-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 16px 22px 14px; border-bottom: 1px solid #e1ebe8; }
-  .patient-records-page .visit-detail-back { display: inline-flex; min-height: 32px; align-items: center; gap: 7px; margin: -4px 0 8px; padding: 0; border: 0; background: transparent; color: #086b50; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .patient-records-page .visit-detail-back { display: inline-flex; min-height: 32px; align-items: center; gap: 7px; margin: -4px 0 8px; padding: 0; border: 0; background: transparent; color: var(--primary-hover, #0f6764); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
   .patient-records-page .visit-detail-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
   .patient-records-page .visit-detail-title-row h2 { margin: 0; color: #183b36; font-size: 21px; line-height: 1.3; }
   .patient-records-page .visit-detail-meta { margin-top: 6px; color: #334155; font-size: 13px; }
   .patient-records-page .visit-detail-status { gap: 7px; padding: 0; border-radius: 0; background: transparent; font-size: 14px; font-weight: 600; }
   .patient-records-page .visit-detail-status .status-indicator-dot { width: 8px; height: 8px; flex-basis: 8px; }
-  .patient-records-page .visit-detail-close { display: grid; min-width: 52px; height: 32px; flex: 0 0 auto; place-items: center; padding: 0 10px; border: 0; border-radius: 9px; background: #f0f6f4; color: #385b55; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .patient-records-page .visit-detail-close { display: grid; min-width: 52px; height: 32px; flex: 0 0 auto; place-items: center; padding: 0 10px; border: 0; border-radius: 9px; background: #f0f6f4; color: var(--primary-hover, #0f6764); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
   .patient-records-page .visit-detail-body { flex: 1; overflow-y: auto; padding: 14px 18px 18px; }
   .patient-records-page .visit-detail-intro { display: grid; gap: 14px; padding-bottom: 15px; border-bottom: 1px solid #e9efed; }
   .patient-records-page .visit-information-section { padding-top: 0; }
@@ -356,7 +385,7 @@ const styles = `
   .patient-records-page .visit-detail-rows > div { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; min-height: 22px; align-items: center; padding: 4px 9px; color: #334155; font-size: 12px; }
   .patient-records-page .visit-detail-rows > div + div { border-top: 1px solid #e3e9e9; }
   .patient-records-page .visit-detail-rows strong { min-width: 0; color: #263d39; font-size: 12px; font-weight: 500; overflow-wrap: anywhere; }
-  .patient-records-page .visit-detail-rows .visit-panel-status { display: inline-flex; width: fit-content; min-height: 20px; align-items: center; padding: 2px 8px; border-radius: 999px; background: #d9f4ed; color: #086b50; font-weight: 650; }
+  .patient-records-page .visit-detail-rows .visit-panel-status { display: inline-flex; width: fit-content; min-height: 20px; align-items: center; padding: 2px 8px; border-radius: 999px; background: var(--hover-band, #e6f5f2); color: var(--primary-hover, #0f6764); font-weight: 650; }
   .patient-records-page .visit-detail-field { display: grid; gap: 5px; }
   .patient-records-page .visit-detail-field span { color: #334155; font-size: 12px; }
   .patient-records-page .visit-detail-field strong { color: #203b37; font-size: 14px; font-weight: 600; line-height: 1.4; }
@@ -371,12 +400,12 @@ const styles = `
   .patient-records-page .visit-detail-disclosure:not([open]) summary::after { content: '›'; }
   .patient-records-page .visit-detail-disclosure summary > span { display: grid; gap: 4px; }
   .patient-records-page .visit-detail-disclosure summary strong { color: #203b37; font-size: 14px; }
-  .patient-records-page .visit-detail-disclosure summary small { color: #61746e; font-size: 11px; }
+  .patient-records-page .visit-detail-disclosure summary small { color: var(--text-muted, #4f6b69); font-size: 11px; }
   .patient-records-page .visit-detail-disclosure .visit-related-records { padding-bottom: 13px; }
   .patient-records-page .visit-add-file { display: inline-flex; min-height: 34px; align-items: center; gap: 6px; margin: 8px 0 13px; padding: 0 10px; border: 1px solid #dce8e5; border-radius: 7px; background: #fff; color: #203b37; font: inherit; font-size: 12px; cursor: pointer; }
   .patient-records-page .visit-add-file:disabled { cursor: wait; opacity: .7; }
   .patient-records-page .visit-attachment button { padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; text-decoration: underline; cursor: pointer; }
-  .patient-records-page .visit-detail-section.visit-service-completion { box-sizing: border-box; width: 100%; min-width: 0; overflow: hidden; margin: 14px 0; padding: 14px 16px; border: 1px solid #cce5db; border-radius: 9px; background: linear-gradient(135deg, #f3faf7, #eaf6f1); }
+  .patient-records-page .visit-detail-section.visit-service-completion { box-sizing: border-box; width: 100%; min-width: 0; overflow: hidden; margin: 14px 0; padding: 14px 16px; border: 1px solid var(--border, #d4e9e6); border-radius: 9px; background: linear-gradient(135deg, #f3faf7, #eaf6f1); }
   .patient-records-page .visit-service-completion h3 { margin-bottom: 5px; }
   .patient-records-page .visit-service-completion .completion-controls { display: grid; min-width: 0; gap: 8px; margin-top: 10px; }
   .patient-records-page .visit-service-completion .visit-detail-field { min-width: 0; }
@@ -390,11 +419,11 @@ const styles = `
   .patient-records-page .visit-detail-list { display: grid; gap: 8px; margin: 0; padding-left: 19px; color: #334155; font-size: 14px; line-height: 1.55; }
   .patient-records-page .visit-related-records { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .patient-records-page .visit-related-records button { display: flex; min-width: 0; min-height: 34px; align-items: center; justify-content: space-between; gap: 8px; padding: 0 10px; border: 1px solid #dce8e5; border-radius: 7px; background: #fff; color: #203b37; font: inherit; font-size: 12px; text-align: left; cursor: pointer; }
-  .patient-records-page .visit-related-records button:hover { border-color: #8abdaf; background: #f4faf8; }
+  .patient-records-page .visit-related-records button:hover { border-color: var(--input-border, #6e9995); background: #f4faf8; }
   .patient-records-page .visit-related-records button span:first-child { min-width: 0; overflow-wrap: anywhere; }
-  .patient-records-page .visit-related-records button span:last-child { display: grid; min-width: 22px; height: 22px; flex: 0 0 auto; place-items: center; border-radius: 999px; background: #e8f5f1; color: #086b50; font-size: 11px; font-weight: 700; }
+  .patient-records-page .visit-related-records button span:last-child { display: grid; min-width: 22px; height: 22px; flex: 0 0 auto; place-items: center; border-radius: 999px; background: #e8f5f1; color: var(--primary-hover, #0f6764); font-size: 11px; font-weight: 700; }
   .patient-records-page .visit-detail-section { padding: 15px 0; border-bottom: 1px solid #e9efed; }
-  .patient-records-page .visit-attachment { display: flex; align-items: center; gap: 10px; min-height: 42px; color: #013826; font-size: 14px; }
+  .patient-records-page .visit-attachment { display: flex; align-items: center; gap: 10px; min-height: 42px; color: var(--ink, #0d4a48); font-size: 14px; }
   .patient-records-page .visit-attachment small { margin-left: auto; color: #334155; font-size: 12px; }
   .patient-records-page .visit-detail-empty { margin: 0; color: #334155; font-size: 13px; line-height: 1.5; }
   .patient-records-page .vaccine-records-wrap { overflow-x: auto; border: 1px solid #e0ebe8; border-radius: 10px; background: #fff; }
@@ -405,40 +434,43 @@ const styles = `
   .patient-records-page .vaccine-records-table tbody tr { cursor: pointer; transition: background .15s ease; }
   .patient-records-page .vaccine-records-table tbody tr:hover,
   .patient-records-page .vaccine-records-table tbody tr.selected { background: #f2f9f6; }
-  .patient-records-page .vaccine-records-table tbody tr:focus-visible { outline: 2px solid #078673; outline-offset: -2px; }
+  .patient-records-page .vaccine-records-table tbody tr:focus-visible { outline: 2px solid var(--primary, #137a76); outline-offset: -2px; }
   .patient-records-page .patient-history-static-table tbody tr { cursor: default; }
   .patient-records-page .patient-history-static-table.patient-document-table tbody tr { cursor: pointer; }
-  .patient-records-page .patient-document-link { padding: 0; border: 0; background: none; color: #013826; font: inherit; font-weight: 700; text-align: left; text-decoration: none; cursor: pointer; }
+  .patient-records-page .billing-history-table tbody tr { cursor: pointer; }
+  .patient-records-page .billing-history-table tbody tr:focus-within { outline: 2px solid var(--primary, #137a76); outline-offset: -2px; }
+  .patient-records-page .billing-history-table :is(th, td):last-child { width: 40px; text-align: center; }
+  .patient-records-page .patient-document-link { padding: 0; border: 0; background: none; color: var(--ink, #0d4a48); font: inherit; font-weight: 700; text-align: left; text-decoration: none; cursor: pointer; }
   .patient-records-page .patient-document-link:hover { text-decoration: underline; }
   .patient-records-page .patient-document-open { display: inline-flex; align-items: center; justify-content: center; padding: 4px; border: 0; background: transparent; cursor: pointer; }
-  .patient-records-page .patient-history-static-table tr:hover .patient-document-open .vaccine-row-arrow { transform: translateX(3px); color: #086b50; }
+  .patient-records-page .patient-history-static-table tr:hover .patient-document-open .vaccine-row-arrow { transform: translateX(3px); color: var(--primary-hover, #0f6764); }
   .patient-records-page .document-viewer-backdrop { position: fixed; inset: 0; z-index: 1200; display: grid; place-items: center; padding: 24px; background: rgba(13, 33, 31, .58); }
   .patient-records-page .document-viewer { display: flex; width: min(100%, 1040px); height: min(88vh, 820px); flex-direction: column; overflow: hidden; border: 1px solid #dce8e5; border-radius: 12px; background: #fff; box-shadow: 0 24px 70px rgba(0,0,0,.24); }
-  .patient-records-page .document-viewer-header { display: flex; min-height: 56px; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border-bottom: 1px solid #e5eeeb; color: #173d37; }
+  .patient-records-page .document-viewer-header { display: flex; min-height: 56px; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; border-bottom: 1px solid #e5eeeb; color: var(--ink, #0d4a48); }
   .patient-records-page .document-viewer-header strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .patient-records-page .document-viewer-header button { width: 34px; height: 34px; flex: 0 0 auto; border: 1px solid #dce8e5; border-radius: 8px; background: #fff; color: #36534c; font-size: 20px; cursor: pointer; }
+  .patient-records-page .document-viewer-header button { width: 34px; height: 34px; flex: 0 0 auto; border: 1px solid #dce8e5; border-radius: 8px; background: #fff; color: var(--primary-hover, #0f6764); font-size: 20px; cursor: pointer; }
   .patient-records-page .document-viewer-content { display: grid; min-height: 0; flex: 1; place-items: center; background: #f4f7f6; }
   .patient-records-page .visit-detail-panel .document-viewer-content { display: grid; width: 100%; height: min(40vh, 360px); min-height: 220px; overflow: hidden; place-items: center; border: 1px solid #e1ebe8; border-radius: 9px; }
   .patient-records-page .visit-detail-panel .document-viewer-content img { display: block; width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain; }
   .patient-records-page .visit-detail-panel .document-viewer-content iframe { display: block; width: 100%; height: 100%; border: 0; background: #fff; }
-  .patient-records-page .document-viewer-content p { padding: 20px; color: #526b65; text-align: center; }
-  .patient-records-page .document-lab-details { display: grid; gap: 0; margin: 0; }
-  .patient-records-page .document-lab-details > div { display: grid; grid-template-columns: minmax(118px, 30%) minmax(0, 1fr); gap: 12px; padding: 11px 0; border-bottom: 1px solid #d6e2de; }
-  .patient-records-page .document-lab-details dt { color: #61746e; font-size: 12px; }
-  .patient-records-page .document-lab-details dd { min-width: 0; margin: 0; color: #203b37; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
+  .patient-records-page .document-viewer-content p { padding: 20px; color: var(--text-muted, #4f6b69); text-align: center; }
+  .patient-records-page .document-file-details { margin: 0; }
+  .patient-records-page .document-file-details > div { display: grid; grid-template-columns: minmax(100px, 30%) minmax(0, 1fr); gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border, #d4e9e6); }
+  .patient-records-page .document-file-details dt { color: var(--text-muted, #4f6b69); font-size: 12px; }
+  .patient-records-page .document-file-details dd { min-width: 0; margin: 0; color: var(--ink, #0d4a48); font-size: 13px; line-height: 1.45; overflow-wrap: anywhere; }
   .patient-records-page .vaccine-name { display: block; color: #183b36; font-size: 13px; font-weight: 700; }
   .patient-records-page .vaccine-secondary { display: block; margin-top: 4px; color: #758580; font-size: 11px; }
   .patient-records-page .vaccine-due-state,
   .patient-records-page .vaccine-verification-state { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; }
   .patient-records-page .vaccine-due-state.up-to-date,
-  .patient-records-page .vaccine-verification-state.verified { color: #087b43; }
+  .patient-records-page .vaccine-verification-state.verified { color: var(--primary-hover, #0f6764); }
   .patient-records-page .vaccine-due-state.overdue,
   .patient-records-page .vaccine-verification-state.pending { color: #b42318; }
   .patient-records-page .vaccine-due-state.superseded,
-  .patient-records-page .vaccine-due-state.unknown { color: #657670; }
+  .patient-records-page .vaccine-due-state.unknown { color: var(--text-muted, #4f6b69); }
   .patient-records-page .vaccine-status-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
   .patient-records-page .vaccine-row-arrow { color: #758b91; font-size: 19px; line-height: 1; transition: transform .15s ease, color .15s ease; }
-  .patient-records-page .vaccine-records-table tr:hover .vaccine-row-arrow { transform: translateX(3px); color: #086b50; }
+  .patient-records-page .vaccine-records-table tr:hover .vaccine-row-arrow { transform: translateX(3px); color: var(--primary-hover, #0f6764); }
   .patient-records-page .patient-vaccination-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .patient-records-page .patient-vaccination-search-row { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
   .patient-records-page .patient-vaccination-search { min-width: 0; min-height: 40px; }
@@ -449,7 +481,7 @@ const styles = `
   .patient-records-page .patient-visit-filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 12px 0 14px; }
   .patient-records-page .patient-visit-search { min-width: 220px; min-height: 40px; height: 40px; flex: 2 1 250px; gap: 9px; padding: 0 11px; border-color: #dce7e3; border-radius: 7px; color: #64748b; }
   .patient-records-page .patient-visit-search > svg { display: block; width: 15px; height: 15px; flex: 0 0 15px; }
-  .patient-records-page .patient-visit-search input { width: 100%; min-width: 0; height: 38px; flex: 1 1 auto; padding: 0; border: 0; outline: 0; background: transparent; color: #172b25; font: inherit; font-size: 13px; }
+  .patient-records-page .patient-visit-search input { width: 100%; min-width: 0; height: 38px; flex: 1 1 auto; padding: 0; border: 0; outline: 0; background: transparent; color: var(--ink, #0d4a48); font: inherit; font-size: 13px; }
   .patient-records-page .patient-visit-search input::placeholder { color: #64748b; opacity: 1; }
   .patient-records-page .patient-visit-filter-bar select,
   .patient-records-page .patient-visit-date-trigger { min-width: 130px; min-height: 40px; padding: 0 11px; border: 1px solid #dce7e3; border-radius: 7px; background: #fff; color: #38545e; font: inherit; font-size: 12px; }
@@ -459,13 +491,13 @@ const styles = `
   .patient-records-page .patient-visit-date-trigger svg { width: 15px; height: 15px; flex: 0 0 15px; }
   .patient-records-page .patient-visit-date-popover { position: absolute; z-index: 20; top: calc(100% + 6px); right: 0; display: grid; width: min(290px, calc(100vw - 32px)); gap: 11px; padding: 14px; border: 1px solid #dce7e3; border-radius: 9px; background: #fff; box-shadow: 0 8px 24px #173f4b1f; }
   .patient-records-page .patient-visit-filter-bar select:focus-visible,
-  .patient-records-page .patient-visit-date-trigger:focus-visible { outline: 2px solid #013826; outline-offset: 2px; }
+  .patient-records-page .patient-visit-date-trigger:focus-visible { outline: 2px solid var(--primary, #137a76); outline-offset: 2px; }
   @media (max-width: 640px) { .patient-records-page .patient-visit-filter-bar { align-items: stretch; } .patient-records-page .patient-visit-search { flex-basis: 100%; } .patient-records-page .patient-visit-filter-bar select { flex-basis: calc(50% - 5px); } }
   @media (max-width: 480px) { .patient-records-page .patient-vaccination-search-row { align-items: stretch; flex-direction: column; } .patient-records-page .patient-vaccination-search-row > button { align-self: flex-end; } }
   .patient-records-page .medication-filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0; }
   .patient-records-page .medication-filter-bar select,
-  .patient-records-page .medication-date-filter > button { min-height: 42px; padding: 0 12px; border: 1px solid #dce7e3; border-radius: 8px; background: #fff; color: #26443c; font: inherit; font-size: 13px; }
-  .patient-records-page .medication-search { display: flex; min-width: 260px; min-height: 42px; flex: 1 1 320px; align-items: center; gap: 9px; padding: 0 12px; border: 1px solid #dce7e3; border-radius: 8px; background: #fff; color: #58736b; }
+  .patient-records-page .medication-date-filter > button { min-height: 42px; padding: 0 12px; border: 1px solid #dce7e3; border-radius: 8px; background: #fff; color: var(--primary-hover, #0f6764); font: inherit; font-size: 13px; }
+  .patient-records-page .medication-search { display: flex; min-width: 260px; min-height: 42px; flex: 1 1 320px; align-items: center; gap: 9px; padding: 0 12px; border: 1px solid #dce7e3; border-radius: 8px; background: #fff; color: var(--text-muted, #4f6b69); }
   .patient-records-page .medication-search > span { font-size: 20px; line-height: 1; }
   .patient-records-page .medication-search input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: #173d4a; font: inherit; font-size: 13px; }
   .patient-records-page .medication-search input::placeholder { color: #81918d; }
@@ -476,69 +508,57 @@ const styles = `
   .patient-records-page .medication-date-filter > button { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
   .patient-records-page .medication-date-icon { display: inline-flex; width: 13px; height: 13px; flex: 0 0 13px; }
   .patient-records-page .medication-date-icon svg { width: 13px; height: 13px; }
-  .patient-records-page .medication-date-popover { position: absolute; z-index: 8; top: calc(100% + 6px); right: 0; display: grid; width: min(290px, calc(100vw - 32px)); gap: 11px; padding: 14px; border: 1px solid #dce7e3; border-radius: 9px; background: #fff; box-shadow: 0 8px 24px #1830241a; }
+  .patient-records-page .medication-date-popover { position: absolute; z-index: 8; top: calc(100% + 6px); right: 0; display: grid; width: min(290px, calc(100vw - 32px)); gap: 11px; padding: 14px; border: 1px solid #dce7e3; border-radius: 9px; background: #fff; box-shadow: 0 8px 24px color-mix(in srgb, var(--primary, #137a76) 10.2%, transparent); }
   .patient-records-page .medication-date-popover .system-date-range-field { display: grid; gap: 5px; color: #334155; font-size: 12px; font-weight: 500; }
   .patient-records-page .medication-date-popover input { min-height: 36px; padding: 0 8px; border: 1px solid #dce7e3; border-radius: 6px; color: #173d4a; font: inherit; }
-  .patient-records-page .medication-date-popover > button { justify-self: start; padding: 4px 0; border: 0; background: transparent; color: #086b50; font: inherit; font-size: 13px; cursor: pointer; }
-  .patient-records-page .medication-detail-panel { z-index: 40; width: min(560px, 100vw); border-left: 1px solid #dce8e5; box-shadow: -10px 0 32px rgba(20, 48, 43, .12); }
-  .patient-records-page .medication-detail-header { padding: 16px 22px 14px; border-bottom: 1px solid #e1ebe8; background: #fff; }
-  .patient-records-page .medication-detail-heading { display: flex; height: 38px; align-items: center; gap: 11px; }
-  .patient-records-page .medication-detail-heading .visit-detail-back { min-height: 32px; flex: 0 0 auto; margin: 0; font-size: 12px; }
-  .patient-records-page .medication-detail-heading h2 { margin: 0; color: #183a37; font-size: 15px; font-weight: 700; }
-  .patient-records-page .medication-detail-heading .visit-detail-close { width: 38px; height: 38px; margin-left: auto; border-radius: 11px; background: #f0f6f4; color: #385b55; font-size: 21px; }
-  .patient-records-page .medication-detail-summary { display: flex; min-height: 75px; align-items: center; justify-content: space-between; gap: 14px; margin-top: 5px; padding: 11px 0 12px; border-bottom: 1px solid #e8efec; background: #fff; }
-  .patient-records-page .medication-detail-summary h3 { margin: 0; color: #173d39; font-size: 18px; line-height: 1.4; }
-  .patient-records-page .medication-detail-summary p { margin: 5px 0 0; color: #334155; font-size: 12px; }
-  .patient-records-page .medication-status-pill { flex: 0 0 auto; padding: 5px 10px; border-radius: 999px; background: #e7f6ed; color: #087b43; font-size: 11px; font-weight: 650; text-transform: capitalize; }
-  .patient-records-page .medication-status-pill.completed { background: #edf2f1; color: #526762; }
-  .patient-records-page .medication-status-pill.discontinued,
-  .patient-records-page .medication-status-pill.archived { background: #fcefed; color: #a33b2e; }
-  .patient-records-page .medication-status-pill.on_hold { background: #fff4dc; color: #946200; }
-  .patient-records-page .medication-detail-example { margin: 6px 0; color: #8a6500; font-size: 11px; }
-  .patient-records-page .medication-detail-body { flex: 1; overflow-y: auto; padding: 18px 22px 22px; }
-  .patient-records-page .medication-detail-section { padding: 12px 0; border-bottom: 1px solid #e8efec; }
-  .patient-records-page .medication-detail-section h3 { margin: 0 0 9px; color: #23434b; font-size: 13px; }
-  .patient-records-page .medication-diagnosis-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
-  .patient-records-page .medication-diagnosis-grid > div { display: grid; align-content: start; gap: 6px; min-width: 0; padding: 0 12px 4px 0; }
-  .patient-records-page .medication-diagnosis-grid > div + div { padding-left: 14px; border-left: 1px solid #e8efec; }
-  .patient-records-page .medication-diagnosis-grid span,
-  .patient-records-page .medication-dosing-grid span,
-  .patient-records-page .medication-dates-grid span { color: #334155; font-size: 11px; }
-  .patient-records-page .medication-diagnosis-grid strong,
-  .patient-records-page .medication-dosing-grid strong,
-  .patient-records-page .medication-dates-grid strong { color: #1f4037; font-size: 12px; font-weight: 650; line-height: 1.4; overflow-wrap: anywhere; }
-  .patient-records-page .medication-dosing-grid strong { color: #1f4037; font-size: 13px; font-weight: 650; line-height: 1.4; overflow-wrap: anywhere; }
-  .patient-records-page .medication-diagnosis-grid strong { color: #1f4037; font-size: 12px; font-weight: 650; line-height: 1.4; overflow-wrap: anywhere; }
-  .patient-records-page .medication-diagnosis-grid small,
-  .patient-records-page .medication-dosing-grid small,
-  .patient-records-page .medication-dates-grid small { color: #334155; font-size: 10px; line-height: 1.4; }
-  .patient-records-page .medication-dosing-section { padding: 12px 0 0; }
-  .patient-records-page .medication-dosing-grid { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid #e8efec; }
-  .patient-records-page .medication-dosing-grid > div { display: grid; gap: 6px; padding: 0 12px 10px 0; }
-  .patient-records-page .medication-dosing-grid > div + div { padding-left: 14px; border-left: 1px solid #e8efec; }
-  .patient-records-page .medication-dates-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; margin-top: 10px; }
-  .patient-records-page .medication-dates-grid > div { display: grid; gap: 6px; padding: 0 8px; }
-  .patient-records-page .medication-dates-grid > div:first-child { padding-left: 0; }
-  .patient-records-page .medication-dates-grid > div + div { border-left: 1px solid #e8efec; }
-  .patient-records-page .medication-plan-card { display: flex; align-items: center; gap: 10px; margin: 10px 0 0; padding: 11px; border: 1px solid #d9eee3; border-radius: 8px; background: #eff9f3; }
-  .patient-records-page .medication-plan-card > div { display: grid; flex: 1; gap: 5px; }
-  .patient-records-page .medication-plan-card h3 { margin: 0; color: #23443a; font-size: 12px; }
-  .patient-records-page .medication-plan-card span,
-  .patient-records-page .medication-plan-card small { color: #334155; font-size: 11px; }
-  .patient-records-page .medication-instructions-section { padding: 12px 0; }
-  .patient-records-page .medication-instructions-section > ul { display: grid; gap: 4px; margin: 0; padding-left: 17px; color: #334155; font-size: 11px; line-height: 1.45; }
-  .patient-records-page .medication-instructions-section > p { margin: 0; color: #334155; font-size: 11px; }
-  .patient-records-page .medication-history-entry { display: flex; padding: 3px 0 10px; }
-  .patient-records-page .medication-history-entry > div { display: grid; gap: 2px; }
-  .patient-records-page .medication-history-entry strong { color: #23443a; font-size: 13px; text-transform: capitalize; }
-  .patient-records-page .medication-history-entry small { color: #334155; font-size: 11px; line-height: 1.45; }
-  .patient-records-page .medication-detail-actions { position: sticky; bottom: -16px; display: grid; gap: 9px; margin: 0 -20px; padding: 11px 20px; border-top: 0; background: #fff; }
-  .patient-records-page .medication-history-button { display: flex; min-height: 38px; align-items: center; gap: 9px; padding: 0 11px; border: 1px solid #d9eee3; border-radius: 8px; background: #f1faf5; color: #07805f; font: inherit; font-size: 11px; text-align: left; cursor: pointer; }
-  .patient-records-page .medication-detail-actions > p { margin: 0; color: #b42318; font-size: 10px; }
-  .patient-records-page .medication-detail-actions > button.detail-edit { justify-self: end; min-height: 34px; padding: 0 11px; font-size: 11px; }
-  .patient-records-page .medication-history-collapsible { padding: 12px 0; border-bottom: 1px solid #e8efec; }
-  .patient-records-page .medication-history-expanded { display: grid; gap: 0; padding: 12px 8px 0; }
-  .patient-records-page .medication-history-expanded > p { margin: 0; color: #334155; font-size: 12px; }
+  .patient-records-page .medication-date-popover > button { justify-self: start; padding: 4px 0; border: 0; background: transparent; color: var(--primary-hover, #0f6764); font: inherit; font-size: 13px; cursor: pointer; }
+  .patient-records-page .visit-detail-panel.medication-detail-panel { inset: 0 0 0 auto; width: min(560px, 100vw); overflow: hidden; border-radius: 0; }
+  .patient-records-page .medication-detail-header { padding: 16px 22px 0; background: #fff; }
+  .patient-records-page .medication-detail-heading { display: flex; justify-content: space-between; align-items: center; gap: 11px; }
+  .patient-records-page .medication-detail-heading h2 { margin: 0; color: #123e38; font-size: 17px; font-weight: 750; }
+  .patient-records-page .medication-detail-heading .visit-detail-close { min-width: 54px; min-height: 30px; border: 1px solid #daebe4; border-radius: 8px; background: #f8fcfa; }
+  .patient-records-page .medication-detail-summary { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 12px 0 10px; border-bottom: 1px solid #edf4f0; }
+  .patient-records-page .medication-detail-summary h3 { margin: 0; color: #123e38; font-size: 17px; line-height: 1.25; overflow-wrap: anywhere; }
+  .patient-records-page .medication-detail-summary p { margin: 2px 0 0; color: #455c56; font-size: 12px; }
+  .patient-records-page .medication-status-pill { flex: 0 0 auto; margin-top: 3px; padding: 2px 8px; border-radius: 999px; background: #ddf4eb; color: #115b4d; font-size: 11px; font-weight: 700; text-transform: capitalize; }
+  .patient-records-page .medication-status-pill.completed { background: #e2f7eb; color: #146447; }
+  .patient-records-page .medication-status-pill.discontinued, .patient-records-page .medication-status-pill.archived { background: #fcefed; color: #a33b2e; }
+  .patient-records-page .medication-status-pill.on_hold { background: #fff4dc; color: #805600; }
+  .patient-records-page .medication-detail-example { margin-top: 6px; color: #785508; font-size: 11px; }
+  .patient-records-page .medication-detail-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; padding: 12px 18px 12px; }
+  .patient-records-page .medication-detail-section { margin-inline: 6px; padding: 10px 6px; border-bottom: 1px solid #edf4f0; }
+  .patient-records-page :is(.medication-detail-section, .medication-history-expanded) h3 { margin: 0 0 6px; color: #123e38; font-size: 13px; }
+  .patient-records-page .medication-prescription-section { overflow: hidden; margin: 0; padding: 0; border: 1px solid #edf4f0; border-radius: 9px; background: #fff; }
+  .patient-records-page .medication-prescription-section > h3 { margin: 0; padding: 4px 12px; background: #ddf4eb; }
+  .patient-records-page .medication-dosing-grid { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 34px; padding: 9px 13px; }
+  .patient-records-page .medication-dosing-grid::before { position: absolute; inset: 9px auto 9px 50%; width: 1px; background: #daebe4; content: ''; }
+  .patient-records-page .medication-dates-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 8px 1px; border-top: 1px solid #edf4f0; }
+  .patient-records-page :is(.medication-dosing-grid, .medication-dates-grid) > div { display: grid; align-content: start; gap: 2px; min-width: 0; }
+  .patient-records-page .medication-dates-grid > div { padding-inline: 12px; }
+  .patient-records-page .medication-dates-grid > div + div { border-left: 1px solid #daebe4; }
+  .patient-records-page :is(.medication-dosing-grid, .medication-dates-grid) :is(span, small) { color: #455c56; font-size: 11px; line-height: 1.3; }
+  .patient-records-page :is(.medication-dosing-grid, .medication-dates-grid) strong { color: #123e38; font-size: 12px; line-height: 1.35; overflow-wrap: anywhere; }
+  .patient-records-page .medication-linked-plan { display: flex; width: calc(100% - 12px); box-sizing: border-box; align-items: center; justify-content: space-between; gap: 10px; margin: 9px 6px 0; padding: 8px 12px; border: 1px solid #ddefe6; border-radius: 8px; background: #eefaf5; color: #123e38; font: inherit; text-align: left; }
+  .patient-records-page button.medication-linked-plan:hover { background: #ddf4eb; }
+  .patient-records-page .medication-linked-plan > div { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+  .patient-records-page .medication-linked-plan strong { font-size: 13px; }
+  .patient-records-page .medication-linked-plan span { color: #455c56; font-size: 11px; }
+  .patient-records-page .medication-linked-plan .medication-plan-chevron { color: #115b4d; font-size: 20px; line-height: 1; }
+  .patient-records-page .medication-instructions-section > ul { display: grid; gap: 3px; margin: 0; padding-left: 16px; color: #354c46; font-size: 11px; line-height: 1.45; }
+  .patient-records-page .medication-instructions-section > p { margin: 0; color: #455c56; font-size: 12px; }
+  .patient-records-page .medication-history-entry { padding: 4px 0; }
+  .patient-records-page .medication-history-entry + .medication-history-entry { margin-top: 2px; padding-top: 7px; border-top: 1px solid #edf4f0; }
+  .patient-records-page .medication-history-entry > div { display: grid; gap: 1px; }
+  .patient-records-page .medication-history-entry strong { color: #123e38; font-size: 12px; text-transform: capitalize; }
+  .patient-records-page .medication-history-entry small { color: #354c46; font-size: 11px; line-height: 1.4; }
+  .patient-records-page .medication-history-expanded { padding: 10px 12px 0; }
+  .patient-records-page .medication-history-expanded > p { margin: 0; color: #354c46; font-size: 12px; }
+  .patient-records-page .medication-detail-actions { display: flex; flex: 0 0 auto; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 16px 24px max(22px, env(safe-area-inset-bottom)); border-top: 1px solid #edf4f0; background: #fff; }
+  .patient-records-page .medication-detail-actions > p { flex-basis: 100%; margin: 0; color: #b42318; font-size: 12px; }
+  .patient-records-page .medication-detail-actions > button { min-height: 34px; padding: 4px 10px; border: 1px solid #daebe4; border-radius: 7px; background: #eefaf5; color: #115b4d; font: inherit; font-size: 11px; font-weight: 700; }
+  .patient-records-page .medication-detail-actions > button.medication-archive-button:not(.is-restore) { border-color: #efc9c4; background: #fffcfb; color: #a52b23; }
+  .patient-records-page .medication-detail-actions > button:disabled { opacity: .55; cursor: not-allowed; }
+  .patient-records-page .medication-detail-panel button:focus-visible { outline: 2px solid var(--primary, #137a76); outline-offset: -2px; }
   .patient-records-page .vaccine-filter-count { font-size: 12px; font-weight: 600; opacity: .82; }
   .patient-records-page .vaccine-overdue-notice { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 10px 0 12px; padding: 10px 13px; border: 1px solid #efd181; border-radius: 10px; background: #fff4c9; color: #86540a; font-size: 13px; line-height: 1.5; }
   .patient-records-page .vaccine-overdue-notice strong { font-weight: 750; }
@@ -547,10 +567,10 @@ const styles = `
     .patient-records-page .vaccine-overdue-notice { align-items: flex-start; flex-direction: column; }
   }
   .patient-records-page .vaccine-share-state { display: inline-flex; align-items: center; gap: 5px; color: #62736f; font-size: 12px; font-weight: 600; }
-  .patient-records-page .vaccine-share-state.shared { color: #087b43; }
+  .patient-records-page .vaccine-share-state.shared { color: var(--primary-hover, #0f6764); }
   .patient-records-page .vaccine-detail-tabs { display: flex; gap: 5px; padding: 0 18px; border-bottom: 1px solid #e5eeeb; }
   .patient-records-page .vaccine-detail-tabs button { min-height: 42px; padding: 0 12px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: #627779; font: inherit; font-size: 13px; cursor: pointer; }
-  .patient-records-page .vaccine-detail-tabs button.active { border-bottom-color: #078673; color: #087568; font-weight: 700; }
+  .patient-records-page .vaccine-detail-tabs button.active { border-bottom-color: var(--primary, #137a76); color: var(--primary-hover, #0f6764); font-weight: 700; }
   .patient-records-page .vaccine-detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px 18px; padding: 17px 19px; }
   .patient-records-page .vaccine-detail-field { display: grid; min-width: 0; gap: 5px; }
   .patient-records-page .vaccine-detail-field span { color: #647a7c; font-size: 12px; }
@@ -558,8 +578,8 @@ const styles = `
   .patient-records-page .vaccine-review-warning { display: flex; align-items: flex-start; gap: 9px; margin: 0 18px 14px; padding: 11px 12px; border: 1px solid #f2d483; border-radius: 9px; background: #fffbeb; color: #9a5a06; font-size: 13px; line-height: 1.45; }
   .patient-records-page .vaccine-review-warning svg { width: 17px; height: 17px; flex: 0 0 auto; }
   .patient-records-page .vaccine-detail-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 18px; border-top: 1px solid #e9efed; }
-  .patient-records-page .vaccine-detail-actions button { min-height: 40px; padding: 0 13px; border: 1px solid #cfe3dd; border-radius: 7px; background: #fff; color: #087568; font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; }
-  .patient-records-page .vaccine-detail-actions button.primary { border-color: #078673; background: #078673; color: #fff; }
+  .patient-records-page .vaccine-detail-actions button { min-height: 40px; padding: 0 13px; border: 1px solid var(--border, #d4e9e6); border-radius: 7px; background: #fff; color: var(--primary-hover, #0f6764); font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; }
+  .patient-records-page .vaccine-detail-actions button.primary { border-color: var(--primary, #137a76); background: var(--primary-hover, #0f6764); color: #fff; }
   .patient-records-page .vaccine-detail-actions button:disabled { opacity: .55; cursor: not-allowed; }
   .patient-records-page .vaccine-audit-list { display: grid; gap: 9px; padding: 16px 18px; }
   .patient-records-page .vaccine-audit-item { display: flex; justify-content: space-between; gap: 12px; padding: 11px 12px; border: 1px solid #e5eeeb; border-radius: 8px; background: #fafbf8; color: #38555a; font-size: 13px; }
@@ -567,33 +587,96 @@ const styles = `
   .patient-records-page .vaccine-upload-input { display: block; max-width: 100%; margin-top: 9px; color: #526b70; font-size: 13px; }
   .patient-records-page .vaccine-verify-note { margin: 0 0 14px; color: #61777d; font-size: 13px; line-height: 1.5; }
   .patient-records-page .vaccine-verify-attestation { display: flex; align-items: flex-start; gap: 10px; margin-top: 15px; padding: 12px; border: 1px solid #dce9e6; border-radius: 9px; background: #fafbf8; color: #38555a; font-size: 13px; line-height: 1.5; cursor: pointer; }
-  .patient-records-page .vaccine-verify-attestation input { width: 18px; height: 18px; flex: 0 0 18px; margin: 1px 0 0; accent-color: #013826; }
+  .patient-records-page .vaccine-verify-attestation input { width: 18px; height: 18px; flex: 0 0 18px; margin: 1px 0 0; accent-color: var(--primary, #137a76); }
   .patient-records-page .vaccine-verify-meaning { margin-top: 13px; padding: 11px 12px; border: 1px solid #b7d5ff; border-radius: 9px; background: #eff6ff; color: #1d4ed8; font-size: 12px; line-height: 1.5; }
   .patient-records-page .vaccine-verify-meaning strong { display: block; margin-bottom: 4px; }
   .patient-records-page .vaccine-verify-error { margin-top: 11px; color: #b42318; font-size: 13px; }
-  .patient-records-page .visit-owner-sharing { display: flex; align-items: flex-start; gap: 11px; margin-top: 14px; padding: 13px; border: 1px solid #d7eee7; border-radius: 10px; background: #eff9f6; }
+  .patient-records-page .visit-owner-sharing { display: flex; align-items: flex-start; gap: 11px; margin-top: 14px; padding: 13px; border: 1px solid var(--border, #d4e9e6); border-radius: 10px; background: #eff9f6; }
   .patient-records-page .visit-owner-sharing-copy { flex: 1; min-width: 0; }
-  .patient-records-page .visit-owner-sharing-copy strong { display: block; color: #087568; font-size: 14px; }
+  .patient-records-page .visit-owner-sharing-copy strong { display: block; color: var(--primary-hover, #0f6764); font-size: 14px; }
   .patient-records-page .visit-owner-sharing-copy p { margin: 4px 0 0; color: #334155; font-size: 13px; line-height: 1.5; }
-  .patient-records-page .visit-owner-sharing button { min-height: 40px; padding: 0 11px; border: 1px solid #d1e9e1; border-radius: 7px; background: #fff; color: #087568; font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; white-space: nowrap; }
+  .patient-records-page .visit-owner-sharing button { min-height: 40px; padding: 0 11px; border: 1px solid var(--border, #d4e9e6); border-radius: 7px; background: #fff; color: var(--primary-hover, #0f6764); font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; white-space: nowrap; }
+  .patient-records-page .visit-detail-panel.visit-checkup-panel {
+    --visit-section-edge: var(--border, #d4e9e6);
+    --visit-section-header: var(--hover-band, #e6f5f2);
+    width: min(576px, 100vw);
+    border-radius: 14px 0 0 14px;
+  }
+  .patient-records-page .visit-checkup-panel .visit-detail-header { margin: 0 24px; padding: 18px 6px 15px; }
+  .patient-records-page .visit-checkup-panel .visit-detail-title-row { gap: 8px 12px; }
+  .patient-records-page .visit-checkup-panel .visit-detail-title-row h2 { font-size: 23px; overflow-wrap: anywhere; }
+  .patient-records-page .visit-checkup-panel .visit-detail-close { min-height: 36px; min-width: 62px; border: 1px solid var(--visit-section-edge); background: var(--hover-row, #f4fbfa); }
+  .patient-records-page .visit-checkup-panel .visit-detail-status { padding: 3px 8px; border-radius: 999px; background: var(--visit-section-header); font-size: 12px; }
+  .patient-records-page .visit-checkup-panel:is([data-visit-status="cancelled"], [data-visit-status="canceled"]) :is(.visit-detail-status, .visit-panel-status) { background: #ffedeb; color: #a62925 !important; }
+  .patient-records-page .visit-checkup-panel:is([data-visit-status="cancelled"], [data-visit-status="canceled"]) .visit-detail-status .status-indicator-dot { background: #c8342d !important; }
+  .patient-records-page .visit-checkup-panel .visit-detail-body { display: grid; grid-auto-rows: max-content; align-content: start; gap: 20px; padding: 17px 13px 24px 24px; }
+  .patient-records-page .visit-checkup-panel :is(.visit-information-section, .visit-pricing-section, .visit-detail-disclosure) {
+    overflow: hidden;
+    padding: 0;
+    border: 1px solid var(--visit-section-edge);
+    border-radius: 11px;
+    background: var(--hover-row, #f4fbfa);
+  }
+  .patient-records-page .visit-checkup-panel :is(.visit-information-section, .visit-pricing-section) > h3,
+  .patient-records-page .visit-checkup-panel .visit-detail-disclosure summary strong {
+    display: block;
+    margin: 0;
+    padding: 5px 15px;
+    background: var(--visit-section-header);
+    color: var(--ink, #0d4a48);
+    font-size: 16px;
+    line-height: 1.25;
+  }
+  .patient-records-page .visit-checkup-panel :is(.visit-detail-rows, .visit-service-pricing) { padding: 6px 16px 9px; border: 0; border-radius: 0; background: transparent; }
+  .patient-records-page .visit-checkup-panel :is(.visit-detail-rows, .visit-service-pricing) > div {
+    grid-template-columns: minmax(0, .95fr) minmax(0, 1.25fr);
+    align-items: stretch;
+    gap: 0;
+    min-height: 27px;
+    padding: 0;
+    border: 0;
+    font-size: 13px;
+  }
+  .patient-records-page .visit-checkup-panel :is(.visit-detail-rows, .visit-service-pricing) > div > * { align-content: center; padding-block: 4px; }
+  .patient-records-page .visit-checkup-panel :is(.visit-detail-rows, .visit-service-pricing) > div > :last-child { border-left: 1px solid var(--visit-section-edge); padding-inline-start: clamp(9px, 2.5vw, 30px); font-size: inherit; }
+  .patient-records-page .visit-checkup-panel .visit-detail-rows .visit-panel-status { margin-block: 0; padding: 2px 9px; border-left: 0; align-self: center; }
+  .patient-records-page .visit-checkup-panel .visit-detail-rows .visit-status-cell { display: flex; align-items: center; }
+  .patient-records-page .visit-checkup-panel .visit-detail-disclosure summary { position: relative; display: block; min-height: 0; }
+  .patient-records-page .visit-checkup-panel .visit-detail-disclosure summary > span { display: block; }
+  .patient-records-page .visit-checkup-panel .visit-detail-disclosure summary small { display: block; padding: 9px 34px 9px 15px; color: var(--text-muted, #4f6b69); font-size: 13px; }
+  .patient-records-page .visit-checkup-panel .visit-detail-disclosure summary::after { position: absolute; top: 4px; right: 15px; }
+  .patient-records-page .visit-checkup-panel .visit-attachments-section summary::after { top: auto; bottom: 8px; }
+  .patient-records-page .visit-checkup-panel .visit-related-records { padding: 0 10px 12px; gap: 6px 12px; }
+  .patient-records-page .visit-checkup-panel .visit-related-records button { min-height: 39px; gap: 8px; padding-inline: 12px; border-radius: 10px; font-size: 13px; }
+  .patient-records-page .visit-checkup-panel .visit-related-records button span:last-child { min-width: 25px; margin-left: auto; background: var(--visit-section-header); }
+  .patient-records-page .visit-checkup-panel .visit-related-records button::after { content: '›'; color: var(--primary-hover, #0f6764); font-size: 18px; line-height: 1; }
+  .patient-records-page .visit-checkup-panel .visit-attachments-section > :not(summary) { margin-inline: 15px; }
+  .patient-records-page .visit-checkup-panel .visit-attachments-section > :last-child:not(summary) { margin-bottom: 10px; }
+  .patient-records-page .visit-checkup-panel .visit-owner-sharing { align-items: center; flex-wrap: wrap; gap: 12px 20px; margin-top: 0; padding: 14px 20px; background: var(--visit-section-header); }
+  .patient-records-page .visit-checkup-panel .visit-owner-sharing-copy { flex-basis: 190px; }
+  .patient-records-page .visit-checkup-panel .visit-owner-sharing-copy strong { font-size: 16px; }
+  .patient-records-page .visit-checkup-panel .visit-owner-sharing button { min-height: 36px; padding-inline: 16px; border-color: var(--primary, #137a76); background: var(--primary, #137a76); color: #fff; }
+  .patient-records-page .visit-checkup-panel .visit-owner-sharing button:hover { background: var(--primary-hover, #0f6764); }
+  .patient-records-page .visit-checkup-panel :is(button, summary):focus-visible { outline: 2px solid var(--primary, #137a76); outline-offset: -2px; }
+  @media (max-width: 480px) {
+    .patient-records-page .visit-checkup-panel .visit-detail-header { margin-inline: 12px; }
+    .patient-records-page .visit-checkup-panel .visit-detail-body { gap: 14px; padding-inline: 12px; }
+  }
   @media (max-width: 900px) {
     .patient-records-page:has(.visit-detail-panel) .records-detail,
     .patient-records-page:has(.visit-detail-panel) .records-detail-topbar,
     .patient-records-page:has(.vaccine-detail-panel) .records-detail,
     .patient-records-page:has(.vaccine-detail-panel) .records-detail-topbar { width: 100%; }
     .patient-records-page .visit-detail-panel { width: min(460px, 100vw); box-shadow: -10px 0 32px rgba(20, 48, 43, .12); }
-    .patient-records-page .vaccine-detail-panel { width: min(460px, 100vw); box-shadow: -8px 0 25px #18302424; }
+    .patient-records-page .vaccine-detail-panel { width: min(460px, 100vw); box-shadow: -8px 0 25px color-mix(in srgb, var(--primary, #137a76) 14.1%, transparent); }
     .patient-records-page:has(.medication-detail-panel) .records-detail,
     .patient-records-page:has(.medication-detail-panel) .records-detail-topbar { width: 100%; }
-    .patient-records-page .medication-detail-panel { width: min(460px, 100vw); box-shadow: -10px 0 32px rgba(20, 48, 43, .12); }
   }
   @media (max-width: 480px) {
     .patient-records-page .detail-visit-button { grid-template-columns: 70px minmax(0, 1fr) auto 16px; }
     .patient-records-page .detail-visit-button .visit-type-pill { display: none; }
     .patient-records-page .visit-detail-exam { grid-template-columns: 1fr; }
     .patient-records-page .vaccine-detail-grid { grid-template-columns: 1fr; }
-    .patient-records-page .medication-detail-grid { grid-template-columns: 1fr; }
-    .patient-records-page .medication-diagnosis-grid { grid-template-columns: 1fr; }
     .patient-records-page .medication-date-popover { right: auto; left: 0; }
   }
   @media (max-width: 360px) {
@@ -601,8 +684,8 @@ const styles = `
   }
   .patient-records-page .detail-quick-actions { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; }
   .patient-records-page .detail-quick-actions button { display: grid; justify-items: center; gap: 7px; min-height: 66px; padding: 9px 5px; border: 1px solid #e1ebef; border-radius: 8px; background: #fff; color: #254652; font: inherit; font-size: 11px; cursor: pointer; }
-  .patient-records-page .detail-quick-actions button.patient-primary-add { border-color: #013826; background: #086b50; color: #fff; }
-  .patient-records-page .detail-quick-actions svg { width: 18px; height: 18px; color: #013826; }
+  .patient-records-page .detail-quick-actions button.patient-primary-add { border-color: var(--primary, #137a76); background: var(--primary-hover, #0f6764); color: #fff; }
+  .patient-records-page .detail-quick-actions svg { width: 18px; height: 18px; color: var(--ink, #0d4a48); }
   .patient-records-page .detail-quick-actions button.patient-primary-add svg { color: #fff; }
   .patient-records-page .records-status-system { gap: 6px; padding: 0; border-radius: 0; background: transparent; font-size: 12px; font-weight: 600; line-height: 1.2; }
   .patient-records-page .records-status-system .status-indicator-dot { width: 8px; height: 8px; flex-basis: 8px; }
@@ -618,47 +701,47 @@ const styles = `
   .patient-records-page .patient-edit-summary img { width: 52px; height: 52px; flex: 0 0 52px; border-radius: 50%; object-fit: cover; }
   .patient-records-page .patient-edit-summary-name { color: #1c414d; font-size: 15px; font-weight: 700; }
   .patient-records-page .patient-edit-summary-meta { margin-top: 3px; color: #425f6c; font-size: 11px; }
-  .patient-records-page .patient-edit-summary-meta span { padding: 0 5px; color: #013826; }
+  .patient-records-page .patient-edit-summary-meta span { padding: 0 5px; color: var(--ink, #0d4a48); }
   .patient-records-page .patient-edit-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px 13px; }
   .patient-records-page .patient-edit-field { display: grid; gap: 5px; min-width: 0; color: #294956; font-size: 11px; font-weight: 650; }
   .patient-records-page .patient-edit-field.wide { grid-column: 1 / -1; }
   .patient-records-page .patient-edit-field input, .patient-records-page .patient-edit-field select, .patient-records-page .patient-edit-field textarea { width: 100%; min-width: 0; min-height: 34px; padding: 7px 10px; border: 1px solid #cfdee5; border-radius: 6px; outline: none; background: #fff; color: #243f4b; font: inherit; font-size: 12px; font-weight: 400; }
-  .patient-records-page .patient-edit-field input:focus, .patient-records-page .patient-edit-field select:focus, .patient-records-page .patient-edit-field textarea:focus { border-color: #129780; box-shadow: 0 0 0 2px #12978020; }
+  .patient-records-page .patient-edit-field input:focus, .patient-records-page .patient-edit-field select:focus, .patient-records-page .patient-edit-field textarea:focus { border-color: var(--primary, #137a76); box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary, #137a76) 12.5%, transparent); }
   .patient-records-page .patient-edit-field textarea { min-height: 48px; resize: vertical; }
   .patient-records-page .patient-edit-field input:disabled { background: #f0f3f4; color: #6b818b; }
   .patient-records-page .patient-edit-required { color: #d83740; }
   .patient-records-page .patient-edit-error { grid-column: 1 / -1; color: #bd2632; font-size: 12px; }
   .patient-records-page .patient-edit-footer { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 18px; border-top: 1px solid #e6eef1; }
   .patient-records-page .patient-edit-footer button { min-height: 34px; padding: 0 14px; border: 1px solid #d2e0e5; border-radius: 6px; background: #fff; color: #365663; font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; }
-  .patient-records-page .patient-edit-footer button[type="submit"] { border-color: #013826; background: #086b50; color: #fff; }
-  .patient-records-page .patient-edit-pet-dialog { width: min(670px,100%); max-height: min(87dvh,830px); border: 0; border-radius: 16px; color: #172b22; }
-  .patient-records-page .patient-edit-pet-header { position: relative; isolation: isolate; min-height: 84px; align-items: center; overflow: hidden; padding: 15px 24px; border: 0; background: linear-gradient(110deg,#064e3b,#003b2a); }
-  .patient-records-page .patient-edit-pet-header::after { position: absolute; z-index: -1; top: -120px; right: 4%; width: 45%; height: 215px; border-radius: 0 0 50% 50%; background: #087553; content: ''; transform: rotate(9deg); opacity: .55; }
+  .patient-records-page .patient-edit-footer button[type="submit"] { border-color: var(--primary, #137a76); background: var(--primary-hover, #0f6764); color: #fff; }
+  .patient-records-page .patient-edit-pet-dialog { width: min(670px,100%); max-height: min(87dvh,830px); border: 0; border-radius: 16px; color: var(--ink, #0d4a48); }
+  .patient-records-page .patient-edit-pet-header { position: relative; isolation: isolate; min-height: 84px; align-items: center; overflow: hidden; padding: 15px 24px; border: 0; background: linear-gradient(110deg,var(--primary-hover, #0f6764),var(--primary-hover, #0f6764)); }
+  .patient-records-page .patient-edit-pet-header::after { position: absolute; z-index: -1; top: -120px; right: 4%; width: 45%; height: 215px; border-radius: 0 0 50% 50%; background: var(--primary-hover, #0f6764); content: ''; transform: rotate(9deg); opacity: .55; }
   .patient-records-page .patient-edit-pet-header h2 { color: #fff; font-size: 26px; line-height: 1.15; font-weight: 800; }
-  .patient-records-page .patient-edit-pet-header p { margin-top: 5px; color: #e5f4ed; font-size: 15px; line-height: 1.4; }
-  .patient-records-page .patient-edit-pet-header .patient-edit-close { width: 42px; height: 42px; border-radius: 10px; background: #fff; color: #10241b; }
+  .patient-records-page .patient-edit-pet-header p { margin-top: 5px; color: var(--text-muted, #4f6b69); font-size: 15px; line-height: 1.4; }
+  .patient-records-page .patient-edit-pet-header .patient-edit-close { width: 42px; height: 42px; border-radius: 10px; background: #fff; color: var(--ink, #0d4a48); }
   .patient-records-page .patient-edit-pet-header .patient-edit-close svg { width: 20px; height: 20px; }
   .patient-records-page .patient-edit-pet-body { display: grid; grid-auto-rows: max-content; flex: 1 1 auto; min-height: 0; align-content: start; gap: 12px; overflow-y: auto; padding: 17px 22px 18px; }
   .patient-records-page .patient-edit-pet-body > * { min-height: max-content; }
-  .patient-records-page .patient-edit-pet-summary { display: flex; align-items: center; gap: 16px; min-height: 96px; margin: 0; padding: 11px 15px; border: 1px solid #dce9e1; border-radius: 13px; background: linear-gradient(110deg,#eff7f2,#e5f1eb); }
-  .patient-records-page .patient-edit-pet-photo, .patient-records-page .patient-edit-pet-placeholder { display: grid; width: 78px; height: 78px; flex: 0 0 78px; place-items: center; overflow: hidden; border-radius: 13px; object-fit: cover; background: #cfe7d8; color: #07563c; font-size: 28px; font-weight: 800; }
-  .patient-records-page .patient-edit-pet-summary .patient-edit-summary-name { color: #07563c; font-size: 27px; font-weight: 800; }
-  .patient-records-page .patient-edit-pet-summary .patient-edit-summary-meta { margin-top: 5px; color: #40574d; font-size: 15px; }
-  .patient-records-page .patient-edit-section { min-height: max-content; overflow: hidden; border: 1px solid #d7e2dc; border-radius: 15px; background: linear-gradient(180deg,#fff,#fcfdfc); }
-  .patient-records-page .patient-edit-section > h3 { margin: 0; padding: 10px 16px; background: linear-gradient(100deg,#edf6f0,#e4f0e9); color: #07563c; font-size: 19px; font-weight: 800; }
+  .patient-records-page .patient-edit-pet-summary { display: flex; align-items: center; gap: 16px; min-height: 96px; margin: 0; padding: 11px 15px; border: 1px solid var(--border, #d4e9e6); border-radius: 13px; background: linear-gradient(110deg,#eff7f2,var(--hover-band, #e6f5f2)); }
+  .patient-records-page .patient-edit-pet-photo, .patient-records-page .patient-edit-pet-placeholder { display: grid; width: 78px; height: 78px; flex: 0 0 78px; place-items: center; overflow: hidden; border-radius: 13px; object-fit: cover; background: var(--hover-band, #e6f5f2); color: var(--ink, #0d4a48); font-size: 28px; font-weight: 800; }
+  .patient-records-page .patient-edit-pet-summary .patient-edit-summary-name { color: var(--ink, #0d4a48); font-size: 27px; font-weight: 800; }
+  .patient-records-page .patient-edit-pet-summary .patient-edit-summary-meta { margin-top: 5px; color: var(--primary-hover, #0f6764); font-size: 15px; }
+  .patient-records-page .patient-edit-section { min-height: max-content; overflow: hidden; border: 1px solid var(--border, #d4e9e6); border-radius: 15px; background: linear-gradient(180deg,#fff,#fcfdfc); }
+  .patient-records-page .patient-edit-section > h3 { margin: 0; padding: 10px 16px; background: linear-gradient(100deg,var(--hover-row, #f4fbfa),var(--hover-band, #e6f5f2)); color: var(--ink, #0d4a48); font-size: 19px; font-weight: 800; }
   .patient-records-page .patient-edit-section > .patient-edit-grid { padding: 11px 15px 14px; gap: 9px 16px; }
-  .patient-records-page .patient-edit-pet-dialog .patient-edit-field { gap: 5px; color: #172b22; font-size: 14px; font-weight: 750; }
+  .patient-records-page .patient-edit-pet-dialog .patient-edit-field { gap: 5px; color: var(--ink, #0d4a48); font-size: 14px; font-weight: 750; }
   .patient-records-page .patient-edit-pet-dialog .patient-edit-field input, .patient-records-page .patient-edit-pet-dialog .patient-edit-field select, .patient-records-page .patient-edit-pet-dialog .patient-edit-field textarea { min-height: 44px; padding: 9px 12px; border-color: #cbd4dd; border-radius: 8px; color: #273548; font-size: 15px; }
   .patient-records-page .patient-edit-pet-dialog .patient-edit-field textarea { min-height: 90px; }
   .patient-records-page .patient-edit-pet-dialog .patient-edit-field input:disabled { background: #eef2f3; color: #718096; }
   .patient-records-page .patient-edit-status-control { position: relative; display: block; }
   .patient-records-page .patient-edit-status-control select { color: transparent !important; }
   .patient-records-page .patient-edit-status-control select option { color: #273548; }
-  .patient-records-page .patient-edit-status-pill { position: absolute; z-index: 1; top: 50%; left: 12px; padding: 4px 11px; transform: translateY(-50%); border-radius: 999px; background: #eef1f0; color: #55635d; font-size: 13px; font-weight: 750; line-height: 1.2; pointer-events: none; }
-  .patient-records-page .patient-edit-status-pill.is-active { background: #d9f1df; color: #075b38; }
+  .patient-records-page .patient-edit-status-pill { position: absolute; z-index: 1; top: 50%; left: 12px; padding: 4px 11px; transform: translateY(-50%); border-radius: 999px; background: #eef1f0; color: var(--text-muted, #4f6b69); font-size: 13px; font-weight: 750; line-height: 1.2; pointer-events: none; }
+  .patient-records-page .patient-edit-status-pill.is-active { background: var(--hover-band, #e6f5f2); color: var(--primary-hover, #0f6764); }
   .patient-records-page .patient-edit-pet-dialog .patient-edit-footer { gap: 10px; padding: 14px 26px; border-color: #e1e9e5; }
-  .patient-records-page .patient-edit-pet-dialog .patient-edit-footer button { min-height: 44px; padding: 0 20px; border-color: #cddbd4; border-radius: 9px; color: #173d37; font-size: 14px; }
-  .patient-records-page .patient-edit-pet-dialog .patient-edit-footer button[type="submit"] { border-color: #075a39; background: linear-gradient(110deg,#07623e,#004b30); color: #fff; }
+  .patient-records-page .patient-edit-pet-dialog .patient-edit-footer button { min-height: 44px; padding: 0 20px; border-color: var(--border, #d4e9e6); border-radius: 9px; color: var(--ink, #0d4a48); font-size: 14px; }
+  .patient-records-page .patient-edit-pet-dialog .patient-edit-footer button[type="submit"] { border-color: var(--primary, #137a76); background: linear-gradient(110deg,var(--primary-hover, #0f6764),var(--primary-hover, #0f6764)); color: #fff; }
   .patient-records-page .owner-edit-dialog { width: min(680px,100%); }
   .patient-records-page .owner-edit-header h2 { font-size: 22px; }
   .patient-records-page .owner-edit-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 13px 18px; }
@@ -670,16 +753,16 @@ const styles = `
   .patient-records-page .owner-edit-field textarea { min-height: 56px; resize: vertical; }
   .patient-records-page .owner-edit-field input:focus,
   .patient-records-page .owner-edit-field select:focus,
-  .patient-records-page .owner-edit-field textarea:focus { border-color: #129780; box-shadow: 0 0 0 2px #12978020; }
+  .patient-records-page .owner-edit-field textarea:focus { border-color: var(--primary, #137a76); box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary, #137a76) 12.5%, transparent); }
   .patient-records-page .owner-edit-required { color: #d83740; }
   .patient-records-page .owner-edit-phone { display: grid; grid-template-columns: 78px minmax(0,1fr); gap: 7px; }
   .patient-records-page .owner-edit-app { display: flex; grid-column: 1 / -1; align-items: center; width: 100%; gap: 12px; padding: 12px; border: 1px solid #e0efeb; border-radius: 8px; background: #f1f8f6; color: #294956; }
-  .patient-records-page .owner-edit-app-icon { display: grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center; border-radius: 8px; background: #086b50; color: #fff; }
+  .patient-records-page .owner-edit-app-icon { display: grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center; border-radius: 8px; background: var(--primary-hover, #0f6764); color: #fff; }
   .patient-records-page .owner-edit-app-icon svg { width: 18px; height: 18px; }
   .patient-records-page .owner-edit-app strong,
   .patient-records-page .owner-edit-app span { display: block; }
   .patient-records-page .owner-edit-app strong { font-size: 13px; }
-  .patient-records-page .owner-edit-app span { margin-top: 4px; color: #0a8a6d; font-size: 11px; }
+  .patient-records-page .owner-edit-app span { margin-top: 4px; color: var(--primary-hover, #0f6764); font-size: 11px; }
   .patient-records-page .owner-edit-app p { margin-top: 4px; color: #617985; font-size: 11px; }
   .patient-records-page .owner-edit-app-arrow { margin-left: auto; color: #718892; font-size: 22px; }
   .patient-records-page .owner-profile-dialog { width: min(680px,100%); }
@@ -690,108 +773,108 @@ const styles = `
   .patient-records-page .owner-profile-summary > div { display: grid; gap: 4px; }
   .patient-records-page .owner-profile-summary > div strong { color: #193a47; font-size: 18px; }
   .patient-records-page .owner-profile-summary > div span { color: #647980; font-size: 14px; }
-  .patient-records-page .owner-profile-linked { margin-left: auto; padding: 6px 11px; border-radius: 18px; background: #dcfce7; color: #078442; font-size: 12px; font-weight: 650; white-space: nowrap; }
+  .patient-records-page .owner-profile-linked { margin-left: auto; padding: 6px 11px; border-radius: 18px; background: #dcfce7; color: var(--primary-hover, #0f6764); font-size: 12px; font-weight: 650; white-space: nowrap; }
   .patient-records-page .owner-profile-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 15px 24px; padding: 17px 0; }
   .patient-records-page .owner-profile-fields > div { display: grid; gap: 4px; min-width: 0; }
   .patient-records-page .owner-profile-fields > div > span { color: #71858a; font-size: 13px; }
   .patient-records-page .owner-profile-fields > div > strong { overflow-wrap: anywhere; color: #193a40; font-size: 14px; font-weight: 600; }
   .patient-records-page .owner-profile-pets-heading { padding: 0 0 7px; border-bottom: 1px solid #dfe8e9; color: #193a40; font-size: 14px; font-weight: 700; }
   .patient-records-page .owner-profile-pet { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
-  .patient-records-page .owner-profile-pet-avatar { display: block; width: 44px; height: 44px; flex: 0 0 44px; border-radius: 50%; object-fit: cover; background: #e7f4ec; }
+  .patient-records-page .owner-profile-pet-avatar { display: block; width: 44px; height: 44px; flex: 0 0 44px; border-radius: 50%; object-fit: cover; background: var(--hover-band, #e6f5f2); }
   .patient-records-page .owner-profile-pet > div { display: grid; flex: 1; gap: 4px; }
   .patient-records-page .owner-profile-pet > div strong { color: #193a40; font-size: 14px; }
   .patient-records-page .owner-profile-pet > div span { color: #647980; font-size: 12px; }
   .patient-records-page .owner-profile-footer { padding: 12px 18px; }
-  .patient-records-page .owner-profile-footer button:last-child { border-color: #013826; background: #086b50; color: #fff; }
+  .patient-records-page .owner-profile-footer button:last-child { border-color: var(--primary, #137a76); background: var(--primary-hover, #0f6764); color: #fff; }
   .patient-records-page .import-supporting-document-dialog { width: min(700px,100%); max-height: min(90dvh,900px); border: 0; border-radius: 16px; }
-  .patient-records-page .import-document-header { position: relative; isolation: isolate; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; overflow: hidden; padding: 18px 24px 16px; border: 0; background: linear-gradient(110deg,#064e3b,#003b2a); }
-  .patient-records-page .import-document-header::after { position: absolute; z-index: -1; top: -125px; right: 3%; width: 46%; height: 230px; border-radius: 0 0 50% 50%; background: #087553; content: ''; transform: rotate(9deg); opacity: .55; }
+  .patient-records-page .import-document-header { position: relative; isolation: isolate; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; overflow: hidden; padding: 18px 24px 16px; border: 0; background: linear-gradient(110deg,var(--primary-hover, #0f6764),var(--primary-hover, #0f6764)); }
+  .patient-records-page .import-document-header::after { position: absolute; z-index: -1; top: -125px; right: 3%; width: 46%; height: 230px; border-radius: 0 0 50% 50%; background: var(--primary-hover, #0f6764); content: ''; transform: rotate(9deg); opacity: .55; }
   .patient-records-page .import-document-header h2 { margin: 0; color: #fff; font-size: 26px; line-height: 1.15; font-weight: 800; }
-  .patient-records-page .import-document-header p { max-width: 560px; margin: 6px 0 0; color: #e5f4ed; font-size: 14px; line-height: 1.45; }
-  .patient-records-page .import-document-close { display: grid; width: 40px; height: 40px; flex: 0 0 40px; place-items: center; border: 0; border-radius: 10px; background: #fff; color: #10241b; cursor: pointer; }
+  .patient-records-page .import-document-header p { max-width: 560px; margin: 6px 0 0; color: var(--text-muted, #4f6b69); font-size: 14px; line-height: 1.45; }
+  .patient-records-page .import-document-close { display: grid; width: 40px; height: 40px; flex: 0 0 40px; place-items: center; border: 0; border-radius: 10px; background: #fff; color: var(--ink, #0d4a48); cursor: pointer; }
   .patient-records-page .import-document-close span, .patient-records-page .import-document-close svg { display: grid; width: 22px; height: 22px; place-items: center; }
   .patient-records-page .import-document-body { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 24px 18px; }
-  .patient-records-page .import-document-dropzone { display: grid; min-height: 205px; align-content: center; justify-items: center; gap: 8px; padding: 16px; border: 2px dashed #79a995; border-radius: 14px; background: linear-gradient(120deg,#f4faf6,#edf6f0); text-align: center; }
-  .patient-records-page .import-document-dropzone > svg { width: 36px; height: 36px; color: #07563c; }
-  .patient-records-page .import-document-dropzone > strong { max-width: 100%; margin-top: 2px; overflow: hidden; color: #11251b; font-size: 18px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
-  .patient-records-page .import-document-dropzone > span { color: #53665e; font-size: 13px; }
+  .patient-records-page .import-document-dropzone { display: grid; min-height: 205px; align-content: center; justify-items: center; gap: 8px; padding: 16px; border: 2px dashed var(--primary, #137a76); border-radius: 14px; background: linear-gradient(120deg,#f4faf6,var(--hover-row, #f4fbfa)); text-align: center; }
+  .patient-records-page .import-document-dropzone > svg { width: 36px; height: 36px; color: var(--ink, #0d4a48); }
+  .patient-records-page .import-document-dropzone > strong { max-width: 100%; margin-top: 2px; overflow: hidden; color: var(--ink, #0d4a48); font-size: 18px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+  .patient-records-page .import-document-dropzone > span { color: var(--text-muted, #4f6b69); font-size: 13px; }
   .patient-records-page .import-document-dropzone > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 11px; margin-top: 9px; }
-  .patient-records-page .import-document-primary, .patient-records-page .import-document-secondary { min-height: 46px; padding: 0 18px; border: 1px solid #075a39; border-radius: 10px; background: linear-gradient(110deg,#07623e,#004b30); color: #fff; font: inherit; font-size: 14px; font-weight: 750; cursor: pointer; }
-  .patient-records-page .import-document-secondary { border-color: #14543b; background: #fff; color: #12432f; }
-  .patient-records-page .import-image-fields > label, .patient-records-page .import-document-description { display: grid; align-content: start; gap: 7px; min-width: 0; color: #172b22; font-size: 14px; font-weight: 750; }
+  .patient-records-page .import-document-primary, .patient-records-page .import-document-secondary { min-height: 46px; padding: 0 18px; border: 1px solid var(--primary, #137a76); border-radius: 10px; background: linear-gradient(110deg,var(--primary-hover, #0f6764),var(--primary-hover, #0f6764)); color: #fff; font: inherit; font-size: 14px; font-weight: 750; cursor: pointer; }
+  .patient-records-page .import-document-secondary { border-color: var(--primary, #137a76); background: #fff; color: var(--ink, #0d4a48); }
+  .patient-records-page .import-image-fields > label, .patient-records-page .import-document-description { display: grid; align-content: start; gap: 7px; min-width: 0; color: var(--ink, #0d4a48); font-size: 14px; font-weight: 750; }
   .patient-records-page .import-image-fields select { width: 100%; min-width: 0; height: 46px; padding: 0 13px; border: 1px solid #c9d5df; border-radius: 9px; background: #fff; color: #273548; font: inherit; font-size: 14px; }
-  .patient-records-page .import-image-fields small { color: #53665e; font-size: 12px; line-height: 1.45; }
+  .patient-records-page .import-image-fields small { color: var(--text-muted, #4f6b69); font-size: 12px; line-height: 1.45; }
   .patient-records-page .import-document-required { color: #c92d2d; }
   .patient-records-page .import-document-description { margin-top: 16px; }
   .patient-records-page .import-document-description textarea { width: 100%; min-height: 100px; box-sizing: border-box; padding: 12px 14px; border: 1px solid #c9d5df; border-radius: 10px; color: #273548; font: inherit; font-size: 14px; line-height: 1.45; resize: vertical; }
-  .patient-records-page .import-document-share { display: flex; align-items: center; gap: 12px; margin-top: 13px; padding: 12px 15px; border: 1px solid #dce9e1; border-radius: 10px; background: #edf6f0; color: #172b22; cursor: pointer; }
-  .patient-records-page .import-document-share > input { width: 24px; height: 24px; flex: 0 0 24px; accent-color: #075b38; }
+  .patient-records-page .import-document-share { display: flex; align-items: center; gap: 12px; margin-top: 13px; padding: 12px 15px; border: 1px solid var(--border, #d4e9e6); border-radius: 10px; background: var(--hover-row, #f4fbfa); color: var(--ink, #0d4a48); cursor: pointer; }
+  .patient-records-page .import-document-share > input { width: 24px; height: 24px; flex: 0 0 24px; accent-color: var(--primary, #137a76); }
   .patient-records-page .import-document-share > span { display: grid; gap: 4px; }
   .patient-records-page .import-document-share strong { font-size: 14px; font-weight: 750; }
-  .patient-records-page .import-document-share small { color: #53665e; font-size: 12px; }
+  .patient-records-page .import-document-share small { color: var(--text-muted, #4f6b69); font-size: 12px; }
   .patient-records-page .import-document-error { margin-top: 14px; color: #b42318; font-size: 14px; }
   .patient-records-page .import-document-footer { display: flex; flex: 0 0 auto; justify-content: flex-end; gap: 10px; padding: 13px 24px; border-top: 1px solid #e0e8e6; background: #fff; }
-  .patient-records-page .import-document-footer button { min-height: 44px; padding: 0 18px; border: 1px solid #cddbd4; border-radius: 10px; background: #fff; color: #173d37; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
-  .patient-records-page .import-document-footer .import-document-primary { border-color: #075a39; background: linear-gradient(110deg,#07623e,#004b30); color: #fff; }
+  .patient-records-page .import-document-footer button { min-height: 44px; padding: 0 18px; border: 1px solid var(--border, #d4e9e6); border-radius: 10px; background: #fff; color: var(--ink, #0d4a48); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .patient-records-page .import-document-footer .import-document-primary { border-color: var(--primary, #137a76); background: linear-gradient(110deg,var(--primary-hover, #0f6764),var(--primary-hover, #0f6764)); color: #fff; }
   .patient-records-page .import-image-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
   .patient-records-page .export-report-dialog { width: min(760px, 100%); max-height: calc(100vh - 24px); border-radius: 16px; }
   .patient-records-page .export-report-body { display: grid; gap: 14px; overflow-y: auto; padding: 16px 20px; }
   .patient-records-page .export-report-section { overflow: hidden; border: 1px solid #e0e9e6; border-radius: 11px; }
   .patient-records-page .export-report-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 14px; background: #edf6f3; }
-  .patient-records-page .export-report-section-heading h3 { margin: 0; color: #173d37; font-size: 15px; }
+  .patient-records-page .export-report-section-heading h3 { margin: 0; color: var(--ink, #0d4a48); font-size: 15px; }
   .patient-records-page .export-report-section-heading p { margin: 3px 0 0; color: #607873; font-size: 12px; }
   .patient-records-page .export-report-check-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; padding: 10px; }
-  .patient-records-page .export-report-check { display: flex; min-height: 44px; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid #dfe8e5; border-radius: 9px; color: #173d37; font-size: 13px; cursor: pointer; }
-  .patient-records-page .export-report-check input, .patient-records-page .export-report-select-all input, .patient-records-page .export-report-notes input { width: 20px; height: 20px; flex: 0 0 20px; accent-color: #013826; }
+  .patient-records-page .export-report-check { display: flex; min-height: 44px; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid #dfe8e5; border-radius: 9px; color: var(--ink, #0d4a48); font-size: 13px; cursor: pointer; }
+  .patient-records-page .export-report-check input, .patient-records-page .export-report-select-all input, .patient-records-page .export-report-notes input { width: 20px; height: 20px; flex: 0 0 20px; accent-color: var(--primary, #137a76); }
   .patient-records-page .export-report-options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 12px; }
-  .patient-records-page .export-report-option-label { display: grid; gap: 7px; color: #173d37; font-size: 13px; font-weight: 650; }
-  .patient-records-page .export-report-option-label select { width: 100%; min-width: 0; min-height: 46px; padding: 0 12px; border: 1px solid #d6e3df; border-radius: 9px; background: #fff; color: #173d37; font: inherit; font-size: 14px; }
+  .patient-records-page .export-report-option-label { display: grid; gap: 7px; color: var(--ink, #0d4a48); font-size: 13px; font-weight: 650; }
+  .patient-records-page .export-report-option-label select { width: 100%; min-width: 0; min-height: 46px; padding: 0 12px; border: 1px solid #d6e3df; border-radius: 9px; background: #fff; color: var(--ink, #0d4a48); font: inherit; font-size: 14px; }
   .patient-records-page .export-report-format-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .patient-records-page .export-report-format-buttons button { min-height: 46px; border: 1px solid #d6e3df; border-radius: 9px; background: #fff; color: #36534c; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
-  .patient-records-page .export-report-format-buttons button[aria-pressed="true"] { border-color: #013826; background: #e7f4f0; color: #075f54; box-shadow: inset 0 0 0 1px #013826; }
-  .patient-records-page .export-report-notes { display: flex; min-height: 48px; align-items: center; gap: 11px; padding: 9px 12px; border: 1px solid #dfe8e5; border-radius: 9px; background: #f5f9f7; color: #173d37; cursor: pointer; }
+  .patient-records-page .export-report-format-buttons button { min-height: 46px; border: 1px solid #d6e3df; border-radius: 9px; background: #fff; color: var(--primary-hover, #0f6764); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .patient-records-page .export-report-format-buttons button[aria-pressed="true"] { border-color: var(--primary, #137a76); background: #e7f4f0; color: var(--primary-hover, #0f6764); box-shadow: inset 0 0 0 1px var(--primary, #137a76); }
+  .patient-records-page .export-report-notes { display: flex; min-height: 48px; align-items: center; gap: 11px; padding: 9px 12px; border: 1px solid #dfe8e5; border-radius: 9px; background: #f5f9f7; color: var(--ink, #0d4a48); cursor: pointer; }
   .patient-records-page .export-report-notes span { display: grid; gap: 3px; }
   .patient-records-page .export-report-notes strong { font-size: 13px; font-weight: 550; }
   .patient-records-page .export-report-notes small { color: #607873; font-size: 12px; line-height: 1.35; }
   .patient-records-page .export-report-footer { display: flex; justify-content: flex-end; gap: 10px; padding: 12px 20px; border-top: 1px solid #e0e8e6; }
-  .patient-records-page .export-report-footer button { min-height: 46px; padding: 0 17px; border: 1px solid #d6e3df; border-radius: 9px; background: #fff; color: #173d37; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
-  .patient-records-page .export-report-footer button[type="submit"] { border-color: #013826; background: #086b50; color: #fff; }
+  .patient-records-page .export-report-footer button { min-height: 46px; padding: 0 17px; border: 1px solid #d6e3df; border-radius: 9px; background: #fff; color: var(--ink, #0d4a48); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .patient-records-page .export-report-footer button[type="submit"] { border-color: var(--primary, #137a76); background: var(--primary-hover, #0f6764); color: #fff; }
   .patient-records-page .share-owner-dialog { width: min(620px, 100%); max-height: calc(100vh - 32px); border-radius: 14px; }
   .patient-records-page .share-owner-body { display: grid; gap: 9px; overflow-y: auto; padding: 11px 14px; }
-  .patient-records-page .share-owner-link-status { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid #d8e9e3; border-radius: 10px; background: #eef7f4; color: #0a6b5d; }
+  .patient-records-page .share-owner-link-status { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--border, #d4e9e6); border-radius: 10px; background: #eef7f4; color: var(--primary-hover, #0f6764); }
   .patient-records-page .share-owner-link-status strong { display: block; font-size: 13px; }
-  .patient-records-page .share-owner-link-status p { margin: 3px 0 0; color: #526b64; font-size: 12px; line-height: 1.4; }
+  .patient-records-page .share-owner-link-status p { margin: 3px 0 0; color: var(--text-muted, #4f6b69); font-size: 12px; line-height: 1.4; }
   .patient-records-page .share-owner-record-section { overflow: hidden; border: 1px solid #dfe9e5; border-radius: 10px; }
   .patient-records-page .share-owner-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; }
-  .patient-records-page .share-owner-section-heading h3 { margin: 0; color: #173d37; font-size: 14px; }
+  .patient-records-page .share-owner-section-heading h3 { margin: 0; color: var(--ink, #0d4a48); font-size: 14px; }
   .patient-records-page .share-owner-section-actions { display: flex; align-items: center; gap: 9px; }
-  .patient-records-page .share-owner-section-actions button { min-height: 34px; padding: 0 9px; border: 1px solid #cddfd9; border-radius: 7px; background: #fff; color: #013826; font: inherit; font-size: 11px; font-weight: 650; cursor: pointer; white-space: nowrap; }
-  .patient-records-page .share-owner-section-actions button:disabled { color: #9aa8a2; cursor: not-allowed; }
+  .patient-records-page .share-owner-section-actions button { min-height: 34px; padding: 0 9px; border: 1px solid var(--border, #d4e9e6); border-radius: 7px; background: #fff; color: var(--ink, #0d4a48); font: inherit; font-size: 11px; font-weight: 650; cursor: pointer; white-space: nowrap; }
+  .patient-records-page .share-owner-section-actions button:disabled { color: var(--text-muted, #4f6b69); cursor: not-allowed; }
   .patient-records-page .share-owner-instructions { margin: 0; padding: 0 10px 8px; color: #607873; font-size: 11px; line-height: 1.4; }
   .patient-records-page .share-owner-record-list { display: grid; gap: 5px; max-height: 210px; overflow-y: auto; padding: 0 8px 8px; }
-  .patient-records-page .share-owner-record { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: 9px; min-height: 50px; padding: 7px 9px; border: 1px solid #dce9e5; border-radius: 9px; background: #f0f8f5; color: #173d37; cursor: pointer; }
-  .patient-records-page .share-owner-record input, .patient-records-page .share-owner-private-note input, .patient-records-page .share-owner-notify input { width: 19px; height: 19px; accent-color: #013826; }
+  .patient-records-page .share-owner-record { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: 9px; min-height: 50px; padding: 7px 9px; border: 1px solid #dce9e5; border-radius: 9px; background: #f0f8f5; color: var(--ink, #0d4a48); cursor: pointer; }
+  .patient-records-page .share-owner-record input, .patient-records-page .share-owner-private-note input, .patient-records-page .share-owner-notify input { width: 19px; height: 19px; accent-color: var(--primary, #137a76); }
   .patient-records-page .share-owner-record-info { display: grid; min-width: 0; gap: 3px; }
   .patient-records-page .share-owner-record-info strong { overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
   .patient-records-page .share-owner-record-info small { overflow: hidden; color: #607873; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
   .patient-records-page .share-owner-record time { color: #607873; font-size: 11px; white-space: nowrap; }
-  .patient-records-page .share-owner-add-update { margin: 0 8px 9px; padding: 10px; border: 1px dashed #b9d4ce; border-radius: 9px; background: #fafbf8; }
-  .patient-records-page .share-owner-add-update > button { min-height: 38px; padding: 0 11px; border: 1px solid #cddfd9; border-radius: 8px; background: #fff; color: #013826; font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; }
+  .patient-records-page .share-owner-add-update { margin: 0 8px 9px; padding: 10px; border: 1px dashed var(--border, #d4e9e6); border-radius: 9px; background: #fafbf8; }
+  .patient-records-page .share-owner-add-update > button { min-height: 38px; padding: 0 11px; border: 1px solid var(--border, #d4e9e6); border-radius: 8px; background: #fff; color: var(--ink, #0d4a48); font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; }
   .patient-records-page .share-owner-add-update-form { display: grid; gap: 9px; }
-  .patient-records-page .share-owner-add-update-form select, .patient-records-page .share-owner-add-update-form input, .patient-records-page .share-owner-add-update-form textarea { width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid #d6e3df; border-radius: 8px; background: #fff; color: #173d37; font: inherit; font-size: 13px; }
+  .patient-records-page .share-owner-add-update-form select, .patient-records-page .share-owner-add-update-form input, .patient-records-page .share-owner-add-update-form textarea { width: 100%; min-height: 40px; padding: 8px 10px; border: 1px solid #d6e3df; border-radius: 8px; background: #fff; color: var(--ink, #0d4a48); font: inherit; font-size: 13px; }
   .patient-records-page .share-owner-add-update-form textarea { min-height: 64px; resize: vertical; }
   .patient-records-page .share-owner-add-update-actions { display: flex; justify-content: flex-end; gap: 8px; }
-  .patient-records-page .share-owner-add-update-actions button { min-height: 38px; padding: 0 11px; border: 1px solid #d6e3df; border-radius: 8px; background: #fff; color: #36534c; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
-  .patient-records-page .share-owner-add-update-actions button[type="submit"] { border-color: #013826; background: #086b50; color: #fff; }
-  .patient-records-page .share-owner-message { display: grid; gap: 6px; color: #013826; font-size: 13px; font-weight: 650; }
-  .patient-records-page .share-owner-message textarea { width: 100%; min-height: 66px; resize: vertical; padding: 10px 12px; border: 1px solid #d6e3df; border-radius: 9px; color: #173d37; font: inherit; font-size: 13px; line-height: 1.4; }
-  .patient-records-page .share-owner-notify { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 8px 11px; border: 1px solid #dce9e5; border-radius: 9px; background: #eff8f5; color: #013826; cursor: pointer; }
+  .patient-records-page .share-owner-add-update-actions button { min-height: 38px; padding: 0 11px; border: 1px solid #d6e3df; border-radius: 8px; background: #fff; color: var(--primary-hover, #0f6764); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .patient-records-page .share-owner-add-update-actions button[type="submit"] { border-color: var(--primary, #137a76); background: var(--primary-hover, #0f6764); color: #fff; }
+  .patient-records-page .share-owner-message { display: grid; gap: 6px; color: var(--ink, #0d4a48); font-size: 13px; font-weight: 650; }
+  .patient-records-page .share-owner-message textarea { width: 100%; min-height: 66px; resize: vertical; padding: 10px 12px; border: 1px solid #d6e3df; border-radius: 9px; color: var(--ink, #0d4a48); font: inherit; font-size: 13px; line-height: 1.4; }
+  .patient-records-page .share-owner-notify { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 8px 11px; border: 1px solid #dce9e5; border-radius: 9px; background: #eff8f5; color: var(--ink, #0d4a48); cursor: pointer; }
   .patient-records-page .share-owner-notify span { display: grid; gap: 2px; }
   .patient-records-page .share-owner-notify strong { font-size: 12px; }
   .patient-records-page .share-owner-notify small { color: #607873; font-size: 11px; }
   .patient-records-page .share-owner-footer { display: flex; justify-content: flex-end; gap: 9px; padding: 9px 14px; border-top: 1px solid #e0e8e6; }
-  .patient-records-page .share-owner-footer button { min-height: 44px; padding: 0 15px; border: 1px solid #d6e3df; border-radius: 9px; background: #fff; color: #173d37; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
-  .patient-records-page .share-owner-footer button[type="submit"] { border-color: #013826; background: #086b50; color: #fff; }
+  .patient-records-page .share-owner-footer button { min-height: 44px; padding: 0 15px; border: 1px solid #d6e3df; border-radius: 9px; background: #fff; color: var(--ink, #0d4a48); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .patient-records-page .share-owner-footer button[type="submit"] { border-color: var(--primary, #137a76); background: var(--primary-hover, #0f6764); color: #fff; }
   @media (max-width: 900px) {
     .patient-records-page .detail-columns { grid-template-columns: 1fr; }
     .patient-records-page .detail-actions { justify-content: flex-start; width: 100%; margin-left: 0; }
@@ -867,7 +950,6 @@ const styles = `
     .patient-records-page .share-owner-record { grid-template-columns: 20px minmax(0, 1fr); }
     .patient-records-page .share-owner-record time { grid-column: 2; margin-top: -4px; }
     .patient-records-page .share-owner-footer { padding: 10px 12px; }
-    .patient-records-page .detail-summary { grid-template-columns: repeat(2,minmax(0,1fr)); }
     .patient-records-page .detail-hero { flex-wrap: wrap; }
     .patient-records-page .detail-information { gap: 12px; }
     .patient-records-page .detail-owner { grid-template-columns: 48px 1fr; }
@@ -917,7 +999,7 @@ const styles = `
     border: 1px solid #dce7e3;
     border-radius: 8px;
     background: #fff;
-    color: #26443c;
+    color: var(--primary-hover, #0f6764);
     font: inherit;
     font-size: 12px;
     text-align: left;
@@ -944,10 +1026,10 @@ const styles = `
   }
   .patient-records-page .filter-select-trigger:hover,
   .patient-records-page .filter-select-trigger[aria-expanded="true"] {
-    border-color: #013826;
+    border-color: var(--primary, #137a76);
   }
   .patient-records-page .filter-select-trigger:focus-visible {
-    outline: 2px solid #013826;
+    outline: 2px solid var(--primary, #137a76);
     outline-offset: 2px;
     box-shadow: 0 0 0 3px rgba(0, 84, 71, .14);
   }
@@ -964,7 +1046,7 @@ const styles = `
     align-self: center;
     padding: 0 12px;
     border-bottom: 0;
-    background: #005f50;
+    background: var(--primary-hover, #0f6764);
     color: #fff;
     border-radius: 8px;
   }
@@ -1003,12 +1085,12 @@ const styles = `
     cursor: pointer;
   }
   .patient-records-page .patient-record-status-row .lab-status-filters button.active {
-    border-color: #013826;
+    border-color: var(--primary, #137a76);
     background: #e7f5f0;
-    color: #064e3b;
+    color: var(--ink, #0d4a48);
   }
   .patient-records-page .patient-record-status-row .lab-status-filters button:focus-visible {
-    outline: 2px solid #013826;
+    outline: 2px solid var(--primary, #137a76);
     outline-offset: 2px;
   }
   .patient-records-page .detail-integrated-tab .medication-search,
@@ -1041,7 +1123,7 @@ const styles = `
     border: 0;
     outline: 0;
     background: transparent;
-    color: #172b25;
+    color: var(--ink, #0d4a48);
     font: inherit;
     font-size: 13px;
   }
@@ -1052,7 +1134,7 @@ const styles = `
   }
   .patient-records-page .detail-integrated-tab .medication-search:focus-within,
   .patient-records-page .patient-vaccination-search:focus-within {
-    border-color: #013826;
+    border-color: var(--primary, #137a76);
     box-shadow: 0 0 0 2px rgba(0, 84, 71, .12);
   }
   .patient-records-page .detail-integrated-tab .medication-filter-select,
@@ -1077,7 +1159,7 @@ const styles = `
   }
   .patient-records-page .detail-integrated-tab .patient-record-filter-controls .filter-select-trigger:focus-visible,
   .patient-records-page .detail-integrated-tab .medication-date-filter > button:focus-visible {
-    outline: 2px solid #013826;
+    outline: 2px solid var(--primary, #137a76);
     outline-offset: 2px;
     box-shadow: 0 0 0 3px rgba(0, 84, 71, .14);
   }
@@ -1105,7 +1187,7 @@ const styles = `
     color: #64748b;
   }
   .patient-records-page .records-search:focus-within {
-    border-color: #013826;
+    border-color: var(--primary, #137a76);
     box-shadow: 0 0 0 2px rgba(0, 84, 71, .12);
   }
   .patient-records-page .records-select .filter-select-trigger {
@@ -1118,7 +1200,7 @@ const styles = `
     font-size: 13px;
   }
   .patient-records-page .records-select .filter-select-trigger:focus-visible {
-    outline: 2px solid #013826;
+    outline: 2px solid var(--primary, #137a76);
     outline-offset: 2px;
     box-shadow: 0 0 0 3px rgba(0, 84, 71, .14);
   }
@@ -1153,10 +1235,7 @@ export default function PatientRecordsPage({ user, onNavigate, initialPatient })
       status: 'Active',
       gender: initialPatient.sex || 'Not recorded',
       phone: initialPatient.phone,
-      vaccination: 'Not recorded',
-      vaccinationDue: '',
-      weightTarget: initialPatient.weight || '',
-      lastVisitAgo: 'No visit history',
+      weightTarget: initialPatient.weightTarget || '',
       veterinarian: initialPatient.assignedTo || initialPatient.staff || 'Clinic team',
       recentVisits: [],
       notes: 'No additional medical notes are available yet.',
@@ -1249,17 +1328,17 @@ export default function PatientRecordsPage({ user, onNavigate, initialPatient })
           age: pet.age || (birthDate ? calculateAge(birthDate) : 'Not recorded'),
           birthDate,
           weight: pet.weight ? `${pet.weight} kg` : pet.metadata?.weight ? `${pet.metadata.weight} kg` : 'Not recorded',
-          weightTarget: pet.metadata?.weight_target ? `${pet.metadata.weight_target} kg` : '',
+          weightTarget: (pet.weight_target || pet.metadata?.weight_target) ? `${pet.weight_target || pet.metadata.weight_target} kg` : '',
           owner: pet.owner || owner.name || 'Unknown owner',
           lastVisit: latestVisitDate ? formatDateText(latestVisitDate) : 'No visit recorded',
           lastVisitTimestamp: latestVisitDate || '',
-          lastVisitAgo: latestVisitDate ? 'Latest completed visit' : 'No visit history',
           nextAppointment: nextAppointment ? formatDateText(nextAppointment.start_time) : 'None scheduled',
           appointmentType: nextAppointment?.reason || '',
           nextAppointmentTime: nextAppointment?.start_time || '',
           nextAppointmentPractitioner: nextAppointment?.practitioner || '',
           nextAppointmentStatus: nextAppointment?.status || 'scheduled',
           alert: pet.allergies && pet.allergies !== 'Not recorded' ? pet.allergies : '',
+          clinicalAlerts: Array.isArray(pet.medical_alerts) ? pet.medical_alerts : [],
           status: pet.archived ? 'Archived' : 'Active',
           gender: pet.sex && pet.sex !== 'unknown' ? pet.sex : 'Not recorded',
           client_id: pet.client_id,
@@ -1269,8 +1348,6 @@ export default function PatientRecordsPage({ user, onNavigate, initialPatient })
           email: pet.owner_email || owner.email || '',
           address: owner.address || '',
           microchip: pet.microchip || 'Not recorded',
-          vaccination: 'Not recorded',
-          vaccinationDue: '',
           veterinarian: 'Clinic team',
           notes: pet.notes || 'No additional medical notes are available yet.',
           recentVisits,
@@ -1331,7 +1408,7 @@ export default function PatientRecordsPage({ user, onNavigate, initialPatient })
         .some(value => String(value || '').toLowerCase().includes(query));
       const matchesSpecies = speciesFilter === 'All' || record.species === speciesFilter;
       const matchesStatus = statusFilter === 'All' || record.status === statusFilter;
-      const matchesAlerts = alertsFilter === 'All' || (alertsFilter === 'With alerts' ? Boolean(record.alert) : !record.alert);
+      const matchesAlerts = alertsFilter === 'All' || (getPatientMedicalAlerts(record).length > 0) === (alertsFilter === 'With alerts');
       const matchesArchiveView = (record.status === 'Archived') === (archiveView === 'archived');
       return matchesSearch && matchesSpecies && matchesStatus && matchesAlerts && matchesArchiveView;
     }).sort((a, b) => {
@@ -1344,7 +1421,7 @@ export default function PatientRecordsPage({ user, onNavigate, initialPatient })
   }, [search, speciesFilter, statusFilter, alertsFilter, sortBy, archiveView, recordOverrides, patientRecords]);
   const activePatientCount = patientRecords.filter(record => record.status !== 'Archived').length;
   const archivedPatientCount = patientRecords.length - activePatientCount;
-  const alertPatientCount = patientRecords.filter(record => Boolean(record.alert)).length;
+  const alertPatientCount = patientRecords.filter(record => getPatientMedicalAlerts(record).length > 0).length;
   const nextSevenDays = Date.now() + 7 * 24 * 60 * 60 * 1000;
   const upcomingAppointmentsNext7Days = patientRecords.filter(record => {
     const appointmentTime = Date.parse(record.nextAppointmentTime || '');
@@ -1488,7 +1565,9 @@ export default function PatientRecordsPage({ user, onNavigate, initialPatient })
               <table className="records-table">
                 <thead><tr><th>ID</th><th>Patient Profile</th><th>Pet Name</th><th>Owner</th><th>Last Visit</th><th>Next Appointment</th><th>Alerts</th><th>Status</th><th>Action</th></tr></thead>
                 <tbody>
-                  {filtered.map(record => (
+                  {filtered.map(record => {
+                    const patientAlerts = getPatientMedicalAlerts(record);
+                    return (
                     <tr key={record.id}>
                       <td><div className="records-patient-id">{record.id}</div></td>
                       <td><ClinicAttachmentImage className="records-avatar" src={record.photo_url} attachmentId={record.photo_attachment_id} user={user} fallback={<img className="records-avatar" src="/healthy-pets.png" alt={`${record.name} profile`} />} alt={`${record.name} profile`} /></td>
@@ -1496,11 +1575,12 @@ export default function PatientRecordsPage({ user, onNavigate, initialPatient })
                       <td><div className="records-owner"><span>{record.owner}</span></div></td>
                       <td><div className="records-date"><span>{record.lastVisit}</span></div></td>
                       <td><div className={`records-date records-appointment${record.nextAppointment !== 'None scheduled' ? ' due' : ''}`}><span>{record.nextAppointment === 'None scheduled' ? <>None<br />scheduled</> : record.nextAppointment}</span></div></td>
-                      <td>{record.alert ? <span className="records-alert">{record.alert}</span> : <span className="records-alert-none">None<br />recorded</span>}</td>
+                      <td>{patientAlerts.length ? <span className={patientAlerts.some(alert => alert.priority === 'urgent') ? 'records-alert' : 'records-alert-warning'}>{patientAlerts.map(alert => alert.trigger).join(', ')}</span> : <span className="records-alert-none">None<br />recorded</span>}</td>
                       <td><StatusIndicator status={record.status} className="records-status-system" /></td>
                       <td><button type="button" className="records-view" onClick={() => openRecord(record)}>View Record {Icons.arrowRight}</button></td>
                     </tr>
-                  ))}
+                    );
+                  })}
                   {!filtered.length && <tr><td colSpan="9" className="records-empty">No patient records match your search or filters.</td></tr>}
                 </tbody>
               </table>
@@ -1548,29 +1628,63 @@ export default function PatientRecordsPage({ user, onNavigate, initialPatient })
 // Keep a stable React component identity when switching patient detail tabs.
 function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTab, onNavigate, onBack, onSave, onArchive }) {
     const [patientRecordRefreshKey, setPatientRecordRefreshKey] = useState(0);
-    const [integratedTabCounts, setIntegratedTabCounts] = useState({});
+    const [patientSummary, setPatientSummary] = useState(null);
+    const [summaryRefreshKey, setSummaryRefreshKey] = useState(0);
     const patientScopeKey = `${currentUser?.clinic_id || 'local'}:${record.databasePetId || record.id}`;
-    const reportIntegratedCount = useCallback((tab, count) => {
-      const patientKey = patientScopeKey;
-      setIntegratedTabCounts(current => {
-        const patientCounts = current[patientKey] || {};
-        return patientCounts[tab] === count && patientCounts[`${tab}Ready`]
-          ? current
-          : {
-            ...current,
-            [patientKey]: {
-              ...patientCounts,
-              [tab]: count,
-              [`${tab}Ready`]: true,
-            },
-          };
+    const storedSummary = patientSummary?.scope === patientScopeKey ? patientSummary.data : null;
+
+    useEffect(() => {
+      const refreshSummary = () => setSummaryRefreshKey(key => key + 1);
+      window.addEventListener('vetintel:appointment-updated', refreshSummary);
+      return () => window.removeEventListener('vetintel:appointment-updated', refreshSummary);
+    }, []);
+
+    useEffect(() => {
+      if (!record.databasePetId || !currentUser?.clinic_id || !currentUser?.token) return;
+
+      const controller = new AbortController();
+      const apiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:3000/api').replace(/\/+$/, '');
+      const petId = encodeURIComponent(record.databasePetId);
+      const clinicId = encodeURIComponent(currentUser.clinic_id);
+      fetch(`${apiUrl}/clinic-records/pets/${petId}/summary?clinic_id=${clinicId}`, {
+        headers: { Authorization: 'Bearer ' + currentUser.token },
+        signal: controller.signal,
+        cache: 'no-store',
+      }).then(async response => {
+        if (!response.ok) throw new Error('Patient summary unavailable.');
+        const data = await response.json();
+        if (!controller.signal.aborted) setPatientSummary({ scope: patientScopeKey, data });
+      }).catch(() => {
+        if (!controller.signal.aborted) setPatientSummary(null);
       });
-    }, [patientScopeKey]);
-    const patientIntegratedTabCounts = integratedTabCounts[patientScopeKey] || {};
-    const reportMedicationCount = useCallback(count => reportIntegratedCount('medications', count), [reportIntegratedCount]);
-    const reportTreatmentRecordCount = useCallback(count => reportIntegratedCount('treatmentRecords', count), [reportIntegratedCount]);
-    const reportLabResultCount = useCallback(count => reportIntegratedCount('labResults', count), [reportIntegratedCount]);
+      return () => controller.abort();
+    }, [record.databasePetId, currentUser?.clinic_id, currentUser?.token, patientScopeKey, patientRecordRefreshKey, summaryRefreshKey]);
     const [selectedVisit, setSelectedVisit] = useState(null);
+    const [visitRelatedRecords, setVisitRelatedRecords] = useState(null);
+    const selectedAppointmentId = selectedVisit?.appointmentId;
+    const visitRelatedScope = selectedAppointmentId
+      ? `${patientScopeKey}:${selectedAppointmentId}:${patientRecordRefreshKey}`
+      : null;
+    const selectedVisitRelated = visitRelatedRecords?.scope === visitRelatedScope ? visitRelatedRecords : null;
+
+    useEffect(() => {
+      if (!selectedAppointmentId || !currentUser?.token || !currentUser?.clinic_id) return;
+      const controller = new AbortController();
+      const apiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:3000/api').replace(/\/+$/, '');
+      const clinicId = encodeURIComponent(currentUser.clinic_id);
+      fetch(`${apiUrl}/clinic-records/appointments/${encodeURIComponent(selectedAppointmentId)}/related-records?clinic_id=${clinicId}`, {
+        headers: { Authorization: 'Bearer ' + currentUser.token },
+        signal: controller.signal,
+        cache: 'no-store',
+      }).then(async response => {
+        if (!response.ok) throw new Error('Unable to load records linked to this visit.');
+        const data = await response.json();
+        if (!controller.signal.aborted) setVisitRelatedRecords({ scope: visitRelatedScope, data });
+      }).catch(() => {
+        if (!controller.signal.aborted) setVisitRelatedRecords({ scope: visitRelatedScope, error: true });
+      });
+      return () => controller.abort();
+    }, [selectedAppointmentId, currentUser?.token, currentUser?.clinic_id, visitRelatedScope]);
     const [visitBillingCatalog, setVisitBillingCatalog] = useState([]);
     const [visitBillingCatalogLoading, setVisitBillingCatalogLoading] = useState(false);
     const [visitBillingCatalogError, setVisitBillingCatalogError] = useState('');
@@ -1584,8 +1698,16 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
     const [vaccinationRecords, setVaccinationRecords] = useState([]);
     const [vaccinationsLoading, setVaccinationsLoading] = useState(Boolean(record.databasePetId));
     const [billingHistory, setBillingHistory] = useState([]);
+    const [billingRefreshKey, setBillingRefreshKey] = useState(0);
+    const [selectedBillingInvoiceId, setSelectedBillingInvoiceId] = useState(null);
+    const selectedBillingInvoice = billingHistory.find(invoice => invoice.id === selectedBillingInvoiceId);
     const [billingHistoryLoading, setBillingHistoryLoading] = useState(Boolean(record.databasePetId));
     const [billingHistoryError, setBillingHistoryError] = useState('');
+    useEffect(() => {
+      const refresh = () => setBillingRefreshKey(key => key + 1);
+      window.addEventListener('vetintel:billing-updated', refresh);
+      return () => window.removeEventListener('vetintel:billing-updated', refresh);
+    }, []);
     const [admissionRecords, setAdmissionRecords] = useState([]);
     const [admissionRecordsLoading, setAdmissionRecordsLoading] = useState(Boolean(record.databasePetId));
     const [admissionRecordsError, setAdmissionRecordsError] = useState('');
@@ -1594,9 +1716,16 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
     const [patientDocumentsLoading, setPatientDocumentsLoading] = useState(Boolean(record.databasePetId));
     const [patientDocumentsError, setPatientDocumentsError] = useState('');
     const [documentViewer, setDocumentViewer] = useState(null);
+    const documentRequest = useRef(null);
+    const documentObjectUrl = documentViewer?.objectUrl ? documentViewer.url : null;
+    useEffect(() => () => documentRequest.current?.abort(), []);
+    useEffect(() => () => {
+      if (documentObjectUrl) URL.revokeObjectURL(documentObjectUrl);
+    }, [documentObjectUrl]);
     const [documentViewerLoading, setDocumentViewerLoading] = useState(false);
     const [documentViewerError, setDocumentViewerError] = useState('');
     const [visitRecords, setVisitRecords] = useState([]);
+    const [labServiceRecords, setLabServiceRecords] = useState([]);
     const [visitsLoading, setVisitsLoading] = useState(Boolean(record.databasePetId));
     const [visitsError, setVisitsError] = useState('');
     const [visitSearch, setVisitSearch] = useState('');
@@ -1619,6 +1748,10 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
     const [editOpen, setEditOpen] = useState(false);
     const [editError, setEditError] = useState('');
     const [editForm, setEditForm] = useState(null);
+    const updateClinicalAlert = (index, field, value) => setEditForm(previous => ({
+      ...previous,
+      clinicalAlerts: previous.clinicalAlerts.map((alert, position) => position === index ? { ...alert, [field]: value } : alert),
+    }));
     const [archiveSaving, setArchiveSaving] = useState(false);
     const [archiveError, setArchiveError] = useState('');
     const [ownerEditOpen, setOwnerEditOpen] = useState(false);
@@ -1685,6 +1818,7 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
     useEffect(() => {
       if (!record.databasePetId || !currentUser?.clinic_id || !currentUser?.token) {
         setVisitRecords([]);
+        setLabServiceRecords([]);
         setVisitsLoading(false);
         setVisitsError('');
         return undefined;
@@ -1692,6 +1826,7 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
       const controller = new AbortController();
       const apiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:3000/api').replace(/\/+$/, '');
       setVisitRecords([]);
+      setLabServiceRecords([]);
       setVisitsLoading(true);
       setVisitsError('');
       fetch(`${apiUrl}/clinic-records/appointments?clinic_id=${encodeURIComponent(currentUser.clinic_id)}`, {
@@ -1717,8 +1852,8 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
         }));
         const appointmentIds = new Set(matching.map(item => String(item.id)));
         const labsByAppointment = new Map(labTests
-          .filter(item => item.appointment_id && appointmentIds.has(String(item.appointment_id)))
-          .map(item => [String(item.appointment_id), item]));
+          .map(item => [String(item.appointment_id || item.appointmentId || ''), item])
+          .filter(([appointmentId]) => appointmentIds.has(appointmentId)));
         const treatmentsByAppointment = new Map(treatmentRecords
           .filter(item => item.appointment_id && appointmentIds.has(String(item.appointment_id)))
           .map(item => [String(item.appointment_id), item]));
@@ -1733,6 +1868,9 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
             title: item.reason || 'Clinic appointment',
             doctor: item.practitioner || 'Clinic team',
             status: item.status || 'scheduled',
+            consultationId: item.consultation_id,
+            consultationStatus: item.consultation_status,
+            completedAt: item.consultation_completed_at,
             visitType: getAppointmentVisitType(item),
             reason: item.reason || 'Clinic appointment',
             notes: typeof appointmentNotes.internal_notes === 'string' ? appointmentNotes.internal_notes : '',
@@ -1765,8 +1903,8 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
             plan: item.follow_up_instructions ? [item.follow_up_instructions] : [],
             sourceType: 'treatment-record',
           }));
-        const standaloneLabTests = labTests
-          .filter(item => !item.archived && (!item.appointment_id || !appointmentIds.has(String(item.appointment_id))))
+        const labVisits = labTests
+          .filter(item => !item.archived)
           .map(item => ({
             id: `lab-result-${item.databaseId || item.id}`,
             labResultId: item.databaseId || item.id,
@@ -1783,7 +1921,12 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
             labResult: item,
             sourceType: 'lab-result',
           }));
-        setVisitRecords([...appointmentVisits, ...standaloneTreatments, ...standaloneLabTests]);
+        if (controller.signal.aborted) return;
+        setLabServiceRecords(labVisits);
+        setVisitRecords([...appointmentVisits, ...standaloneTreatments, ...labVisits.filter(visit => {
+          const appointmentId = visit.labResult.appointment_id || visit.labResult.appointmentId;
+          return !appointmentId || !appointmentIds.has(String(appointmentId));
+        })]);
       }).catch(error => {
         if (error.name !== 'AbortError') setVisitsError(error.message || 'Unable to load visits and check-ups.');
       }).finally(() => {
@@ -1800,7 +1943,6 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
       }
       const controller = new AbortController();
       const apiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:3000/api').replace(/\/+$/, '');
-      setBillingHistory([]);
       setBillingHistoryLoading(true);
       setBillingHistoryError('');
       fetch(`${apiUrl}/clinic-records/invoices?clinic_id=${encodeURIComponent(currentUser.clinic_id)}`, {
@@ -1810,12 +1952,12 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
         const body = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(body.error || `Unable to load billing history (HTTP ${response.status}).`);
         if (!Array.isArray(body)) throw new Error('The billing history response was not valid.');
-        setBillingHistory(body.filter(invoice => String(invoice.pet_id) === String(record.databasePetId)));
+        if (!controller.signal.aborted) setBillingHistory(body.filter(invoice => String(invoice.pet_id) === String(record.databasePetId)));
       }).catch(error => {
         if (error.name !== 'AbortError') setBillingHistoryError(error.message || 'Unable to load billing history.');
       }).finally(() => { if (!controller.signal.aborted) setBillingHistoryLoading(false); });
       return () => controller.abort();
-    }, [record.databasePetId, currentUser?.clinic_id, currentUser?.token, patientRecordRefreshKey]);
+    }, [record.databasePetId, currentUser?.clinic_id, currentUser?.token, patientRecordRefreshKey, billingRefreshKey]);
     useEffect(() => {
       if (!record.databasePetId || !currentUser?.clinic_id || !currentUser?.token) {
         setAdmissionRecords([]);
@@ -1874,67 +2016,6 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
       }).finally(() => { if (!controller.signal.aborted) setVisitBillingCatalogLoading(false); });
       return () => controller.abort();
     }, [selectedVisit, currentUser?.clinic_id, currentUser?.token]);
-    useEffect(() => {
-      const petId = record.databasePetId;
-      if (!petId || !currentUser?.clinic_id || !currentUser?.token) {
-        const patientKey = patientScopeKey;
-        setIntegratedTabCounts(current => ({
-          ...current,
-          [patientKey]: {
-            ...(current[patientKey] || {}),
-            medications: 0,
-            medicationsReady: true,
-            treatmentRecords: 0,
-            treatmentRecordsReady: true,
-            labResults: 0,
-            labResultsReady: true,
-          },
-        }));
-        return undefined;
-      }
-      const controller = new AbortController();
-      const apiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:3000/api').replace(/\/+$/, '');
-      const query = `pet_id=${encodeURIComponent(petId)}&clinic_id=${encodeURIComponent(currentUser.clinic_id)}`;
-      setIntegratedTabCounts(current => ({
-        ...current,
-        [patientScopeKey]: {
-          ...(current[patientScopeKey] || {}),
-          medications: 0,
-          medicationsReady: false,
-          treatmentRecords: 0,
-          treatmentRecordsReady: false,
-          labResults: 0,
-          labResultsReady: false,
-        },
-      }));
-      Promise.all([
-        fetch(`${apiUrl}/clinic-records/treatments?${query}&include_archived=true`, { headers: { Authorization: `Bearer ${currentUser.token}` }, signal: controller.signal }),
-        fetch(`${apiUrl}/clinic-records/treatment-records?${query}`, { headers: { Authorization: `Bearer ${currentUser.token}` }, signal: controller.signal }),
-        fetch(`${apiUrl}/clinic-records/treatment-plans?${query}&include_archived=true`, { headers: { Authorization: `Bearer ${currentUser.token}` }, signal: controller.signal }),
-        fetch(`${apiUrl}/clinic-records/lab-tests?${query}`, { headers: { Authorization: `Bearer ${currentUser.token}` }, signal: controller.signal }),
-      ]).then(async responses => {
-        if (responses.some(response => !response.ok)) throw new Error('Unable to load patient treatment counts.');
-        return Promise.all(responses.map(response => response.json()));
-      }).then(([medications, treatmentRecords, plans, labResults]) => {
-        if (controller.signal.aborted) return;
-        setIntegratedTabCounts(current => ({
-          ...current,
-          [patientScopeKey]: {
-            ...(current[patientScopeKey] || {}),
-            medications: Array.isArray(medications) ? medications.length : 0,
-            medicationsReady: true,
-            treatmentRecords: (Array.isArray(treatmentRecords) ? treatmentRecords.length : 0)
-              + (Array.isArray(plans) ? plans.filter(plan => !plan.archived).length : 0),
-            treatmentRecordsReady: true,
-            labResults: Array.isArray(labResults) ? labResults.filter(item => !item.archived).length : 0,
-            labResultsReady: true,
-          },
-        }));
-      }).catch(error => {
-        if (error.name !== 'AbortError') console.error('Unable to load patient treatment counts:', error);
-      });
-      return () => controller.abort();
-    }, [record.databasePetId, currentUser?.clinic_id, currentUser?.token, patientRecordRefreshKey]);
     useEffect(() => {
       if (!currentUser?.clinic_id || !currentUser?.token) {
         setVaccinationsError('Sign in to your clinic account to view saved vaccination records.');
@@ -2029,7 +2110,8 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
       if (activeTab !== 'Vaccinations') setSelectedVaccinationId(null);
     }, [activeTab]);
     const tabs = ['Overview', 'Diagnosis', 'Visits & Check-ups', 'Service Completion', 'Vaccinations', 'Treatment Records', 'Medications', 'Lab Results', 'Admission History', 'Billing History', 'Files & Documents'];
-    const alerts = record.medicalAlerts || (record.alert ? [record.alert] : []);
+    const patientAlerts = getPatientMedicalAlerts(record);
+    const alerts = patientAlerts.map(alert => alert.trigger);
     const inpatientVisits = record.databasePetId ? admissionRecords.map(stay => ({
       id: `inpatient-${stay.databaseId || stay.id}`,
       inpatientStayId: stay.databaseId || stay.id,
@@ -2067,25 +2149,87 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
     const recentVisits = record.databasePetId
       ? visitRecords.filter(visit => String(visit.status).toLowerCase() === 'completed' && Date.parse(visit.date) <= Date.now())
       : visits;
-    const tabCounts = {
-      'Visits & Check-ups': visitsLoading || admissionRecordsLoading || visitsError || admissionRecordsError ? null : visits.length,
-      'Service Completion': visitsLoading || visitsError ? null : visits.filter(visit => String(visit.status || '').toLowerCase() === 'completed').length,
-      Vaccinations: vaccinationsLoading || vaccinationsError ? null : vaccinationRecords.filter(item => !item.archived).length + scheduledVaccinationVisits.length,
-      Medications: patientIntegratedTabCounts.medicationsReady ? patientIntegratedTabCounts.medications : null,
-      'Medical History': (record.medicalHistory || []).length,
-      'Treatment Records': patientIntegratedTabCounts.treatmentRecordsReady ? patientIntegratedTabCounts.treatmentRecords : null,
-      'Admission History': record.databasePetId
-        ? admissionRecordsLoading || admissionRecordsError ? null : admissionRecords.length
-        : (record.admissionHistory || record.inpatientHistory || []).length,
-      'Billing History': billingHistoryLoading || billingHistoryError ? null : billingHistory.length,
-      'Files & Documents': record.databasePetId
-        ? patientDocumentsLoading || patientDocumentsError ? null : patientDocuments.length
-        : (record.files || []).length,
-      'Lab Results': patientIntegratedTabCounts.labResultsReady ? patientIntegratedTabCounts.labResults : null,
-    };
+    const latestCompletedVisit = [
+      ...recentVisits.filter(visit => visit.appointmentId),
+      ...(record.recentVisits || []),
+    ]
+      .filter(visit => Date.parse(visit.date) <= Date.now())
+      .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))[0];
+    const summaryVisit = latestCompletedVisit
+      && Date.parse(latestCompletedVisit.date) >= (Date.parse(record.lastVisitTimestamp) || 0)
+      ? latestCompletedVisit
+      : null;
+    const lastVisitDate = storedSummary ? storedSummary.last_visit_at : summaryVisit?.date || record.lastVisitTimestamp;
+    const lastVisitReason = storedSummary ? storedSummary.last_visit_reason : summaryVisit?.reason;
+    const nextAppointmentText = storedSummary
+      ? formatDateTimeText(storedSummary.next_appointment_at, undefined, '')
+      : formatDateTimeText(record.nextAppointmentTime, undefined, '')
+        || (record.nextAppointment === 'None scheduled' ? '' : record.nextAppointment);
+    const weight = storedSummary ? storedSummary.weight : record.weight;
+    const weightTarget = storedSummary ? storedSummary.weight_target && `${storedSummary.weight_target} kg` : record.weightTarget;
+    const weightMeasuredDate = formatDateText(storedSummary?.weight_measured_at, undefined, '');
+    const weightText = Number.isFinite(parseFloat(weight))
+      ? (Number.isFinite(Number(weight)) ? `${weight} kg` : weight)
+      : '';
+    const completedLabVisits = labServiceRecords.filter(({ labResult }) =>
+      labResult.serviceCompleted === true || labResult.serviceInvoiceId
+      || ['finalized', 'completed', 'complete'].includes(String(labResult.status || '').toLowerCase())
+    );
+    const completedLabAppointments = new Set(completedLabVisits.map(({ labResult }) =>
+      String(labResult.appointment_id || labResult.appointmentId || '')
+    ).filter(Boolean));
+    const recordedCompletedServices = [
+      ...visits.filter(visit => visit.sourceType !== 'lab-result'
+        && (visit.completedAt || [visit.status, visit.consultationStatus].some(status =>
+          ['completed', 'complete'].includes(String(status || '').toLowerCase())
+        ))
+        && !(visit.visitType === 'Laboratory' && completedLabAppointments.has(String(visit.appointmentId)))
+      ).map(visit => ({ ...visit, date: visit.completedAt || visit.date })),
+      ...completedLabVisits.map(visit => {
+        const lab = visit.labResult;
+        const invoice = billingHistory.find(entry => String(entry.id) === String(lab.serviceInvoiceId || '')
+          || String(entry.metadata?.lab_test_id || '') === String(lab.databaseId || ''));
+        const billedAt = (lab.serviceCompleted === true || lab.serviceInvoiceId) ? invoice?.issued_at : null;
+        return { ...visit, serviceInvoiceId: invoice?.id, date: lab.serviceCompletedAt || billedAt || lab.resultDate || visit.date };
+      }),
+    ];
+    const paidServiceTypes = ['consultation', 'treatment', 'medication', 'vaccination', 'lab_test', 'inpatient'];
+    const paidServiceRows = billingHistory.flatMap(invoice => {
+      if (String(invoice.status || '').toLowerCase() !== 'paid') return [];
+      const labId = invoice.metadata?.lab_test_id;
+      const appointmentId = invoice.appointment_id;
+      const consultationId = invoice.consultation_id;
+      const serviceItems = (invoice.items || []).filter(item => paidServiceTypes.includes(item.item_type));
+      if (!labId && !appointmentId && !consultationId && !serviceItems.length) return [];
+
+      const representsInvoice = visit => {
+        const lab = visit.labResult;
+        if (labId) return Boolean(lab && String(lab.databaseId || lab.id) === String(labId));
+        return (lab?.serviceInvoiceId && String(lab.serviceInvoiceId) === String(invoice.id))
+          || (appointmentId && String(visit.appointmentId || lab?.appointment_id || lab?.appointmentId || '') === String(appointmentId))
+          || (consultationId && String(visit.consultationId || '') === String(consultationId));
+      };
+      if (recordedCompletedServices.some(representsInvoice)) return [];
+
+      const linkedVisit = labId ? labServiceRecords.find(representsInvoice) : visits.find(representsInvoice);
+      const serviceNames = serviceItems.map(item => item.description).filter(Boolean);
+      return [{
+        ...linkedVisit,
+        id: `paid-service-invoice-${invoice.id}`,
+        appointmentId: linkedVisit?.appointmentId || appointmentId,
+        serviceInvoiceId: invoice.id,
+        date: invoice.paid_at || invoice.issued_at,
+        title: linkedVisit?.title || serviceNames.join(', ') || invoice.appointment_reason || invoice.lab_test_name || 'Clinic service',
+        visitType: linkedVisit?.visitType || String(invoiceType(invoice)).replace(/_/g, ' ').replace(/\b\w/g, letter => letter.toUpperCase()),
+        doctor: linkedVisit?.doctor || invoice.doctor,
+        status: 'completed',
+      }];
+    });
+    const completedServices = [...recordedCompletedServices, ...paidServiceRows]
+      .sort((first, second) => (Date.parse(second.date) || 0) - (Date.parse(first.date) || 0));
     const detailRows = {
       'Visits & Check-ups': visits.map(visit => ({ ...visit, status: visit.status || 'Completed' })),
-      'Service Completion': visits.filter(visit => String(visit.status || '').toLowerCase() === 'completed'),
+      'Service Completion': completedServices,
       Vaccinations: vaccinationRecords,
       Medications: record.medications || [{ date: 'Current', title: alerts.length ? `Review allergy: ${alerts[0]}` : 'No active prescriptions on file', doctor: 'Medication review', status: 'Reviewed' }],
       'Medical History': record.medicalHistory || (alerts.length
@@ -2093,7 +2237,7 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
         : [{ date: record.lastVisit, title: 'Routine wellness examination', doctor: record.veterinarian || 'Clinic team', status: 'Reviewed' }]),
       'Treatment Records': record.treatmentRecords || [],
       'Admission History': record.databasePetId ? admissionRecords : (record.admissionHistory || record.inpatientHistory || []),
-      'Files & Documents': record.databasePetId ? patientDocuments : (record.files || []),
+      'Files & Documents': [...(record.files || []), ...patientDocuments],
       'Lab Results': record.labResults || [],
     }[activeTab] || [];
     const visitTypeOptions = [...new Set(visits.map(visit => (
@@ -2140,7 +2284,9 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
       };
     }, [visitDateRangeOpen]);
     const openPatientDocument = async entry => {
-      if (documentViewer?.objectUrl) URL.revokeObjectURL(documentViewer.url);
+      documentRequest.current?.abort();
+      const controller = new AbortController();
+      documentRequest.current = controller;
       setSelectedVisit(null);
       setDocumentViewerLoading(true);
       setDocumentViewerError('');
@@ -2162,28 +2308,30 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
         const apiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:3000/api').replace(/\/+$/, '');
         const response = await fetch(`${apiUrl}${entry.downloadEndpoint}?clinic_id=${encodeURIComponent(currentUser.clinic_id)}`, {
           headers: { Authorization: `Bearer ${currentUser.token}` },
+          signal: controller.signal,
         });
         if (!response.ok) throw new Error('Unable to open this patient document.');
         const blob = await response.blob();
+        if (controller.signal.aborted) return;
         const url = URL.createObjectURL(blob);
         setDocumentViewer({ ...entry, title: entry.title || entry.fileName || 'Patient document', url, contentType: response.headers.get('Content-Type') || entry.contentType || blob.type, objectUrl: true });
       } catch (error) {
-        setDocumentViewerError(error.message || 'Unable to open this patient document.');
+        if (!controller.signal.aborted) setDocumentViewerError(error.message || 'Unable to open this patient document.');
       } finally {
-        setDocumentViewerLoading(false);
+        if (!controller.signal.aborted) setDocumentViewerLoading(false);
       }
     };
     const closeDocumentViewer = () => {
-      if (documentViewer?.objectUrl) URL.revokeObjectURL(documentViewer.url);
+      documentRequest.current?.abort();
       setDocumentViewer(null);
       setDocumentViewerError('');
     };
-    const openVisit = visit => {
-      setSelectedVisit(visit);
+    const openVisit = (visit, fromServiceCompletion = false) => {
+      setSelectedVisit(fromServiceCompletion ? { ...visit, fromServiceCompletion, status: 'completed' } : visit);
       setVisitCompletionError('');
       setVisitCompletionResult(null);
       setVisitAttachmentError('');
-      if (activeTab !== 'Visits & Check-ups') setActiveTab('Visits & Check-ups');
+      if (!fromServiceCompletion && activeTab !== 'Visits & Check-ups') setActiveTab('Visits & Check-ups');
     };
     const uploadVisitLabAttachment = async event => {
       const file = event.target.files?.[0];
@@ -2328,6 +2476,17 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
       return { ...item, isSuperseded, isOverdue: overdue, isUpToDate: !isSuperseded && Boolean(dueDate && !overdue) };
     });
     const overdueVaccinationRows = vaccinationRows.filter(item => item.isOverdue);
+    const latestVaccination = vaccinationRows
+      .filter(item => {
+        const given = getVaccinationDueDate(item.date);
+        return !item.archived && !item.isScheduledAppointment
+          && !['scheduled', 'cancelled', 'canceled'].includes(String(item.status || '').toLowerCase())
+          && given && given <= new Date();
+      })
+      .sort((a, b) => getVaccinationDueDate(b.date) - getVaccinationDueDate(a.date))[0];
+    const lastVaccineDate = storedSummary ? storedSummary.last_vaccination_date : latestVaccination?.date;
+    const lastVaccineName = storedSummary ? storedSummary.last_vaccine_name : latestVaccination?.vaccine_name;
+    const nextDose = getVaccinationDueDate(storedSummary ? storedSummary.next_vaccine_dose_due : latestVaccination?.nextDue);
     const visibleVaccinationRows = vaccinationRows.filter(item => (
       !Boolean(item.archived)
       && [item.title, item.lotNumber, item.manufacturer, item.dose, item.administeredBy]
@@ -2395,6 +2554,7 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
           auditLog: [{ event: 'Vaccination recorded', actor: payload.administered_by_name || currentUser.name || 'Clinic staff', date: payload.created_at }],
         };
         setVaccinationRecords(previous => [saved, ...previous]);
+        setSummaryRefreshKey(key => key + 1);
         setVaccinationFilter('All');
         setAddVaccinationOpen(false);
         notifySuccess('Vaccination added', `${saved.title} was added to ${record.name}'s patient record.`);
@@ -2429,6 +2589,9 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
       ? selectedVisitDetails.visitType
         || (/vaccin|rabies/i.test(selectedVisit.title) ? 'Vaccination' : /follow/i.test(selectedVisit.title) ? 'Follow-up' : 'Check-up')
       : '';
+    const selectedVisitIsCheckup = Boolean(selectedVisit && !selectedVisit.labResult
+      && /\bcheck[\s-]?up\b/i.test(`${selectedVisit.visitType || selectedVisitType} ${selectedVisit.title}`));
+    const useServiceDrawerLayout = selectedVisitIsCheckup || selectedVisit?.fromServiceCompletion;
     const visitBillingItems = visitBillingCatalog.filter(item => {
       const reason = `${selectedVisitType} ${selectedVisit?.serviceCategory || ''} ${selectedVisit?.serviceName || ''} ${selectedVisit?.reason || ''} ${selectedVisit?.title || ''}`.toLowerCase();
       const category = String(item.category || '').toLowerCase();
@@ -2469,9 +2632,11 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
     const selectedVisitBillingItem = visitBillingItems.find(item => String(item.id) === String(visitBillItemId));
     const selectedVisitInvoice = selectedVisit
       ? billingHistory.find(invoice => (
-        (selectedVisit.appointmentId && String(invoice.appointment_id) === String(selectedVisit.appointmentId))
-        || (selectedVisit.labResult?.databaseId
-          && String(invoice.metadata?.lab_test_id || '') === String(selectedVisit.labResult.databaseId))
+        selectedVisit.serviceInvoiceId
+          ? String(invoice.id) === String(selectedVisit.serviceInvoiceId)
+          : (selectedVisit.appointmentId && String(invoice.appointment_id) === String(selectedVisit.appointmentId))
+            || (selectedVisit.labResult?.databaseId
+              && String(invoice.metadata?.lab_test_id || '') === String(selectedVisit.labResult.databaseId))
       ))
       : null;
     const selectedVisitKey = getVisitBillingKey(selectedVisit);
@@ -2483,6 +2648,7 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
       || (visitCompletionResult?.visitKey === selectedVisitKey ? visitCompletionResult.invoiceId : null);
     const selectedVisitCanBeBilled = Boolean(
       selectedVisit
+      && !selectedVisit.fromServiceCompletion
       && (selectedVisit.appointmentId || selectedVisit.labResult)
       && !['cancelled', 'canceled'].includes(String(selectedVisit.status || '').toLowerCase())
       && !selectedVisitCompletionSucceeded
@@ -2490,6 +2656,12 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
       && !selectedVisit.labResult?.serviceCompleted
     );
     const openSelectedVisitBilling = () => {
+      if (selectedVisit?.fromServiceCompletion && selectedVisitInvoice) {
+        setSelectedVisit(null);
+        setSelectedBillingInvoiceId(selectedVisitInvoice.id);
+        setActiveTab('Billing History');
+        return;
+      }
       onNavigate?.('clinic', { tab: 'consultation', invoiceId: selectedVisitInvoiceId });
     };
     const selectedVisitInvoiceAmount = selectedVisitInvoice
@@ -2509,14 +2681,19 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
             const visitTitle = normalize(selectedVisit?.title);
             return (visitService && catalogName === visitService) || (visitTitle && catalogName === visitTitle);
           })?.unit_price ?? (visitBillingItems.length === 1 ? Number(visitBillingItems[0].unit_price) : null);
+    const selectedVisitDisplayStatus = selectedVisit?.fromServiceCompletion
+      ? 'Completed'
+      : selectedVisit?.labResult?.status || selectedVisit?.status || 'Completed';
     const selectedVisitStatusLabel = selectedVisit
-      ? String(selectedVisit.labResult?.status || selectedVisit.status || 'Completed')
+      ? String(selectedVisitDisplayStatus)
         .replace(/[_-]+/g, ' ')
         .replace(/\b\w/g, letter => letter.toUpperCase())
       : '';
-    const selectedVisitAttachments = selectedVisit
+    const visitLinksLoading = Boolean(visitRelatedScope && currentUser?.token && currentUser?.clinic_id && !selectedVisitRelated);
+    const visitLinkCounts = selectedVisitRelated?.data?.counts;
+    const standaloneVisitAttachments = selectedVisit && !selectedAppointmentId
       ? [
-        ...(selectedVisitDetails.attachments || (record.files || []).filter(file => file.date === selectedVisit.date)),
+        ...(selectedVisitDetails.attachments || []),
         ...(selectedVisit.labResult?.reportAttachmentId && !(selectedVisitDetails.attachments || []).some(file => String(file.attachmentId || file.id) === String(selectedVisit.labResult.reportAttachmentId))
           ? [{
             attachmentId: selectedVisit.labResult.reportAttachmentId,
@@ -2529,6 +2706,11 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
           : []),
       ]
       : [];
+    const selectedVisitAttachments = selectedVisitRelated?.data?.attachments ?? standaloneVisitAttachments;
+    const visitAttachmentStatus = visitLinksLoading ? 'Loading visit attachments…'
+      : selectedAppointmentId && !selectedVisitRelated?.data ? 'Visit attachments unavailable.'
+        : selectedVisitAttachments.length ? `${selectedVisitAttachments.length} file${selectedVisitAttachments.length === 1 ? '' : 's'} linked to this visit.`
+          : 'No attachments linked to this visit.';
     const detailAction = label => notifySuccess(label, `${label} for ${record.name} is not connected yet.`);
     const exportSectionNames = Object.keys(reportSections);
     const selectedReportSections = exportSectionNames.filter(section => reportSections[section]);
@@ -2792,12 +2974,14 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
         });
         const today = formatDateText(new Date(), 'en-GB');
         const importedRecord = {
+          id: crypto.randomUUID(),
           date: today,
           title: importDescription.trim() || importFile.name,
           doctor: currentUser?.name || record.veterinarian || 'Clinic records',
           status: 'Available',
           fileName: importFile.name,
           fileType: importType,
+          contentType: importFile.type,
           linkedTo: importLink,
           sharedWithOwner: shareImportedFile,
           data: fileData,
@@ -2825,6 +3009,7 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
         microchip: record.microchip === 'Not recorded' ? '' : record.microchip || '',
         reproductiveStatus: record.reproductiveStatus || 'Not recorded',
         allergies: (record.medicalAlerts || (record.alert ? [record.alert] : [])).join(', '),
+        clinicalAlerts: record.clinicalAlerts || [],
       });
       setEditOpen(true);
     };
@@ -2864,6 +3049,7 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
         microchip: editForm.microchip.trim() || 'Not recorded',
         reproductiveStatus: editForm.reproductiveStatus,
         medicalAlerts: allergies,
+        clinicalAlerts: editForm.clinicalAlerts,
         allergies: allergies.join(', ') || 'None reported',
         alert: allergies[0] || '',
       };
@@ -2886,6 +3072,7 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
               weight: editForm.weight,
               weight_target: editForm.weightTarget,
               allergies: allergies.join(', '),
+              medical_alerts: editForm.clinicalAlerts,
               age: updatedRecord.age,
               archived: updatedRecord.status === 'Archived',
             }),
@@ -2905,9 +3092,11 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
             weightTarget: payload.metadata?.weight_target ? `${payload.metadata.weight_target} kg` : updatedRecord.weightTarget,
             allergies: payload.metadata?.allergies || 'None reported',
             medicalAlerts: payload.metadata?.allergies ? String(payload.metadata.allergies).split(',').map(value => value.trim()).filter(Boolean) : [],
+            clinicalAlerts: payload.metadata?.medical_alerts || [],
           };
         }
         await onSave(savedRecord);
+        setSummaryRefreshKey(key => key + 1);
         setEditOpen(false);
         notifySuccess('Patient updated', `${savedRecord.name}'s details were saved to the clinic record.`);
       } catch (saveError) {
@@ -2971,19 +3160,54 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
         </div>
 
         {archiveError && <div className="patient-archive-error" role="alert">{archiveError}</div>}
-        {alerts.length > 0 && (
-          <div className="detail-alert-banner">
-            <div><div className="detail-alert-label">Medical Alerts</div><strong>{alerts.join('　·　')}</strong></div>
-          </div>
-        )}
+        {['urgent', 'warning'].map(priority => {
+          const group = patientAlerts.filter(alert => alert.priority === priority);
+          return group.length > 0 && (
+            <section key={priority} className={`detail-alert-banner${priority === 'urgent' ? ' is-urgent' : ''}`} aria-label={priority === 'urgent' ? 'Urgent medical alerts' : 'Medical alerts'}>
+              <div className="detail-alert-label">{priority === 'urgent' ? 'Urgent medical alerts' : 'Medical alerts'}</div>
+              <ul>{group.map((alert, index) => (
+                <li key={index}>
+                  <strong>{medicalAlertCategories[alert.category] || 'Allergy'} · {alert.trigger}</strong>
+                  {alert.source !== 'unspecified' && <> · {medicalAlertSources[alert.source]}</>}
+                  {alert.details && <div>{alert.details}</div>}
+                </li>
+              ))}</ul>
+            </section>
+          );
+        })}
 
-        <section className="detail-summary" aria-label="Patient status overview">
+        <section className="detail-summary overview-stats-band" aria-label="Patient status overview">
           {[
-            {label:'Last visit',value:record.lastVisit,note:record.lastVisitAgo || 'Visit history',icon:Icons.calendar},
-            {label:'Next appointment',value:record.nextAppointment === 'None scheduled' ? 'None scheduled' : `${record.nextAppointment} · ${record.appointmentType || 'Appointment'}`,note:record.nextAppointment === 'None scheduled' ? 'No upcoming appointment' : record.nextAppointmentPractitioner || record.veterinarian || 'Clinic team',icon:Icons.calendarPlus},
-            {label:`Weight (target ${record.weightTarget || 'not set'})`,value:record.weight,note:'Weight on file',icon:<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="4" y="4" width="16" height="17" rx="3"/><path d="M7 9a6 6 0 0 1 10 0M12 7v5m-3 5 3-5 3 5"/></svg>},
-            {label:'Vaccination',value:record.vaccination || 'Not recorded',note:record.vaccinationDue ? `Next ${record.vaccinationDue}` : 'Review vaccination record',icon:Icons.syringe},
-          ].map(metric=><div className="detail-summary-card" key={metric.label}><span className="detail-summary-icon" aria-hidden="true">{metric.icon}</span><div className="detail-summary-text"><div className="detail-summary-label">{metric.label}</div><div className={`detail-summary-value${/^\d+(\.\d+)?$/.test(String(metric.value).trim()) ? '' : ' is-text'}`}>{metric.value}</div><div className="detail-summary-note">{metric.note}</div></div></div>)}
+            {
+              label: 'Last visit',
+              value: formatDateText(lastVisitDate, undefined, 'No visits recorded'),
+              note: lastVisitReason === 'Clinic appointment' ? '' : lastVisitReason,
+            },
+            {
+              label: 'Next appointment',
+              value: nextAppointmentText || 'No appointment scheduled',
+              note: nextAppointmentText && (storedSummary ? storedSummary.next_appointment_reason : record.appointmentType),
+            },
+            {
+              label: 'Latest weight',
+              value: weightText || 'No weight recorded',
+              note: [weightMeasuredDate && `Measured ${weightMeasuredDate}`, weightTarget && `Target ${weightTarget}`].filter(Boolean).join(' · '),
+            },
+            {
+              label: 'Last vaccination',
+              value: !storedSummary && vaccinationsLoading ? 'Loading…' : !storedSummary && vaccinationsError ? 'Vaccinations unavailable'
+                : formatDateText(lastVaccineDate, undefined, 'No vaccinations recorded'),
+              note: lastVaccineDate && (storedSummary || (!vaccinationsLoading && !vaccinationsError))
+                ? [lastVaccineName, nextDose && `Next dose due ${formatDateText(nextDose)}`].filter(Boolean).join(' · ')
+                : '',
+            },
+          ].map(metric => (
+            <article className="overview-stats-cell" key={metric.label}>
+              <div className="overview-stats-label">{metric.label}</div>
+              <strong className="overview-stats-value is-text">{metric.value}</strong>
+              {metric.note && <small className="overview-stats-note">{metric.note}</small>}
+            </article>
+          ))}
         </section>
 
         <nav className="detail-tabs" aria-label="Patient record sections">
@@ -2993,11 +3217,11 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
         {activeTab === 'Diagnosis' ? (
           <PatientDiagnosisPanel patient={record} renderPlan={(planId, onClose) => <TreatmentPlansTab user={currentUser} patientName={record.name} standalonePlanRequest={{ planId }} onStandalonePlanClose={onClose} />} renderLabs={() => <LabResultsTab patientName={record.name} patientRecord={record} user={currentUser} />} renderTreatmentRequest={({ initialPlan, portalTarget, onClose, onSaved }) => <TreatmentPlansTab user={currentUser} patientName={record.name} createOnly initialPlan={initialPlan} portalTarget={portalTarget} onCreateClose={onClose} onCreated={onSaved} />} patientId={record.databasePetId} patientName={record.name} user={currentUser} renderLabRequest={(onClose, diagnosisId) => <LabResultsTab diagnosisId={diagnosisId} patientName={record.name} patientRecord={record} user={currentUser} requestOnly onRequestClose={onClose} />} />
         ) : activeTab === 'Medications' ? (
-          <div className="detail-integrated-tab"><PatientMedicationsPanel patientId={record.databasePetId} patientName={record.name} user={currentUser} onCountChange={reportMedicationCount} /></div>
+          <div className="detail-integrated-tab"><PatientMedicationsPanel patientId={record.databasePetId} patientName={record.name} user={currentUser} /></div>
         ) : activeTab === 'Treatment Records' ? (
-          <div className="detail-integrated-tab"><PatientTreatmentRecordsPanel patientId={record.databasePetId} patientName={record.name} user={currentUser} onCountChange={reportTreatmentRecordCount} /></div>
+          <div className="detail-integrated-tab"><PatientTreatmentRecordsPanel patientId={record.databasePetId} patientName={record.name} user={currentUser} /></div>
         ) : activeTab === 'Lab Results' ? (
-          <div className="detail-integrated-tab"><LabResultsTab patientName={record.name} patientRecord={record} user={currentUser} onCountChange={reportLabResultCount} /></div>
+          <div className="detail-integrated-tab"><LabResultsTab patientName={record.name} patientRecord={record} user={currentUser} /></div>
         ) : activeTab === 'Billing History' ? (
           <section className="detail-panel">
             <div className="detail-panel-heading">Billing History</div>
@@ -3006,24 +3230,35 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
               : billingHistoryError ? <div className="detail-summary-note" role="alert">{billingHistoryError}</div>
                 : billingHistory.length ? (
                   <div className="vaccine-records-wrap">
-                    <table className="vaccine-records-table patient-history-table patient-history-static-table">
-                      <thead><tr><th>Date</th><th>Invoice</th><th>Items</th><th>Total</th><th>Paid</th><th>Status</th></tr></thead>
+                    <table className="vaccine-records-table patient-history-table billing-history-table">
+                      <thead><tr><th>Date</th><th>Invoice</th><th>Items</th><th>Total</th><th>Paid</th><th>Status</th><th aria-label="Open invoice" /></tr></thead>
                       <tbody>{billingHistory.map(invoice => {
                         const currency = invoice.currency || 'PHP';
                         const money = value => new Intl.NumberFormat('en-PH', { style: 'currency', currency }).format(Number(value) || 0);
                         const items = Array.isArray(invoice.items) ? invoice.items : [];
-                        return <tr key={invoice.id}>
+                        return <tr key={invoice.id} onClick={event => {
+                          event.currentTarget.querySelector('button')?.focus();
+                          setSelectedBillingInvoiceId(invoice.id);
+                        }}>
                           <td>{formatDateText(invoice.issued_at, undefined, invoice.issued_at)}</td>
-                          <td><strong>#{invoice.id}</strong></td>
+                          <td><button type="button" className="patient-document-link" aria-haspopup="dialog" aria-label={`View invoice ${invoiceNumber(invoice)}`}>{invoiceNumber(invoice)}</button></td>
                           <td>{items.length ? items.map(item => item.description).filter(Boolean).join(', ') : 'Invoice items'}</td>
                           <td>{money(invoice.total)}</td>
                           <td>{money(invoice.amount_paid)}</td>
                           <td><StatusIndicator status={invoice.status || 'Issued'} /></td>
+                          <td aria-hidden="true"><span className="vaccine-row-arrow">›</span></td>
                         </tr>;
                       })}</tbody>
                     </table>
                   </div>
                 ) : <div className="detail-summary-note">No billing records are available for this patient.</div>}
+            {selectedBillingInvoice && <PatientBillingHistoryDrawer
+              key={selectedBillingInvoice.id}
+              invoice={selectedBillingInvoice}
+              patient={record}
+              user={currentUser}
+              onClose={() => setSelectedBillingInvoiceId(null)}
+            />}
           </section>
         ) : activeTab === 'Overview' ? (
           <div className="detail-columns detail-overview-columns">
@@ -3043,7 +3278,6 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
                   <div><div className="detail-field-label">Microchip ID</div><div className="detail-field-value">{record.microchip || 'Not recorded'}</div></div>
                   <div><div className="detail-field-label">Patient ID</div><div className="detail-field-value">{record.id}</div></div>
                 </div>
-                {alerts.length > 0 && <div className="detail-alert-list"><strong className="detail-alert-label">Medical Alerts</strong>{alerts.map(alert => <span key={alert} className="detail-alert-pill">{alert}</span>)}</div>}
               </section>
               <section className="detail-panel">
                 <div className="detail-panel-heading">Owner Information<button type="button" className="detail-edit" onClick={openOwnerEdit}>{Icons.edit} Edit</button></div>
@@ -3135,29 +3369,30 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
                 </label>
               </div>
             </>}
-            {activeTab === 'Files & Documents' && <p className="detail-summary-note">Laboratory reports uploaded to a test are automatically linked here, alongside other patient documents.</p>}
+            {activeTab === 'Files & Documents' && detailRows.length > 0 && patientDocumentsError && <p className="detail-summary-note" role="alert">{patientDocumentsError}</p>}
             {activeTab === 'Admission History' && <p className="detail-summary-note">Hospital stays for this pet, including the reason for admission, admission and discharge dates, attending veterinarian, progress, and outcome.</p>}
-            {activeTab === 'Files & Documents' && patientDocumentsLoading ? <div className="detail-summary-note">Loading documents from the clinic database…</div>
-              : activeTab === 'Files & Documents' && patientDocumentsError ? <div className="detail-summary-note" role="alert">{patientDocumentsError}</div>
+            {activeTab === 'Files & Documents' && !detailRows.length && patientDocumentsLoading ? <div className="detail-summary-note">Loading documents from the clinic database…</div>
+              : activeTab === 'Files & Documents' && !detailRows.length && patientDocumentsError ? <div className="detail-summary-note" role="alert">{patientDocumentsError}</div>
                 : activeTab === 'Admission History' && admissionRecordsLoading ? <div className="detail-summary-note">Loading admission history from the clinic database…</div>
                 : activeTab === 'Admission History' && admissionRecordsError ? <div className="detail-summary-note" role="alert">{admissionRecordsError}</div>
                 : activeTab === 'Visits & Check-ups' && (visitsLoading || admissionRecordsLoading) ? <div className="detail-summary-note">Loading visit, check-up, and admission records from the clinic database…</div>
                 : activeTab === 'Visits & Check-ups' && (visitsError || admissionRecordsError) ? <div className="detail-summary-note" role="alert">{visitsError || admissionRecordsError}</div>
-                : activeTab === 'Service Completion' && visitsLoading ? <div className="detail-summary-note">Loading visit and service records from the clinic database…</div>
-              : activeTab === 'Service Completion' && visitsError ? <div className="detail-summary-note" role="alert">{visitsError}</div>
+                : activeTab === 'Service Completion' && !detailRows.length && (visitsLoading || billingHistoryLoading) ? <div className="detail-summary-note">Loading visit and billing records from the clinic database…</div>
+              : activeTab === 'Service Completion' && !detailRows.length && (visitsError || billingHistoryError) ? <div className="detail-summary-note" role="alert">{visitsError || billingHistoryError}</div>
                 : activeTab === 'Vaccinations' && vaccinationsLoading ? <div className="detail-summary-note">Loading vaccination records from the clinic database…</div>
                   : activeTab === 'Vaccinations' && vaccinationsError ? <div className="detail-summary-note" role="alert">{vaccinationsError}</div>
                     : (activeTab === 'Vaccinations' ? vaccinationRows.some(item => !item.archived) : detailRows.length > 0) ? (
               activeTab === 'Service Completion' ? (
                 <div className="vaccine-records-wrap">
-                  <table className="vaccine-records-table patient-history-table patient-history-static-table">
-                    <thead><tr><th>Completed</th><th>Service</th><th>Type</th><th>Veterinarian</th><th>Status</th></tr></thead>
-                    <tbody>{detailRows.map(entry => <tr key={entry.id || `${entry.date}-${entry.title}`}>
-                      <td>{formatDateText(entry.date, undefined, entry.date)}</td>
-                      <td><strong>{entry.title || entry.reason || 'Clinic service'}</strong></td>
+                  <table className="vaccine-records-table patient-history-table billing-history-table">
+                    <thead><tr><th>Completed</th><th>Service</th><th>Type</th><th>Veterinarian</th><th>Status</th><th aria-label="Open service details" /></tr></thead>
+                    <tbody>{detailRows.map(entry => <tr key={entry.id || `${entry.date}-${entry.title}`} onClick={() => openVisit(entry, true)}>
+                      <td>{formatDateText(entry.date, undefined, 'Not recorded')}</td>
+                      <td><button type="button" className="patient-document-link" aria-haspopup="dialog" aria-label={`View service details for ${entry.title || entry.reason || 'Clinic service'}`}>{entry.title || entry.reason || 'Clinic service'}</button></td>
                       <td>{entry.visitType || 'Service'}</td>
                       <td>{entry.doctor || 'Not recorded'}</td>
                       <td><StatusIndicator status="Completed" className="visit-list-status" /></td>
+                      <td aria-hidden="true"><span className="vaccine-row-arrow">›</span></td>
                     </tr>)}</tbody>
                   </table>
                 </div>
@@ -3251,11 +3486,11 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
               ) : (
                 <div className="vaccine-records-wrap">
                   <table className="vaccine-records-table patient-history-table patient-history-static-table patient-document-table">
-                    <thead><tr><th>Document</th><th>Type / Linked to</th><th>Date</th><th>Added by</th><th aria-label="View document"></th></tr></thead>
-                    <tbody>{detailRows.map(entry => <tr key={entry.id || `${entry.date}-${entry.title}`} tabIndex={0} role="button" aria-label={`View ${entry.title || entry.fileName || 'document'} details`} onClick={() => openPatientDocument(entry)} onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openPatientDocument(entry); } }}>
-                      <td><strong>{entry.title || entry.fileName || 'Patient document'}</strong></td>
-                      <td>{[entry.fileType, entry.linkedTo].filter(Boolean).join(' · ') || 'Patient document'}</td>
-                      <td>{formatDateText(entry.date, undefined, entry.date)}</td>
+                    <thead><tr><th>Document</th><th>Type</th><th>Added</th><th>Added by</th><th aria-label="View document"></th></tr></thead>
+                    <tbody>{detailRows.map(entry => <tr key={entry.id || `${entry.date}-${entry.title}`} onClick={() => openPatientDocument(entry)}>
+                      <td><button type="button" className="patient-document-link" aria-haspopup="dialog">{entry.title || entry.fileName || 'Patient document'}</button></td>
+                      <td>{entry.fileType || 'Not recorded'}</td>
+                      <td>{formatDateText(entry.date, undefined, 'Not recorded')}</td>
                       <td>{entry.doctor || 'Not recorded'}</td>
                       <td><span className="patient-document-open" aria-hidden="true"><span className="vaccine-row-arrow">›</span></span></td>
                     </tr>)}</tbody>
@@ -3270,20 +3505,17 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
             <div className="record-side-panel-backdrop" onClick={closeDocumentViewer} />
             <aside className="visit-detail-panel" role="dialog" aria-modal="false" aria-label={`${documentViewer.title} details`}>
               <header className="visit-detail-header">
-                <div><div className="visit-detail-title-row"><h2>{documentViewer.title}</h2></div><div className="visit-detail-meta">{documentViewer.linkedTo || 'Patient document'}</div></div>
+                <div><div className="visit-detail-title-row"><h2>{documentViewer.title}</h2></div>{documentViewer.fileName && documentViewer.fileName !== documentViewer.title && <div className="visit-detail-meta">{documentViewer.fileName}</div>}</div>
+                <button type="button" className="visit-detail-close" onClick={closeDocumentViewer}>Close</button>
               </header>
               <div className="visit-detail-body">
                 <section className="visit-detail-section">
-                  <h3>Lab summary</h3>
-                  <dl className="document-lab-details">
-                    <div><dt>Test ID</dt><dd>{documentViewer.labTestId || 'Not recorded'}</dd></div>
-                    {documentViewer.requestedBy && <div><dt>Requested by</dt><dd>{documentViewer.requestedBy}</dd></div>}
-                    {documentViewer.collector && <div><dt>Collected by</dt><dd>{documentViewer.collector}</dd></div>}
-                    {documentViewer.collectedAt && <div><dt>Collected</dt><dd>{formatDateTimeText(documentViewer.collectedAt, 'en-US', documentViewer.collectedAt)}</dd></div>}
-                    {documentViewer.reportedAt && <div><dt>Reported</dt><dd>{formatDateTimeText(documentViewer.reportedAt, 'en-US', documentViewer.reportedAt)}</dd></div>}
-                    {documentViewer.resultEnteredBy && <div><dt>Results entered by</dt><dd>{documentViewer.resultEnteredBy}</dd></div>}
-                    <div><dt>Result summary</dt><dd>{documentViewer.resultSummary || 'Not recorded'}</dd></div>
-                    <div><dt>Veterinary interpretation</dt><dd>{documentViewer.interpretation || 'Not recorded'}</dd></div>
+                  <h3>Document Details</h3>
+                  <dl className="document-file-details">
+                    {documentViewer.fileType && <div><dt>Type</dt><dd>{documentViewer.fileType}</dd></div>}
+                    {documentViewer.date && <div><dt>Added</dt><dd>{formatDateText(documentViewer.date, undefined, 'Not recorded')}</dd></div>}
+                    {documentViewer.doctor && <div><dt>Added by</dt><dd>{documentViewer.doctor}</dd></div>}
+                    {documentViewer.linkedTo && <div><dt>Linked record</dt><dd>{documentViewer.linkedTo}</dd></div>}
                   </dl>
                 </section>
                 <section className="visit-detail-section">
@@ -3293,8 +3525,9 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
                       : documentViewerError ? <p role="alert">{documentViewerError}</p>
                         : documentViewer.contentType?.startsWith('image/') ? <img src={documentViewer.url} alt={documentViewer.title} />
                           : documentViewer.contentType?.startsWith('application/pdf') ? <iframe src={documentViewer.url} title={documentViewer.title} />
-                            : <p>This file type can’t be previewed here. Please open a PDF or image document.</p>}
+                            : <p>Preview is unavailable for this file type.</p>}
                   </div>
+                  {documentViewer.url && <a className="patient-document-link" href={documentViewer.url} download={documentViewer.fileName || documentViewer.title}>Download file</a>}
                 </section>
               </div>
             </aside>
@@ -3304,50 +3537,57 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
           <div className="record-side-panel-backdrop" onClick={() => setSelectedVisit(null)} />
         )}
         {selectedVisit && selectedVisitDetails && (
-          <aside id="visit-detail-panel" className="visit-detail-panel" role="dialog" aria-modal="false" aria-label={`${record.name} visit details`}>
+          <aside id="visit-detail-panel" className={`visit-detail-panel${useServiceDrawerLayout ? ' visit-checkup-panel' : ''}`} data-visit-status={String(selectedVisit.status || '').toLowerCase()} role="dialog" aria-modal="false" aria-label={selectedVisit.fromServiceCompletion ? 'Service details' : `${record.name} visit details`}>
             <header className="visit-detail-header">
               <div>
-                <div className="visit-detail-title-row"><h2>{selectedVisit.title}</h2><StatusIndicator status={selectedVisit.labResult?.status || selectedVisit.status || 'Completed'} className="visit-detail-status" /></div>
-                <div className="visit-detail-meta">{formatDateText(selectedVisit.date, undefined, selectedVisit.date)} · {selectedVisit.doctor}</div>
+                <div className="visit-detail-title-row"><h2>{selectedVisit.title}</h2><StatusIndicator status={selectedVisitDisplayStatus} className="visit-detail-status" /></div>
+                <div className="visit-detail-meta">{[formatDateText(selectedVisit.date, undefined, 'Date not recorded'), selectedVisit.doctor].filter(Boolean).join(' · ')}</div>
               </div>
-              <button type="button" className="visit-detail-close" aria-label="Close visit details" onClick={() => setSelectedVisit(null)}>Close</button>
+              <button type="button" className="visit-detail-close" aria-label={selectedVisit.fromServiceCompletion ? 'Close service details' : 'Close visit details'} onClick={() => setSelectedVisit(null)}>Close</button>
             </header>
             <div className="visit-detail-body">
               <section className="visit-detail-section visit-information-section">
-                <h3>Visit details</h3>
+                <h3>{selectedVisit.fromServiceCompletion ? 'Service Details' : 'Visit Details'}</h3>
                 <div className="visit-detail-rows">
                   <div><span>Attending veterinarian</span><strong>{selectedVisit.doctor || 'Not recorded'}</strong></div>
-                  <div><span>Appointment type</span><strong>{selectedVisit.visitType || 'Not recorded'}</strong></div>
-                  <div><span>Visit date</span><strong>{formatDateText(selectedVisit.date, 'en-US', selectedVisit.date)}</strong></div>
-                  <div><span>Visit status</span><strong className="visit-panel-status">{selectedVisitStatusLabel}</strong></div>
+                  <div><span>{selectedVisit.fromServiceCompletion ? 'Service type' : 'Appointment type'}</span><strong>{selectedVisit.visitType || 'Not recorded'}</strong></div>
+                  <div><span>{selectedVisit.fromServiceCompletion ? 'Completed on' : 'Visit date'}</span><strong>{formatDateText(selectedVisit.date, 'en-US', 'Not recorded')}</strong></div>
+                  <div><span>{selectedVisit.fromServiceCompletion ? 'Service status' : 'Visit status'}</span>{useServiceDrawerLayout
+                    ? <span className="visit-status-cell"><strong className="visit-panel-status">{selectedVisitStatusLabel}</strong></span>
+                    : <strong className="visit-panel-status">{selectedVisitStatusLabel}</strong>}</div>
                 </div>
               </section>
-              <section className="visit-detail-section">
-                <h3>Service & pricing</h3>
+              <section className="visit-detail-section visit-pricing-section">
+                <h3>Service &amp; Pricing</h3>
                 <dl className="visit-service-pricing">
                   <div><dt>Service</dt><dd>{selectedVisit.serviceName || selectedVisit.title || 'Not recorded'}</dd></div>
-                  <div><dt>Clinic price</dt><dd>{selectedVisitAmount == null ? 'Not recorded' : new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(selectedVisitAmount)}</dd></div>
+                  <div><dt>Clinic price</dt><dd>{selectedVisitAmount == null ? <em>Not recorded</em> : new Intl.NumberFormat('en-PH', { style: 'currency', currency: 'PHP' }).format(selectedVisitAmount)}</dd></div>
                 </dl>
               </section>
               <details className="visit-detail-section visit-detail-disclosure" open>
-                <summary><span><strong>Related records</strong><small>View related patient records for this visit.</small></span></summary>
+                <summary><span><strong>Related Records</strong><small>{visitLinksLoading ? 'Loading records linked to this visit…'
+                  : visitLinkCounts ? 'Counts show records linked to this visit. Select a category to open its patient tab.'
+                    : 'Visit-specific counts are unavailable.'}</small></span></summary>
                 <div className="visit-related-records">
                   {[
-                    ['Vaccinations', 'Vaccinations'],
-                    ['Treatment Records', 'Treatment Records'],
-                    ['Medications', 'Medications'],
-                    ['Lab Results', 'Lab Results'],
-                    ['Admission History', 'Admission History'],
-                    ['Files & Documents', 'Files & Documents'],
-                  ].map(([tab, label]) => (
-                    <button key={tab} type="button" onClick={() => { setSelectedVisit(null); setActiveTab(tab); }}>
-                      <span>{label}</span><span>{tabCounts[tab] ?? 0}</span>
-                    </button>
-                  ))}
+                    ['Vaccinations', 'vaccinations'],
+                    ['Treatment Records', 'treatments'],
+                    ['Medications', 'medications'],
+                    ['Lab Results', 'labs'],
+                    ['Admission History', 'admissions'],
+                    ['Files & Documents', 'files'],
+                  ].map(([tab, key]) => {
+                    const count = visitLinkCounts?.[key];
+                    return (
+                      <button key={tab} type="button" onClick={() => { setSelectedVisit(null); setActiveTab(tab); }}>
+                        <span>{tab}</span><span aria-label={count == null ? 'Count unavailable' : `${count} linked to visit`}>{count ?? '—'}</span>
+                      </button>
+                    );
+                  })}
                 </div>
               </details>
-              <details className="visit-detail-section visit-detail-disclosure">
-                <summary><span><strong>Attachments</strong><small>{selectedVisitAttachments.length ? `${selectedVisitAttachments.length} file${selectedVisitAttachments.length === 1 ? '' : 's'} linked to this visit.` : 'No attachments linked to this visit.'}</small></span></summary>
+              <details className="visit-detail-section visit-detail-disclosure visit-attachments-section">
+                <summary><span><strong>Attachments</strong><small>{visitAttachmentStatus}</small></span></summary>
                 {selectedVisitAttachments.length ? selectedVisitAttachments.map(file => (
                   <div className="visit-attachment" key={`${file.date}-${file.title}`}>
                     {file.data ? <a href={file.data} download={file.fileName || file.title}>{file.title}</a>
@@ -3355,7 +3595,7 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
                         : <span>{file.title}</span>}
                     {file.size ? <small>{file.size}</small> : null}
                   </div>
-                )) : <p className="visit-detail-empty">No attachments linked to this visit.</p>}
+                )) : null}
                 {selectedVisit.labResult && currentUser?.clinic_id && (
                   <>
                     <input ref={visitAttachmentInputRef} type="file" accept="application/pdf,image/jpeg,image/png" onChange={uploadVisitLabAttachment} hidden />
@@ -3366,7 +3606,15 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
                   </>
                 )}
               </details>
-              {(selectedVisitCanBeBilled || selectedVisitCompletionSucceeded) && currentUser?.clinic_id && (
+              {selectedVisit.fromServiceCompletion && selectedVisitInvoice ? (
+                <section className="visit-owner-sharing">
+                  <div className="visit-owner-sharing-copy">
+                    <strong>Billing</strong>
+                    <p>{invoiceNumber(selectedVisitInvoice)} · <StatusIndicator status={selectedVisitInvoice.status} /></p>
+                  </div>
+                  <button type="button" onClick={openSelectedVisitBilling}>View Invoice</button>
+                </section>
+              ) : (selectedVisitCanBeBilled || selectedVisitCompletionSucceeded) && currentUser?.clinic_id && (
                 <section className="visit-detail-section visit-service-completion">
                   <h3>{selectedVisitCompletionSucceeded ? 'Service completed' : 'Complete service'}</h3>
                   <p className="visit-detail-empty">{selectedVisitCompletionSucceeded
@@ -3400,10 +3648,10 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
               )}
               <div className="visit-owner-sharing">
                 <div className="visit-owner-sharing-copy">
-                  <strong>Share with owner</strong>
+                  <strong>Share with Owner</strong>
                   <p>Choose which saved records to make available to {record.owner} in PetWatch.</p>
                 </div>
-                <button type="button" onClick={openShareOwner}>Manage sharing</button>
+                <button type="button" onClick={openShareOwner}>Manage Sharing</button>
               </div>
             </div>
           </aside>
@@ -3770,8 +4018,37 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
                   <label className="patient-edit-field">Microchip ID<input placeholder="e.g. 985141000123456" value={editForm.microchip} onChange={event => setEditForm({ ...editForm, microchip: event.target.value })} /></label>
                   <label className="patient-edit-field">Patient ID<input value={record.id} disabled /></label>
                   <label className="patient-edit-field wide">Known Allergies<textarea placeholder="Separate allergies with commas." value={editForm.allergies} onChange={event => setEditForm({ ...editForm, allergies: event.target.value })} /></label>
-                  {editError && <div className="patient-edit-error" role="alert">{editError}</div>}
                 </div></section>
+                <section className="patient-edit-section">
+                  <h3>Medical Alerts</h3>
+                  <div className="patient-edit-alert-editor">
+                    {editForm.clinicalAlerts.map((alert, index) => (
+                      <fieldset className="patient-edit-alert-fields" key={index}>
+                        <legend>Alert {index + 1}</legend>
+                        <div className="patient-edit-grid">
+                          <label className="patient-edit-field">Category<select value={alert.category} onChange={event => updateClinicalAlert(index, 'category', event.target.value)}>
+                            {Object.entries(medicalAlertCategories).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                          </select></label>
+                          <label className="patient-edit-field">Trigger or precaution<input required maxLength={120} value={alert.trigger} onChange={event => updateClinicalAlert(index, 'trigger', event.target.value)} /></label>
+                          <label className="patient-edit-field">Priority<select value={alert.priority} onChange={event => updateClinicalAlert(index, 'priority', event.target.value)}>
+                            <option value="warning">Warning</option><option value="urgent">Urgent</option>
+                          </select></label>
+                          <label className="patient-edit-field">Source<select value={alert.source} onChange={event => updateClinicalAlert(index, 'source', event.target.value)}>
+                            {Object.entries(medicalAlertSources).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                          </select></label>
+                          <label className="patient-edit-field wide">Reaction or care instructions<textarea maxLength={500} value={alert.details} onChange={event => updateClinicalAlert(index, 'details', event.target.value)} /></label>
+                        </div>
+                        <button type="button" className="records-view patient-edit-alert-action" onClick={() => setEditForm(previous => ({
+                          ...previous, clinicalAlerts: previous.clinicalAlerts.filter((_, position) => position !== index),
+                        }))}>Remove alert {index + 1}</button>
+                      </fieldset>
+                    ))}
+                    <button type="button" className="records-view" disabled={editForm.clinicalAlerts.length >= 20} onClick={() => setEditForm(previous => ({
+                      ...previous, clinicalAlerts: [...previous.clinicalAlerts, { ...newMedicalAlert }],
+                    }))}>Add medical alert</button>
+                  </div>
+                </section>
+                {editError && <div className="patient-edit-error" role="alert">{editError}</div>}
               </div>
               <footer className="patient-edit-footer">
                 <button type="button" onClick={() => setEditOpen(false)}>Cancel</button>

@@ -8,20 +8,31 @@
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@300;400;500;600;700;800&display=swap');
 
   :root {
-    --deep-forest: #013826;
-    --botanical-teal: #086b50;
-    --eucalyptus: #a9d6b7;
-    --pale-sage: #e7f4ec;
-    --warm-ivory: #fafbf8;
-    --wash: var(--warm-ivory);
+    --deep-forest: #0d4a48;
+    --botanical-teal: #137a76;
+    --eucalyptus: #cbe7e3;
+    --pale-sage: #d8f6f2;
+    --warm-ivory: #ffffff;
+    --wash: var(--hover-row);
     --wash-strong: var(--pale-sage);
-    --navy: #172b24;
+    --navy: #1f3b3a;
     --blue: var(--botanical-teal);
     --blue-dark: var(--deep-forest);
-    --blue-text: #526b62;
-    --border: #d4e3d7;
-    --footer: #003526;
+    --blue-text: #4f6b69;
+    --border: #d4e9e6;
+    --footer: #0d4a48;
     --white: #ffffff;
+    --sidebar: #e4f5f2;
+    --primary-hover: #0f6764;
+    --hover-row: #f4fbfa;
+    --hover-band: #e6f5f2;
+    --input-border: #6e9995;
+    --focus-ring: rgba(19, 122, 118, .35);
+    --overlay: rgba(13, 74, 72, .45);
+    --header-surface:
+      radial-gradient(ellipse 37% 86px at 60% calc(100% + 45px), rgba(19, 122, 118, .16) 98%, transparent 100%),
+      radial-gradient(ellipse 30% 64px at 111% calc(100% + 31px), #c5e8e3 98%, transparent 100%),
+      linear-gradient(135deg, #dcf3f0, #d0eeea);
     --heading: 'Sora', sans-serif;
     --body: 'Inter', sans-serif;
   }
@@ -37,12 +48,14 @@
   a { text-decoration: none; color: inherit; }
   img, svg { display: block; }
   button { font: inherit; }
+  :is(a, button, input, select, textarea):focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+  ::selection { background: var(--wash-strong); color: var(--blue-dark); }
 
   h1, h2, h3, h4 { font-family: var(--heading); font-weight: 300; color: var(--navy); }
 
   .nav {
-    background: var(--footer);
-    border-bottom: 1px solid rgba(255,255,255,.15);
+    background: var(--sidebar);
+    border-bottom: 1px solid var(--eucalyptus);
     position: sticky;
     top: 0;
     z-index: 10;
@@ -61,7 +74,7 @@
     gap: 10px;
     font-family: var(--heading);
     font-weight: 700;
-    color: #fff;
+    color: var(--blue-dark);
     font-size: 19px;
   }
   .brand-mark {
@@ -76,7 +89,7 @@
   .brand-mark svg { width: 18px; height: 18px; }
   .nav-links, .nav-right { display: flex; align-items: center; gap: 34px; }
   .nav-links a, .nav-right a {
-    color: #c8e5dd;
+    color: var(--blue-dark);
     font-size: 15px;
     font-weight: 600;
   }
@@ -84,12 +97,12 @@
   .user-session.is-visible { display:flex; }
   .user-profile { display:flex; align-items:center; gap:8px; padding:4px 10px 4px 5px; border:1px solid var(--border); border-radius:12px; background:var(--wash); color:var(--blue-dark); font-size:13px; }
   .user-avatar { display:grid; place-items:center; width:26px; height:26px; border-radius:50%; background:var(--blue-dark); color:#fff; font-size:11px; font-weight:700; }
-  .user-session button { border:0; background:transparent; color:#d8eee8; font-size:13px; cursor:pointer; }
+  .user-session button { border:0; background:transparent; color:var(--blue-dark); font-size:13px; cursor:pointer; }
 
   .container { max-width: 1180px; margin: 0 auto; padding: 0 40px; }
 
   .hero {
-    background: linear-gradient(180deg, #fafbf8 0%, #f1f6ef 54%, #fff 100%);
+    background: linear-gradient(180deg, var(--sidebar), var(--hover-row) 55%, var(--white));
     padding: 88px 0 72px;
   }
   .badge {
@@ -135,8 +148,9 @@
     cursor: pointer; transition: transform .15s ease, background .15s ease;
   }
   .btn:hover { transform: translateY(-1px); }
-  .btn-primary { background: linear-gradient(180deg, #086b50 0%, #013826 100%); color: #fff; }
-  .btn-outline { background: transparent; color: var(--blue-dark); border-color: rgba(8,107,80,.7); }
+  .btn-primary { background: var(--blue); color: var(--white); }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-outline { background: transparent; color: var(--blue-dark); border-color: var(--input-border); }
   .btn-white { background: #fff; color: var(--blue-dark); white-space: nowrap; }
   .btn-block { width: 100%; }
 
@@ -181,7 +195,7 @@
 
   .steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .step-card { background: var(--wash); padding: 28px 26px 22px; }
-  .step-num { color: #b7e4d7; font-size: 34px; font-weight: 700; line-height:1; margin-bottom:12px; font-family: var(--heading); }
+  .step-num { color: var(--input-border); font-size: 34px; font-weight: 700; line-height:1; margin-bottom:12px; font-family: var(--heading); }
 
   .review-banner { background: var(--blue); border-radius: 16px; display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: 24px; padding: 20px 26px; box-shadow: 0 16px 40px -22px rgba(0,84,71,.45); }
   .review-banner-left { display: flex; align-items: flex-start; gap: 14px; }
@@ -200,73 +214,58 @@
   .owner-intro { max-width:680px; margin:-20px auto 44px; text-align:center; color:var(--blue-text); font-size:15.5px; }
   .privacy-card-wash { background:var(--wash); }
 
-  .registration-modal { position:fixed; inset:0; z-index:30; display:none; align-items:center; justify-content:center; padding:18px; background:rgba(15,17,23,.58); }
+  .registration-modal { position:fixed; inset:0; z-index:30; display:none; overflow-y:auto; padding:18px; background:var(--overlay); }
   .registration-modal.is-open { display:flex; }
-  .registration-card { display:flex; flex-direction:column; width:min(860px, 100%); height:min(700px, calc(100vh - 36px)); overflow:hidden; border:1px solid var(--border); border-radius:14px; background:#fff; box-shadow:0 28px 80px rgba(8,54,87,.3); }
-  .registration-header { position:relative; flex:none; overflow:hidden; padding:18px 30px 16px; color:var(--blue-dark); background:#fff; }
-  .registration-header::before { position:absolute; top:0; right:0; width:56%; height:48px; background:linear-gradient(90deg,#e7f4ec,#a9d6b7); clip-path:ellipse(72% 100% at 72% 0%); content:""; }
+  .registration-card { display:flex; flex-direction:column; flex:none; width:min(860px, 100%); margin:auto; overflow:hidden; border:1px solid var(--border); border-radius:14px; background:#fff; box-shadow:0 28px 80px rgba(8,54,87,.3); }
+  .registration-header { position:relative; flex:none; overflow:hidden; padding:18px 30px 16px; color:var(--blue-dark); background:var(--header-surface); }
   .registration-kicker { position:relative; margin:0 0 4px; color:var(--blue); font-size:11px; font-weight:700; letter-spacing:.06em; }
   .registration-header h2 { position:relative; margin:0; color:var(--blue-dark); font-family:var(--body); font-size:22px; font-weight:700; }
   .registration-close { position:absolute; z-index:1; top:14px; right:20px; border:0; background:transparent; color:var(--blue-dark); font-size:24px; line-height:1; cursor:pointer; }
-  .registration-steps { display:flex; flex:none; gap:8px; padding:12px 24px; border-top:1px solid var(--border); border-bottom:1px solid var(--border); overflow:auto; background:#fff; }
+  .registration-steps { display:flex; flex:none; gap:8px; padding:12px 24px; border-top:1px solid var(--border); border-bottom:1px solid var(--border); background:#fff; }
   .registration-step { display:flex; align-items:center; gap:7px; flex:1; min-width:max-content; color:var(--blue-text); font-size:12px; white-space:nowrap; }
-  .registration-step::after { content:""; height:1px; flex:1; min-width:16px; background:#c9e6d5; }
+  .registration-step::after { content:""; height:1px; flex:1; min-width:16px; background:var(--eucalyptus); }
   .registration-step:last-child::after { display:none; }
-  .registration-step span { display:grid; place-items:center; width:24px; height:24px; border-radius:50%; background:#e7f4ec; color:var(--blue-dark); }
+  .registration-step span { display:grid; place-items:center; width:24px; height:24px; border-radius:50%; background:var(--wash-strong); color:var(--blue-dark); }
   .registration-step.is-active span, .registration-step.is-complete span { background:var(--blue-dark); color:#fff; }
   .registration-step.is-complete span { font-size:0; }
   .registration-step.is-complete span::after { content:"✓"; font-size:14px; }
-  .registration-body { flex:1; min-height:0; overflow-y:auto; padding:16px 24px 20px; background:#fbfdfb; }
-  .registration-panel { display:none; overflow:hidden; padding:0 14px 16px; border:1px solid #d5e9dd; border-radius:12px; background:#fff; }
+  .registration-body { padding:14px 24px 16px; background:var(--hover-row); }
+  .registration-panel { display:none; overflow:hidden; padding:0 14px 16px; border:1px solid var(--border); border-radius:12px; background:#fff; }
   .registration-panel.is-active { display:block; }
   .registration-panel h3 { margin:0 -14px 14px; padding:10px 14px; border:0; background:var(--blue); color:#fff; font-family:var(--body); font-size:15px; font-weight:700; }
   .registration-form { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
   .registration-field { display:flex; flex-direction:column; gap:7px; }
   .registration-field.full { grid-column:1 / -1; }
   .registration-field label { color:var(--navy); font-size:13px; }
-  .registration-field input, .registration-field select, .registration-field-input, .role-row input { width:100%; border:1px solid #b7e4d7; border-radius:12px; padding:12px; color:var(--blue-text); font:inherit; outline:none; }
-  .registration-field input:focus, .registration-field select:focus, .registration-field-input:focus, .role-row input:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(8,107,80,.12); }
+  .registration-field input, .registration-field select { width:100%; border:1px solid var(--input-border); border-radius:12px; padding:12px; color:var(--blue-text); font:inherit; outline:none; }
+  .registration-field input:focus, .registration-field select:focus { border-color:var(--blue); box-shadow:0 0 0 3px var(--focus-ring); }
   .registration-note { margin-bottom:16px; padding:12px 14px; border-radius:12px; background:var(--wash); color:var(--blue-dark); font-size:12px; }
-  .role-row { display:grid; grid-template-columns:1fr 80px; gap:8px; margin-bottom:12px; }
-  .role-add { display:flex; align-items:center; gap:8px; border:0; background:transparent; color:var(--blue-dark); cursor:pointer; font:inherit; padding:4px 0; }
   .registration-plans { display:grid; gap:10px; }
-  .registration-plan { display:block; padding:14px 20px; border:2px solid #b7e4d7; border-radius:14px; color:var(--navy); cursor:pointer; }
+  .registration-plan { display:block; padding:14px 20px; border:2px solid var(--input-border); border-radius:14px; color:var(--navy); cursor:pointer; }
   .registration-plan.is-selected { border-color:var(--blue); background:var(--wash); }
-  .registration-plan-head { display:flex; justify-content:space-between; gap:12px; margin-bottom:10px; }
   .registration-plan input { position:absolute; opacity:0; }
   .registration-plan small { color:var(--blue-dark); }
   .registration-features { display:flex; flex-wrap:wrap; gap:8px; }
   .registration-feature { padding:3px 10px; border-radius:999px; background:var(--wash-strong); color:var(--blue-dark); font-size:12px; }
-  .registration-request { margin-top:20px; }
-  .registration-request-label { display:block; margin-bottom:8px; color:var(--navy); font-size:13px; }
-  .registration-request-options { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-  .registration-request-option { padding:12px; border:2px solid #b7e4d7; border-radius:12px; color:var(--blue-dark); text-align:center; cursor:pointer; }
-  .registration-request-option input { display:none; }
-  .registration-request-option:has(input:checked) { border-color:var(--blue); background:var(--blue); color:#fff; }
-  .registration-consent { display:flex; align-items:center; gap:8px; margin-top:18px; color:var(--blue-dark); font-size:12px; }
-  .registration-consent input { width:16px; height:16px; accent-color:var(--blue); }
-  .registration-summary { overflow:hidden; border:1px solid var(--border); border-radius:12px; background:var(--wash); }
-  .registration-summary-row { display:flex; justify-content:space-between; gap:16px; padding:12px 14px; border-bottom:1px solid var(--border); color:var(--blue-dark); font-size:13px; }
-  .registration-summary-row:last-child { border-bottom:0; }
-  .registration-footer { display:flex; flex:none; justify-content:flex-end; gap:10px; padding:12px 24px; border-top:1px solid var(--border); background:#edf6f0; }
+  .registration-footer { display:flex; flex:none; justify-content:flex-end; gap:10px; padding:12px 24px; border-top:1px solid var(--border); background:var(--hover-band); }
   .registration-footer #registrationBack { margin-right:auto; }
   .registration-footer .btn { min-width:104px; padding:11px 18px; }
   .registration-footer .btn[hidden] { visibility:hidden; }
-  .demo-modal { position:fixed; inset:0; z-index:31; display:none; align-items:center; justify-content:center; padding:24px; background:rgba(15,17,23,.48); }
+  .demo-modal { position:fixed; inset:0; z-index:31; display:none; align-items:center; justify-content:center; padding:24px; background:var(--overlay); }
   .demo-modal.is-open { display:flex; }
   .demo-card { width:min(512px,100%); max-height:calc(100vh - 48px); overflow:auto; border-radius:24px; background:#fff; box-shadow:0 28px 80px rgba(8,54,87,.3); }
-  .demo-header { position:relative; padding:24px 32px; color:#fff; background:linear-gradient(135deg,#086b50,#013826); }
+  .demo-header { position:relative; padding:24px 32px; color:var(--blue-dark); background:var(--header-surface); }
   .demo-header p { margin:0 0 8px; font-size:12px; }
-  .demo-header h2 { margin:0; color:#fff; font-family:var(--body); font-size:21px; font-weight:500; }
-  .demo-close { position:absolute; top:22px; right:26px; border:0; background:transparent; color:#fff; font-size:26px; line-height:1; cursor:pointer; }
+  .demo-header h2 { margin:0; color:var(--blue-dark); font-family:var(--body); font-size:21px; font-weight:500; }
+  .demo-close { position:absolute; top:22px; right:26px; border:0; background:transparent; color:var(--blue-dark); font-size:26px; line-height:1; cursor:pointer; }
   .demo-body { padding:24px 32px; }
   .demo-form { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
   .demo-field { display:flex; flex-direction:column; gap:7px; }
   .demo-field.full { grid-column:1 / -1; }
   .demo-field label { color:var(--navy); font-size:13px; }
-  .demo-field input, .demo-field textarea { width:100%; border:1px solid #b7e4d7; border-radius:12px; padding:12px; color:var(--blue-text); font:inherit; outline:none; }
+  .demo-field input, .demo-field textarea { width:100%; border:1px solid var(--input-border); border-radius:12px; padding:12px; color:var(--blue-text); font:inherit; outline:none; }
   .demo-field textarea { min-height:82px; resize:vertical; }
-  .demo-field input:focus, .demo-field textarea:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(8,107,80,.12); }
+  .demo-field input:focus, .demo-field textarea:focus { border-color:var(--blue); box-shadow:0 0 0 3px var(--focus-ring); }
   .demo-footer { grid-column:1 / -1; display:flex; justify-content:flex-end; padding:8px 32px 0; border-top:1px solid var(--border); }
   .demo-footer .btn { min-width:190px; margin-left:auto; white-space:nowrap; }
   .demo-success { position:fixed; inset:0; z-index:32; display:none; flex-direction:column; align-items:center; justify-content:center; width:min(448px,calc(100% - 48px)); height:max-content; max-height:calc(100vh - 48px); margin:auto; padding:40px 32px; border-radius:24px; background:#fff; box-shadow:0 28px 80px rgba(8,54,87,.3); text-align:center; }
@@ -274,13 +273,13 @@
   .demo-success-icon { display:grid; place-items:center; width:64px; height:64px; margin:0 auto 20px; border-radius:50%; background:var(--wash-strong); color:var(--blue-dark); font-size:28px; }
   .demo-success h3 { margin:0 0 10px; color:var(--navy); font-family:var(--body); font-size:20px; font-weight:500; }
   .demo-success p { margin:0 auto 22px; max-width:330px; color:var(--blue-dark); font-size:14px; line-height:1.6; }
-  .legal-modal { position:fixed; inset:0; z-index:32; display:none; align-items:center; justify-content:center; padding:18px; background:rgba(15,17,23,.48); }
+  .legal-modal { position:fixed; inset:0; z-index:32; display:none; align-items:center; justify-content:center; padding:18px; background:var(--overlay); }
   .legal-modal.is-open { display:flex; }
   .legal-card { display:flex; flex-direction:column; width:min(672px,100%); height:min(720px,calc(100vh - 36px)); overflow:hidden; border-radius:24px; background:#fff; box-shadow:0 28px 80px rgba(8,54,87,.3); }
-  .legal-header { position:relative; padding:22px 32px; color:#fff; background:linear-gradient(135deg,#086b50,#013826); }
+  .legal-header { position:relative; padding:22px 32px; color:var(--blue-dark); background:var(--header-surface); }
   .legal-header p { margin:0 0 7px; font-size:12px; }
-  .legal-header h2 { margin:0; color:#fff; font-family:var(--body); font-size:21px; font-weight:500; }
-  .legal-close { position:absolute; top:20px; right:28px; border:0; background:transparent; color:#fff; font-size:26px; cursor:pointer; }
+  .legal-header h2 { margin:0; color:var(--blue-dark); font-family:var(--body); font-size:21px; font-weight:500; }
+  .legal-close { position:absolute; top:20px; right:28px; border:0; background:transparent; color:var(--blue-dark); font-size:26px; cursor:pointer; }
   .legal-content { flex:1; min-height:0; overflow-y:auto; padding:24px 32px; color:var(--blue-dark); font-size:13px; line-height:1.65; }
   .legal-content h3 { margin:20px 0 8px; color:var(--navy); font-family:var(--body); font-size:14px; font-weight:500; }
   .legal-content h3:first-child { margin-top:0; }
@@ -293,13 +292,13 @@
   .legal-checklist li { margin-bottom:7px; }
   .legal-checklist li::before { content:"✓"; margin-right:12px; color:var(--blue-dark); font-weight:700; }
   .legal-footer { display:flex; flex-shrink:0; justify-content:flex-end; padding:14px 32px 18px; border-top:1px solid var(--border); }
-  .auth-modal { position:fixed; inset:0; z-index:33; display:none; align-items:center; justify-content:center; padding:18px; background:rgba(15,17,23,.48); }
+  .auth-modal { position:fixed; inset:0; z-index:33; display:none; align-items:center; justify-content:center; padding:18px; background:var(--overlay); }
   .auth-modal.is-open { display:flex; }
   .auth-card, .chat-card { width:min(448px,100%); max-height:calc(100vh - 36px); overflow:auto; border-radius:24px; background:#fff; box-shadow:0 28px 80px rgba(8,54,87,.3); }
-  .auth-header, .chat-header { position:relative; padding:24px 32px; color:#fff; background:linear-gradient(135deg,#086b50,#013826); }
+  .auth-header, .chat-header { position:relative; padding:24px 32px; color:var(--blue-dark); background:var(--header-surface); }
   .auth-header p, .chat-header p { margin:0 0 8px; font-size:12px; }
-  .auth-header h2, .chat-header h2 { margin:0; color:#fff; font-family:var(--body); font-size:21px; font-weight:500; }
-  .auth-close, .chat-close { position:absolute; top:20px; right:28px; border:0; background:transparent; color:#fff; font-size:26px; cursor:pointer; }
+  .auth-header h2, .chat-header h2 { margin:0; color:var(--blue-dark); font-family:var(--body); font-size:21px; font-weight:500; }
+  .auth-close, .chat-close { position:absolute; top:20px; right:28px; border:0; background:transparent; color:var(--blue-dark); font-size:26px; cursor:pointer; }
   .auth-body, .chat-body { padding:24px 32px; }
   .auth-tabs { display:grid; grid-template-columns:1fr 1fr; gap:4px; margin-bottom:18px; padding:4px; border:1px solid var(--border); border-radius:12px; background:var(--wash); }
   .auth-tab { border:0; border-radius:9px; padding:10px; background:transparent; color:var(--blue-dark); cursor:pointer; }
@@ -308,28 +307,28 @@
   .auth-form { display:grid; gap:14px; }
   .auth-field { display:flex; flex-direction:column; gap:7px; }
   .auth-field label { color:var(--navy); font-size:13px; }
-  .auth-field input, .chat-compose textarea { width:100%; border:1px solid #b7e4d7; border-radius:12px; padding:12px; color:var(--blue-text); font:inherit; outline:none; }
-  .auth-field input:focus, .chat-compose textarea:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(8,107,80,.12); }
+  .auth-field input, .chat-compose textarea { width:100%; border:1px solid var(--input-border); border-radius:12px; padding:12px; color:var(--blue-text); font:inherit; outline:none; }
+  .auth-field input:focus, .chat-compose textarea:focus { border-color:var(--blue); box-shadow:0 0 0 3px var(--focus-ring); }
   .auth-hint { margin:0; padding:11px 14px; border:1px solid var(--border); border-radius:12px; background:var(--wash); color:var(--blue-dark); font-size:12px; }
   .auth-footer { margin-top:18px; padding-top:16px; border-top:1px solid var(--border); text-align:center; color:var(--blue-dark); font-size:12px; }
   .auth-footer button { border:0; background:none; color:var(--blue); cursor:pointer; }
-  .signup-modal { position:fixed; inset:0; z-index:34; display:none; align-items:center; justify-content:center; padding:18px; background:rgba(15,17,23,.48); }
+  .signup-modal { position:fixed; inset:0; z-index:34; display:none; align-items:center; justify-content:center; padding:18px; background:var(--overlay); }
   .signup-modal.is-open { display:flex; }
   .signup-card { width:min(448px,100%); max-height:calc(100vh - 36px); overflow:auto; border-radius:24px; background:#fff; box-shadow:0 28px 80px rgba(8,54,87,.3); }
-  .signup-header { position:relative; padding:24px 32px; color:#fff; background:linear-gradient(135deg,#086b50,#013826); }
+  .signup-header { position:relative; padding:24px 32px; color:var(--blue-dark); background:var(--header-surface); }
   .signup-header p { margin:0 0 8px; font-size:12px; }
-  .signup-header h2 { margin:0; color:#fff; font-family:var(--body); font-size:21px; font-weight:500; }
-  .signup-close { position:absolute; top:20px; right:28px; border:0; background:transparent; color:#fff; font-size:26px; cursor:pointer; }
+  .signup-header h2 { margin:0; color:var(--blue-dark); font-family:var(--body); font-size:21px; font-weight:500; }
+  .signup-close { position:absolute; top:20px; right:28px; border:0; background:transparent; color:var(--blue-dark); font-size:26px; cursor:pointer; }
   .signup-body { padding:24px 32px; }
   .signup-form { display:grid; gap:14px; }
   .signup-field { display:flex; flex-direction:column; gap:7px; }
   .signup-field label { color:var(--navy); font-size:13px; }
-  .signup-field input { width:100%; border:1px solid #b7e4d7; border-radius:12px; padding:12px; color:var(--blue-text); font:inherit; outline:none; }
-  .signup-field input:focus { border-color:var(--blue); box-shadow:0 0 0 3px rgba(8,107,80,.12); }
+  .signup-field input { width:100%; border:1px solid var(--input-border); border-radius:12px; padding:12px; color:var(--blue-text); font:inherit; outline:none; }
+  .signup-field input:focus { border-color:var(--blue); box-shadow:0 0 0 3px var(--focus-ring); }
   .signup-note { margin:0; padding:11px 14px; border-radius:12px; background:var(--wash); color:var(--blue-dark); font-size:12px; }
   @media (max-width:560px) { .signup-modal { padding:0; } .signup-card { max-height:100vh; border-radius:0; } .signup-header, .signup-body { padding-left:22px; padding-right:22px; } }
   .chat-card { width:min(520px,100%); }
-  .chat-body { display:flex; flex-direction:column; height:calc(100% - 76px); gap:12px; padding:0; background:#f1f6ef; }
+  .chat-body { display:flex; flex-direction:column; height:calc(100% - 76px); gap:12px; padding:0; background:var(--hover-row); }
   .chat-thread { display:flex; flex:1; flex-direction:column; gap:10px; overflow:auto; padding:16px 14px 8px; }
   .chat-empty { margin:auto 0; padding:22px; border-radius:12px; background:var(--wash); color:var(--blue-dark); text-align:center; font-size:13px; }
   .chat-template { margin:0 14px; border:1px solid var(--border); border-radius:10px; padding:9px 11px; background:#fff; color:var(--blue-dark); font:inherit; font-size:12px; outline:none; }
@@ -344,13 +343,13 @@
   .chat-modal.is-open { display:flex; }
   .chat-card { position:relative; right:auto; bottom:auto; width:382px; height:520px; max-height:calc(100vh - 48px); pointer-events:auto; border-radius:22px; }
   .chat-header { display:flex; align-items:center; gap:10px; height:76px; padding:14px 18px; }
-  .chat-admin-avatar { position:relative; display:grid; place-items:center; width:38px; height:38px; flex-shrink:0; border-radius:50%; background:#086b50; color:#fff; font-size:13px; font-weight:600; }
-  .chat-admin-avatar::after { content:""; position:absolute; right:0; bottom:0; width:8px; height:8px; border:2px solid #013826; border-radius:50%; background:#16a34a; }
+  .chat-admin-avatar { position:relative; display:grid; place-items:center; width:38px; height:38px; flex-shrink:0; border-radius:50%; background:var(--blue); color:#fff; font-size:13px; font-weight:600; }
+  .chat-admin-avatar::after { content:""; position:absolute; right:0; bottom:0; width:8px; height:8px; border:2px solid var(--blue-dark); border-radius:50%; background:#16a34a; }
   .chat-admin-copy { min-width:0; }
   .chat-admin-copy strong { display:block; color:#fff; font-size:13px; font-weight:500; }
-  .chat-admin-copy span { display:block; margin-top:2px; color:#bfeaff; font-size:10px; }
+  .chat-admin-copy span { display:block; margin-top:2px; color:var(--wash-strong); font-size:10px; }
   .chat-header .chat-close { top:22px; right:16px; font-size:22px; }
-  .chat-launcher { position:fixed; right:18px; bottom:18px; z-index:32; display:none; align-items:center; justify-content:center; width:58px; height:58px; padding:0; border:0; border-radius:50%; background:#013826; color:#fff; box-shadow:0 12px 28px rgba(15,17,23,.22); cursor:pointer; }
+  .chat-launcher { position:fixed; right:18px; bottom:18px; z-index:32; display:none; align-items:center; justify-content:center; width:58px; height:58px; padding:0; border:0; border-radius:50%; background:var(--blue-dark); color:#fff; box-shadow:0 12px 28px rgba(15,17,23,.22); cursor:pointer; }
   .chat-launcher.is-visible { display:flex; }
   .chat-launcher-avatar { position:relative; display:grid; place-items:center; width:42px; height:42px; border-radius:50%; background:var(--blue-dark); color:#fff; font-weight:600; }
   .chat-launcher-avatar::after { content:""; position:absolute; right:0; bottom:1px; width:9px; height:9px; border:2px solid #fff; border-radius:50%; background:#22c55e; }
@@ -359,22 +358,22 @@
   .chat-launcher-copy span { font-size:11px; color:var(--blue-text); }
   .site-toast { position:fixed; top:50%; left:50%; z-index:40; display:none; align-items:center; gap:14px; width:min(420px,calc(100vw - 32px)); padding:22px 24px; border:1px solid var(--border); border-top:4px solid var(--botanical-teal); border-radius:16px; background:#fff; color:var(--blue-dark); box-shadow:0 20px 50px rgba(1,56,38,.2); font-size:14px; transform:translate(-50%,-50%); }
   .site-toast.is-visible { display:flex; animation:site-toast-enter .22s ease-out; }
-  .site-toast-backdrop { position:fixed; inset:0; z-index:39; display:none; pointer-events:none; background:rgba(1,25,18,.48); }
+  .site-toast-backdrop { position:fixed; inset:0; z-index:39; display:none; pointer-events:none; background:var(--overlay); }
   .site-toast-backdrop.is-visible { display:block; animation:site-toast-backdrop-enter .22s ease-out; }
-  .site-toast-icon { display:grid; place-items:center; width:36px; height:36px; flex-shrink:0; border-radius:50%; background:#dff7e8; color:var(--botanical-teal); font-weight:700; }
+  .site-toast-icon { display:grid; place-items:center; width:36px; height:36px; flex-shrink:0; border-radius:50%; background:var(--wash-strong); color:var(--botanical-teal); font-weight:700; }
   @keyframes site-toast-enter { from { opacity:0; transform:translate(-50%,-48%) scale(.98); } to { opacity:1; transform:translate(-50%,-50%) scale(1); } }
   @keyframes site-toast-backdrop-enter { from { opacity:0; } to { opacity:1; } }
   @media (max-width:560px) { .nav-right { gap:10px; } .user-profile { padding-right:6px; } .user-session button { font-size:12px; } .auth-modal { padding:0; } .auth-card { max-height:100vh; border-radius:0; } .auth-header, .auth-body { padding-left:22px; padding-right:22px; } .chat-modal { padding:0 8px 8px 0; } .chat-card { width:calc(100vw - 8px); height:calc(100vh - 16px); max-height:none; } .chat-launcher { right:16px; bottom:16px; } .site-toast { width:calc(100vw - 32px); padding:20px; } }
   @media (max-width:560px) { .legal-modal { padding:0; } .legal-card { max-height:100vh; border-radius:0; } .legal-header, .legal-content, .legal-footer { padding-left:22px; padding-right:22px; } .legal-list { grid-template-columns:1fr; } }
   @media (max-width:560px) { .demo-modal { padding:0; } .demo-card { max-height:100vh; border-radius:0; } .demo-header, .demo-body, .demo-footer { padding-left:22px; padding-right:22px; } .demo-form { grid-template-columns:1fr; } .demo-field.full { grid-column:auto; } }
-  @media (max-width:560px) { .registration-modal { padding:0; } .registration-card { max-height:100vh; border-radius:0; } .registration-header, .registration-body, .registration-footer { padding-left:22px; padding-right:22px; } .registration-steps { padding-left:22px; padding-right:22px; } .registration-form { grid-template-columns:1fr; } .registration-field.full { grid-column:auto; } }
+  @media (max-width:560px) { .registration-modal { padding:0; } .registration-card { border-radius:0; } .registration-header, .registration-body, .registration-footer { padding-left:16px; padding-right:16px; } .registration-steps { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); padding-inline:12px; } .registration-step { flex-direction:column; min-width:0; text-align:center; white-space:normal; } .registration-step::after { display:none; } .registration-form { grid-template-columns:1fr; } .registration-field.full { grid-column:auto; } }
 
   .privacy-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .privacy-card { background: var(--wash); padding: 26px 24px; }
 
   .plans-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; }
   .plan-card { position: relative; padding: 28px 26px 18px; display:flex; flex-direction:column; }
-  .plan-card.popular { background: linear-gradient(180deg, #086b50 0%, #013826 100%); border: none; transform: translateY(-8px); box-shadow: 0 22px 40px -20px rgba(0,84,71,.55); }
+  .plan-card.popular { background: linear-gradient(180deg, var(--blue) 0%, var(--blue-dark) 100%); border: none; transform: translateY(-8px); box-shadow: 0 22px 40px -20px rgba(0,84,71,.55); }
   .plan-badge { position:absolute; top:-14px; left:50%; transform:translateX(-50%); background:#fff; color:var(--blue-dark); border-radius:999px; font-size:12px; font-weight:800; padding:6px 14px; }
   .plan-price { margin:8px 0 18px; font-size:14px; font-weight:700; color:var(--blue); }
   .plan-card ul { list-style:none; padding:0; margin:0 0 22px; flex-grow:1; }
@@ -388,7 +387,7 @@
   .final-cta .hero-actions { justify-content:center; margin-bottom:0; }
 
   footer { background: var(--footer); color:#d8eee8; padding:52px 0 14px; }
-  .footer-top { grid-template-columns:1.8fr 1fr 1fr 1fr; border-bottom: 1px solid rgba(255,255,255,.15); padding-bottom:22px; }
+  .footer-top { grid-template-columns:1.8fr 1fr 1fr; border-bottom: 1px solid rgba(255,255,255,.15); padding-bottom:22px; }
   .footer-brand { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
   .footer-brand .brand-mark { background: #fff; }
   .footer-brand span { color:#fff; font-weight: 700; font-size:18px; }
@@ -414,23 +413,26 @@
     .review-banner { flex-direction: column; align-items: flex-start; }
   }
 </style>
+<link rel="stylesheet" href="landing.css">
+<script src="demo-pickers.js" defer></script>
 </head>
 <body>
 
 <!-- NAV -->
-<nav class="nav">
+<nav class="nav" aria-label="Primary navigation">
   <div class="nav-inner">
     <a class="brand" href="#top">
-      <span class="brand-name">VetIntel</span>
+      <img src="vetintel-logo.png" alt="VetIntel, Better Care. Healthier Pets.">
     </a>
     <div class="nav-links">
+      <a href="#top" aria-current="location">Home</a>
       <a href="#about">About</a>
       <a href="#features">Features</a>
       <a href="#how-it-works">How It Works</a>
       <a href="#plans">Plans</a>
     </div>
     <div class="nav-right">
-      <a href="#" id="signInLink">Sign In</a>
+      <button class="btn btn-primary nav-demo" id="requestDemoNav" type="button">Request a Demo</button>
       <div class="user-session" id="userSession">
         <div class="user-profile"><span class="user-avatar" id="userAvatar">U</span><span id="userName">User</span></div>
         <button id="signOutButton" type="button">Sign Out</button>
@@ -440,296 +442,276 @@
 </nav>
 
 <!-- HERO -->
-<header class="hero" id="top">
-  <div class="container">
-    <span class="badge"><span class="badge-dot"></span> Now accepting clinic applications</span>
-    <h1>Smarter Veterinary<br><span class="accent">Clinic Management</span><br>with VetIntel</h1>
-    <p class="lead">Manage your veterinary clinic, staff, appointments, medical records, inventory, billing, and veterinary intelligence in one connected platform.</p>
-    <div class="hero-actions">
-      <button class="btn btn-primary" id="getStartedBtn">Get Started</button>
-      <button class="btn btn-outline" id="requestDemoBtn">Request a Demo</button>
+<header class="hero landing-panel" id="top">
+  <div class="container hero-layout">
+    <div class="hero-copy">
+      <span class="badge">Veterinary Management Platform</span>
+      <h1>Better Clinic Management. <span class="accent">Healthier Pets.</span></h1>
+      <p class="lead">A connected veterinary system that streamlines clinic operations, patient care, and disease monitoring across participating clinics.</p>
+      <div class="hero-actions">
+        <button class="btn btn-primary" id="requestDemoBtn" type="button">Request a Demo</button>
+        <button class="btn btn-outline" id="getStartedBtn" type="button">Apply for Your Clinic</button>
+      </div>
     </div>
-    <div class="stat-row">
-      <div class="stat-card"><strong>500+</strong><span>Clinics Onboarded</span></div>
-      <div class="stat-card"><strong>98%</strong><span>Uptime SLA</span></div>
-      <div class="stat-card"><strong>24/7</strong><span>System Monitoring</span></div>
+    <div class="hero-devices">
+      <img src="home-device-preview.png" width="1672" height="941" alt="VetIntel's disease monitoring dashboard on a laptop and PetWatch's care overview on a phone." fetchpriority="high">
     </div>
   </div>
 </header>
 
 <!-- ABOUT -->
-<section id="about">
+<section class="landing-panel" id="about" aria-labelledby="about-title">
   <div class="container">
-    <div class="section-head">
-      <span class="eyebrow">About</span>
-      <h2>Smarter Veterinary Care.<br>Connected Clinics. Healthier Communities.</h2>
-      <p>VetIntel is a web-based veterinary intelligence platform that helps veterinary clinics manage their daily operations while transforming anonymized health data into meaningful veterinary insights.</p>
+    <div class="section-head about-heading">
+      <h2 id="about-title">About <span class="accent">VetIntel</span></h2>
+      <p>VetIntel helps veterinary clinics in Santa Maria, Bulacan manage appointments and patient records in one place.</p>
     </div>
 
-    <div class="about-callout">
-      <span class="eyebrow">What makes VetIntel different?</span>
-      <p>Unlike traditional veterinary management systems that focus mainly on individual clinic operations, VetIntel connects participating clinics through anonymized and aggregated health information. This helps identify disease trends, monitor health risks, and provide community-level veterinary intelligence while protecting private owner information.</p>
+    <div class="about-layout">
+      <div class="about-story">
+        <h3>Why we built it</h3>
+        <p>We built VetIntel to help veterinary clinics in Santa Maria, Bulacan track reported infectious diseases. By sharing counts of confirmed cases, participating clinics can spot local disease trends while protecting patient records and pet owner information.</p>
+        <a href="#how-it-works">See how it works <span aria-hidden="true">&#8594;</span></a>
+      </div>
+      <figure class="landing-card about-chart">
+        <div class="about-chart-heading">
+          <h3>Reported Confirmed Cases per Week</h3>
+          <span class="demo-label">Demo data</span>
+        </div>
+        <svg viewBox="0 0 560 184" role="img" aria-label="Illustrative weekly counts for November 2, 9, 16, 23, and 30: 3, 5, 4, 6, and 5 cases.">
+          <path d="M32 20H550M32 54H550M32 88H550M32 122H550M32 20V156H550" fill="none" stroke="#cfe5e7"/>
+          <g fill="#294356" font-size="14" text-anchor="end">
+            <text x="23" y="25">8</text><text x="23" y="59">6</text><text x="23" y="93">4</text><text x="23" y="127">2</text><text x="23" y="161">0</text>
+          </g>
+          <path d="M79 156V105L184 71L289 88L394 54L499 71V156Z" fill="#dbf5f2"/>
+          <path d="M79 105L184 71L289 88L394 54L499 71" fill="none" stroke="#00847b" stroke-width="3" stroke-linejoin="round"/>
+          <g fill="#00847b">
+            <circle cx="79" cy="105" r="5"/><circle cx="184" cy="71" r="5"/><circle cx="289" cy="88" r="5"/><circle cx="394" cy="54" r="5"/><circle cx="499" cy="71" r="5"/>
+          </g>
+          <g text-anchor="middle" fill="#0c2032" font-size="17" font-weight="700">
+            <text x="79" y="93">3</text><text x="184" y="59">5</text><text x="289" y="76">4</text><text x="394" y="42">6</text><text x="499" y="59">5</text>
+          </g>
+          <g text-anchor="middle" fill="#294356" font-size="16">
+            <text x="79" y="178">Nov 2</text><text x="184" y="178">Nov 9</text><text x="289" y="178">Nov 16</text><text x="394" y="178">Nov 23</text><text x="499" y="178">Nov 30</text>
+          </g>
+        </svg>
+        <figcaption>Illustrative weekly counts of confirmed infectious disease cases from participating clinics.</figcaption>
+      </figure>
     </div>
 
-    <div class="card-grid-3">
-      <div class="feature-card">
-        <div class="icon-tile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
-        <h3>Connected Clinics</h3>
-        <p>Connect participating veterinary clinics through a shared intelligence network.</p>
+    <div class="about-features">
+      <div class="landing-card about-feature">
+        <span class="landing-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4M8 14h1m6 0h1m-8 3h1m6 0h1"/></svg></span>
+        <div><h3>Clinic Operations</h3><p>Manage appointments, queues, and clinic services.</p></div>
       </div>
-      <div class="feature-card">
-        <div class="icon-tile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h4l2 7 4-14 2 7h6"/></svg></div>
-        <h3>Veterinary Intelligence</h3>
-        <p>Transform anonymized health indicators into disease trends, risk monitoring, and community insights.</p>
+      <div class="landing-card about-feature">
+        <span class="landing-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="8" y="2" width="8" height="5" rx="2"/><path d="M8 11h8m-8 4h8m-8 4h5"/></svg></span>
+        <div><h3>Patient Care</h3><p>Keep medical histories and patient records organized.</p></div>
       </div>
-      <div class="feature-card">
-        <div class="icon-tile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6l7-3Z"/></svg></div>
-        <h3>Privacy by Design</h3>
-        <p>Protect private owner and pet information while using anonymized data for veterinary intelligence.</p>
+      <div class="landing-card about-feature">
+        <span class="landing-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 17v-4m5 4V9m5 8v-5m5 5V5M4 9l5-4 5 3 6-6"/></svg></span>
+        <div><h3>Disease Monitoring</h3><p>Review shared counts of confirmed cases across participating clinics.</p></div>
       </div>
     </div>
+
+    <p class="about-privacy"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3 8-8 10-5-2-8-5-8-10V6l8-3Z"/><path d="m8.5 12 2.4 2.4 4.6-4.6"/></svg> <span>Patient records and pet owner information stay private within each clinic.</span></p>
   </div>
 </section>
 
 <!-- FEATURES -->
-<section id="features" class="section-wash">
+<section id="features" class="landing-panel guide-panel" aria-labelledby="features-title">
   <div class="container">
-    <div class="section-head">
-      <span class="eyebrow">Platform Features</span>
-      <h2>Everything Your Clinic Needs</h2>
-      <p>One platform built for veterinary professionals — from front desk to the exam room.</p>
+    <div class="section-head guide-heading">
+      <span class="guide-label">Platform Features</span>
+      <h2 id="features-title">Everything Your Clinic Needs</h2>
+      <p>Manage clinic operations, monitor disease trends, and stay connected with pet owners.</p>
     </div>
-
-    <div class="card-grid-4">
-      <div class="feature-card">
-        <div class="icon-tile"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></div>
-        <h3>Patient &amp; Medical Records</h3>
-        <p>Centralized digital records for every patient — history, diagnoses, treatments, and documents in one place.</p>
-      </div>
-      <div class="feature-card">
-        <div class="icon-tile"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div>
-        <h3>Appointment Management</h3>
-        <p>Smart scheduling with reminders, conflict detection, and real-time calendar views across your clinic.</p>
-      </div>
-      <div class="feature-card">
-        <div class="icon-tile"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><path d="M4 20c0-3 2.5-5 5-5s5 2 5 5M16 9c1.5 0 3 1 3 3M15 3c1.7 0 3 1.3 3 3s-1.3 3-3 3"/></svg></div>
-        <h3>Staff &amp; Role Management</h3>
-        <p>Define roles, assign permissions, and manage your team through a structured approval workflow.</p>
-      </div>
-      <div class="feature-card">
-        <div class="icon-tile"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v18M6 7l6-4 6 4M4 12h16M6 17l6 4 6-4"/></svg></div>
-        <h3>Inventory Management</h3>
-        <p>Track medications, supplies, and equipment. Get low-stock alerts before you run out.</p>
-      </div>
-      <div class="feature-card">
-        <div class="icon-tile"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 14h4"/></svg></div>
-        <h3>Billing &amp; Financial Monitoring</h3>
-        <p>Automated invoicing, payment tracking, and financial dashboards to keep your clinic profitable.</p>
-      </div>
-      <div class="feature-card">
-        <div class="icon-tile"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h4l2 7 4-14 2 7h6"/></svg></div>
-        <h3>Veterinary Disease Intelligence</h3>
-        <p>Regional disease trend monitoring and alerts to help your clinic stay ahead of outbreaks.</p>
-      </div>
-      <div class="feature-card">
-        <div class="icon-tile"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 11.5a8.5 8.5 0 1 1-4-7.2"/><path d="M21 4v6h-6"/></svg></div>
-        <h3>Pet Owner Communication</h3>
-        <p>Automated reminders, follow-up messages, and direct messaging to keep pet owners engaged.</p>
-      </div>
-      <div class="feature-card">
-        <div class="icon-tile"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V10M11 20V4M18 20v-7"/></svg></div>
-        <h3>Reports &amp; Analytics</h3>
-        <p>Operational insights, revenue trends, and staff performance metrics delivered clearly.</p>
-      </div>
+    <div class="showcase-grid showcase-main">
+      <article class="landing-card showcase-card">
+        <div class="showcase-copy"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M6 17v-5m6 5V8m6 9V4"/></svg><div><h3>Disease Monitoring</h3><p>Track confirmed cases by disease, clinic, and reporting barangay while keeping patient details private.</p></div></div>
+        <div class="guide-art art-monitoring"><img src="feature-previews.png" width="1672" height="941" alt="Example disease monitoring dashboard with case totals and weekly trends." loading="lazy"></div>
+      </article>
+      <article class="landing-card showcase-card">
+        <div class="showcase-copy"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/></svg><div><h3>Signal Review &amp; Alerts</h3><p>Review potential disease signals, check the context, and manage follow-up before sending advisories.</p></div></div>
+        <div class="guide-art art-signals"><img src="feature-previews.png" width="1672" height="941" alt="Example signal review dashboard with a case summary." loading="lazy"></div>
+      </article>
+      <article class="landing-card showcase-card">
+        <div class="showcase-copy"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 5h2m-1 14h.01"/></svg><div><h3>Pet Owner App / PetWatch</h3><p>Keep pet owners informed with reminders, appointment requests, and access to health records.</p></div></div>
+        <a class="feature-phone-link" href="#pet-owners" aria-label="See how PetWatch works"><div class="guide-art art-phone"><img src="petwatch-preview.png" width="1672" height="940" alt="PetWatch care overview on a phone." loading="lazy"></div></a>
+      </article>
     </div>
+    <div class="showcase-grid showcase-secondary">
+      <article class="landing-card showcase-card">
+        <div class="showcase-copy"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4"/></svg><div><h3>Appointments &amp; Patient Records</h3><p>Manage schedules, visits, vaccinations, and patient history.</p></div></div>
+      </article>
+      <article class="landing-card showcase-card">
+        <div class="showcase-copy"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Zm-9 5 9 5 9-5m-9 5v10"/></svg><div><h3>Billing &amp; Inventory</h3><p>Manage billing and track clinic supplies.</p></div></div>
+      </article>
+      <article class="landing-card showcase-card">
+        <div class="showcase-copy"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-15a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v2"/></svg><div><h3>Role-Based Staff Access</h3><p>Give owners, veterinarians, and receptionists access to the tools they need.</p></div></div>
+      </article>
+      <article class="landing-card showcase-card showcase-report">
+        <div class="showcase-copy"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h8l5 5v15H5V2h1Zm8 0v6h5M8 12h8m-8 4h8"/></svg><div><h3>Reports &amp; Exports</h3><p>Generate disease summaries and export reports.</p></div></div>
+        <div class="guide-art art-reports"><img src="feature-previews.png" width="1672" height="941" alt="Example disease reports and trend summaries." loading="lazy"></div>
+      </article>
+    </div>
+    <p class="about-privacy"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3 8-8 10-5-2-8-5-8-10V6l8-3Z"/><path d="m8.5 12 2.4 2.4 4.6-4.6"/></svg> <span>Shared disease counts support local monitoring. Patient records and pet owner details stay private within each clinic.</span></p>
   </div>
 </section>
 
 <!-- HOW IT WORKS -->
-<section id="how-it-works">
+<section id="how-it-works" class="landing-panel guide-panel" aria-labelledby="clinic-guide-title">
   <div class="container">
-    <div class="section-head">
-      <span class="eyebrow">Onboarding Process</span>
-      <h2>How VetIntel Works</h2>
-      <p>Four steps from registration to running your clinic on VetIntel.</p>
+    <div class="section-head guide-heading">
+      <span class="guide-label">How It Works</span>
+      <h2 id="clinic-guide-title">Start Using VetIntel at Your Clinic</h2>
+      <p>From applying for access to managing daily operations and monitoring disease trends.</p>
     </div>
-
-    <div class="steps-grid">
-      <div class="step-card">
-        <div class="step-num">01</div>
-        <h3>Pet Owners Connect</h3>
-        <p>Pet owners use the VetIntel mobile application to connect and interact with participating veterinary clinics.</p>
+    <ol class="guide-steps clinic-steps">
+        <li>
+          <span class="guide-number" aria-hidden="true">01</span>
+          <div class="guide-step-content"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h8l5 5v15H5V2h1Zm8 0v6h5M8 12h8m-8 4h8"/></svg><div><h3>Apply for Your Clinic</h3><p>Submit your clinic details to request access to VetIntel.</p></div></div>
+        </li>
+        <li>
+          <span class="guide-number" aria-hidden="true">02</span>
+          <div class="guide-step-content"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-15a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v2"/></svg><div><h3>Get Approved &amp; Set Up</h3><p>Once the Super Admin approves your application, configure your clinic and staff access.</p></div></div>
+        </li>
+        <li>
+          <span class="guide-number" aria-hidden="true">03</span>
+          <div class="guide-step-content"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4"/></svg><div><h3>Manage Daily Operations</h3><p>Handle appointments, patient records, billing, and clinic supplies in one place.</p></div></div>
+        </li>
+        <li>
+          <span class="guide-number" aria-hidden="true">04</span>
+          <div class="guide-step-content"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M6 17v-5m6 5V8m6 9V4"/></svg><div><h3>Monitor Disease Trends</h3><p>Review shared case counts and potential disease signals in your area.</p></div></div>
+        </li>
+    </ol>
+    <div class="about-privacy guide-cta">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3 8-8 10-5-2-8-5-8-10V6l8-3Z"/><path d="m8.5 12 2.4 2.4 4.6-4.6"/></svg>
+      <p><strong>Ready to get started?</strong> Apply for clinic access or request a walkthrough.</p>
+      <div class="guide-actions">
+        <button class="btn btn-outline" id="applyNowBtn" type="button">Apply for Your Clinic</button>
+        <button class="btn btn-primary" id="requestDemoWorkflow" type="button">Request a Demo</button>
       </div>
-      <div class="step-card">
-        <div class="step-num">02</div>
-        <h3>Clinics Manage Care</h3>
-        <p>Veterinary clinics use VetIntel to manage appointments, patients, medical workflows, inventory, and other operations.</p>
-      </div>
-      <div class="step-card">
-        <div class="step-num">03</div>
-        <h3>Data Becomes Intelligence</h3>
-        <p>Relevant health indicators are anonymized and aggregated before being used for veterinary intelligence.</p>
-      </div>
-      <div class="step-card">
-        <div class="step-num">04</div>
-        <h3>Communities Become More Informed</h3>
-        <p>VetIntel analyzes trends and risk patterns to help participating clinics monitor potential disease concerns.</p>
-      </div>
-    </div>
-
-    <div class="review-banner">
-      <div class="review-banner-left">
-        <div class="review-check"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5"><path d="M5 12l5 5L19 7"/></svg></div>
-        <div>
-          <h4>Super Admin Review Required.</h4>
-          <p>All clinic applications are reviewed before activation. Requested staff roles are provisioned by our administrator — clinics are not auto-approved.</p>
-        </div>
-      </div>
-      <button class="btn btn-white" id="applyNowBtn">Apply Now</button>
     </div>
   </div>
 </section>
 
 <!-- FOR PET OWNERS -->
-<section class="section-wash">
+<section id="pet-owners" class="landing-panel guide-panel" aria-labelledby="pet-guide-title">
   <div class="container">
-    <div class="section-head">
-      <span class="eyebrow">For Pet Owners</span>
-      <h2>VetIntel for Pet Owners</h2>
-      <p>Your pet's care, right at your fingertips.</p>
+    <div class="section-head guide-heading">
+      <span class="guide-label">How It Works</span>
+      <h2 id="pet-guide-title">VetIntel for Pet Owners</h2>
+      <p>Stay connected with your pet's care, your clinic, and important health updates.</p>
     </div>
-
-    <p class="owner-intro">
-      VetIntel also provides a dedicated mobile application for pet owners, making veterinary care more convenient and accessible. Pet owners can connect with participating veterinary clinics, manage appointments, receive reminders, and stay updated on their pet's healthcare needs.
-    </p>
-
-    <div class="owner-cols">
-      <div class="owner-card">
-        <h3>Pet Owner App</h3>
-        <ul>
-          <li><span class="check">✓</span>Book veterinary appointments</li>
-          <li><span class="check">✓</span>Receive appointment updates</li>
-          <li><span class="check">✓</span>Get vaccination reminders</li>
-          <li><span class="check">✓</span>Receive notifications</li>
-          <li><span class="check">✓</span>Communicate with the clinic</li>
-        </ul>
-      </div>
-      <div class="owner-arrow">→</div>
-      <div class="owner-card">
-        <h3>Veterinary Clinic</h3>
-        <ul>
-          <li><span class="check">✓</span>Manage appointments</li>
-          <li><span class="check">✓</span>Manage pet and medical records</li>
-          <li><span class="check">✓</span>Handle consultations and services</li>
-          <li><span class="check">✓</span>Communicate with pet owners</li>
-        </ul>
-      </div>
-      <div class="owner-arrow">→</div>
-      <div class="owner-card">
-        <h3>VetIntel Intelligence</h3>
-        <ul>
-          <li><span class="check">✓</span>Uses anonymized health indicators</li>
-          <li><span class="check">✓</span>Monitors disease trends</li>
-          <li><span class="check">✓</span>Evaluates risk patterns</li>
-          <li><span class="check">✓</span>Provides community-level veterinary insights</li>
-        </ul>
-      </div>
+    <div class="pet-guide-layout">
+      <div class="guide-art art-phone"><img src="petwatch-preview.png" width="1672" height="940" alt="PetWatch showing the care overview, upcoming appointment, and pet profile." loading="lazy"></div>
+      <ol class="guide-steps pet-steps">
+        <li>
+          <span class="guide-number" aria-hidden="true">01</span>
+          <div class="guide-step-content"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 5h2m-1 14h.01"/></svg><div><h3>Get Connected</h3><p>Link your pet's profile to a participating veterinary clinic.</p></div></div>
+        </li>
+        <li>
+          <span class="guide-number" aria-hidden="true">02</span>
+          <div class="guide-step-content"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4"/></svg><div><h3>Manage Care</h3><p>Request appointments, get reminders, and view your pet's records.</p></div></div>
+        </li>
+        <li>
+          <span class="guide-number" aria-hidden="true">03</span>
+          <div class="guide-step-content"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/></svg><div><h3>Stay Informed</h3><p>Receive clinic updates and health advisories for your pet.</p></div></div>
+        </li>
+      </ol>
     </div>
-
-    <p class="tagline">One platform. Two experiences. A smarter connection between pet owners, veterinary clinics, and community health.</p>
-    <div class="center">
-      <button class="btn btn-outline" id="learnPetOwnerBtn">Learn About the Pet Owner App</button>
-    </div>
+    <p class="about-privacy"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3 8-8 10-5-2-8-5-8-10V6l8-3Z"/><path d="m8.5 12 2.4 2.4 4.6-4.6"/></svg> <span><strong>Your pet's information stays private.</strong> Only authorized clinics can access and manage your pet's medical records.</span></p>
   </div>
 </section>
 
 <!-- PRIVACY -->
-<section id="privacy">
-  <div class="container">
-    <div class="section-head">
-      <span class="eyebrow">Privacy</span>
-      <h2>Your Data. Your Privacy. Our Responsibility.</h2>
-      <p>VetIntel separates private clinic records from shared veterinary intelligence. Personally identifiable owner information is not included in the shared intelligence layer. Only appropriate anonymized and aggregated indicators are used for analytics and disease surveillance.</p>
+<section id="privacy" class="landing-panel guide-panel" aria-labelledby="privacy-heading">
+  <div class="container privacy-layout">
+    <div class="privacy-intro">
+      <h2 id="privacy-heading">Privacy at Every Step.</h2>
+      <p>VetIntel keeps individual clinic records separate from shared disease monitoring. Participating clinics can access eligible, privacy-protected case counts.</p>
+      <button class="privacy-notice" type="button" id="privacyNoticeBtn">Read Our Privacy Notice <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></button>
     </div>
-
-    <div class="privacy-grid">
-      <div class="privacy-card privacy-card-wash">
-        <div class="icon-tile"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6l7-3Z"/></svg></div>
-        <h3>Private Clinic Data</h3>
-        <p>Owner information, pet identity, medical records, and clinic-specific information remain protected within the clinic environment.</p>
-      </div>
-      <div class="privacy-card privacy-card-wash">
-        <div class="icon-tile"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
-        <h3>Anonymized Intelligence</h3>
-        <p>Disease categories, risk indicators, vaccination patterns, aggregated counts, and trends may be used for veterinary intelligence without exposing individual owner identities.</p>
-      </div>
+    <div class="privacy-summary">
+      <article class="landing-card privacy-summary-card">
+        <div class="privacy-symbol"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3 8-8 10-5-2-8-5-8-10V6l8-3Zm-4 9 2.5 2.5L16 9"/></svg></div>
+        <div><h3>Private Clinic Records</h3><p>Pet owner details, medical records, and patient identities remain accessible only to authorized users.</p></div>
+      </article>
+      <article class="landing-card privacy-summary-card">
+        <div class="privacy-symbol"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="14" width="4" height="7" rx="1"/><rect x="10" y="9" width="4" height="12" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></svg></div>
+        <div><h3>Shared Disease Information</h3><p>Participating clinics can review eligible grouped counts of confirmed disease cases without receiving individual patient records.</p></div>
+      </article>
     </div>
   </div>
 </section>
 
 <!-- PLANS -->
-<section id="plans" class="section-wash">
+<section id="plans" class="landing-panel guide-panel" aria-labelledby="plans-heading">
   <div class="container">
-    <div class="section-head">
-      <span class="eyebrow">Subscription Plans</span>
-      <h2>Choose Your Plan</h2>
-      <p>Pricing tailored to your clinic size. Contact us for a custom quote.</p>
+    <div class="section-head guide-heading">
+      <span class="guide-label">Subscription Plans</span>
+      <h2 id="plans-heading">Choose the Right Plan for Your Clinic</h2>
+      <p>Select a plan that fits your clinic's size and operational needs. Pricing is available upon request.</p>
     </div>
-
-    <div class="plans-grid">
-      <div class="plan-card">
-        <h3>Starter</h3>
-        <p class="plan-price">Pricing Available Upon Request</p>
+    <div class="subscription-grid">
+      <article class="landing-card subscription-card">
+        <div class="subscription-intro">
+          <span class="landing-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l2-5h14l2 5M4 11v9h16v-9M9 20v-6h6v6M3 9h18v2a2 2 0 0 1-4 0 2 2 0 0 1-5 0 2 2 0 0 1-5 0 2 2 0 0 1-4 0Z"/></svg></span>
+          <div><h3>Starter</h3><p>For small clinics getting started with VetIntel.</p></div>
+        </div>
+        <p class="subscription-limit"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-16a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v3"/></svg> Up to 3 staff accounts</p>
+        <h4>What's included</h4>
         <ul>
-          <li><span class="check">✓</span>Up to 3 staff</li>
-          <li><span class="check">✓</span>Core Records &amp; Scheduling</li>
-          <li><span class="check">✓</span>Basic Reporting</li>
-          <li><span class="check">✓</span>Email Support</li>
+          <li><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> Core Records &amp; Scheduling</li>
+          <li><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> Basic Reporting</li>
+          <li><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> Email Support</li>
         </ul>
-        <button class="btn btn-primary btn-block" data-plan="Starter">Apply with This Plan</button>
-      </div>
-
-      <div class="plan-card popular">
-        <span class="plan-badge">Most Popular</span>
-        <h3>Professional</h3>
-        <p class="plan-price">Pricing Available Upon Request</p>
+        <div class="subscription-action"><button class="btn btn-primary btn-block" type="button" data-plan="Starter">Apply with This Plan</button></div>
+      </article>
+      <article class="landing-card subscription-card subscription-highlight">
+        <div class="subscription-intro">
+          <span class="landing-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-16a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v3"/></svg></span>
+          <div><h3>Professional</h3><p>For growing clinics that need more tools and control.</p></div>
+        </div>
+        <p class="subscription-limit"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-16a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v3"/></svg> Up to 15 staff accounts</p>
+        <h4>What's included</h4>
         <ul>
-          <li><span class="check">✓</span>Up to 15 staff</li>
-          <li><span class="check">✓</span>All Starter features</li>
-          <li><span class="check">✓</span>Inventory &amp; Billing</li>
-          <li><span class="check">✓</span>Disease Intelligence</li>
-          <li><span class="check">✓</span>Priority Support</li>
+          <li><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> All Starter features</li>
+          <li><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> Inventory &amp; Billing</li>
+          <li><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> Disease Intelligence</li>
+          <li><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> Priority Support</li>
         </ul>
-        <button class="btn btn-white btn-block" data-plan="Professional">Apply with This Plan</button>
-      </div>
-
-      <div class="plan-card">
-        <h3>Enterprise</h3>
-        <p class="plan-price">Contact Us</p>
+        <div class="subscription-action"><button class="btn btn-primary btn-block" type="button" data-plan="Professional">Apply with This Plan</button></div>
+      </article>
+      <article class="landing-card subscription-card">
+        <div class="subscription-intro">
+          <span class="landing-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V3h10v18m0-13h4v13M8 7h4m-4 4h4m-4 4h4"/></svg></span>
+          <div><h3>Enterprise</h3><p>For larger clinics and organizations with specialized needs.</p></div>
+        </div>
+        <p class="subscription-limit"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-16a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v3"/></svg> Unlimited staff accounts</p>
+        <h4>What's included</h4>
         <ul>
-          <li><span class="check">✓</span>Unlimited staff</li>
-          <li><span class="check">✓</span>All Professional features</li>
-          <li><span class="check">✓</span>Custom Integrations</li>
-          <li><span class="check">✓</span>Dedicated Account Manager</li>
-          <li><span class="check">✓</span>24/7 Support</li>
+          <li><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> All Professional features</li>
+          <li><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> Custom Integrations</li>
+          <li><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> Dedicated Account Manager</li>
+          <li><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> 24/7 Support</li>
         </ul>
-        <button class="btn btn-outline btn-block" data-plan="Enterprise">Apply with This Plan</button>
-      </div>
+        <div class="subscription-action"><button class="btn btn-outline btn-block" type="button" data-plan="Enterprise">Apply with This Plan</button></div>
+      </article>
     </div>
   </div>
 </section>
 
 <!-- FINAL CTA -->
-<section class="final-cta">
+<section class="final-cta landing-panel guide-panel" aria-labelledby="final-cta-heading">
   <div class="container">
-    <div class="paw-mark">
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M12 14c-3 0-6 2.2-6 5 0 1.5 1.3 2 3 2h6c1.7 0 3-.5 3-2 0-2.8-3-5-6-5Z" fill="currentColor"/><circle cx="6" cy="8" r="2.2" fill="currentColor"/><circle cx="18" cy="8" r="2.2" fill="currentColor"/><circle cx="9.5" cy="4.5" r="2" fill="currentColor"/><circle cx="14.5" cy="4.5" r="2" fill="currentColor"/></svg>
-    </div>
-    <h2>Ready to transform your veterinary clinic?</h2>
-    <p>Join hundreds of veterinary clinics already managing their operations with VetIntel.</p>
+    <span class="guide-label">Get Started</span>
+    <h2 id="final-cta-heading">Ready to Bring VetIntel to <span class="accent">Your Clinic?</span></h2>
+    <p>Explore how VetIntel can help manage clinic operations and support local disease monitoring.</p>
     <div class="hero-actions">
-      <button class="btn btn-primary" id="getStartedTodayBtn">Get Started Today</button>
-      <button class="btn btn-outline" id="requestDemoBtn2">Request a Demo</button>
+      <button class="btn btn-primary" id="getStartedTodayBtn" type="button">Apply for Your Clinic</button>
+      <button class="btn btn-outline" id="requestDemoBtn2" type="button">Request a Demo</button>
     </div>
   </div>
 </section>
@@ -738,33 +720,23 @@
 <footer id="contact">
   <div class="container">
     <div class="footer-top">
-      <div>
-        <div class="footer-brand">
-          <span>VetIntel</span>
-        </div>
-        <p>Smarter Veterinary Care. Connected Clinics. Healthier Communities.</p>
-      </div>
+      <a class="footer-brand" href="#top">
+        <img src="vetintel-logo.png" alt="VetIntel, Better Care. Healthier Pets.">
+      </a>
       <div class="footer-col">
         <h5>Platform</h5>
-        <a href="#about">About VetIntel</a>
-        <a href="#features">For Veterinary Clinics</a>
-        <a href="#">For Pet Owners</a>
-        <a href="#" id="requestDemoFooter">Request a Demo</a>
+        <a href="#about">About</a>
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#plans">Plans</a>
       </div>
       <div class="footer-col">
         <h5>Resources</h5>
-        <a href="#how-it-works">How It Works</a>
-        <a href="#" id="privacyPolicyLink">Privacy Policy</a>
+        <a href="#" id="privacyPolicyLink">Privacy Notice</a>
         <a href="#" id="termsLink">Terms of Service</a>
-        <a href="#" id="signInFooterLink">Sign In</a>
-      </div>
-      <div class="footer-col">
-        <h5>Access</h5>
-        <a href="#" id="clinicLoginLink">Clinic Login</a>
-        <a href="#" id="petOwnerAppLink">Pet Owner App</a>
       </div>
     </div>
-    <div class="footer-bottom">© 2026 VetIntel. All rights reserved.</div>
+    <div class="footer-bottom">&copy; 2026 VetIntel. All rights reserved.</div>
   </div>
 </footer>
 
@@ -777,124 +749,609 @@
     </div>
     <div class="registration-steps">
       <div class="registration-step is-active"><span>1</span>Clinic Info</div>
-      <div class="registration-step"><span>2</span>Owner Info</div>
-      <div class="registration-step"><span>3</span>Staff Roles</div>
-      <div class="registration-step"><span>4</span>Plan</div>
-      <div class="registration-step"><span>5</span>Review</div>
+      <div class="registration-step"><span>2</span>Applicant Info</div>
+      <div class="registration-step"><span>3</span>Plan</div>
+      <div class="registration-step"><span>4</span>Review</div>
     </div>
     <div class="registration-body">
-      <section class="registration-panel is-active">
-        <h3>Section A — Clinic Information</h3>
+      <section class="registration-panel registration-info-panel is-active">
+        <h3>Clinic Information</h3>
+        <p class="registration-info-intro">Provide your clinic's basic details. This will be used to review and set up your VetIntel clinic account.</p>
         <div class="registration-form">
-          <div class="registration-field full"><label for="clinicName">Clinic Name</label><input id="clinicName" placeholder="Happy Paws Veterinary Clinic"></div>
-          <div class="registration-field full"><label for="clinicEmail">Clinic Email</label><input id="clinicEmail" type="email" placeholder="clinic@happypaws.com"></div>
-          <div class="registration-field"><label for="clinicPhone">Contact Number</label><input id="clinicPhone" placeholder="+1 555 000 0000"></div>
-          <div class="registration-field"><label for="staffCount">Number of Staff</label><input id="staffCount" type="number" min="1" placeholder="10"></div>
-          <div class="registration-field full"><label for="clinicAddress">Clinic Address</label><input id="clinicAddress" placeholder="123 Main St, Springfield"></div>
+          <div class="registration-field full"><label for="clinicName">Clinic Name <span aria-hidden="true">*</span></label><input id="clinicName" autocomplete="organization" placeholder="Enter your clinic name" required></div>
+          <div class="registration-field"><label for="clinicEmail">Clinic Email <span aria-hidden="true">*</span></label><input id="clinicEmail" type="email" placeholder="name@clinic.com" required></div>
+          <div class="registration-field"><label for="clinicPhone">Clinic Contact Number <span aria-hidden="true">*</span></label><input id="clinicPhone" type="tel" placeholder="+63 9XX XXX XXXX" required></div>
+          <div class="registration-field full"><label for="clinicAddress">Clinic Address <span aria-hidden="true">*</span></label><input id="clinicAddress" autocomplete="address-line1" placeholder="House/Building No., Street" required></div>
+          <div class="registration-field"><label for="clinicBarangay">Barangay</label><select id="clinicBarangay"><option value="">Select barangay</option><option>Bagbaguin</option><option>Balasing</option><option>Buenavista</option><option>Bulac</option><option>Camangyanan</option><option>Catmon</option><option>Cay Pombo</option><option>Caysio</option><option>Guyong</option><option>Lalakhan</option><option>Mag-asawang Sapa</option><option>Mahabang Parang</option><option>Manggahan</option><option>Parada</option><option>Poblacion</option><option>Pulong Buhangin</option><option>San Gabriel</option><option>San Jose Patag</option><option>San Vicente</option><option>Santa Clara</option><option>Santa Cruz</option><option>Silangan</option><option>Tabing Bakod</option><option>Tumana</option></select></div>
+          <div class="registration-field"><label for="clinicMunicipality">Municipality/City <span aria-hidden="true">*</span></label><select id="clinicMunicipality" required><option>Santa Maria</option></select></div>
+          <div class="registration-field"><label for="clinicProvince">Province <span aria-hidden="true">*</span></label><select id="clinicProvince" required><option>Bulacan</option></select></div>
+          <div class="registration-field"><label for="staffCount">Number of Staff Requiring Access <span aria-hidden="true">*</span></label><input id="staffCount" type="number" min="1" placeholder="e.g. 5" aria-describedby="clinicStaffHelp" required><small id="clinicStaffHelp">Estimated number of staff who will use VetIntel (e.g., doctors, receptionists).</small></div>
         </div>
       </section>
-      <section class="registration-panel">
-        <h3>Section B — Clinic Owner Information</h3>
+      <section class="registration-panel registration-info-panel">
+        <h3>Applicant Information</h3>
+        <p class="registration-info-intro">Provide the details of the person applying for the clinic. This will be our primary contact for your application.</p>
         <div class="registration-form">
-          <div class="registration-field full"><label for="ownerName">Owner Full Name</label><input id="ownerName" placeholder="Dr. Michael Chen"></div>
-          <div class="registration-field full"><label for="ownerEmail">Owner Email</label><input id="ownerEmail" type="email" placeholder="owner@happypaws.com"></div>
-          <div class="registration-field"><label for="ownerPhone">Owner Contact Number</label><input id="ownerPhone" placeholder="+1 555 000 0001"></div>
-          <div class="registration-field"><label for="ownerPosition">Position</label><input id="ownerPosition" placeholder="Clinic Owner"></div>
+          <div class="registration-field full"><label for="ownerName">Full Name <span aria-hidden="true">*</span></label><input id="ownerName" autocomplete="name" placeholder="Enter your full name" required></div>
+          <div class="registration-field"><label for="ownerEmail">Email Address <span aria-hidden="true">*</span></label><input id="ownerEmail" type="email" autocomplete="email" placeholder="name@clinic.com" required></div>
+          <div class="registration-field"><label for="ownerPhone">Contact Number <span aria-hidden="true">*</span></label><input id="ownerPhone" type="tel" autocomplete="tel" placeholder="+63 9XX XXX XXXX" required></div>
+          <div class="registration-field full">
+            <label for="ownerPosition">Position / Role <span aria-hidden="true">*</span></label>
+            <select id="ownerPosition" aria-describedby="applicantRoleHelp" required>
+              <option value="">Select your role</option>
+              <option>Clinic Owner</option>
+              <option>Authorized Clinic Representative</option>
+            </select>
+            <small id="applicantRoleHelp">Choose your role in the clinic. If approved, this contact receives the clinic administrator account.</small>
+          </div>
         </div>
       </section>
-      <section class="registration-panel">
-        <h3>Section C — Requested Staff Roles</h3>
-        <p class="registration-note">Specify the positions your clinic needs. These requested roles will be reviewed and approved before activation.</p>
-        <div id="roleRows"><div class="role-row"><input class="registration-field-input" placeholder="e.g. Doctor, Receptionist, Veterinary Assistant"><input type="number" min="1" value="1" aria-label="Number of staff for role"></div></div>
-        <button class="role-add" id="addRole" type="button"><span aria-hidden="true">+</span> Add Another Role</button>
-      </section>
-      <section class="registration-panel">
-        <h3>Plan Selection</h3>
-        <div class="registration-plans">
-          <label class="registration-plan is-selected"><span class="registration-plan-head"><span><input type="radio" name="registrationPlan" value="Starter" checked> Starter</span><small>Pricing Available Upon Request</small></span><span class="registration-features"><span class="registration-feature">Up to 3 staff</span><span class="registration-feature">Core Records &amp; Scheduling</span><span class="registration-feature">Basic Reporting</span><span class="registration-feature">Email Support</span></span></label>
-          <label class="registration-plan"><span class="registration-plan-head"><span><input type="radio" name="registrationPlan" value="Professional"> Professional</span><small>Pricing Available Upon Request</small></span><span class="registration-features"><span class="registration-feature">Up to 15 staff</span><span class="registration-feature">All Starter features</span><span class="registration-feature">Inventory &amp; Billing</span><span class="registration-feature">Disease Intelligence</span><span class="registration-feature">Priority Support</span></span></label>
-          <label class="registration-plan"><span class="registration-plan-head"><span><input type="radio" name="registrationPlan" value="Enterprise"> Enterprise</span><small>Contact Us</small></span><span class="registration-features"><span class="registration-feature">Unlimited staff</span><span class="registration-feature">All Professional features</span><span class="registration-feature">Custom Integrations</span><span class="registration-feature">Dedicated Account Manager</span><span class="registration-feature">24/7 Support</span></span></label>
+      <section class="registration-panel registration-info-panel registration-plan-panel">
+        <h3 id="registrationPlanTitle">Plan Selection</h3>
+        <p class="registration-info-intro">Choose the plan that best fits your clinic's needs. Your selection will be reviewed before activation.</p>
+        <div class="registration-plans" role="radiogroup" aria-labelledby="registrationPlanTitle">
+          <label class="registration-plan is-selected">
+            <input type="radio" name="registrationPlan" value="Starter" checked>
+            <span class="registration-plan-copy">
+              <strong>Starter</strong>
+              <span class="registration-plan-description">A simple plan for small clinics getting started with VetIntel.</span>
+              <span class="registration-features"><span class="registration-feature">Up to 3 staff accounts</span><span class="registration-feature">Core records &amp; scheduling</span><span class="registration-feature">Basic reporting</span><span class="registration-feature">Email support</span></span>
+            </span>
+            <small>Pricing available upon request</small>
+          </label>
+          <label class="registration-plan">
+            <input type="radio" name="registrationPlan" value="Professional">
+            <span class="registration-plan-copy">
+              <strong>Professional</strong>
+              <span class="registration-plan-description">A more complete solution for growing veterinary clinics.</span>
+              <span class="registration-features"><span class="registration-feature">Up to 15 staff accounts</span><span class="registration-feature">All Starter features</span><span class="registration-feature">Inventory &amp; billing</span><span class="registration-feature">Disease intelligence</span><span class="registration-feature">Priority support</span></span>
+            </span>
+            <small>Pricing available upon request</small>
+          </label>
+          <label class="registration-plan">
+            <input type="radio" name="registrationPlan" value="Enterprise">
+            <span class="registration-plan-copy">
+              <strong>Enterprise</strong>
+              <span class="registration-plan-description">A flexible plan for larger veterinary clinics and organizations.</span>
+              <span class="registration-features"><span class="registration-feature">Unlimited staff accounts</span><span class="registration-feature">All Professional features</span><span class="registration-feature">Custom integrations</span><span class="registration-feature">Dedicated account manager</span><span class="registration-feature">24/7 support</span></span>
+            </span>
+            <small>Contact us for a quotation</small>
+          </label>
         </div>
-        <div class="registration-request"><span class="registration-request-label">Request Type</span><div class="registration-request-options"><label class="registration-request-option"><input type="radio" name="requestType" checked> Subscription</label><label class="registration-request-option"><input type="radio" name="requestType"> Request a Demo</label></div></div>
-        <label class="registration-consent"><input type="checkbox"> I agree to the <u>VetIntel Terms of Service</u> and <u>Privacy Policy</u>.</label>
+        <p class="registration-plan-note">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+          <span>Submitting an application does not activate your subscription or authorize a charge. The VetIntel team will review your request and confirm the applicable terms and next steps.</span>
+        </p>
       </section>
-      <section class="registration-panel">
-        <h3>Application Summary</h3>
-        <div class="registration-summary">
-          <div class="registration-summary-row"><span>CLINIC</span><strong id="summaryClinic">—</strong></div>
-          <div class="registration-summary-row"><span>OWNER</span><strong id="summaryOwner">—</strong></div>
-          <div class="registration-summary-row"><span>CONTACT</span><strong id="summaryContact">—</strong></div>
-          <div class="registration-summary-row"><span>ADDRESS</span><strong id="summaryAddress">—</strong></div>
-          <div class="registration-summary-row"><span>PLAN</span><strong id="summaryPlan">Starter</strong></div>
+      <section class="registration-panel registration-info-panel registration-review-panel">
+        <h3>Review Your Application</h3>
+        <p class="registration-info-intro">Please review your details before submitting. You can go back to edit any information.</p>
+        <div class="registration-review-grid">
+          <section class="registration-review-card">
+            <div class="registration-review-heading"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l2-5h14l2 5M4 12v8h16v-8M9 20v-6h6v6M3 9h18v3H3z"/></svg><h4>Clinic Information</h4><button type="button" class="registration-review-edit" data-registration-edit="0" aria-label="Edit clinic information"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 16 12-12 3 3L8 19H5v-3Zm9-9 3 3"/></svg><span>Edit</span></button></div>
+            <dl>
+              <div><dt>Clinic Name</dt><dd id="summaryClinic">&mdash;</dd></div>
+              <div><dt>Clinic Email</dt><dd id="summaryClinicEmail">&mdash;</dd></div>
+              <div><dt>Contact Number</dt><dd id="summaryContact">&mdash;</dd></div>
+              <div><dt>Address</dt><dd id="summaryAddress">&mdash;</dd></div>
+              <div><dt>Estimated Staff Accounts</dt><dd id="summaryStaff">&mdash;</dd></div>
+            </dl>
+          </section>
+          <section class="registration-review-card">
+            <div class="registration-review-heading"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2Z"/></svg><h4>Applicant Information</h4><button type="button" class="registration-review-edit" data-registration-edit="1" aria-label="Edit applicant information"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 16 12-12 3 3L8 19H5v-3Zm9-9 3 3"/></svg><span>Edit</span></button></div>
+            <dl>
+              <div><dt>Full Name</dt><dd id="summaryOwner">&mdash;</dd></div>
+              <div><dt>Email Address</dt><dd id="summaryApplicantEmail">&mdash;</dd></div>
+              <div><dt>Contact Number</dt><dd id="summaryApplicantPhone">&mdash;</dd></div>
+              <div><dt>Position / Role</dt><dd id="summaryApplicantRole">&mdash;</dd></div>
+            </dl>
+          </section>
+          <section class="registration-review-card registration-review-plan">
+            <div class="registration-review-heading"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><h4>Selected Plan</h4><button type="button" class="registration-review-edit" data-registration-edit="2" aria-label="Edit selected plan"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 16 12-12 3 3L8 19H5v-3Zm9-9 3 3"/></svg><span>Edit</span></button></div>
+            <div class="registration-review-plan-body">
+              <strong id="summaryPlan"></strong>
+              <div>
+                <p id="summaryPlanDescription"></p>
+                <div class="registration-features" id="summaryPlanFeatures"></div>
+              </div>
+              <small id="summaryPlanPricing"></small>
+            </div>
+          </section>
         </div>
-        <p class="registration-note" style="margin-top:16px;margin-bottom:0;">After submission, your application will be reviewed by a VetIntel Super Administrator. You will not be immediately activated.</p>
+        <p class="registration-plan-note">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+          <span>After submission, a VetIntel Super Administrator will review your application. We will contact you by email or phone with the result and next steps.</span>
+        </p>
       </section>
     </div>
     <div class="registration-footer">
-      <button class="btn btn-outline" id="registrationBack" type="button" hidden>Back</button>
+      <button class="btn btn-outline" id="registrationBack" type="button">Back</button>
       <button class="btn btn-primary" id="registrationNext" type="button">Continue</button>
     </div>
   </div>
 </div>
+
+<dialog class="application-success" id="applicationSuccess" aria-labelledby="applicationSuccessTitle" aria-describedby="applicationSuccessIntro">
+  <div class="application-success-mark"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></div>
+  <h2 id="applicationSuccessTitle">Application Submitted Successfully!</h2>
+  <p id="applicationSuccessIntro">Thank you for applying to VetIntel. Your clinic application has been received and is awaiting review by our Super Administrator.</p>
+  <dl class="application-success-details">
+    <div><dt><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l5 5v13H5V3h1Zm8 0v6h5M8 13h8m-8 4h6"/></svg> Application Status</dt><dd><span class="application-pending">Pending Review</span></dd></div>
+    <div><dt><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg> Selected Plan</dt><dd id="applicationSuccessPlan"></dd></div>
+  </dl>
+  <p class="application-success-contact"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg> <span>We&rsquo;ll contact you at the email address you provided with the review result and next steps.</span></p>
+  <form method="dialog"><button class="btn btn-primary btn-block" type="submit" autofocus>Done</button></form>
+</dialog>
 
 <div class="demo-modal" id="demoModal" aria-hidden="true">
   <div class="demo-card" id="demoCard" role="dialog" aria-modal="true" aria-labelledby="demoTitle">
     <div class="demo-header">
       <p>VETINTEL</p>
       <h2 id="demoTitle">Request a Demo</h2>
+      <p class="demo-intro">See how VetIntel can support your veterinary clinic. Share your details and we'll contact you to arrange a demonstration.</p>
       <button class="demo-close" id="demoClose" aria-label="Close demo request">&times;</button>
     </div>
     <form class="demo-form demo-body" id="demoForm">
-      <div class="demo-field full"><label for="demoClinicName">Clinic Name</label><input id="demoClinicName" placeholder="Happy Paws Veterinary Clinic" required></div>
-      <div class="demo-field full"><label for="demoContactPerson">Contact Person</label><input id="demoContactPerson" placeholder="Dr. Michael Chen" required></div>
-      <div class="demo-field"><label for="demoEmail">Email</label><input id="demoEmail" type="email" placeholder="contact@clinic.com" required></div>
-      <div class="demo-field"><label for="demoPhone">Phone Number</label><input id="demoPhone" placeholder="+1 555 000 0000" required></div>
-      <div class="demo-field full"><label for="demoStaffCount">Number of Staff</label><input id="demoStaffCount" type="number" min="1" placeholder="10" required></div>
-      <div class="demo-field"><label for="demoDate">Preferred Demo Date</label><input id="demoDate" type="date" required></div>
-      <div class="demo-field"><label for="demoTime">Preferred Demo Time</label><input id="demoTime" type="time" required></div>
-      <div class="demo-field full"><label for="demoMessage">Message / Questions</label><textarea id="demoMessage" placeholder="Tell us about your clinic and what you’d like to see in the demo."></textarea></div>
-      <div class="demo-footer full"><button class="btn btn-primary" type="submit">Submit Demo Request</button></div>
+      <div class="demo-field full"><label for="demoClinicName">Clinic Name <span class="demo-required" aria-hidden="true">*</span></label><input id="demoClinicName" autocomplete="organization" placeholder="Enter your clinic name" required></div>
+      <div class="demo-field full"><label for="demoContactPerson">Contact Person <span class="demo-required" aria-hidden="true">*</span></label><input id="demoContactPerson" autocomplete="name" placeholder="Enter your full name" required></div>
+      <div class="demo-field full"><label for="demoEmail">Email Address <span class="demo-required" aria-hidden="true">*</span></label><input id="demoEmail" type="email" autocomplete="email" placeholder="name@clinic.com" required></div>
+      <div class="demo-field full"><label for="demoPhone">Phone Number (Optional)</label><input id="demoPhone" type="tel" autocomplete="tel" placeholder="+63 9XX XXX XXXX"></div>
+      <div class="demo-field full">
+        <label for="demoPlan">Plan of Interest (Optional)</label>
+        <select id="demoPlan" aria-describedby="demoPlanHelp"><option value="">Select a plan</option><option>Starter</option><option>Professional</option><option>Enterprise</option></select>
+        <p class="demo-help" id="demoPlanHelp">Choose a plan or leave this blank if you haven't decided yet.</p>
+      </div>
+      <fieldset class="demo-schedule">
+        <legend>Preferred Demo Schedule (Optional)</legend>
+        <div class="demo-schedule-fields">
+          <div class="demo-field"><label for="demoDate">Date</label><input id="demoDate" type="date" aria-describedby="demoScheduleHelp"></div>
+          <div class="demo-field"><label for="demoTime">Time</label><input id="demoTime" type="time" aria-describedby="demoScheduleHelp"></div>
+        </div>
+        <p class="demo-help" id="demoScheduleHelp">Select your preferred date or time in Philippine time. The VetIntel team will contact you to confirm availability.</p>
+      </fieldset>
+      <div class="demo-field full"><label for="demoMessage">Questions or Specific Features (Optional)</label><textarea id="demoMessage" placeholder="Is there anything you'd like us to cover during the demo?"></textarea></div>
+      <div class="demo-consent">
+        <input id="demoPrivacyAck" type="checkbox" required>
+        <div><label for="demoPrivacyAck">I have read the Privacy Notice and understand that my information will be used to respond to this demo request.</label> <a id="demoPrivacyLink" href="#privacyModal">Read the Privacy Notice</a></div>
+      </div>
+      <p id="demoError" class="demo-error" role="alert" hidden></p>
+      <div class="demo-footer full"><button class="btn btn-primary" id="demoSubmit" type="submit">Submit Demo Request</button></div>
     </form>
   </div>
   <div class="demo-success" id="demoSuccess" role="dialog" aria-modal="true">
     <div class="demo-success-icon">✓</div>
     <h3>Demo Request Submitted</h3>
-    <p>Thank you! Your demo request has been sent to the VetIntel team. We will reach out to confirm your preferred date and time.</p>
+    <p>Thank you! Your demo request has been sent to the VetIntel team. We will reach out to arrange a date and time.</p>
     <button class="btn btn-primary" id="demoBackHome" type="button">Back to Home</button>
   </div>
 </div>
 
-<div class="legal-modal" id="privacyModal" aria-hidden="true">
+<div class="legal-modal legal-accordion-modal" id="privacyModal" aria-hidden="true">
   <div class="legal-card" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">
-    <div class="legal-header"><p>VETINTEL</p><h2 id="privacyTitle">Privacy Policy</h2><button class="legal-close" data-close-legal="privacyModal" aria-label="Close Privacy Policy">&times;</button></div>
+    <div class="legal-header"><p>VETINTEL</p><h2 id="privacyTitle">Privacy Notice</h2><button class="legal-close" data-close-legal="privacyModal" aria-label="Close Privacy Notice">&times;</button></div>
     <div class="legal-content">
-      <p class="legal-note">Last updated: September 2026. VetIntel is committed to protecting your privacy.</p>
-      <h3>Information We Collect</h3>
-      <ul class="legal-list"><li>Account information</li><li>Clinic information</li><li>Pet information</li><li>Appointment information</li><li>Medical and health information</li><li>Communication and system activity data</li></ul>
-      <h3>How We Use Information</h3>
-      <ul class="legal-checklist"><li>Provide veterinary services and platform functionality</li><li>Manage appointments and clinic operations</li><li>Provide relevant notifications</li><li>Improve system functionality</li><li>Generate anonymized veterinary intelligence</li></ul>
-      <h3>Data Protection</h3>
-      <ul class="legal-list"><li>Private Clinic Data<br><small>Owner information, pet identity, medical records, and clinic-specific information remain protected within the clinic environment.</small></li><li>Anonymized Intelligence<br><small>Disease categories, risk indicators, vaccination patterns, aggregated counts, and trends may be used without exposing individual identities.</small></li></ul>
-      <p class="legal-note">VetIntel is designed to separate private clinic records from shared veterinary intelligence. Personally identifiable owner information is not shared as part of the intelligence layer.</p>
+      <p class="privacy-modal-note">Last updated: September 2026</p>
+      <p>Learn what information VetIntel collects, how it is used, and how we protect clinic and pet data.</p>
+      <div class="privacy-accordion">
+        <details>
+          <summary><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></svg> <span>Information We Collect</span></summary>
+          <ul>
+            <li><strong>Account information</strong> &mdash; Name, email address, contact details, and assigned user role.</li>
+            <li><strong>Clinic information</strong> &mdash; Clinic name, location, contact details, and authorized staff.</li>
+            <li><strong>Pet and medical records</strong> &mdash; Pet profiles, diagnoses, treatments, vaccinations, and related records.</li>
+            <li><strong>Appointments and payments</strong> &mdash; Visit schedules, requested services, invoices, and payment records.</li>
+            <li><strong>System activity</strong> &mdash; Login events, access attempts, and actions recorded for security and accountability.</li>
+          </ul>
+        </details>
+        <details>
+          <summary><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v4m-4 0h8"/></svg> <span>How We Use Information</span></summary>
+          <ul>
+            <li>Manage appointments, consultations, patient records, billing, and clinic operations.</li>
+            <li>Send appointment, medication, vaccination, and other care reminders.</li>
+            <li>Provide authorized pet owners with access to clinic-shared records and updates.</li>
+            <li>Support system security, access control, and activity monitoring.</li>
+            <li>Produce eligible grouped disease case information for local veterinary disease monitoring.</li>
+          </ul>
+        </details>
+        <details open>
+          <summary><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 3v6c0 4-3 7-8 10-5-3-8-6-8-10V6l8-3Zm-4 9 3 3 5-6"/></svg> <span>Data Privacy &amp; Sharing</span></summary>
+          <ul>
+            <li><strong>Clinic records</strong> &mdash; Patient records and pet owner details are restricted to authorized users and approved sharing workflows.</li>
+            <li><strong>Pet owner access</strong> &mdash; Owners can view the records that their clinic makes available to them.</li>
+            <li><strong>Disease monitoring</strong> &mdash; Participating clinics receive eligible grouped counts of finalized, confirmed disease cases rather than individual patient records.</li>
+            <li><strong>Small-count protection</strong> &mdash; Certain small or incomplete reporting groups are withheld from cross-clinic reporting to reduce identification risks.</li>
+            <li><strong>Access controls</strong> &mdash; Staff permissions help restrict access based on user responsibilities.</li>
+          </ul>
+        </details>
+        <details>
+          <summary><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2Z"/></svg> <span>Your Privacy Rights</span></summary>
+          <ul>
+            <li>Request information about how your personal data is processed.</li>
+            <li>Request access to your personal data and correction of inaccurate information.</li>
+            <li>Object to certain processing or withdraw consent where applicable.</li>
+            <li>Request erasure or blocking of personal data where legally permitted.</li>
+            <li>Request data portability where applicable and file a privacy complaint with the National Privacy Commission.</li>
+          </ul>
+        </details>
+        <details>
+          <summary><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg> <span>Contact &amp; More Information</span></summary>
+          <ul>
+            <li><strong>Responsible organization and privacy contact</strong> &mdash; The VetIntel Development Team maintains the platform. The responsible legal entity is pending confirmation.</li>
+            <li><strong>Privacy contact email</strong> &mdash; <a href="mailto:VetIntel2026@gmail.com">VetIntel2026@gmail.com</a></li>
+            <li><strong>Data retention</strong> &mdash; Approved retention periods or criteria pending confirmation.</li>
+            <li>For complete information, read the <a href="#privacyPolicyModal" data-open-privacy-policy>Privacy Policy</a>.</li>
+          </ul>
+        </details>
+      </div>
+      <p class="privacy-modal-note">For complete details, view the full <a href="#privacyPolicyModal" data-open-privacy-policy>Privacy Policy</a>.</p>
     </div>
     <div class="legal-footer"><button class="btn btn-primary" data-close-legal="privacyModal" type="button">Close</button></div>
   </div>
 </div>
 
-<div class="legal-modal" id="termsModal" aria-hidden="true">
+<div class="legal-modal legal-accordion-modal" id="privacyPolicyModal" aria-hidden="true">
+  <div class="legal-card" role="dialog" aria-modal="true" aria-labelledby="fullPrivacyPolicyTitle">
+    <div class="legal-header"><p>VETINTEL</p><h2 id="fullPrivacyPolicyTitle">Privacy Policy</h2><button class="legal-close" data-close-legal="privacyPolicyModal" aria-label="Close Privacy Policy">&times;</button></div>
+    <div class="legal-content">
+      <div class="privacy-modal-note privacy-policy-status">
+        <p><strong>Draft for review.</strong> This policy has not yet taken effect.</p>
+        <p><strong>Effective Date:</strong> Pending approval</p>
+        <p><strong>Last Updated:</strong> December 1, 2026 (draft revision)</p>
+        <p><strong>Responsible Organization:</strong> Official legal entity pending confirmation</p>
+      </div>
+      <div class="privacy-accordion">
+        <details>
+          <summary><span>1. Introduction</span></summary>
+          <div class="privacy-policy-section">
+            <p>VetIntel is a veterinary management platform designed to help participating veterinary clinics in Santa Maria, Bulacan manage clinic operations, digital patient records, appointments, reminders, and local infectious disease monitoring.</p>
+            <p>VetIntel also includes PetWatch, a mobile application that allows pet owners to access authorized pet health information, manage appointments, and receive clinic communications.</p>
+            <p>We recognize the importance of protecting personal information. This Privacy Policy explains what information we collect, how we use and share it, how it is protected, and the rights available to individuals whose personal data is processed through VetIntel.</p>
+            <p>Our handling of personal information is governed by the Philippine Data Privacy Act of 2012 (Republic Act No. 10173), its Implementing Rules and Regulations, and other applicable laws and regulations.</p>
+          </div>
+        </details>
+        <details>
+          <summary><span>2. Who Is Responsible for Your Information?</span></summary>
+          <div class="privacy-policy-section">
+            <p>VetIntel supports different organizations and users, including veterinary clinics, clinic employees, and pet owners.</p>
+            <p>Participating veterinary clinics may determine the purposes and permitted uses of personal information collected during veterinary services. Depending on their responsibilities and contractual arrangements, the organization operating VetIntel may process that information on a clinic's behalf or act as a personal information controller for certain platform operations.</p>
+            <p><strong>Responsible parties</strong> - The VetIntel Development Team operates and maintains the shared VetIntel and PetWatch platform. The official legal entity responsible for the deployment is pending confirmation. - Participating veterinary clinics manage their own staff access, appointments, and patient records. Contact the clinic that provides your pet's care for requests about its records. - For platform privacy questions or help finding the right contact, email <a href="mailto:VetIntel2026@gmail.com">VetIntel2026@gmail.com</a>.</p>
+            <p>The respective responsibilities of the platform operator and participating clinics will be confirmed in the applicable agreements and notices before this policy takes effect.</p>
+          </div>
+        </details>
+        <details>
+          <summary><span>3. Information We Collect</span></summary>
+          <div class="privacy-policy-section">
+            <p>VetIntel may process the following categories of information, depending on the user's role and the services being used.</p>
+            <h3>3.1 Account Information</h3>
+            <ul>
+              <li>Full name</li>
+              <li>Email address and contact information</li>
+              <li>Account identifiers</li>
+              <li>Assigned user role and permissions</li>
+              <li>Authentication credentials, stored using appropriate security protections</li>
+              <li>Account status and relevant login information</li>
+            </ul>
+            <h3>3.2 Clinic Information</h3>
+            <ul>
+              <li>Clinic name and contact details</li>
+              <li>Clinic location and address</li>
+              <li>Authorized clinic personnel</li>
+              <li>Staff roles and permissions</li>
+              <li>Clinic services and operational information</li>
+              <li>Clinic registration and application details</li>
+            </ul>
+            <h3>3.3 Pet and Owner Information</h3>
+            <ul>
+              <li>Pet owner's name and contact details</li>
+              <li>Pet profile and identifying information</li>
+              <li>Species, breed, age, and other pet characteristics</li>
+              <li>Pet ownership or guardianship information</li>
+              <li>Information needed to associate pets with their authorized owners</li>
+            </ul>
+            <h3>3.4 Veterinary Medical Information</h3>
+            <ul>
+              <li>Consultation and visit records</li>
+              <li>Preliminary assessments and diagnoses</li>
+              <li>Vaccination history</li>
+              <li>Prescribed medications and treatment records</li>
+              <li>Laboratory and diagnostic results</li>
+              <li>Admission and discharge records</li>
+              <li>Clinical observations</li>
+              <li>Uploaded veterinary documents and attachments</li>
+            </ul>
+            <p>Veterinary records concern animals, but information associated with an identifiable pet owner or other individual may also constitute personal information.</p>
+            <h3>3.5 Appointments and Billing Information</h3>
+            <ul>
+              <li>Appointment requests and schedules</li>
+              <li>Appointment status and visit history</li>
+              <li>Services provided</li>
+              <li>Billing summaries and invoices</li>
+              <li>Payment records and transaction references</li>
+              <li>Relevant financial and administrative records</li>
+            </ul>
+            <h3>3.6 Communication and System Activity</h3>
+            <ul>
+              <li>Appointment and pet-care reminders</li>
+              <li>Messages and clinic communications</li>
+              <li>Notification history</li>
+              <li>Account access and login activity</li>
+              <li>Recorded system actions and audit logs</li>
+              <li>Technical information necessary for platform operation and security</li>
+            </ul>
+            <p>We aim to collect only information reasonably necessary for legitimate, specified purposes.</p>
+          </div>
+        </details>
+        <details>
+          <summary><span>4. How We Collect Information</span></summary>
+          <div class="privacy-policy-section">
+            <p>Information may be collected when:</p>
+            <ul>
+              <li>A clinic submits an application or registers for VetIntel.</li>
+              <li>An authorized clinic user creates or updates patient records.</li>
+              <li>A pet owner registers or updates a PetWatch account.</li>
+              <li>A user requests, books, or manages an appointment.</li>
+              <li>Veterinary personnel record consultations, diagnoses, or treatments.</li>
+              <li>Users send messages or receive service-related communications.</li>
+              <li>The platform records relevant security, authentication, and activity events.</li>
+            </ul>
+            <p>Information may also be provided by an authorized clinic or its personnel while delivering veterinary services.</p>
+            <p>Where applicable, VetIntel may receive information from contracted service providers necessary to operate the platform.</p>
+          </div>
+        </details>
+        <details>
+          <summary><span>5. How We Use Your Information</span></summary>
+          <div class="privacy-policy-section">
+            <p>We process information for the following purposes.</p>
+            <h3>5.1 Clinic Management</h3>
+            <p>To manage patient records, appointments, consultations, clinic services, billing, inventory, and related veterinary operations.</p>
+            <h3>5.2 Pet Health Management</h3>
+            <p>To maintain organized pet health records, including diagnoses, vaccinations, medications, treatments, laboratory results, and visit histories.</p>
+            <h3>5.3 Appointments and Reminders</h3>
+            <p>To process appointment requests, manage schedules, and send authorized appointment, vaccination, medication, and follow-up reminders.</p>
+            <h3>5.4 Clinic and Pet Owner Communication</h3>
+            <p>To support communications between veterinary clinics and pet owners, including clinic messages, appointment updates, and authorized health advisories.</p>
+            <h3>5.5 Account Management and Security</h3>
+            <p>To authenticate users, enforce assigned access permissions, record relevant system activity, investigate unauthorized access attempts, and maintain platform security.</p>
+            <h3>5.6 Veterinary Disease Monitoring</h3>
+            <p>To generate eligible grouped counts of confirmed infectious disease cases for local disease monitoring and review by participating veterinary clinics.</p>
+            <h3>5.7 System Maintenance and Improvement</h3>
+            <p>To maintain platform availability, investigate technical issues, improve usability, and support reliable system operations.</p>
+            <p>Personal information will not be used for unrelated purposes without an appropriate lawful basis and any required notice or consent.</p>
+          </div>
+        </details>
+        <details>
+          <summary><span>6. Lawful Basis for Processing</span></summary>
+          <div class="privacy-policy-section">
+            <p>VetIntel and participating clinics must identify an appropriate lawful basis for each personal data processing activity.</p>
+            <p>Depending on the activity and the responsible organization, lawful bases may include:</p>
+            <ul>
+              <li>Consent provided by the individual, where required.</li>
+              <li>Processing necessary to perform a contract or provide requested services.</li>
+              <li>Compliance with applicable legal obligations.</li>
+              <li>Legitimate interests, where permitted and not overridden by the rights and freedoms of the individual.</li>
+              <li>Other lawful grounds specifically permitted under applicable Philippine law.</li>
+            </ul>
+            <p>The applicable basis will depend on the nature of the information and processing activity.</p>
+            <p>Where consent is required, individuals will be provided with appropriate information and a means to give or withdraw consent, subject to applicable legal requirements.</p>
+            <p>The responsible organization is confirming the lawful basis for each purpose, including the use of identifiable records to produce grouped disease reports.</p>
+          </div>
+        </details>
+        <details>
+          <summary><span>7. Data Privacy and Information Sharing</span></summary>
+          <div class="privacy-policy-section">
+            <p>VetIntel is designed to distinguish between identifiable clinic records and information used for shared disease monitoring.</p>
+            <h3>7.1 Private Clinic Records</h3>
+            <p>Pet owner details, identifiable patient information, medical histories, treatment records, and other clinic-specific information are subject to access restrictions.</p>
+            <p>These records are made available only to authorized users according to their responsibilities and applicable permissions.</p>
+            <p>Participating clinics do not automatically receive access to other clinics' identifiable patient records.</p>
+            <h3>7.2 Information Shared with Pet Owners</h3>
+            <p>Through PetWatch, pet owners can view eligible records for pets linked to their account through their clinic. Available information may include appointments, reminders, finalized diagnoses, verified vaccinations, and updates shared by authorized clinic staff.</p>
+            <h3>7.3 Shared Disease Information</h3>
+            <p>VetIntel supports the monitoring of reported infectious disease cases across participating veterinary clinics.</p>
+            <p>Only eligible, finalized, confirmed disease case information is intended to contribute to shared disease reporting.</p>
+            <p>Shared reports may include permitted grouped information such as:</p>
+            <ul>
+              <li>Disease classification</li>
+              <li>Reporting period</li>
+              <li>Eligible confirmed-case counts</li>
+              <li>Reporting location or barangay, where permitted</li>
+              <li>Trends based on released case counts</li>
+            </ul>
+            <p>Individual pet owner names, contact details, identifiable patient records, and complete medical histories are not intended to be included in cross-clinic disease summaries.</p>
+            <h3>7.4 Small-Count Privacy Protection</h3>
+            <p>VetIntel's shared disease reporting rules are designed to restrict the release of certain small-count or incomplete reporting groups that could increase identification risks.</p>
+            <p>Restricted information must not be displayed as zero when it has actually been withheld.</p>
+            <p>Grouping and suppression reduce disclosure risks but do not guarantee that information is anonymous in every circumstance.</p>
+            <h3>7.5 Disease Signals and Advisories</h3>
+            <p>VetIntel may flag potential increases in reported infectious disease cases based on configured monitoring criteria. An authorized clinic user must review the signal before sending an advisory.</p>
+            <p>A potential disease signal does not automatically confirm an outbreak.</p>
+            <p>Any disease advisory intended for pet owners must follow the platform's authorized clinic review and communication process.</p>
+          </div>
+        </details>
+        <details>
+          <summary><span>8. Who May Receive Information?</span></summary>
+          <div class="privacy-policy-section">
+            <p>Depending on the purpose and applicable authorization, information may be accessible to or disclosed to:</p>
+            <p><strong>Authorized veterinary clinic personnel.</strong> Clinic owners, veterinarians, receptionists, and other approved users may access information appropriate to their assigned responsibilities.</p>
+            <p><strong>Pet owners.</strong> Pet owners may receive information about their pets through authorized clinic sharing, PetWatch, and service communications.</p>
+            <p><strong>Participating veterinary clinics.</strong> Clinics may receive eligible grouped disease-monitoring information, subject to applicable privacy restrictions.</p>
+            <p><strong>Contracted technology service providers.</strong> Hosting, database, authentication, email delivery, and other providers may process information when necessary to operate VetIntel, subject to appropriate agreements and safeguards.</p>
+            <p><strong>Government authorities or other legally authorized recipients.</strong> Information may be disclosed when required or permitted by applicable law and subject to relevant legal safeguards.</p>
+            <p>VetIntel does not grant unrestricted access to identifiable records merely because an organization participates in its disease-monitoring network.</p>
+            <p>The production provider list and information-sharing arrangements are pending confirmation.</p>
+          </div>
+        </details>
+        <details>
+          <summary><span>9. Data Security and Protection</span></summary>
+          <div class="privacy-policy-section">
+            <p>VetIntel and participating clinics are responsible for implementing appropriate administrative, physical, and technical measures to protect personal information according to their respective obligations.</p>
+            <p>Applicable safeguards may include:</p>
+            <ul>
+              <li>User authentication and account access controls</li>
+              <li>Role-based permissions</li>
+              <li>Restrictions on access to patient records</li>
+              <li>Audit logging and monitoring of relevant system activities</li>
+              <li>Secure transmission and storage controls</li>
+              <li>Backup and recovery measures</li>
+              <li>Procedures for managing security incidents</li>
+              <li>Privacy safeguards for shared disease reports</li>
+            </ul>
+            <p>The specific safeguards in operation depend on the deployed system and responsible organization.</p>
+            <p>No online service can guarantee absolute security. VetIntel and participating clinics must take reasonable and appropriate steps to identify, reduce, and manage security risks.</p>
+            <p>Users are also expected to protect their login credentials and report suspected unauthorized account activity.</p>
+          </div>
+        </details>
+        <details>
+          <summary><span>10. Data Storage and International Processing</span></summary>
+          <div class="privacy-policy-section">
+            <p>VetIntel uses cloud-based services to support its platform operations.</p>
+            <p>Personal information may be stored or processed through contracted technology providers, subject to applicable access restrictions and data protection arrangements.</p>
+            <p><strong>Deployment details</strong> - Database provider: Supabase for PostgreSQL. The production project region is pending confirmation. - Website and API hosting: production providers and processing locations are pending confirmation. - Backup locations, additional processors, and any cross-border arrangements are pending confirmation.</p>
+            <p>Where information is transferred or processed outside the Philippines, the responsible organization must ensure compliance with applicable Philippine data privacy requirements.</p>
+          </div>
+        </details>
+        <details>
+          <summary><span>11. Data Retention and Disposal</span></summary>
+          <div class="privacy-policy-section">
+            <p>Personal information is retained only for periods justified by its collection purposes, applicable legal requirements, legitimate business needs, or the establishment, exercise, or defense of legal claims.</p>
+            <p>Retention periods may differ by information category.</p>
+            <table class="privacy-retention-table"><caption>Retention by information category</caption><thead><tr><th>Information Category</th><th>Retention Period</th></tr></thead><tbody><tr><td>User accounts</td><td>Pending approval</td></tr><tr><td>Clinic and staff information</td><td>Pending approval</td></tr><tr><td>Pet and medical records</td><td>Pending approval</td></tr><tr><td>Appointments and communications</td><td>Pending approval</td></tr><tr><td>Billing and payment records</td><td>Pending approval</td></tr><tr><td>Security and audit logs</td><td>Pending approval</td></tr><tr><td>Backups and archived records</td><td>Pending approval</td></tr></tbody></table>
+            <p>When information is no longer required, the responsible organization will apply appropriate deletion, anonymization, archiving, or secure disposal procedures, subject to applicable laws and legitimate retention obligations.</p>
+            <p>Account deletion does not necessarily require immediate deletion of records that must be retained lawfully.</p>
+          </div>
+        </details>
+        <details>
+          <summary><span>12. Your Rights Under the Data Privacy Act</span></summary>
+          <div class="privacy-policy-section">
+            <p>Individuals whose personal information is processed through VetIntel may exercise applicable rights under Philippine law.</p>
+            <p>These include:</p>
+            <p><strong>Right to Be Informed.</strong> Know whether and how personal information is being collected, used, stored, and shared.</p>
+            <p><strong>Right to Access.</strong> Request access to personal information and relevant information about its processing.</p>
+            <p><strong>Right to Rectification.</strong> Request correction of inaccurate or incomplete personal information.</p>
+            <p><strong>Right to Object.</strong> Object to certain personal data processing activities, subject to applicable legal grounds.</p>
+            <p><strong>Right to Erasure or Blocking.</strong> Request removal, blocking, or restriction of personal information when legally permitted.</p>
+            <p><strong>Right to Data Portability.</strong> Obtain applicable personal data in a usable electronic format when the legal requirements are met.</p>
+            <p><strong>Right to Damages.</strong> Seek compensation for damage sustained due to unlawful or otherwise actionable processing, subject to applicable law.</p>
+            <p><strong>Right to File a Complaint.</strong> Raise privacy concerns with the responsible organization or submit a complaint to the National Privacy Commission in accordance with its procedures.</p>
+            <p>These rights are not absolute and may be subject to lawful exceptions.</p>
+          </div>
+        </details>
+        <details>
+          <summary><span>13. How to Exercise Your Privacy Rights</span></summary>
+          <div class="privacy-policy-section">
+            <p>To submit a privacy request, contact:</p>
+            <p><strong>Platform privacy contact:</strong> VetIntel Development Team</p>
+            <p><strong>Email:</strong> <a href="mailto:VetIntel2026@gmail.com">VetIntel2026@gmail.com</a></p>
+            <p>The responsible legal entity, designated privacy officer or office, and business address are pending confirmation.</p>
+            <p>Please describe the request clearly and provide enough information for the responsible organization to identify the relevant records.</p>
+            <p>Reasonable identity verification may be required before releasing or modifying information to prevent unauthorized disclosure.</p>
+            <p>Where appropriate, requests concerning clinic-managed patient records may be referred to the relevant veterinary clinic.</p>
+            <p>Requests will be reviewed and addressed in accordance with applicable legal requirements.</p>
+          </div>
+        </details>
+        <details>
+          <summary><span>14. Personal Data Breaches</span></summary>
+          <div class="privacy-policy-section">
+            <p>VetIntel and participating clinics must maintain appropriate procedures for identifying, assessing, investigating, and addressing suspected personal data breaches, according to their respective responsibilities.</p>
+            <p>Where a breach meets the legal requirements for notification, the responsible personal information controller must notify the National Privacy Commission and affected individuals within the applicable period.</p>
+            <p>Notifications will provide relevant information about the incident and appropriate protective measures, as required by law.</p>
+          </div>
+        </details>
+        <details>
+          <summary><span>15. Automated Disease Monitoring</span></summary>
+          <div class="privacy-policy-section">
+            <p>VetIntel may use automated processing to identify potential trends or unusual increases in eligible confirmed infectious disease reports.</p>
+            <p>This processing is intended to support local veterinary monitoring and professional review.</p>
+            <p>Potential signals are not conclusive veterinary diagnoses or confirmed outbreak declarations.</p>
+            <p>The relevant monitoring criteria, authorized review process, and any significant automated decisions affecting individuals must be appropriately documented and disclosed where required.</p>
+          </div>
+        </details>
+        <details>
+          <summary><span>16. PetWatch Mobile Application</span></summary>
+          <div class="privacy-policy-section">
+            <p>The PetWatch mobile application provides pet owners with access to participating clinic services.</p>
+            <p>Depending on available functionality and clinic authorization, users may:</p>
+            <ul>
+              <li>Create and manage pet profiles.</li>
+              <li>Request veterinary appointments.</li>
+              <li>View appointment details and updates.</li>
+              <li>Receive care and vaccination reminders.</li>
+              <li>Access medical records released by an authorized clinic.</li>
+              <li>Receive clinic communications and disease advisories.</li>
+            </ul>
+            <p>PetWatch users are responsible for maintaining the confidentiality of their accounts.</p>
+            <p>Information made available through PetWatch remains subject to applicable permissions and privacy requirements.</p>
+          </div>
+        </details>
+        <details>
+          <summary><span>17. Third-Party Services and External Links</span></summary>
+          <div class="privacy-policy-section">
+            <p>VetIntel may rely on contracted third-party technologies to provide hosting, authentication, database management, communications, or other platform functions.</p>
+            <p>Such providers may process personal information only within the scope of applicable contractual and legal arrangements.</p>
+            <p>Where the website or application links to third-party services, those services may maintain their own privacy policies.</p>
+            <p>VetIntel includes a Brevo email integration. Its use in production and the full list of production providers are pending confirmation.</p>
+          </div>
+        </details>
+        <details>
+          <summary><span>18. Changes to This Privacy Policy</span></summary>
+          <div class="privacy-policy-section">
+            <p>This Privacy Policy may be updated to reflect changes in system functionality, data processing practices, applicable laws, or operational requirements.</p>
+            <p>The updated version will indicate its effective date or latest revision date.</p>
+            <p>Where changes materially affect personal data processing, affected individuals will be notified as required by applicable law.</p>
+            <p>Where required, additional consent or another lawful basis will be obtained before implementing materially different processing activities.</p>
+          </div>
+        </details>
+        <details>
+          <summary><span>19. Contact Information</span></summary>
+          <div class="privacy-policy-section">
+            <p>For questions, concerns, privacy requests, or complaints related to VetIntel's handling of personal information, contact:</p>
+            <p><strong>VetIntel Development Team</strong></p>
+            <p><strong>Email:</strong> <a href="mailto:VetIntel2026@gmail.com">VetIntel2026@gmail.com</a></p>
+            <p>For clinic-held records, contact the participating veterinary clinic that provides your pet's care.</p>
+            <p>Individuals may also contact the Philippine National Privacy Commission for information about their rights and applicable complaint procedures.</p>
+            <p>Official website: <a href="https://privacy.gov.ph/">National Privacy Commission</a></p>
+            <hr>
+            <p><strong>VetIntel — Better Care. Healthier Pets.</strong></p>
+            <p>This Privacy Policy applies to the VetIntel services and processing activities identified above, subject to the applicable responsibilities of the platform operator and participating veterinary clinics.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+    <div class="legal-footer"><button class="btn btn-primary" data-close-legal="privacyPolicyModal" type="button">Close</button></div>
+  </div>
+</div>
+
+<div class="legal-modal legal-accordion-modal" id="termsModal" aria-hidden="true">
   <div class="legal-card" role="dialog" aria-modal="true" aria-labelledby="termsTitle">
     <div class="legal-header"><p>VETINTEL</p><h2 id="termsTitle">Terms of Service</h2><button class="legal-close" data-close-legal="termsModal" aria-label="Close Terms of Service">&times;</button></div>
     <div class="legal-content">
-      <p class="legal-note">Last updated: September 2026. Please read these terms carefully before using VetIntel.</p>
-      <h3>1. Acceptance of Terms</h3><p>By accessing or using VetIntel, users agree to comply with these Terms of Service.</p>
-      <h3>2. Use of the Platform</h3><p>VetIntel provides veterinary clinic management, communication, appointment, and veterinary intelligence services for authorized users.</p>
-      <h3>3. Clinic Accounts</h3><p>Veterinary clinics are responsible for maintaining the security of authorized accounts and ensuring that staff members use appropriate access permissions.</p>
-      <h3>4. Pet Owner Accounts</h3><p>Pet owners are responsible for providing accurate information and maintaining the security of their accounts.</p>
-      <h3>5. Veterinary Information</h3><p>VetIntel provides technology and data-management services and does not replace professional veterinary judgment.</p>
-      <h3>6. Data and Intelligence</h3><p>Appropriately anonymized and aggregated health indicators may be used for disease monitoring, analytics, and veterinary intelligence.</p>
-      <h3>7. Prohibited Use</h3><p>Users must not attempt to access unauthorized information, interfere with the platform, misuse another user's account, or compromise system security.</p>
-      <h3>8. Service Availability</h3><p>VetIntel aims to maintain reliable services but cannot guarantee uninterrupted availability.</p>
-      <h3>9. Changes to the Service</h3><p>VetIntel may update features, policies, or services when necessary.</p>
+      <p class="privacy-modal-note">Last updated: September 2026</p>
+      <div class="privacy-accordion">
+        <details>
+          <summary><span>Acceptance &amp; Platform Use</span></summary>
+          <p class="legal-accordion-copy">By creating an account or using VetIntel, users agree to follow the applicable Terms of Service. VetIntel provides clinic management, appointment, communication, and veterinary disease-monitoring tools for authorized users.</p>
+        </details>
+        <details>
+          <summary><span>Clinic &amp; Pet Owner Accounts</span></summary>
+          <p class="legal-accordion-copy">Clinic administrators are responsible for managing their staff accounts and permissions. Pet owners must provide accurate information and keep their account credentials secure.</p>
+        </details>
+        <details>
+          <summary><span>Veterinary Services &amp; Disease Monitoring</span></summary>
+          <p class="legal-accordion-copy">VetIntel supports veterinary record management and local disease monitoring. Disease signals are intended for professional review and do not confirm an outbreak. Veterinary decisions remain the responsibility of qualified professionals.</p>
+        </details>
+        <details>
+          <summary><span>Acceptable Use &amp; Account Security</span></summary>
+          <p class="legal-accordion-copy">Users must not access information without permission, misuse another account, interfere with system operations, or compromise platform security. Account access may be restricted for violations under the published terms.</p>
+        </details>
+        <details>
+          <summary><span>Subscriptions &amp; Service Availability</span></summary>
+          <p class="legal-accordion-copy">Subscription features, staff limits, payment arrangements, and service availability depend on the clinic&rsquo;s approved plan and agreed terms. Final pricing, renewal, cancellation, and refund conditions must be provided before purchase.</p>
+        </details>
+        <details>
+          <summary><span>Changes, Support &amp; Contact</span></summary>
+          <p class="legal-accordion-copy">VetIntel may introduce changes to its services or terms, subject to applicable notice and contractual requirements. Users should be provided with the official support contact and the effective date of any revised terms.</p>
+        </details>
+      </div>
     </div>
     <div class="legal-footer"><button class="btn btn-primary" data-close-legal="termsModal" type="button">Close</button></div>
   </div>
@@ -976,65 +1433,122 @@
   </div>
 
 <script>
+  const landingNav = document.querySelector('.nav');
+  const landingLinks = [...landingNav.querySelectorAll('.nav-links a')];
+  const landingSections = landingLinks.map(link => [...document.querySelectorAll(link.hash === '#how-it-works' ? '#how-it-works, #pet-owners' : link.hash)]);
+
+  function updateLandingNav() {
+    const offset = landingNav.offsetHeight + 20;
+    let activeIndex = 0;
+    landingSections.forEach((section, index) => {
+      if (section.some(target => target.getBoundingClientRect().top <= offset)) activeIndex = index;
+    });
+    landingLinks.forEach((link, index) => {
+      if (index === activeIndex) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  }
+
+  window.addEventListener('scroll', updateLandingNav, { passive: true });
+  window.addEventListener('resize', updateLandingNav);
+  window.addEventListener('load', updateLandingNav);
+  updateLandingNav();
+
   const API_BASE = window.VETINTEL_API_BASE || 'http://localhost:3000';
   const registrationModal = document.getElementById('registrationModal');
   const registrationPanels = [...document.querySelectorAll('.registration-panel')];
   const registrationSteps = [...document.querySelectorAll('.registration-step')];
   const registrationBack = document.getElementById('registrationBack');
   const registrationNext = document.getElementById('registrationNext');
+  const applicationSuccess = document.getElementById('applicationSuccess');
+  let registrationTrigger;
   let registrationIndex = 0;
+
+  function getRegistrationAddress() {
+    return ['clinicAddress', 'clinicBarangay', 'clinicMunicipality', 'clinicProvince']
+      .map(id => document.getElementById(id).value.trim())
+      .filter(Boolean)
+      .join(', ');
+  }
 
   function updateRegistration(step) {
     registrationIndex = step;
     registrationPanels.forEach((panel, index) => panel.classList.toggle('is-active', index === step));
     registrationSteps.forEach((item, index) => item.classList.toggle('is-active', index === step));
     registrationSteps.forEach((item, index) => item.classList.toggle('is-complete', index < step));
-    registrationBack.hidden = step === 0;
     registrationNext.textContent = step === registrationPanels.length - 1 ? 'Submit Application' : 'Continue';
     if (step === registrationPanels.length - 1) {
-      document.getElementById('summaryClinic').textContent = document.getElementById('clinicName').value || '—';
-      document.getElementById('summaryOwner').textContent = document.getElementById('ownerName').value || '—';
-      document.getElementById('summaryContact').textContent = document.getElementById('clinicPhone').value || '—';
-      document.getElementById('summaryAddress').textContent = document.getElementById('clinicAddress').value || '—';
-      document.getElementById('summaryPlan').textContent = document.querySelector('input[name="registrationPlan"]:checked').value;
+      const fields = {
+        summaryClinic: 'clinicName',
+        summaryClinicEmail: 'clinicEmail',
+        summaryContact: 'clinicPhone',
+        summaryStaff: 'staffCount',
+        summaryOwner: 'ownerName',
+        summaryApplicantEmail: 'ownerEmail',
+        summaryApplicantPhone: 'ownerPhone',
+        summaryApplicantRole: 'ownerPosition',
+      };
+      for (const [target, source] of Object.entries(fields)) {
+        document.getElementById(target).textContent = document.getElementById(source).value.trim() || '—';
+      }
+      document.getElementById('summaryAddress').textContent = getRegistrationAddress() || '—';
+      const selection = document.querySelector('input[name="registrationPlan"]:checked');
+      const plan = selection.closest('.registration-plan');
+      document.getElementById('summaryPlan').textContent = selection.value;
+      document.getElementById('summaryPlanDescription').textContent = plan.querySelector('.registration-plan-description').textContent;
+      document.getElementById('summaryPlanPricing').textContent = plan.querySelector('small').textContent;
+      document.getElementById('summaryPlanFeatures').replaceChildren(
+        ...[...plan.querySelectorAll('.registration-feature')].map(feature => feature.cloneNode(true)),
+      );
     }
   }
 
-  function openRegistration() { registrationModal.classList.add('is-open'); registrationModal.setAttribute('aria-hidden', 'false'); updateRegistration(0); }
+  function openRegistration(event) {
+    registrationTrigger = event?.currentTarget || document.activeElement;
+    registrationModal.classList.add('is-open');
+    registrationModal.setAttribute('aria-hidden', 'false');
+    updateRegistration(0);
+  }
+  applicationSuccess.addEventListener('close', () => registrationTrigger?.focus({ preventScroll: true }));
   function closeRegistration() { registrationModal.classList.remove('is-open'); registrationModal.setAttribute('aria-hidden', 'true'); }
   ['getStartedBtn', 'getStartedTodayBtn', 'applyNowBtn'].forEach(id => document.getElementById(id).addEventListener('click', openRegistration));
-  document.querySelectorAll('[data-plan]').forEach(button => button.addEventListener('click', openRegistration));
+  document.querySelectorAll('[data-plan]').forEach(button => button.addEventListener('click', () => {
+    const selectedPlan = document.querySelector('input[name="registrationPlan"][value="' + button.dataset.plan + '"]');
+    selectedPlan.checked = true;
+    selectedPlan.dispatchEvent(new Event('change'));
+    openRegistration();
+  }));
   document.getElementById('registrationClose').addEventListener('click', closeRegistration);
   registrationModal.addEventListener('click', event => { if (event.target === registrationModal) closeRegistration(); });
-  registrationBack.addEventListener('click', () => updateRegistration(Math.max(0, registrationIndex - 1)));
+  document.querySelectorAll('[data-registration-edit]').forEach(button => button.addEventListener('click', () => {
+    const step = Number(button.dataset.registrationEdit);
+    updateRegistration(step);
+    registrationPanels[step].querySelector('input').focus();
+  }));
+  registrationBack.addEventListener('click', () => {
+    if (registrationIndex === 0) closeRegistration();
+    else updateRegistration(registrationIndex - 1);
+  });
   registrationNext.addEventListener('click', async () => {
     const activePanel = registrationPanels[registrationIndex];
-    const requiredFields = [...activePanel.querySelectorAll('input[required]')];
+    const requiredFields = [...activePanel.querySelectorAll('input[required], select[required]')];
     if (requiredFields.some(field => !field.reportValidity())) return;
     if (registrationIndex < registrationPanels.length - 1) {
       updateRegistration(registrationIndex + 1);
       return;
     }
 
-    const roles = [...document.querySelectorAll('#roleRows .role-row')].map(row => ({
-      role: row.querySelector('input[type="text"], input:not([type])')?.value?.trim() || '',
-      count: Number(row.querySelector('input[type="number"]')?.value || 1),
-    })).filter(item => item.role);
-    const staffCount = Number(document.getElementById('staffCount').value || 0);
-    const requestedStaffCount = roles.reduce((total, item) => total + item.count, 0);
-    if (!staffCount || requestedStaffCount > staffCount) {alert(
-    `Requested roles total ${requestedStaffCount} staff, but the clinic application allows ${staffCount || 0}. Go back to Clinic Information to increase the staff count or reduce the requested roles.`
-  );updateRegistration(0);return;}
+    const staffCount = Number(document.getElementById('staffCount').value);
     const payload = {
       name: document.getElementById('clinicName').value.trim(),
       clinicEmail: document.getElementById('clinicEmail').value.trim(),
       ownerName: document.getElementById('ownerName').value.trim(),
       ownerEmail: document.getElementById('ownerEmail').value.trim(),
       ownerPhone: document.getElementById('ownerPhone').value.trim(),
+      applicantRole: document.getElementById('ownerPosition').value,
       phone: document.getElementById('clinicPhone').value.trim(),
-      address: document.getElementById('clinicAddress').value.trim(),
+      address: getRegistrationAddress(),
       staffCount,
-      requestedRoles: roles,
       plan: document.querySelector('input[name="registrationPlan"]:checked').value,
     };
     registrationNext.disabled = true;
@@ -1048,7 +1562,8 @@
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Unable to submit application');
       closeRegistration();
-      showSiteToast('Application submitted successfully. Our team will review it before activation.');
+      document.getElementById('applicationSuccessPlan').textContent = payload.plan;
+      applicationSuccess.showModal();
     } catch (error) {
       alert(error.message || 'Unable to submit application. Please try again.');
     } finally {
@@ -1056,28 +1571,6 @@
       registrationNext.textContent = 'Submit Application';
     }
   });
-  document.getElementById('addRole').addEventListener('click', () => {
-  const staffCount = Number(document.getElementById('staffCount').value || 0);
-
-  const requestedStaffCount = [...document.querySelectorAll('#roleRows .role-row')]
-    .reduce(
-      (total, row) =>
-        total + Number(row.querySelector('input[type="number"]')?.value || 0),
-      0
-    );
-
-  if (!staffCount || requestedStaffCount >= staffCount) {
-    alert(
-      'You have reached the requested staff limit. Go back to Clinic Information to increase the number of staff.'
-    );
-    return;
-  }
-
-  document.getElementById('roleRows').insertAdjacentHTML(
-    'beforeend',
-    '<div class="role-row"><input class="registration-field-input" placeholder="Additional role"><input type="number" min="1" value="1" aria-label="Number of staff for role"></div>'
-  );
-});
   document.querySelectorAll('input[name="registrationPlan"]').forEach(input => input.addEventListener('change', () => document.querySelectorAll('.registration-plan').forEach(plan => plan.classList.toggle('is-selected', plan.querySelector('input').checked))));
 
   const demoModal = document.getElementById('demoModal');
@@ -1086,40 +1579,85 @@
   const demoSuccess = document.getElementById('demoSuccess');
   function openDemo() { demoModal.classList.add('is-open'); demoModal.setAttribute('aria-hidden', 'false'); demoCard.hidden = false; demoForm.hidden = false; demoSuccess.classList.remove('is-visible'); }
   function closeDemo() { demoModal.classList.remove('is-open'); demoModal.setAttribute('aria-hidden', 'true'); }
-  ['requestDemoBtn', 'requestDemoBtn2', 'requestDemoFooter'].forEach(id => document.getElementById(id).addEventListener('click', event => { event.preventDefault(); openDemo(); }));
+  ['requestDemoNav', 'requestDemoWorkflow', 'requestDemoBtn', 'requestDemoBtn2'].forEach(id => document.getElementById(id).addEventListener('click', event => { event.preventDefault(); openDemo(); }));
+  document.getElementById('demoPrivacyLink').addEventListener('click', event => { event.preventDefault(); openLegal('privacyModal'); });
   document.getElementById('demoClose').addEventListener('click', closeDemo);
   demoModal.addEventListener('click', event => { if (event.target === demoModal) closeDemo(); });
   demoForm.addEventListener('submit', async event => {
     event.preventDefault();
-    if (!demoForm.reportValidity()) return;
+    const submitButton = document.getElementById('demoSubmit');
+    if (submitButton.disabled || !demoForm.reportValidity()) return;
+    const errorMessage = document.getElementById('demoError');
+    errorMessage.hidden = true;
     const payload = {
       clinic_name: document.getElementById('demoClinicName').value.trim(),
       contact_name: document.getElementById('demoContactPerson').value.trim(),
       email: document.getElementById('demoEmail').value.trim(),
       phone: document.getElementById('demoPhone').value.trim(),
-      staff_count: Number(document.getElementById('demoStaffCount').value || 0),
+      plan_interest: document.getElementById('demoPlan').value,
       preferred_date: document.getElementById('demoDate').value,
       preferred_time: document.getElementById('demoTime').value,
       notes: document.getElementById('demoMessage').value.trim(),
     };
+    submitButton.disabled = true;
     try {
       const response = await fetch(`${API_BASE}/api/demo-requests`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Unable to submit demo request');
+      demoForm.reset();
       demoCard.hidden = true;
       demoSuccess.classList.add('is-visible');
     } catch (error) {
-      alert(error.message || 'Unable to submit demo request. Please try again.');
+      errorMessage.textContent = error.message || 'Unable to submit demo request. Please try again.';
+      errorMessage.hidden = false;
+    } finally {
+      submitButton.disabled = false;
     }
   });
   document.getElementById('demoBackHome').addEventListener('click', closeDemo);
 
-  function openLegal(id) { const modal = document.getElementById(id); modal.classList.add('is-open'); modal.setAttribute('aria-hidden', 'false'); }
-  function closeLegal(id) { const modal = document.getElementById(id); modal.classList.remove('is-open'); modal.setAttribute('aria-hidden', 'true'); }
+  let legalTrigger;
+  function openLegal(id) {
+    const modal = document.getElementById(id);
+    legalTrigger = document.activeElement;
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    modal.querySelector('.legal-close').focus();
+  }
+  function closeLegal(id) {
+    const modal = document.getElementById(id);
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+    legalTrigger?.focus();
+    legalTrigger = null;
+  }
+  document.getElementById('privacyNoticeBtn').addEventListener('click', () => openLegal('privacyModal'));
   document.getElementById('privacyPolicyLink').addEventListener('click', event => { event.preventDefault(); openLegal('privacyModal'); });
+  document.querySelectorAll('[data-open-privacy-policy]').forEach(link => link.addEventListener('click', event => {
+    event.preventDefault();
+    closeLegal('privacyModal');
+    openLegal('privacyPolicyModal');
+  }));
   document.getElementById('termsLink').addEventListener('click', event => { event.preventDefault(); openLegal('termsModal'); });
   document.querySelectorAll('[data-close-legal]').forEach(button => button.addEventListener('click', () => closeLegal(button.dataset.closeLegal)));
   document.querySelectorAll('.legal-modal').forEach(modal => modal.addEventListener('click', event => { if (event.target === modal) closeLegal(modal.id); }));
+  document.querySelectorAll('.legal-modal').forEach(modal => modal.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      closeLegal(modal.id);
+    }
+    if (event.key !== 'Tab') return;
+    const focusable = [...modal.querySelectorAll('button, summary, a[href]')].filter(element => element.getClientRects().length);
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }));
 
   const authModal = document.getElementById('authModal');
   const chatModal = document.getElementById('chatModal');
@@ -1131,7 +1669,6 @@
   const siteToast = document.getElementById('siteToast');
   const siteToastMessage = document.getElementById('siteToastMessage');
   const chatTemplate = document.getElementById('chatTemplate');
-  const signInLink = document.getElementById('signInLink');
   const userSession = document.getElementById('userSession');
   const userName = document.getElementById('userName');
   const userAvatar = document.getElementById('userAvatar');
@@ -1162,7 +1699,6 @@
     authSubtitle.textContent = clinic ? "Access your clinic's management portal" : 'Access your pet care account';
     authSubmit.textContent = `Sign in as ${audience}`;
   }
-  ['signInLink', 'signInFooterLink'].forEach(id => document.getElementById(id).addEventListener('click', event => { event.preventDefault(); openSignIn(); }));
   document.getElementById('authClose').addEventListener('click', closeSignIn);
   authModal.addEventListener('click', event => { if (event.target === authModal) closeSignIn(); });
   document.getElementById('openSignup').addEventListener('click', openSignup);
@@ -1240,7 +1776,6 @@
     const initials = name.split(/\s+/).map(part => part[0]).join('').slice(0, 2).toUpperCase();
     userName.textContent = name;
     userAvatar.textContent = initials;
-    signInLink.style.display = 'none';
     userSession.classList.add('is-visible');
     chatLauncher.classList.add('is-visible');
     showSiteToast("You're signed in. VetIntel Admin is available to help.");
@@ -1257,7 +1792,6 @@
     authSession = null;
     closeChat();
     userSession.classList.remove('is-visible');
-    signInLink.style.display = '';
     chatLauncher.classList.remove('is-visible');
     hideSiteToast();
   });

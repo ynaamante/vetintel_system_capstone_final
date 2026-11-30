@@ -1,4 +1,5 @@
 import NotificationButton from '../components/NotificationButton';
+import HeaderSurface, { roundedScreenPanel } from '../components/HeaderSurface';
 import Toast from 'react-native-toast-message';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, FlatList, StyleSheet, TextInput, Modal, ScrollView, ActivityIndicator } from 'react-native';
@@ -7,14 +8,13 @@ import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import ArchiveDialog from '../components/ArchiveDialog';
-import Svg, { Path } from 'react-native-svg';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { format, isToday, isYesterday, isValid } from 'date-fns';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { useOwnerNotifications } from '../context/OwnerNotificationsContext';
 import { ownerSharedRecordsApi, ownerCareApi, ownerInboxApi, OwnerConversation } from '../services/api';
-import { colors, gradients } from '../theme/colors';
+import { colors } from '../theme/colors';
 
 const GREEN = colors.primary;
 type Tab = 'all' | 'unread' | 'updates';
@@ -186,15 +186,15 @@ export default function MessagesScreen({ navigation }: any) {
   };
 
   return <SafeAreaView style={s.safe} edges={['top', 'left', 'right']}>
-    <View style={s.header}>
-      <LinearGradient colors={['#005638', '#004A30', '#005638']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
-      <View pointerEvents="none" style={s.wave}><Svg width="100%" height="100%" viewBox="0 0 502 28" preserveAspectRatio="none"><Path d="M0 0 C120 40 260 8 380 3 C450 -1 485 5 502 24 L502 40 L0 40Z" fill="#087B50" /></Svg></View>
+    <HeaderSurface>
+     <View style={s.header}>
       <View style={s.headerRow}>
-        <TouchableOpacity accessibilityLabel="Go back" onPress={() => navigation.canGoBack() ? navigation.goBack() : navigation.navigate('Main', { screen: 'Home' })} style={s.back}><Ionicons name="arrow-back" size={25} color="#FFFFFF" /></TouchableOpacity>
+        <TouchableOpacity accessibilityLabel="Go back" onPress={() => navigation.canGoBack() ? navigation.goBack() : navigation.navigate('Main', { screen: 'Home' })} style={s.back}><Ionicons name="arrow-back" size={25} color={colors.ink} /></TouchableOpacity>
         <Text style={s.title}>Inbox</Text>
-        <TouchableOpacity accessibilityLabel="Search inbox" accessibilityState={{ expanded: searching }} onPress={() => { setSearching(!searching); setSearch(''); }} style={s.headerButton}><Ionicons name="search-outline" size={28} color="#FFFFFF" /></TouchableOpacity>
+        <TouchableOpacity accessibilityLabel="Search inbox" accessibilityState={{ expanded: searching }} onPress={() => { setSearching(!searching); setSearch(''); }} style={s.headerButton}><Ionicons name="search-outline" size={28} color={colors.ink} /></TouchableOpacity>
         <NotificationButton />
       </View>
+     </View>
     </HeaderSurface>
     <View style={s.panel}>
       <View style={s.tabs} accessibilityRole="tablist">

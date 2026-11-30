@@ -9,7 +9,7 @@ import LabTestResultPanel from './LabTestResultPanel';
 
 const statusText = status => ({ ordered: 'Ordered', 'in-progress': 'Draft', 'results-ready': 'Results Ready', finalized: 'Finalized', cancelled: 'Cancelled' }[status] || 'Not recorded');
 function Badge({ children, positive = false }) { return <span className={`ltd-badge${positive ? ' is-positive' : ''}`}><i />{children}</span>; }
-function Card({ title, children, dark = false }) { return <section className={`ltd-card${dark ? ' is-dark' : ''}`}><h3>{title}</h3><div>{children}</div></section>; }
+function Card({ title, children }) { return <section className="ltd-card"><h3>{title}</h3><div>{children}</div></section>; }
 function Field({ label, children }) { return <div className="ltd-field"><dt>{label}</dt><dd>{children || 'Not recorded'}</dd></div>; }
 
 export default function LabTestDrawer({ record, initialTab = 'details', onClose, onBack, onEdit, onDownload, user }) {
@@ -63,7 +63,23 @@ export default function LabTestDrawer({ record, initialTab = 'details', onClose,
     <div className="ltd-tabs" role="tablist" aria-label="Lab test information">{[['details', 'Test Details', Icons.clipboard], ['result', 'Test Result', Icons.activity]].map(([value, label, icon]) => <button type="button" role="tab" id={`ltd-${value}-tab`} aria-controls={`ltd-${value}-panel`} aria-selected={tab === value} tabIndex={tab === value ? 0 : -1} onKeyDown={tabKey} className={tab === value ? 'active' : ''} key={value} onClick={() => setTab(value)}>{icon}{label}</button>)}</div>
     <div className="ltd-content" ref={content}>
       {tab === 'details' ? <section id="ltd-details-panel" role="tabpanel" aria-labelledby="ltd-details-tab">
-        <Card title="Test Information" dark><dl className="ltd-information"><div className="ltd-information-row"><div><Field label="Test Type">{record.testType}</Field><Field label="Laboratory">{record.laboratory || 'In-house'}</Field></div><div><Field label="Date Requested">{formatDateTimeText(record.orderDateTime || record.date)}</Field><Field label="Date Completed">{record.resultDate ? formatDateText(record.resultDate) : 'Not recorded'}</Field></div></div><div className="ltd-information-row"><div><Field label="Requested By">{record.requestedBy}</Field><Field label="Result Status">{resultStatus}</Field></div><div><Field label="Verification Status">{verification}</Field><Field label="Verified By">{verified ? record.verifiedByName || 'Not recorded' : 'Not verified'}</Field><Field label="Date Verified">{verified && record.verifiedAt ? formatDateTimeText(record.verifiedAt) : 'Not verified'}</Field></div></div></dl></Card>
+        <Card title="Test Information">
+          <div className="ltd-information">
+            <dl>
+              <Field label="Test Type">{record.testType}</Field>
+              <Field label="Laboratory">{record.laboratory || 'In-house'}</Field>
+              <Field label="Requested By">{record.requestedBy}</Field>
+              <Field label="Result Status">{resultStatus}</Field>
+            </dl>
+            <dl>
+              <Field label="Date Requested">{formatDateTimeText(record.orderDateTime || record.date)}</Field>
+              <Field label="Date Completed">{record.resultDate ? formatDateText(record.resultDate) : 'Not recorded'}</Field>
+              <Field label="Verification Status">{verification}</Field>
+              <Field label="Verified By">{verified ? record.verifiedByName || 'Not recorded' : 'Not verified'}</Field>
+              <Field label="Date Verified">{verified && record.verifiedAt ? formatDateTimeText(record.verifiedAt) : 'Not verified'}</Field>
+            </dl>
+          </div>
+        </Card>
         <Card title="Notes"><p>{record.notes || record.indication || 'No clinical notes recorded.'}</p></Card>
         <Card title="Veterinarian Interpretation"><p>{record.interpretation || 'No interpretation recorded.'}</p></Card>
       </section> : <section id="ltd-result-panel" role="tabpanel" aria-labelledby="ltd-result-tab">

@@ -427,7 +427,7 @@ export default function BillingPage({ user }) {
             </div>
           </div>
           <div style={{ background: '#fff', border: '1px solid #e8ecf0', borderRadius: 14, padding: 28, color: '#475569' }}>
-            <h2 style={{ margin: 0, fontSize: '1.1rem', color: '#0f172a' }}>Access denied</h2>
+            <h2 style={{ margin: 0, fontSize: '1.1rem', color: 'var(--ink, #0f172a)' }}>Access denied</h2>
             <p style={{ marginTop: 12 }}>Your role (<strong>{user.role}</strong>) does not currently have permission to view Billing & Payments.</p>
           </div>
         </div>
@@ -466,7 +466,7 @@ export default function BillingPage({ user }) {
           </table></div>
         </section>
         <div className="billing-tabs-toolbar">
-          <nav className="billing-tabs" aria-label="Filter invoices by payment status">{['All Invoices', 'Paid', 'Unpaid', 'Partially Paid', 'Overdue'].map(label => { const active = tab === label; return <button type="button" key={label} className={active ? 'is-active' : ''} aria-pressed={active} onClick={() => setTab(label)} style={{ minHeight: 40, padding: '8px 17px', border: `1px solid ${active ? '#086b50' : 'transparent'}`, borderRadius: 8, background: active ? '#086b50' : 'transparent', color: active ? '#fff' : '#013826', boxShadow: 'none' }}><span>{label === 'All Invoices' ? 'All' : label}</span><span className="billing-tab-count" style={{ color: active ? '#fff' : '#164b38' }}>{loading ? '-' : applyBillingFilters(invoices, label).length}</span></button>; })}</nav>
+          <nav className="billing-tabs" aria-label="Filter invoices by payment status">{['All Invoices', 'Paid', 'Unpaid', 'Partially Paid', 'Overdue'].map(label => { const active = tab === label; return <button type="button" key={label} className={active ? 'is-active' : ''} aria-pressed={active} onClick={() => setTab(label)} style={{ minHeight: 40, padding: '8px 17px', border: `1px solid ${active ? 'var(--primary, #086b50)' : 'transparent'}`, borderRadius: 8, background: active ? 'var(--primary, #086b50)' : 'transparent', color: active ? '#fff' : 'var(--ink, #013826)', boxShadow: 'none' }}><span>{label === 'All Invoices' ? 'All' : label}</span><span className="billing-tab-count" style={{ color: active ? '#fff' : 'var(--ink, #164b38)' }}>{loading ? '-' : applyBillingFilters(invoices, label).length}</span></button>; })}</nav>
           <button type="button" className="billing-primary-button billing-export-button" disabled={loading || !filteredInvoices.length} onClick={exportInvoices}>Export</button>
         </div>
         <div className="billing-filters">
@@ -541,15 +541,15 @@ const s = {
   page: { padding: '24px 28px' },
   pageHd: { marginBottom: 20 },
   pageTitle: { fontFamily: "'DM Sans',sans-serif", fontSize: '1.3rem', fontWeight: 600, letterSpacing: '-.02em' },
-  pageSub: { fontSize: '.78rem', color: '#64748b', marginTop: 3 },
+  pageSub: { fontSize: '.78rem', color: 'var(--text-muted, #64748b)', marginTop: 3 },
   statsGrid: { display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 14, marginBottom: 20 },
   statCard: { background: '#fff', border: '1px solid #e8ecf0', borderRadius: 14, padding: '16px 20px' },
   card: { background: '#fff', border: '1px solid #e8ecf0', borderRadius: 14, padding: '20px 24px' },
-  tableTitle: { fontSize: '.9rem', fontWeight: 600, color: '#0f1117', marginBottom: 16 },
+  tableTitle: { fontSize: '.9rem', fontWeight: 600, color: 'var(--ink, #0f1117)', marginBottom: 16 },
   table: { width: '100%', borderCollapse: 'collapse' },
-  th: { textAlign: 'left', fontSize: '.7rem', fontWeight: 600, color: '#64748b', textTransform: 'uppercase', letterSpacing: '.06em', paddingBottom: 10, borderBottom: '1px solid #f1f5f9' },
-  td: { padding: '13px 0', fontSize: '.82rem', color: '#0f1117', borderBottom: '1px solid #f8fafc', verticalAlign: 'middle' },
-  tdMuted: { padding: '13px 0', fontSize: '.82rem', color: '#64748b', borderBottom: '1px solid #f8fafc', verticalAlign: 'middle' },
-  processBtn: { display: 'flex', alignItems: 'center', gap: 5, padding: '5px 10px', background: '#f8fafc', border: '1px solid #e8ecf0', borderRadius: 6, fontSize: '.75rem', color: '#0f1117', cursor: 'pointer' },
-  receiptBtn: { display: 'flex', alignItems: 'center', gap: 5, padding: '5px 10px', background: '#f8fafc', border: '1px solid #e8ecf0', borderRadius: 6, fontSize: '.75rem', color: '#0f1117', cursor: 'pointer' },
+  th: { textAlign: 'left', fontSize: '.7rem', fontWeight: 600, color: 'var(--text-muted, #64748b)', textTransform: 'uppercase', letterSpacing: '.06em', paddingBottom: 10, borderBottom: '1px solid #f1f5f9' },
+  td: { padding: '13px 0', fontSize: '.82rem', color: 'var(--ink, #0f1117)', borderBottom: '1px solid var(--hover-row, #f8fafc)', verticalAlign: 'middle' },
+  tdMuted: { padding: '13px 0', fontSize: '.82rem', color: 'var(--text-muted, #64748b)', borderBottom: '1px solid var(--hover-row, #f8fafc)', verticalAlign: 'middle' },
+  processBtn: { display: 'flex', alignItems: 'center', gap: 5, padding: '5px 10px', background: 'var(--hover-row, #f8fafc)', border: '1px solid #e8ecf0', borderRadius: 6, fontSize: '.75rem', color: 'var(--ink, #0f1117)', cursor: 'pointer' },
+  receiptBtn: { display: 'flex', alignItems: 'center', gap: 5, padding: '5px 10px', background: 'var(--hover-row, #f8fafc)', border: '1px solid #e8ecf0', borderRadius: 6, fontSize: '.75rem', color: 'var(--ink, #0f1117)', cursor: 'pointer' },
 };

@@ -156,7 +156,7 @@ body {
 }
 .clinic-records-tabnav-item > span { display: flex; width: 15px; height: 15px; color: currentColor; }
 .clinic-records-tabnav-item > span svg { width: 100%; height: 100%; }
-.clinic-records-tabnav-item:hover { background: #e1eee6; color: #013826; }
+.clinic-records-tabnav-item:hover { background: #e1eee6; color: var(--ink, #0d4a48); }
 .clinic-records-tabnav-item.active { color: #fff; background: #08744f; font-weight: 700; box-shadow: 0 2px 5px rgba(8, 107, 80, .18); }
 .clinic-dashboard-topbar { position: relative !important; min-height: 84px; padding: 12px 18px !important; box-sizing: border-box; }
 .clinic-dashboard-topbar h2 { margin: 0; color: #101d36 !important; font-size: 1.45rem !important; font-weight: 750 !important; letter-spacing: -.025em !important; }
@@ -172,7 +172,7 @@ body {
 .clinic-dashboard-date small { color: #526782; font-size: .62rem; white-space: nowrap; }
 .clinic-dashboard-export { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 0 14px; border: 0; border-radius: 8px; color: #fff; background: #006b5b; font-size: .74rem; font-weight: 700; white-space: nowrap; }
 .clinic-dashboard-export-row { display: flex; justify-content: flex-end; margin: 0 0 10px; }
-.clinic-dashboard-export:hover { background: #086b50; }
+.clinic-dashboard-export:hover { background: var(--primary, #137a76); }
 .clinic-dashboard-export svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .clinic-export-report-dialog { width: min(1100px, calc(100vw - 32px)) !important; padding: 0 !important; border: 1px solid #dce4e8; border-radius: 16px !important; background: #fbfcfd !important; }
 .clinic-export-report-dialog > button:first-child { top: 8px !important; right: 14px !important; z-index: 3; display: grid !important; width: 28px !important; height: 28px !important; place-items: center; border: 0 !important; border-radius: 6px !important; background: transparent !important; color: #334155 !important; }
@@ -189,14 +189,14 @@ body {
 .clinic-report-builder-form { display: grid; align-content: start; gap: 8px; min-width: 0; }
 .clinic-report-step-card { min-width: 0; padding: 10px 12px; border: 1px solid #e0e6eb; border-radius: 10px; background: #fff; }
 .clinic-report-step-heading { display: flex; align-items: flex-start; gap: 9px; margin-bottom: 8px; }
-.clinic-report-step-heading > span { display: grid; width: 24px; height: 24px; flex: 0 0 24px; place-items: center; border-radius: 50%; background: #086b50; color: #fff; font-size: 12px; font-weight: 800; }
+.clinic-report-step-heading > span { display: grid; width: 24px; height: 24px; flex: 0 0 24px; place-items: center; border-radius: 50%; background: var(--primary, #137a76); color: #fff; font-size: 12px; font-weight: 800; }
 .clinic-report-step-heading h3 { margin: 0; color: #17212c; font-size: 14px; font-weight: 750; line-height: 1.25; }
 .clinic-report-step-heading p { margin: 2px 0 0; color: #526175; font-size: 10px; line-height: 1.35; }
 .clinic-report-name-input { width: 100%; height: 34px; box-sizing: border-box; padding: 0 10px; border: 1px solid #d8e0e6; border-radius: 7px; background: #fff; color: #263548; font: inherit; font-size: 11px; }
 .clinic-report-type-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .clinic-report-type-option { position: relative; display: flex; min-width: 0; min-height: 96px; flex-direction: column; align-items: center; gap: 4px; padding: 8px 5px; border: 1px solid #d8e0e8; border-radius: 8px; background: #f7f8fa; color: #263548; text-align: center; cursor: pointer; }
-.clinic-report-type-option.is-selected { border-color: #b7e4d7; background: #e7f4ec; color: #173a2d; }
-.clinic-report-type-option input { position: absolute; top: 5px; right: 5px; width: 14px; height: 14px; margin: 0; accent-color: #086b50; }
+.clinic-report-type-option.is-selected { border-color: var(--border, #d4e9e6); background: var(--primary-soft, #d8f6f2); color: #173a2d; }
+.clinic-report-type-option input { position: absolute; top: 5px; right: 5px; width: 14px; height: 14px; margin: 0; accent-color: var(--primary, #137a76); }
 .clinic-report-type-icon { display: grid; width: 24px; height: 24px; place-items: center; color: #334155; }
 .clinic-report-type-icon svg { width: 19px; height: 19px; }
 .clinic-report-type-option > strong { font-size: 9px; line-height: 1.2; }
@@ -204,7 +204,7 @@ body {
 .clinic-report-type-count { display: none; }
 .clinic-report-fields-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 10px; }
 .clinic-report-fields-grid label { display: flex; align-items: center; gap: 6px; min-width: 0; color: #263548; font-size: 10px; }
-.clinic-report-fields-grid input { width: 14px; height: 14px; margin: 0; accent-color: #086b50; }
+.clinic-report-fields-grid input { width: 14px; height: 14px; margin: 0; accent-color: var(--primary, #137a76); }
 .clinic-report-date-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .clinic-report-date-grid > * { min-width: 0; }
 .clinic-report-date-grid > label { display: grid; gap: 5px; color: #526175; font-size: 9px; font-weight: 600; }
@@ -224,18 +224,18 @@ body {
 .clinic-report-preview-table tr:last-child td { border-bottom: 0; }
 .clinic-report-preview-table td:first-child { white-space: nowrap; }
 .clinic-report-preview-empty { height: 82px; color: #64748b !important; text-align: center; }
-.clinic-report-preview-summary { display: flex; align-items: stretch; justify-content: space-around; gap: 8px; padding: 10px; border-radius: 9px; background: #e7f4ec; }
+.clinic-report-preview-summary { display: flex; align-items: stretch; justify-content: space-around; gap: 8px; padding: 10px; border-radius: 9px; background: var(--primary-soft, #d8f6f2); }
 .clinic-report-preview-summary > strong { align-self: center; color: #17212c; font-size: 12px; }
 .clinic-report-preview-summary > div { display: grid; justify-items: center; min-width: 46px; padding-left: 8px; border-left: 1px solid #c5d8cb; color: #2b4438; }
 .clinic-report-preview-summary > div b { color: #075b3d; font-size: 15px; }
 .clinic-report-preview-summary > div span { font-size: 9px; }
-.clinic-report-summary-footer { display: flex; align-items: center; min-height: 54px; margin: 0 14px 14px; padding: 8px 12px; border-radius: 10px; background: #e7f4ec; }
+.clinic-report-summary-footer { display: flex; align-items: center; min-height: 54px; margin: 0 14px 14px; padding: 8px 12px; border-radius: 10px; background: var(--primary-soft, #d8f6f2); }
 .clinic-report-footer-actions { display: flex; align-items: center; width: 100%; gap: 9px; }
 .clinic-report-footer-spacer { flex: 1; }
 .clinic-report-footer-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 0 13px; border: 1px solid #d1dbe1; border-radius: 8px; background: #fff; color: #263548; font: inherit; font-size: 11px; font-weight: 650; white-space: nowrap; cursor: pointer; }
 .clinic-report-footer-actions > button:not(.clinic-report-save-template):hover,
 .clinic-report-footer-actions > button:not(.clinic-report-save-template):active,
-.clinic-report-footer-actions > button:not(.clinic-report-save-template):focus-visible { border-color: #b7e4d7; background: #e7f4ec; color: #075b3d; }
+.clinic-report-footer-actions > button:not(.clinic-report-save-template):focus-visible { border-color: var(--border, #d4e9e6); background: var(--primary-soft, #d8f6f2); color: #075b3d; }
 .clinic-report-footer-actions > button:not(.clinic-report-save-template):focus-visible { outline: 2px solid #7ec6a4; outline-offset: 2px; }
 .clinic-report-footer-actions .clinic-report-save-template { margin-right: auto; }
 .clinic-report-save-template svg { width: 15px; height: 15px; }
@@ -474,9 +474,9 @@ button { cursor: pointer; border: none; background: none; }
   justify-content: center;
   gap: 7px;
   padding: 0 12px;
-  border: 1px solid #013826;
+  border: 1px solid var(--primary, #137a76);
   border-radius: 7px;
-  background: #086b50;
+  background: var(--primary, #137a76);
   color: #fff;
   font: inherit;
   font-size: 12px;
@@ -493,7 +493,7 @@ button { cursor: pointer; border: none; background: none; }
   display: flex;
   align-items: center;
   padding: 18px 24px;
-  border-bottom: 1px solid #cbd5d1;
+  border-bottom: 1px solid var(--border, #d4e9e6);
 }
 
 .clinic-appointment-details-heading {
@@ -520,7 +520,7 @@ button { cursor: pointer; border: none; background: none; }
   min-width: 0;
   gap: 5px !important;
   padding: 13px 2px 14px;
-  border-bottom: 1px solid #cbd5d1;
+  border-bottom: 1px solid var(--border, #d4e9e6);
   overflow-wrap: anywhere;
 }
 
@@ -547,7 +547,7 @@ button { cursor: pointer; border: none; background: none; }
   min-height: 66px;
   margin: 0 !important;
   padding: 12px 24px !important;
-  border-top: 1px solid #cbd5d1;
+  border-top: 1px solid var(--border, #d4e9e6);
 }
 
 .clinic-appointment-details-footer > button {
@@ -564,14 +564,114 @@ button { cursor: pointer; border: none; background: none; }
 }
 
 .clinic-appointment-details-footer > .lab-audit-close-button {
-  border-color: #08745e !important;
-  background: #08745e !important;
+  border-color: var(--primary, #137a76) !important;
+  background: var(--primary, #137a76) !important;
   color: #fff !important;
 }
 
 .clinic-appointment-details-footer > .lab-audit-close-button:hover {
   border-color: #06634f !important;
   background: #06634f !important;
+}
+
+.clinic-record-details-modal.clinic-appointment-details.clinic-visit-workflow-dialog[open] {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: min(520px, calc(100% - 32px)) !important;
+  height: fit-content;
+  max-width: calc(100% - 32px);
+  max-height: min(570px, calc(100% - 40px)) !important;
+  margin: auto !important;
+  overflow: hidden;
+}
+
+.clinic-visit-workflow-dialog::backdrop { background: var(--overlay, #0f172a80); }
+
+.clinic-visit-workflow-dialog > :is(.clinic-record-details-header, .clinic-appointment-details-footer) {
+  flex: none;
+}
+
+.clinic-record-details-modal.clinic-visit-workflow-dialog > .record-details-content {
+  display: grid;
+  grid-auto-rows: max-content;
+  align-content: start;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none !important;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.clinic-record-details-modal.clinic-visit-workflow-dialog .record-details-profile > .record-details-avatar {
+  width: 56px !important;
+  height: 56px !important;
+  flex: 0 0 56px !important;
+}
+
+.clinic-visit-details-close {
+  position: absolute;
+  z-index: 1;
+  top: 12px;
+  right: 14px;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  padding: 5px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink, #344155);
+  cursor: pointer;
+}
+
+.clinic-visit-details-close svg { width: 17px; height: 17px; }
+
+.clinic-visit-section-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 9px 12px;
+}
+
+.clinic-visit-section-note { margin: 6px 12px 0; }
+
+.clinic-visit-completion {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 10px 12px;
+}
+
+.clinic-visit-completion p { margin: 0; }
+.clinic-visit-completion label { display: grid; gap: 4px; width: 100%; }
+.clinic-visit-completion select { width: 100%; padding: 7px 9px; border: 1px solid var(--border, #cbd5e1); border-radius: 6px; }
+
+.clinic-visit-workflow-dialog :is(.clinic-visit-section-actions, .clinic-visit-completion) button {
+  min-height: 34px;
+  padding: 6px 11px;
+  border: 1px solid var(--border, #b9d9ce);
+  border-radius: 7px;
+  background: #fff;
+  color: var(--primary, #086b57);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.clinic-visit-workflow-dialog :is(.clinic-visit-section-actions, .clinic-visit-completion) button.is-save {
+  border-color: var(--primary, #137a76);
+  background: var(--primary, #137a76);
+  color: #fff;
+}
+
+.clinic-visit-workflow-dialog :is(.clinic-visit-section-actions, .clinic-visit-completion) button:disabled {
+  opacity: .55;
+  cursor: not-allowed;
 }
 
 .clinic-record-details-modal {
@@ -619,7 +719,7 @@ button { cursor: pointer; border: none; background: none; }
   display: grid;
   place-items: center;
   background: #e7f1ef;
-  color: #075b4d;
+  color: var(--primary-hover, #0f6764);
   font-size: 2rem;
   font-weight: 750;
 }
@@ -711,7 +811,7 @@ button { cursor: pointer; border: none; background: none; }
   margin: 0;
   padding: 11px 16px;
   background: #e8f4f1;
-  color: #075b4d;
+  color: var(--primary-hover, #0f6764);
   font-size: 1rem;
   font-weight: 750;
 }
@@ -761,8 +861,8 @@ button { cursor: pointer; border: none; background: none; }
   min-width: 200px;
   border: 1px solid #dce9e5 !important;
   border-radius: 9px !important;
-  background: #f4faf8 !important;
-  color: #075b4d !important;
+  background: var(--hover-row, #f4fbfa) !important;
+  color: var(--primary-hover, #0f6764) !important;
 }
 
 .record-detail-status b {
@@ -771,7 +871,7 @@ button { cursor: pointer; border: none; background: none; }
 }
 
 .record-detail-status span {
-  color: #526b64 !important;
+  color: var(--text-muted, #4f6b69) !important;
   font-size: .76rem !important;
 }
 
@@ -793,7 +893,7 @@ button { cursor: pointer; border: none; background: none; }
 
 .clinic-record-details-header {
   padding: 18px 24px;
-  border-bottom: 1px solid #cbd5d1;
+  border-bottom: 1px solid var(--border, #d4e9e6);
 }
 
 .clinic-record-details-header h2 {
@@ -818,7 +918,7 @@ button { cursor: pointer; border: none; background: none; }
   gap: 14px;
   margin: 0 !important;
   padding: 14px 24px;
-  border-bottom: 1px solid #cbd5d1;
+  border-bottom: 1px solid var(--border, #d4e9e6);
 }
 
 .clinic-record-pet-profile > div:last-child {
@@ -836,7 +936,7 @@ button { cursor: pointer; border: none; background: none; }
   min-width: 0;
   gap: 5px !important;
   padding: 13px 2px 14px;
-  border-bottom: 1px solid #cbd5d1;
+  border-bottom: 1px solid var(--border, #d4e9e6);
   overflow-wrap: anywhere;
 }
 
@@ -871,7 +971,7 @@ button { cursor: pointer; border: none; background: none; }
   gap: 8px;
   margin-top: 0;
   padding: 12px 24px;
-  border-top: 1px solid #cbd5d1;
+  border-top: 1px solid var(--border, #d4e9e6);
 }
 
 .clinic-record-details-footer button {
@@ -893,8 +993,8 @@ button { cursor: pointer; border: none; background: none; }
 }
 
 .clinic-record-details-footer .lab-audit-close-button {
-  border-color: #08745e;
-  background: #08745e;
+  border-color: var(--primary, #137a76);
+  background: var(--primary, #137a76);
   color: #fff;
 }
 
@@ -904,7 +1004,7 @@ button { cursor: pointer; border: none; background: none; }
 }
 
 .clinic-record-details-footer button:focus-visible {
-  outline: 2px solid #086b50;
+  outline: 2px solid var(--primary, #137a76);
   outline-offset: 2px;
 }
 
@@ -919,7 +1019,7 @@ button { cursor: pointer; border: none; background: none; }
 
 .clinic-record-audit-timeline li time {
   padding-right: 12px;
-  border-right-color: #cbd5d1;
+  border-right-color: var(--border, #d4e9e6);
   color: #374151;
   font-size: 12px;
   line-height: 1.55;
@@ -962,7 +1062,7 @@ button { cursor: pointer; border: none; background: none; }
 }
 
 .clinic-record-actions-trigger:focus-visible {
-  outline: 2px solid #086b50;
+  outline: 2px solid var(--primary, #137a76);
   outline-offset: 2px;
 }
 
@@ -1113,7 +1213,7 @@ button { cursor: pointer; border: none; background: none; }
 }
 
 .lab-results-search:focus-within {
-  border-color: #013826;
+  border-color: var(--primary, #137a76);
   box-shadow: 0 0 0 2px rgba(0, 84, 71, .12);
 }
 
@@ -1155,11 +1255,11 @@ button { cursor: pointer; border: none; background: none; }
 
 .lab-filter-bar .lab-records-filter-select .filter-select-trigger:hover,
 .lab-filter-bar .lab-records-filter-select .filter-select-trigger[aria-expanded="true"] {
-  border-color: #013826;
+  border-color: var(--primary, #137a76);
 }
 
 .lab-filter-bar .lab-records-filter-select .filter-select-trigger:focus-visible {
-  outline: 2px solid #013826;
+  outline: 2px solid var(--primary, #137a76);
   outline-offset: 2px;
   box-shadow: 0 0 0 3px rgba(0, 84, 71, .14);
 }
@@ -1199,7 +1299,7 @@ button { cursor: pointer; border: none; background: none; }
   align-items: center;
   gap: 8px;
   padding: 0 9px;
-  border: 1px solid #dce5e8;
+  border: 1px solid var(--border, #dce5e8);
   border-radius: 7px;
   background: #fff;
   color: #334155;
@@ -1483,8 +1583,8 @@ button { cursor: pointer; border: none; background: none; }
 }
 
 .lab-date-range-actions button:last-child {
-  border-color: #013826;
-  background: #086b50;
+  border-color: var(--primary, #137a76);
+  background: var(--primary, #137a76);
   color: #fff;
 }
 
@@ -1557,7 +1657,7 @@ button { cursor: pointer; border: none; background: none; }
 }
 
 .lab-status-filters button.active {
-  border-color: #013826;
+  border-color: var(--primary, #137a76);
   background: #e7f5f0;
   color: #064e3b;
 }
@@ -1627,8 +1727,8 @@ button { cursor: pointer; border: none; background: none; }
 }
 
 .lab-archive-tabs button.active {
-  background: #e7f4ec;
-  color: #013826;
+  background: var(--primary-soft, #d8f6f2);
+  color: var(--ink, #0d4a48);
   box-shadow: inset 0 0 0 1px #cce6df;
 }
 
@@ -1650,8 +1750,8 @@ button { cursor: pointer; border: none; background: none; }
 }
 
 .lab-view-toggle button.active {
-  border-color: #013826;
-  background: #086b50;
+  border-color: var(--primary, #137a76);
+  background: var(--primary, #137a76);
   color: #fff;
 }
 
@@ -2032,7 +2132,7 @@ select.doctor-appointment-input {
 .lab-row-action-menu button:hover:not(:disabled),
 .lab-row-action-menu button:focus-visible {
   background: #f1f5f9;
-  color: #013826;
+  color: var(--ink, #0d4a48);
 }
 
 .lab-row-action-menu button:disabled {
@@ -2148,8 +2248,8 @@ select.doctor-appointment-input {
 }
 
 .lab-results-pagination > div button.active {
-  border-color: #013826;
-  background: #086b50;
+  border-color: var(--primary, #137a76);
+  background: var(--primary, #137a76);
   color: #fff;
 }
 
@@ -2312,8 +2412,8 @@ select.doctor-appointment-input {
 
 .lab-wizard-steps li.active > span,
 .lab-wizard-steps li.complete > span {
-  border-color: #013826;
-  background: #086b50;
+  border-color: var(--primary, #137a76);
+  background: var(--primary, #137a76);
   color: #fff;
 }
 
@@ -2331,7 +2431,7 @@ select.doctor-appointment-input {
 
 .lab-wizard-section {
   padding: 13px;
-  border: 1px solid #dcece5;
+  border: 1px solid var(--border, #d4e9e6);
   border-radius: 9px;
   background: #fff;
 }
@@ -2699,7 +2799,7 @@ select.doctor-appointment-input {
 .lab-wizard-test-options button[aria-selected="true"] {
   outline: 0;
   background: #eff8f5;
-  color: #013826;
+  color: var(--ink, #0d4a48);
 }
 
 .lab-wizard-test-options p {
@@ -2721,7 +2821,7 @@ html body .lab-intake-wizard .lab-wizard-test-options {
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: #bacfc5 transparent;
+  scrollbar-color: var(--border, #d4e9e6) transparent;
   border: 1px solid #cbdedb;
   border-radius: 9px;
   background: #fff;
@@ -2753,15 +2853,15 @@ html body .lab-intake-wizard .lab-wizard-test-options > button[role="option"] {
 
 html body .lab-intake-wizard .lab-wizard-test-options > button[role="option"]:hover,
 html body .lab-intake-wizard .lab-wizard-test-options > button[role="option"]:focus-visible {
-  background: #edf7f1;
-  color: #075c36;
-  outline: 2px solid #8dc6a6;
+  background: var(--hover-row, #f4fbfa);
+  color: var(--primary-hover, #0f6764);
+  outline: 2px solid var(--border, #d4e9e6);
   outline-offset: -2px;
 }
 
 html body .lab-intake-wizard .lab-wizard-test-options > button[aria-selected="true"] {
-  background: #e1f1e7;
-  color: #075c36;
+  background: var(--hover-band, #e6f5f2);
+  color: var(--primary-hover, #0f6764);
   font-weight: 600;
 }
 
@@ -2815,7 +2915,7 @@ html body .lab-intake-wizard .lab-wizard-test-options > button[aria-selected="tr
 .lab-wizard-priority button.selected {
   border-color: #6eb9a7;
   background: #f0faf7;
-  color: #013826;
+  color: var(--ink, #0d4a48);
 }
 
 .lab-wizard-priority button.selected > span {
@@ -2984,7 +3084,7 @@ html body .lab-intake-wizard .lab-wizard-test-options > button[aria-selected="tr
 .lab-date-time-actions button { min-height: 40px; padding: 0 12px; border: 1px solid #d8e4e2; border-radius: 8px; color: #35575d; font-size: 12px; font-weight: 600; touch-action: manipulation; }
 .lab-date-time-actions button:hover:not(:disabled) { background: #f1f8f6; }
 .lab-date-time-actions button.clear { margin-right: auto; border-color: transparent; color: #53777a; }
-.lab-date-time-actions button.apply { border-color: #013826; background: #086b50; color: #fff; }
+.lab-date-time-actions button.apply { border-color: var(--primary, #137a76); background: var(--primary, #137a76); color: #fff; }
 .lab-date-time-actions button:disabled { cursor: not-allowed; opacity: .45; }
 .lab-date-time-popover.time-only .lab-date-time-actions { padding-top: 4px; border-top: 1px solid #dfe7e3; }
 .lab-date-time-popover.time-only .lab-date-time-actions button { min-width: 112px; min-height: 48px; border-radius: 11px; font-size: 14px; }
@@ -3044,7 +3144,7 @@ html body .lab-intake-wizard .lab-wizard-test-options > button[aria-selected="tr
 }
 
 .lab-wizard-search-control:focus-within {
-  border-color: #78b7a1;
+  border-color: var(--input-border, #6e9995);
   box-shadow: 0 0 0 2px rgba(0, 84, 71, .1);
 }
 
@@ -3158,7 +3258,7 @@ html body .lab-intake-wizard .lab-wizard-test-options > button[aria-selected="tr
   gap: 10px;
   min-height: 82px;
   padding: 10px;
-  border: 1px solid #dcece5;
+  border: 1px solid var(--border, #d4e9e6);
   border-radius: 8px;
   background: #f0faf7;
 }
@@ -3174,7 +3274,7 @@ html body .lab-intake-wizard .lab-wizard-test-options > button[aria-selected="tr
 .lab-wizard-pet-initial {
   display: grid;
   place-items: center;
-  background: #bed6c5;
+  background: var(--border, #d4e9e6);
   color: #087e70;
   font-size: 17px;
   font-weight: 700;
@@ -3211,7 +3311,7 @@ html body .lab-intake-wizard .lab-wizard-test-options > button[aria-selected="tr
   align-self: stretch;
   align-content: center;
   padding-left: 9px;
-  border-left: 1px solid #dcece5;
+  border-left: 1px solid var(--border, #d4e9e6);
 }
 
 .lab-wizard-patient-fact strong {
@@ -3227,7 +3327,7 @@ html body .lab-intake-wizard .lab-wizard-test-options > button[aria-selected="tr
   border: 1px solid #b7d8cc;
   border-radius: 6px;
   background: #fff;
-  color: #013826;
+  color: var(--ink, #0d4a48);
   font: inherit;
   font-size: 12px;
   font-weight: 600;
@@ -3401,7 +3501,7 @@ html body .lab-intake-wizard .lab-wizard-test-options > button[aria-selected="tr
   flex: 0 0 44px;
   place-items: center;
   border-radius: 10px;
-  background: #e7f4ec;
+  background: var(--primary-soft, #d8f6f2);
   color: #087e70;
 }
 
@@ -3443,7 +3543,7 @@ html body .lab-intake-wizard .lab-wizard-test-options > button[aria-selected="tr
   touch-action: manipulation;
 }
 
-.lab-wizard-review-group-heading button:hover { color: #013826; text-decoration: underline; }
+.lab-wizard-review-group-heading button:hover { color: var(--ink, #0d4a48); text-decoration: underline; }
 .lab-wizard-review-group-heading button svg { width: 13px; height: 13px; }
 
 .lab-wizard-review-patient {
@@ -3460,7 +3560,7 @@ html body .lab-intake-wizard .lab-wizard-test-options > button[aria-selected="tr
   flex: 0 0 48px;
   place-items: center;
   border-radius: 8px;
-  background: #e7f4ec;
+  background: var(--primary-soft, #d8f6f2);
   color: #087e70;
   font-size: 18px;
   font-weight: 700;
@@ -3565,8 +3665,8 @@ html body .lab-intake-wizard .lab-wizard-test-options > button[aria-selected="tr
 }
 
 .lab-wizard-footer .lab-wizard-next {
-  border-color: #013826;
-  background: #086b50;
+  border-color: var(--primary, #137a76);
+  background: var(--primary, #137a76);
   color: #fff;
 }
 
@@ -3659,7 +3759,7 @@ html body .lab-intake-wizard .lab-wizard-test-options > button[aria-selected="tr
   .lab-wizard-patient-fact {
     grid-column: span 1;
     padding: 5px 0 0;
-    border-top: 1px solid #dcece5;
+    border-top: 1px solid var(--border, #d4e9e6);
     border-left: 0;
   }
 
@@ -3713,7 +3813,7 @@ html body .lab-intake-wizard .lab-wizard-test-options > button[aria-selected="tr
 .lab-measurement-remove {
   border: 0;
   background: transparent;
-  color: #013826;
+  color: var(--ink, #0d4a48);
   font: inherit;
   font-size: 11px;
   font-weight: 700;
@@ -3754,7 +3854,7 @@ html body .lab-intake-wizard .lab-wizard-test-options > button[aria-selected="tr
 }
 
 .lab-measurement-row input:focus {
-  border-color: #013826;
+  border-color: var(--primary, #137a76);
   outline: 2px solid rgba(0, 84, 71, .12);
 }
 
@@ -3843,7 +3943,7 @@ html body .lab-intake-wizard .lab-wizard-test-options > button[aria-selected="tr
   border: 1px solid #cbd5e1;
   border-radius: 7px;
   background: #fff;
-  color: #013826;
+  color: var(--ink, #0d4a48);
   font: inherit;
   font-weight: 700;
   cursor: pointer;
@@ -4078,7 +4178,7 @@ html body .lab-intake-wizard .lab-wizard-test-options > button[aria-selected="tr
 
 .lab-result-entry-header h2 {
   margin: 0;
-  color: #172b24;
+  color: var(--ink, #0d4a48);
   font-size: 1.2rem;
   font-weight: 750;
 }
@@ -8065,7 +8165,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
 .clinic-appointment-type-tabs button.active {
   border-color: #82cabb;
   background: #e8f6f2;
-  color: #013826;
+  color: var(--ink, #0d4a48);
 }
 
 .clinic-appointments-tab .clinic-appointments-filters {
@@ -8142,8 +8242,8 @@ body :is(.intake-detail-actions, .ltd-footer) {
   flex: 0 0 7px;
   margin: -3px 1px 0 auto;
   transform: rotate(45deg);
-  border-right: 1px solid #526b64;
-  border-bottom: 1px solid #526b64;
+  border-right: 1px solid var(--text-muted, #4f6b69);
+  border-bottom: 1px solid var(--text-muted, #4f6b69);
 }
 
 .clinic-appointments-tab .clinic-appointment-filter-select-menu {
@@ -8160,12 +8260,12 @@ body :is(.intake-detail-actions, .ltd-footer) {
 
 .clinic-appointments-tab .clinic-appointment-filter-select-option:hover,
 .clinic-appointments-tab .clinic-appointment-filter-select-option.highlighted {
-  background: #e7f4ec;
-  color: #013826;
+  background: var(--primary-soft, #d8f6f2);
+  color: var(--ink, #0d4a48);
 }
 
 .clinic-appointments-tab .clinic-appointment-filter-select-option[aria-selected="true"] {
-  background: #086b50;
+  background: var(--primary, #137a76);
   color: #fff;
 }
 
@@ -8338,7 +8438,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
   border: 1px solid #dce7e3;
   border-radius: 999px;
   background: #f2fbf8;
-  color: #013826;
+  color: var(--ink, #0d4a48);
   font-size: 11px;
   font-weight: 650;
   white-space: nowrap;
@@ -8387,7 +8487,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
 
 .clinic-pet-table-avatar {
   background: #d9efea;
-  color: #013826;
+  color: var(--ink, #0d4a48);
   font-size: 10px;
   font-weight: 700;
 }
@@ -8468,7 +8568,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
 }
 
 .clinic-management-transfer-action {
-  color: #013826;
+  color: var(--ink, #0d4a48);
 }
 
 .clinic-vaccinations-list .vaccination-records-table {
@@ -8562,13 +8662,31 @@ body :is(.intake-detail-actions, .ltd-footer) {
   flex: 0 0 7px;
   margin: -3px 1px 0 auto;
   transform: rotate(45deg);
-  border-right: 1px solid #526b64;
-  border-bottom: 1px solid #526b64;
+  border-right: 1px solid var(--text-muted, #4f6b69);
+  border-bottom: 1px solid var(--text-muted, #4f6b69);
 }
 
 .clinic-visits-tab .clinic-visits-filter-bar {
   grid-template-columns: minmax(220px, 1.8fr) minmax(150px, 180px) minmax(145px, 1fr);
+  align-items: start;
   margin-bottom: 14px;
+}
+.clinic-visits-status-filters {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.clinic-visits-status-filters > .lab-archive-tabs { justify-self: end; }
+
+@media (max-width: 640px) {
+  .clinic-visits-tab .clinic-visits-filter-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .clinic-visits-tab .clinic-visits-filter-bar > .lab-results-search { grid-column: 1 / -1; }
+}
+
+@media (max-width: 380px) {
+  .clinic-visits-tab .clinic-visits-filter-bar { grid-template-columns: minmax(0, 1fr); }
 }
 .clinic-visits-tab .clinic-visits-date-range { max-width: 180px; }
 .clinic-visits-tab .clinic-visits-date-range .lab-date-range-trigger,
@@ -8603,8 +8721,8 @@ body :is(.intake-detail-actions, .ltd-footer) {
   flex: 0 0 7px;
   margin: -3px 1px 0 auto;
   transform: rotate(45deg);
-  border-right: 1px solid #526b64;
-  border-bottom: 1px solid #526b64;
+  border-right: 1px solid var(--text-muted, #4f6b69);
+  border-bottom: 1px solid var(--text-muted, #4f6b69);
 }
 .clinic-visits-tab .clinic-visits-date-range .lab-date-range-trigger:hover,
 .clinic-visits-tab .clinic-visits-date-range .lab-date-range-trigger[aria-expanded="true"],
@@ -8632,7 +8750,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
 
 .clinic-vaccinations-tab .clinic-vaccination-filter-select-option:hover,
 .clinic-vaccinations-tab .clinic-vaccination-filter-select-option.highlighted {
-  background: #e7f4ec;
+  background: var(--primary-soft, #d8f6f2);
 }
 
 .clinic-vaccinations-list .vaccination-records-table th:last-child,
@@ -8805,7 +8923,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
 
 .lab-test-view-header > button:hover {
   background: #f1f8f5;
-  color: #08745e;
+  color: var(--primary, #137a76);
 }
 
 .lab-test-view-header > button svg {
@@ -8834,7 +8952,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
 }
 
 .lab-test-view-tabs button.active {
-  color: #08745e;
+  color: var(--primary, #137a76);
 }
 
 .lab-test-view-tabs button.active::after {
@@ -8915,7 +9033,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
   margin-top: 18px;
   border: 1px solid #e1ebe6;
   border-radius: 10px;
-  background: #fafbf8;
+  background: var(--hover-row, #f4fbfa);
 }
 
 .lab-test-view-disclosure summary {
@@ -8992,9 +9110,9 @@ body :is(.intake-detail-actions, .ltd-footer) {
   min-height: 40px;
   flex: 0 0 auto;
   padding: 8px 14px;
-  border: 1px solid #08745e;
+  border: 1px solid var(--primary, #137a76);
   border-radius: 8px;
-  background: #08745e;
+  background: var(--primary, #137a76);
   color: #fff;
   font: inherit;
   font-size: .78rem;
@@ -9015,7 +9133,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
   padding: 15px 16px;
   border: 1px solid #e1ebe6;
   border-radius: 10px;
-  background: #fafbf8;
+  background: var(--hover-row, #f4fbfa);
 }
 
 .lab-test-view-result-summary span,
@@ -9099,7 +9217,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
   padding: 19px;
   border: 1px dashed #d3e3dc;
   border-radius: 11px;
-  background: #fafbf8;
+  background: var(--hover-row, #f4fbfa);
   text-align: center;
 }
 
@@ -9118,7 +9236,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
   padding: 15px 16px;
   border: 1px solid #e1ebe6;
   border-radius: 10px;
-  background: #fafbf8;
+  background: var(--hover-row, #f4fbfa);
 }
 
 .lab-test-view-interpretation h3 {
@@ -9175,8 +9293,8 @@ body :is(.intake-detail-actions, .ltd-footer) {
 
 .lab-test-view-footer .lab-test-view-close-button,
 .lab-audit-footer .lab-audit-close-button {
-  border-color: #08745e;
-  background: #08745e;
+  border-color: var(--primary, #137a76);
+  background: var(--primary, #137a76);
   color: #fff;
 }
 
@@ -9604,7 +9722,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
 }
 
 .clinic-inpatient-attachments li > button > span {
-  color: #087260;
+  color: var(--primary, #137a76);
   font-size: 16px;
 }
 
@@ -10972,9 +11090,9 @@ body :is(.intake-detail-actions, .ltd-footer) {
   gap: 7px;
   box-sizing: border-box;
   padding: 8px 12px;
-  border: 1px solid #013826;
+  border: 1px solid var(--primary, #137a76);
   border-radius: 8px;
-  background: #086b50;
+  background: var(--primary, #137a76);
   color: #fff;
   font: inherit;
   font-size: .76rem;
@@ -10986,8 +11104,13 @@ body :is(.intake-detail-actions, .ltd-footer) {
 
 .full-plan-add-medication:hover,
 .full-plan-action-button:hover {
-  border-color: #064e3b;
-  background: #064e3b;
+  border-color: var(--primary-hover, #0f6764);
+  background: var(--primary-hover, #0f6764);
+}
+
+.full-treatment-plan :is(.full-plan-add-medication, .full-plan-action-button):focus-visible {
+  outline: 2px solid var(--primary, #137a76);
+  outline-offset: 2px;
 }
 
 .full-plan-add-medication > span {
@@ -11006,6 +11129,148 @@ body :is(.intake-detail-actions, .ltd-footer) {
 }
 
 /* The expanded treatment plan is a full-page view, not a modal surface. */
+.clinic-plan-details-backdrop > .clinic-plan-details-dialog {
+  --plan-details-gutter: clamp(14px, 3vw, 22px);
+  display: flex;
+  flex-direction: column;
+  width: min(620px, 100%);
+  max-height: min(660px, calc(100dvh - 56px)) !important;
+}
+
+.clinic-plan-details-dialog > :is(header, nav, footer, .clinic-plan-details-body) {
+  padding-inline: var(--plan-details-gutter) !important;
+}
+
+.clinic-plan-details-dialog > header { padding-block: 15px 8px !important; }
+.clinic-plan-details-dialog > nav { overflow-x: auto; }
+.clinic-plan-details-dialog > footer { flex-wrap: wrap; padding-block: 8px !important; }
+.clinic-plan-details-body { overscroll-behavior-y: contain; }
+
+.clinic-plan-details-dialog {
+  --plan-ink: var(--ink, #0d4a48);
+  --plan-muted: var(--text-muted, #4f6b69);
+  --plan-primary: var(--primary, #137a76);
+  --plan-border: var(--border, #d4e9e6);
+  --plan-soft: var(--hover-row, #f4fbfa);
+}
+
+.clinic-plan-close,
+.clinic-plan-open-full {
+  padding: 7px 11px;
+  border: 1px solid var(--plan-border);
+  border-radius: 7px;
+  background: #fff;
+  color: var(--plan-ink);
+  font: inherit;
+  font-size: .76rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.clinic-plan-close { position: absolute; z-index: 1; top: 14px; right: var(--plan-details-gutter); }
+.clinic-plan-open-full { border-color: var(--plan-primary); }
+.clinic-plan-profile { display: flex; align-items: center; gap: 12px; padding-right: 70px; }
+.clinic-plan-profile-text { min-width: 0; padding-left: 12px; border-left: 1px solid var(--plan-border); }
+.clinic-plan-profile-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 9px; }
+.clinic-plan-profile-heading h2 { margin: 0; color: var(--plan-ink); font-size: 1.25rem; line-height: 1.2; overflow-wrap: anywhere; }
+.clinic-plan-profile-text p, .clinic-plan-title p { margin: 4px 0 0; color: var(--plan-muted); font-size: .78rem; }
+.clinic-plan-status { padding: 2px 8px; border-radius: 999px; background: var(--primary-soft, #d8f6f2); font-size: .72rem; }
+
+.clinic-plan-tabs {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  padding-block: 7px 9px;
+  border-bottom: 1px solid var(--plan-border);
+}
+.clinic-plan-tabs button {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding-inline: 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--plan-ink);
+  font: inherit;
+  font-size: .79rem;
+  cursor: pointer;
+}
+.clinic-plan-tabs button[aria-current="page"] { background: var(--plan-primary); color: #fff; font-weight: 650; }
+.clinic-plan-tabs button[aria-current="page"]::after { position: absolute; inset: auto 0 -10px; height: 2px; background: var(--plan-primary); content: ''; }
+.clinic-plan-tabs button > span { padding: 1px 5px; border-radius: 5px; background: var(--hover-band, #e6f5f2); color: var(--plan-ink); font-size: .69rem; }
+
+.clinic-plan-title { margin-top: 13px; }
+.clinic-plan-title h3 { margin: 0; color: var(--plan-ink); font-size: 1.05rem; overflow-wrap: anywhere; }
+.clinic-plan-next-action {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(110px, 25%);
+  gap: 9px 13px;
+  margin-top: 11px;
+  padding: 11px 13px;
+  border: 1px solid var(--plan-border);
+  border-radius: 10px;
+  background: var(--plan-soft);
+}
+.clinic-plan-next-action > div { min-width: 0; }
+.clinic-plan-next-action > div + div { padding-left: 12px; border-left: 1px solid var(--plan-border); }
+.clinic-plan-next-action > div > span { display: block; margin-bottom: 3px; color: var(--plan-ink); font-size: .72rem; font-weight: 650; }
+.clinic-plan-next-action > div > strong { display: block; overflow-wrap: anywhere; }
+.clinic-plan-next-action > div > .clinic-plan-date-badge { display: inline-block; }
+
+.clinic-plan-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 13px; margin: 12px 0; }
+.clinic-plan-facts dt { color: var(--plan-muted); font-size: .72rem; }
+.clinic-plan-facts dd { margin: 2px 0 0; font-size: .8rem; font-weight: 650; overflow-wrap: anywhere; }
+.clinic-plan-facts .clinic-plan-fact-note { color: var(--plan-muted); font-size: .7rem; font-weight: 400; }
+.clinic-plan-date-card { padding: 6px 11px; border: 1px solid var(--plan-border); border-radius: 7px; background: var(--plan-soft); }
+.clinic-plan-facts .clinic-plan-severity { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--hover-band, #e6f5f2); color: var(--plan-ink); text-transform: capitalize; }
+.clinic-plan-facts .clinic-plan-severity[data-severity="moderate"] { background: var(--warning-bg, #fdf1dc); color: var(--warning-text, #8a5a0b); }
+.clinic-plan-facts .clinic-plan-severity[data-severity="severe"] { background: var(--danger-bg, #fbe6e5); color: var(--danger-text, #a63a36); }
+
+.clinic-plan-progress-heading { display: flex; justify-content: space-between; gap: 8px; color: var(--plan-ink); font-size: .8rem; font-weight: 700; }
+.clinic-plan-progress { display: block; appearance: none; width: 100%; height: 8px; margin: 5px 0 10px; overflow: hidden; border: 0; border-radius: 99px; background: var(--plan-border); accent-color: var(--plan-primary); }
+.clinic-plan-progress::-webkit-progress-bar { background: var(--plan-border); }
+.clinic-plan-progress::-webkit-progress-value { background: var(--plan-primary); }
+.clinic-plan-progress::-moz-progress-bar { background: var(--plan-primary); }
+.clinic-plan-checklist { overflow: hidden; border: 1px solid var(--plan-border); border-radius: 9px; }
+.clinic-plan-checklist:empty { display: none; }
+.clinic-plan-checklist > button {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  background: #fff;
+  color: var(--text, #1f3b3a);
+  font: inherit;
+  font-size: .78rem;
+  text-align: start;
+  cursor: pointer;
+}
+.clinic-plan-checklist > button + button { border-top: 1px solid var(--plan-border); }
+.clinic-plan-checklist > button:hover:not(:disabled) { background: var(--plan-soft); }
+.clinic-plan-checklist > button:disabled { cursor: default; }
+.clinic-plan-step-marker { display: grid; width: 22px; height: 22px; place-items: center; border: 1px solid var(--input-border, #6e9995); border-radius: 50%; }
+.clinic-plan-checklist button[aria-pressed="true"] .clinic-plan-step-marker { border-color: var(--plan-primary); background: var(--plan-primary); }
+.clinic-plan-checklist button[aria-pressed="true"] .clinic-plan-step-marker::after { width: 5px; height: 9px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); content: ''; }
+.clinic-plan-step-copy { min-width: 0; overflow-wrap: anywhere; }
+.clinic-plan-step-copy small { display: block; margin-top: 1px; color: var(--plan-muted); font-size: .71rem; }
+.clinic-plan-date-badge { padding: 3px 7px; border-radius: 5px; background: var(--hover-band, #e6f5f2); color: var(--plan-ink); font-size: .69rem; }
+.clinic-plan-date-badge[data-overdue="true"] { background: var(--danger-bg, #fbe6e5); color: var(--danger-text, #a63a36); }
+.clinic-plan-details-dialog button:focus-visible { outline: 2px solid var(--plan-primary); outline-offset: -2px; }
+.clinic-plan-details-dialog > footer button:disabled { color: var(--text-muted, #4f6b69) !important; }
+
+@media (max-width: 480px) {
+  .clinic-plan-checklist > button { grid-template-columns: 22px minmax(0, 1fr); }
+  .clinic-plan-checklist .clinic-plan-date-badge { grid-column: 2; justify-self: start; }
+}
+
 .full-treatment-plan[role="dialog"][aria-modal="true"] {
   width: min(1180px, 100%) !important;
   max-width: 1180px !important;
@@ -11130,12 +11395,12 @@ body :is(.intake-detail-actions, .ltd-footer) {
 }
 .clinic-inpatient-admit-tabs button.is-active {
   border-color: #d1e8e0;
-  background: #eef8f4;
-  color: #005b4d;
+  background: var(--hover-row, #f4fbfa);
+  color: var(--primary-hover, #0f6764);
 }
 .clinic-inpatient-admit-tabs button.is-active > span:first-child,
 .clinic-inpatient-admit-tabs button.is-complete > span:first-child {
-  background: #087260;
+  background: var(--primary, #137a76);
   color: #fff;
 }
 .clinic-inpatient-admit-footer-nav { display: flex; align-items: center; gap: 9px; }
@@ -11153,9 +11418,9 @@ body :is(.intake-detail-actions, .ltd-footer) {
   font-weight: 650;
   cursor: pointer;
 }
-.clinic-inpatient-admit-next { border-color: #006654; background: #006654; color: #fff; }
+.clinic-inpatient-admit-next { border-color: var(--primary, #137a76); background: var(--primary, #137a76); color: #fff; }
 .clinic-inpatient-admit-back:hover { background: #f3f8f6; }
-.clinic-inpatient-admit-next:hover { background: #005547; }
+.clinic-inpatient-admit-next:hover { background: var(--primary-hover, #0f6764); }
 
 .clinic-inpatient-admit-body {
   display: grid;
@@ -11230,7 +11495,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
 .clinic-inpatient-pet-fallback { display: grid; place-items: center; background: #dff1ea; color: #006b5b; font-weight: 700; }
 .clinic-inpatient-pet-summary { display: grid; gap: 4px; min-width: 0; flex: 1; }
 .clinic-inpatient-pet-summary strong { color: #153c35; font-size: .82rem; }
-.clinic-inpatient-pet-summary strong span { margin-left: 5px; color: #086b50; font-size: .68rem; font-weight: 600; }
+.clinic-inpatient-pet-summary strong span { margin-left: 5px; color: var(--primary, #137a76); font-size: .68rem; font-weight: 600; }
 .clinic-inpatient-pet-summary small { color: #526571; font-size: .68rem; }
 .clinic-inpatient-allergy { align-self: start; max-width: 145px; padding: 6px 8px; border-radius: 6px; background: #fff0ef; color: #a4312c; font-size: .65rem; }
 
@@ -11275,7 +11540,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
 .clinic-inpatient-summary-pet strong { color: #192f2b; font-size: .76rem; }
 .clinic-inpatient-summary-pet small { color: #607571; font-size: .65rem; }
 .clinic-inpatient-admit-summary section { display: grid; gap: 4px; padding: 8px 0; border-bottom: 1px solid #e2ede9; }
-.clinic-inpatient-admit-summary section h4 { margin: 0 0 1px; color: #087260; font-size: .71rem; }
+.clinic-inpatient-admit-summary section h4 { margin: 0 0 1px; color: var(--primary, #137a76); font-size: .71rem; }
 .clinic-inpatient-admit-summary section > strong,
 .clinic-inpatient-admit-summary section > small { color: #2f4843; font-size: .68rem; }
 .clinic-inpatient-admit-summary section > div { display: flex; justify-content: space-between; gap: 8px; font-size: .66rem; }
@@ -11313,7 +11578,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
   box-sizing: border-box !important;
   padding: 28px 32px 24px !important;
   border-radius: 16px !important;
-  color: #172b24 !important;
+  color: var(--ink, #0d4a48) !important;
   font-family: 'Inter', system-ui, sans-serif !important;
 }
 .clinic-inpatient-admit-dialog { overflow: hidden !important; }
@@ -11322,7 +11587,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
   padding-right: 32px !important;
 }
 .clinic-inpatient-admit-dialog .vi-modal__title {
-  color: #086b50 !important;
+  color: var(--primary, #137a76) !important;
   font-size: 25px !important;
   line-height: 1.2 !important;
   font-weight: 700 !important;
@@ -11347,32 +11612,31 @@ body :is(.intake-detail-actions, .ltd-footer) {
   border: 1px solid #e6ece9 !important;
   border-radius: 999px !important;
   background: #f7faf8 !important;
-  color: #526b64 !important;
+  color: var(--text-muted, #4f6b69) !important;
   font-family: inherit !important;
   font-size: 13px !important;
   font-weight: 600 !important;
 }
 .clinic-inpatient-admit-dialog .clinic-inpatient-admit-tabs button.is-active {
-  border-color: #c8e9df !important;
-  background: #e7f4ec !important;
-  color: #0b5d4f !important;
+  background: transparent !important;
+  color: var(--primary-hover, #0f6764) !important;
 }
 .clinic-inpatient-admit-dialog .clinic-inpatient-admit-tabs button.is-complete {
-  border-color: #bed6c5 !important;
-  background: #fff !important;
-  color: #526b64 !important;
+  border-color: var(--border, #d4e9e6) !important;
+  background: transparent !important;
+  color: var(--text-muted, #4f6b69) !important;
 }
 .clinic-inpatient-admit-dialog .clinic-inpatient-admit-tabs button > span:first-child {
   width: 22px !important;
   height: 22px !important;
   flex-basis: 22px !important;
   background: #edf3f1 !important;
-  color: #526b64 !important;
+  color: var(--text-muted, #4f6b69) !important;
   font-size: 11px !important;
 }
 .clinic-inpatient-admit-dialog .clinic-inpatient-admit-tabs button.is-active > span:first-child,
 .clinic-inpatient-admit-dialog .clinic-inpatient-admit-tabs button.is-complete > span:first-child {
-  background: #087260 !important;
+  background: var(--primary, #137a76) !important;
   color: #fff !important;
 }
 .clinic-inpatient-admit-dialog .clinic-inpatient-admit-body {
@@ -11389,12 +11653,12 @@ body :is(.intake-detail-actions, .ltd-footer) {
 .clinic-inpatient-admit-dialog .clinic-inpatient-admit-fields > label {
   min-width: 0 !important;
   gap: 7px !important;
-  color: #172b24 !important;
+  color: var(--ink, #0d4a48) !important;
   font-size: 14px !important;
   font-weight: 600 !important;
 }
 .clinic-inpatient-admit-dialog .clinic-inpatient-admit-fields > strong {
-  color: #086b50 !important;
+  color: var(--primary, #137a76) !important;
   font-size: 15px !important;
   line-height: 1.3 !important;
 }
@@ -11407,10 +11671,10 @@ body :is(.intake-detail-actions, .ltd-footer) {
   height: 48px !important;
   box-sizing: border-box !important;
   padding: 0 14px !important;
-  border: 1px solid #bed6c5 !important;
+  border: 1px solid var(--border, #d4e9e6) !important;
   border-radius: 10px !important;
   background-color: #f7faf8 !important;
-  color: #172b24 !important;
+  color: var(--ink, #0d4a48) !important;
   font-family: inherit !important;
   font-size: 15.5px !important;
   font-weight: 400 !important;
@@ -11444,10 +11708,10 @@ body :is(.intake-detail-actions, .ltd-footer) {
   min-height: 48px !important;
   height: 48px !important;
   padding: 0 14px !important;
-  border: 1px solid #bed6c5 !important;
+  border: 1px solid var(--border, #d4e9e6) !important;
   border-radius: 10px !important;
   background: #f7faf8 !important;
-  color: #172b24 !important;
+  color: var(--ink, #0d4a48) !important;
   font-family: inherit !important;
   font-size: 15.5px !important;
 }
@@ -11455,13 +11719,13 @@ body :is(.intake-detail-actions, .ltd-footer) {
 .clinic-inpatient-admit-dialog .clinic-inpatient-owner-summary,
 .clinic-inpatient-admit-dialog .clinic-inpatient-admit-summary {
   padding: 12px 14px !important;
-  border-color: #bed6c5 !important;
+  border-color: var(--border, #d4e9e6) !important;
   border-radius: 10px !important;
   background: #f7faf8 !important;
 }
 .clinic-inpatient-admit-dialog .clinic-inpatient-pet-summary strong,
 .clinic-inpatient-admit-dialog .clinic-inpatient-owner-summary strong {
-  color: #086b50 !important;
+  color: var(--primary, #137a76) !important;
   font-size: 14px !important;
 }
 .clinic-inpatient-admit-dialog .clinic-inpatient-pet-summary small {
@@ -11529,7 +11793,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
   border: 0 !important;
   border-radius: 0 !important;
   background: transparent !important;
-  color: #647c75 !important;
+  color: var(--text-muted, #4f6b69) !important;
   font: inherit !important;
   text-align: left !important;
 }
@@ -11542,7 +11806,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
   background: #d5dfdb !important;
 }
 .clinic-inpatient-admit-dialog .clinic-inpatient-admit-tabs button.is-complete > span:first-child {
-  background: #087260 !important;
+  background: var(--primary, #137a76) !important;
 }
 .clinic-inpatient-admit-dialog .clinic-inpatient-admit-tabs button small {
   overflow: hidden !important;
@@ -11553,7 +11817,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
   white-space: nowrap !important;
 }
 .clinic-inpatient-admit-dialog .clinic-inpatient-admit-tabs button.is-active {
-  color: #086b50 !important;
+  color: var(--primary, #137a76) !important;
 }
 .clinic-inpatient-admit-dialog .clinic-inpatient-admit-fields {
   gap: 20px !important;
@@ -11564,7 +11828,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
   border: 0 !important;
   border-radius: 0 !important;
   background: transparent !important;
-  color: #086b50 !important;
+  color: var(--primary, #137a76) !important;
   font-size: 14px !important;
 }
 .clinic-inpatient-admit-dialog .clinic-inpatient-admit-fields > label {
@@ -11649,7 +11913,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
   padding: 16px !important;
   border: 1px solid #e1e8e4 !important;
   border-radius: 10px !important;
-  background: #fafbf8 !important;
+  background: var(--hover-row, #f4fbfa) !important;
   font-size: 13px !important;
 }
 .clinic-inpatient-admit-dialog .clinic-inpatient-owner-summary strong {
@@ -11727,7 +11991,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
   padding: 12px 16px;
   border-color: #dce9e5;
   border-radius: 9px;
-  background: #f4faf8;
+  background: var(--hover-row, #f4fbfa);
 }
 
 .lab-audit-summary > div { padding: 8px 0; }
@@ -11780,7 +12044,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
   height: 12px;
   border: 2px solid #c5ded8;
   border-radius: 50%;
-  background: #08745e;
+  background: var(--primary, #137a76);
   content: '';
 }
 
@@ -11789,7 +12053,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
   padding: 13px 16px;
   border: 1px solid #dce9e5;
   border-radius: 9px;
-  background: #f4faf8;
+  background: var(--hover-row, #f4fbfa);
 }
 
 .lab-audit-dialog .lab-audit-timeline li strong {
@@ -11811,7 +12075,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
   padding: 12px 14px;
   border: 1px solid #dce9e5;
   border-radius: 9px;
-  background: #f4faf8;
+  background: var(--hover-row, #f4fbfa);
 }
 
 .lab-audit-change-card > span,
@@ -11869,8 +12133,8 @@ body :is(.intake-detail-actions, .ltd-footer) {
 
 .lab-audit-dialog .lab-audit-footer .lab-audit-close-button,
 .clinic-record-details-modal.clinic-record-audit-modal .clinic-record-details-footer .lab-audit-close-button {
-  border-color: #08745e;
-  background: #08745e;
+  border-color: var(--primary, #137a76);
+  background: var(--primary, #137a76);
   color: #fff;
 }
 
@@ -11932,7 +12196,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
   height: 12px;
   border: 2px solid #c5ded8;
   border-radius: 50%;
-  background: #08745e;
+  background: var(--primary, #137a76);
   content: '';
 }
 
@@ -11941,14 +12205,14 @@ body :is(.intake-detail-actions, .ltd-footer) {
   padding: 13px 16px;
   border: 1px solid #dce9e5;
   border-radius: 9px;
-  background: #f4faf8;
+  background: var(--hover-row, #f4fbfa);
 }
 
 .lab-audit-dialog .lab-audit-result-summary,
 .lab-audit-dialog .lab-audit-result-meta {
   border-color: #dce9e5;
   border-radius: 9px;
-  background: #f4faf8;
+  background: var(--hover-row, #f4fbfa);
 }
 
 @media (max-width: 680px) {
@@ -11995,7 +12259,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
 }
 
 .clinic-action-row:focus-visible {
-  outline: 2px solid #086b50;
+  outline: 2px solid var(--primary, #137a76);
   outline-offset: -2px;
 }
 
@@ -12018,7 +12282,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
 .clinic-action-row .clinic-record-actions-trigger:hover,
 .clinic-action-row .lab-row-action-trigger:hover {
   background: #eaf4f1 !important;
-  color: #075b4d;
+  color: var(--primary-hover, #0f6764);
 }
 
 @media (pointer: coarse), (max-width: 1100px) {
@@ -12155,7 +12419,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
   margin-top: 5px;
   place-items: center;
   border-radius: 50%;
-  background: #08745e;
+  background: var(--primary, #137a76);
   box-shadow: 0 0 0 3px #fff;
   color: #fff;
   font-size: 15px;
@@ -12402,17 +12666,17 @@ body :is(.intake-detail-actions, .ltd-footer) {
   padding: 28px 32px 24px !important;
   border-radius: 16px !important;
   overflow: hidden !important;
-  color: #172b24;
+  color: var(--ink, #0d4a48);
 }
 .appointment-create-dialog--details > h2 {
-  color: #086b50 !important;
+  color: var(--primary-hover, #0f6764) !important;
   font-size: 25px !important;
   line-height: 1.2 !important;
   font-weight: 700 !important;
 }
 .appointment-create-dialog--details > p {
   margin: 6px 0 16px !important;
-  color: #5a6661 !important;
+  color: var(--text-muted, #5a6661) !important;
   font-size: 15px !important;
   line-height: 1.4 !important;
 }
@@ -12426,7 +12690,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
 .appointment-create-dialog--details .doctor-appointment-grid > label {
   grid-column: span 6;
   gap: 7px !important;
-  color: #172b24 !important;
+  color: var(--ink, #0d4a48) !important;
   font-size: 14px !important;
   font-weight: 600 !important;
 }
@@ -12436,10 +12700,10 @@ body :is(.intake-detail-actions, .ltd-footer) {
   min-height: 48px !important;
   height: 48px !important;
   padding: 0 14px !important;
-  border: 1px solid #bed6c5 !important;
+  border: 1px solid var(--input-border, #6e9995) !important;
   border-radius: 10px !important;
   background: #fff !important;
-  color: #172b24 !important;
+  color: var(--ink, #0d4a48) !important;
   font-size: 15.5px !important;
   line-height: 1.4 !important;
 }
@@ -12451,7 +12715,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
 }
 .appointment-create-dialog--details .doctor-appointment-grid input::placeholder,
 .appointment-create-dialog--details .doctor-appointment-grid textarea::placeholder {
-  color: #8a9691 !important;
+  color: var(--text-muted, #8a9691) !important;
   opacity: 1;
 }
 .appointment-create-dialog--details .doctor-appointment-grid > label > span:first-child {
@@ -12514,7 +12778,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
 .appointment-create-dialog--details .appointment-create-footer .surgery-form-hint,
 .appointment-create-dialog--details .appointment-create-footer .vaccination-form-hint {
   font-size: 14px !important;
-  color: #5a6661 !important;
+  color: var(--text-muted, #5a6661) !important;
 }
 @media (max-width: 650px) {
   .appointment-create-dialog--details {
@@ -12542,14 +12806,14 @@ body :is(.intake-detail-actions, .ltd-footer) {
   border-radius: 12px !important;
 }
 .appointment-create-dialog--details h2 {
-  color: #013826 !important;
+  color: var(--primary-hover, #0f6764) !important;
   font-size: 21px !important;
   line-height: 1.25 !important;
 }
 .appointment-create-dialog--details > p {
   margin: 5px 0 11px !important;
   padding-left: 0 !important;
-  color: #61766f !important;
+  color: var(--text-muted, #61766f) !important;
   font-size: 13px !important;
   line-height: 1.45 !important;
 }
@@ -12579,10 +12843,10 @@ body :is(.intake-detail-actions, .ltd-footer) {
   height: auto !important;
   box-sizing: border-box !important;
   padding: 7px 9px !important;
-  border: 1px solid #d6e5df !important;
+  border: 1px solid var(--input-border, #d6e5df) !important;
   border-radius: 6px !important;
-  background-color: #fbfdfc !important;
-  color: #243a35 !important;
+  background-color: var(--hover-row, #fbfdfc) !important;
+  color: var(--ink, #243a35) !important;
   font-family: inherit !important;
   font-size: 13px !important;
   line-height: 1.35 !important;
@@ -12608,7 +12872,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
   padding: 10px !important;
 }
 .appointment-create-dialog--details .doctor-appointment-grid > section strong {
-  color: #013826 !important;
+  color: var(--primary-hover, #0f6764) !important;
   font-size: 15px !important;
   line-height: 1.3 !important;
 }
@@ -12670,7 +12934,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
   align-items: center;
   gap: 8px;
   margin: 0 0 16px;
-  color: #526b64;
+  color: var(--text-muted, #4f6b69);
   font-size: 12px;
 }
 .appointment-create-dialog--details .vaccination-stepper > span:not(.vaccination-stepper-connector) {
@@ -12686,18 +12950,18 @@ body :is(.intake-detail-actions, .ltd-footer) {
   flex: 0 0 20px;
   place-items: center;
   border-radius: 50%;
-  background: #edf3f1;
-  color: #526b64;
+  background: var(--hover-row, #edf3f1);
+  color: var(--text-muted, #4f6b69);
   font-size: 11px;
   font-weight: 700;
 }
 .appointment-create-dialog--details .vaccination-stepper .is-complete > span,
 .appointment-create-dialog--details .vaccination-stepper .is-active > span {
-  background: #087260 !important;
+  background: var(--primary, #137a76) !important;
   color: #fff !important;
 }
 .appointment-create-dialog--details .vaccination-stepper .is-active {
-  color: #173d37;
+  color: var(--ink, #0d4a48);
   font-weight: 700;
 }
 .vaccination-stepper-connector {
@@ -12774,7 +13038,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
 .vaccination-reason-field { display: grid; grid-column: 1 / -1; gap: 7px; }
 .vaccination-reason-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .vaccination-reason-chip { min-height: 30px; padding: 5px 10px; border: 1px solid #d7e4df; border-radius: 999px; background: #fff; color: #41534d; font: inherit; font-size: 11px; font-weight: 550; cursor: pointer; }
-.vaccination-reason-chip.is-selected { border-color: #086b50; background: #e7f4ec; color: #013826; box-shadow: inset 0 0 0 1px #086b50; }
+.vaccination-reason-chip.is-selected { border-color: var(--primary, #137a76); background: var(--primary-soft, #d8f6f2); color: var(--ink, #0d4a48); box-shadow: inset 0 0 0 1px var(--primary, #137a76); }
 .vaccination-reason-note { width: 100%; min-height: 34px; box-sizing: border-box; padding: 7px 9px; border: 1px solid #d6e5df; border-radius: 6px; background: #fbfdfc; color: #243a35; font: inherit; font-size: 12px; }
 .vaccination-form-hint { margin-right: auto; color: #76837f; font-size: 11px; }
 .appointment-create-dialog--surgery {
@@ -12900,23 +13164,23 @@ body :is(.intake-detail-actions, .ltd-footer) {
   cursor: pointer;
 }
 .appointment-create-dialog--surgery .surgery-status-options button[aria-pressed="true"] {
-  border-color: #087260;
+  border-color: var(--primary, #137a76);
   background: #e8f5f1;
-  color: #013826;
+  color: var(--ink, #0d4a48);
   font-weight: 400;
 }
 .appointment-create-dialog--surgery .surgery-status-options button:focus-visible {
-  outline: 2px solid #087260;
+  outline: 2px solid var(--primary, #137a76);
   outline-offset: 2px;
 }
 .appointment-create-dialog--surgery .doctor-appointment-grid input::placeholder,
 .appointment-create-dialog--surgery .doctor-appointment-grid textarea::placeholder {
-  color: #94a3a0 !important;
+  color: var(--text-muted, #94a3a0) !important;
   opacity: 1;
   font-weight: 400;
 }
 .appointment-create-dialog--surgery .surgery-placeholder-value {
-  color: #94a3a0 !important;
+  color: var(--text-muted, #94a3a0) !important;
   font-weight: 400 !important;
 }
 .appointment-create-dialog--surgery .surgery-appointment-footer {
@@ -12928,7 +13192,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
 }
 .appointment-create-dialog--surgery .surgery-form-hint {
   margin-right: auto;
-  color: #71817d;
+  color: var(--text-muted, #71817d);
   font-size: 11px;
   font-weight: 400;
 }
@@ -13104,13 +13368,13 @@ body :is(.intake-detail-actions, .ltd-footer) {
 .appointment-create-dialog--vaccination .vaccination-history-date,
 .appointment-create-dialog--vaccination .vaccination-booking-notes,
 .appointment-create-dialog--vaccination .vaccination-form-hint {
-  color: #172b24 !important;
+  color: var(--ink, #0d4a48) !important;
 }
 .appointment-create-dialog--vaccination .vaccination-stepper .is-complete {
-  color: #5a6661 !important;
+  color: var(--text-muted, #5a6661) !important;
 }
 .appointment-create-dialog--vaccination .vaccination-stepper .is-active {
-  color: #14211c !important;
+  color: var(--ink, #14211c) !important;
   font-weight: 700 !important;
 }
 .appointment-create-dialog--vaccination .vaccination-patient-card,
@@ -13122,26 +13386,26 @@ body :is(.intake-detail-actions, .ltd-footer) {
   font-weight: 700 !important;
 }
 .appointment-create-dialog--vaccination .vaccination-reason-chip {
-  color: #172b24 !important;
+  color: var(--ink, #0d4a48) !important;
   font-weight: 600 !important;
 }
 .appointment-create-dialog--vaccination .vaccination-reason-chip.is-selected {
-  color: #0b4f3f !important;
+  color: var(--primary-hover, #0b4f3f) !important;
 }
 .appointment-create-dialog--vaccination .vaccination-history-date,
 .appointment-create-dialog--vaccination .vaccination-form-hint {
-  color: #5a6661 !important;
+  color: var(--text-muted, #5a6661) !important;
   font-weight: 500 !important;
 }
 .appointment-create-dialog--vaccination .doctor-appointment-grid input,
 .appointment-create-dialog--vaccination .doctor-appointment-grid select,
 .appointment-create-dialog--vaccination .doctor-appointment-grid textarea {
-  color: #172b24 !important;
+  color: var(--ink, #0d4a48) !important;
   font-weight: 500 !important;
 }
 .appointment-create-dialog--vaccination .doctor-appointment-grid input::placeholder,
 .appointment-create-dialog--vaccination .doctor-appointment-grid textarea::placeholder {
-  color: #6f7d77 !important;
+  color: var(--text-muted, #6f7d77) !important;
   opacity: 1 !important;
 }
 .appointment-create-dialog--vaccination .vaccination-history-status {
@@ -13149,18 +13413,18 @@ body :is(.intake-detail-actions, .ltd-footer) {
   font-weight: 700 !important;
 }
 .appointment-create-dialog--vaccination .appointment-create-footer button:first-of-type {
-  color: #172b24 !important;
+  color: var(--ink, #0d4a48) !important;
   font-weight: 600 !important;
 }
 .appointment-create-dialog--vaccination > p {
-  color: #3c4a45 !important;
+  color: var(--ink, #3c4a45) !important;
   font-weight: 500 !important;
 }
 .appointment-create-dialog--vaccination .vaccination-pet-field > span:first-child,
 .appointment-create-dialog--vaccination .vaccination-product-field > span:first-child,
 .appointment-create-dialog--vaccination .vaccination-reason-label,
 .appointment-create-dialog--vaccination .vaccination-booking-notes > span:first-child {
-  color: #172b24 !important;
+  color: var(--ink, #0d4a48) !important;
   font-weight: 700 !important;
 }
 .appointment-create-dialog--vaccination .vaccination-patient-card,
@@ -13170,13 +13434,13 @@ body :is(.intake-detail-actions, .ltd-footer) {
 .appointment-create-dialog--vaccination .vaccination-history-heading strong,
 .appointment-create-dialog--vaccination .vaccination-reason-chip,
 .appointment-create-dialog--vaccination .appointment-create-footer button {
-  color: #14211c !important;
+  color: var(--ink, #14211c) !important;
   font-weight: 600 !important;
 }
 .appointment-create-dialog--vaccination .doctor-appointment-grid input::placeholder,
 .appointment-create-dialog--vaccination .doctor-appointment-grid textarea::placeholder,
 .appointment-create-dialog--vaccination .vaccination-history-date {
-  color: #5a6661 !important;
+  color: var(--text-muted, #5a6661) !important;
   font-weight: 500 !important;
 }
 .appointment-create-dialog--vaccination .vaccination-history-status {
@@ -13184,7 +13448,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
   font-weight: 700 !important;
 }
 .appointment-create-dialog--vaccination .appointment-create-footer .vaccination-form-hint {
-  color: #3c4a45 !important;
+  color: var(--ink, #3c4a45) !important;
   font-weight: 500 !important;
 }
 .appointment-create-dialog--laboratory {
@@ -13326,18 +13590,18 @@ body :is(.intake-detail-actions, .ltd-footer) {
   height: 40px;
   min-height: 40px;
   padding: 0 11px;
-  border: 1px solid #bed6c5;
+  border: 1px solid var(--border, #d4e9e6);
   border-radius: 999px;
   background: #fff;
-  color: #172b24;
+  color: var(--ink, #0d4a48);
   font: inherit;
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
 }
 .vi-modal--appt.appointment-create-dialog .dental-assessment-chips button.is-selected {
-  border-color: #086b50;
-  background: #e7f4ec;
+  border-color: var(--primary, #137a76);
+  background: var(--primary-soft, #d8f6f2);
   color: #0b4f3f;
 }
 .vi-modal--appt.appointment-create-dialog .appointment-create-footer {
@@ -13370,17 +13634,17 @@ body :is(.intake-detail-actions, .ltd-footer) {
 
 /* Appointment-modal palette used throughout the Admin app. */
 .appointment-create-dialog--details {
-  color: #172b24;
+  color: var(--ink, #0d4a48);
 }
 .appointment-create-dialog--details > h2 {
-  color: #086b50 !important;
+  color: var(--primary-hover, #0f6764) !important;
 }
 .appointment-create-dialog--details > p {
-  color: #5a6661 !important;
+  color: var(--text-muted, #5a6661) !important;
 }
 .appointment-create-dialog--details .doctor-appointment-grid > label,
 .appointment-create-dialog--details .doctor-appointment-grid > label > span:first-child {
-  color: #172b24 !important;
+  color: var(--ink, #0d4a48) !important;
 }
 .appointment-create-dialog--details .doctor-appointment-required,
 .appointment-create-dialog--details .required,
@@ -13390,77 +13654,77 @@ body :is(.intake-detail-actions, .ltd-footer) {
 .appointment-create-dialog--details .doctor-appointment-grid input:not([type="checkbox"]):not([type="file"]),
 .appointment-create-dialog--details .doctor-appointment-grid select,
 .appointment-create-dialog--details .doctor-appointment-grid textarea {
-  color: #172b24 !important;
-  border-color: #bed6c5 !important;
-  background-color: #f7faf8 !important;
+  color: var(--ink, #0d4a48) !important;
+  border-color: var(--input-border, #6e9995) !important;
+  background-color: var(--hover-row, #f7faf8) !important;
 }
 .appointment-create-dialog--details .doctor-appointment-grid input::placeholder,
 .appointment-create-dialog--details .doctor-appointment-grid textarea::placeholder {
-  color: #8a9691 !important;
+  color: var(--text-muted, #8a9691) !important;
   opacity: 1 !important;
 }
 .appointment-create-dialog--details .doctor-appointment-grid select {
-  color: #172b24 !important;
+  color: var(--ink, #0d4a48) !important;
 }
 .appointment-create-dialog--details .vaccination-stepper .is-complete,
 .appointment-create-dialog--details .vaccination-stepper .is-complete > span {
-  color: #5a6661 !important;
+  color: var(--text-muted, #5a6661) !important;
 }
 .appointment-create-dialog--details .vaccination-stepper .is-active,
 .appointment-create-dialog--details .vaccination-stepper .is-active > span {
-  color: #14211c !important;
+  color: var(--ink, #14211c) !important;
 }
 .appointment-create-dialog--details .vaccination-stepper .is-complete > span:first-child {
-  color: #086b50 !important;
-  background: #e7f4ec !important;
+  color: var(--primary-hover, #0f6764) !important;
+  background: var(--hover-row, #f4fbfa) !important;
 }
 .appointment-create-dialog--details .vaccination-stepper .is-active > span:first-child {
   color: #fff !important;
-  background: #086b50 !important;
+  background: var(--primary, #137a76) !important;
 }
 .appointment-create-dialog--details .service-picker-toggle,
 .appointment-create-dialog--details .has-chevron::after {
-  color: #3c4a45 !important;
+  color: var(--ink, #3c4a45) !important;
 }
 .appointment-create-dialog--details .appointment-create-footer button {
-  border-color: #bed6c5 !important;
+  border-color: var(--border, #d4e9e6) !important;
 }
 .appointment-create-dialog--details .appointment-create-footer button:last-of-type:not(:disabled) {
-  border-color: #086b50 !important;
-  background: #086b50 !important;
+  border-color: var(--primary, #137a76) !important;
+  background: var(--primary, #137a76) !important;
 }
 .appointment-create-dialog--details .appointment-create-footer,
 .appointment-create-dialog--details .appointment-create-footer .surgery-form-hint,
 .appointment-create-dialog--details .appointment-create-footer .vaccination-form-hint,
 .appointment-create-dialog--details .appointment-create-footer .dental-form-hint {
-  color: #5a6661 !important;
+  color: var(--text-muted, #5a6661) !important;
 }
 .appointment-create-dialog--details .appointment-create-footer button:first-of-type {
-  color: #172b24 !important;
+  color: var(--ink, #0d4a48) !important;
 }
 .appointment-create-dialog--details .appointment-create-footer button:last-of-type {
   color: #fff !important;
 }
 .appointment-create-dialog--details .appointment-create-footer button:disabled {
-  color: #6b7580 !important;
-  background: #d3d8dc !important;
+  color: var(--text-muted, #6b7580) !important;
+  background: var(--neutral-bg, #d3d8dc) !important;
 }
 .appointment-create-dialog--details .dental-history-box {
-  color: #172b24 !important;
-  background: #fafbf8 !important;
-  border-color: #e1e8e4 !important;
+  color: var(--ink, #0d4a48) !important;
+  background: var(--hover-row, #f4fbfa) !important;
+  border-color: var(--border, #e1e8e4) !important;
 }
 .appointment-create-dialog--details .dental-history-box:empty {
-  color: #5a6661 !important;
+  color: var(--text-muted, #5a6661) !important;
 }
 .appointment-create-dialog--details .dental-assessment-chips button {
-  color: #172b24 !important;
-  border-color: #c3d0ca !important;
+  color: var(--ink, #0d4a48) !important;
+  border-color: var(--border, #c3d0ca) !important;
 }
 .appointment-create-dialog--details .dental-assessment-chips button.is-selected {
-  color: #0b4f3f !important;
-  border-color: #086b50 !important;
-  background: #e7f4ec !important;
+  color: var(--primary-hover, #0b4f3f) !important;
+  border-color: var(--input-border, #6e9995) !important;
+  background: var(--primary-soft, #d8f6f2) !important;
 }
 
 /* Check-up visual alignment with Dental, while preserving its existing fields. */
@@ -13500,7 +13764,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
 .appointment-create-dialog--check-up .doctor-appointment-grid > label {
   min-width: 0 !important;
   gap: 7px !important;
-  color: #172b24 !important;
+  color: var(--ink, #0d4a48) !important;
   font-size: 14px !important;
   font-weight: 600 !important;
 }
@@ -13513,10 +13777,10 @@ body :is(.intake-detail-actions, .ltd-footer) {
   height: 48px !important;
   box-sizing: border-box !important;
   padding: 0 14px !important;
-  border: 1px solid #bed6c5 !important;
+  border: 1px solid var(--input-border, #6e9995) !important;
   border-radius: 10px !important;
-  background: #f7faf8 !important;
-  color: #172b24 !important;
+  background: var(--hover-row, #f7faf8) !important;
+  color: var(--ink, #0d4a48) !important;
   font-size: 15.5px !important;
   font-weight: 400 !important;
   line-height: 1.4 !important;
@@ -13529,7 +13793,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
 }
 .appointment-create-dialog--check-up .doctor-appointment-grid input::placeholder,
 .appointment-create-dialog--check-up .doctor-appointment-grid textarea::placeholder {
-  color: #8a9691 !important;
+  color: var(--text-muted, #8a9691) !important;
   opacity: 1 !important;
 }
 .appointment-create-dialog--check-up .doctor-appointment-grid select {
@@ -13572,10 +13836,10 @@ body :is(.intake-detail-actions, .ltd-footer) {
   justify-content: space-between !important;
   gap: 12px !important;
   padding: 9px 12px !important;
-  border: 1px solid #e1e8e4 !important;
+  border: 1px solid var(--border, #e1e8e4) !important;
   border-radius: 9px !important;
-  background: #f1f4f3 !important;
-  color: #172b24 !important;
+  background: var(--hover-row, #f1f4f3) !important;
+  color: var(--ink, #0d4a48) !important;
 }
 .appointment-create-dialog--check-up .checkup-history-card-content {
   display: grid !important;
@@ -13592,7 +13856,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
 }
 .appointment-create-dialog--check-up .checkup-history-card-content small {
   overflow: hidden !important;
-  color: #60716d !important;
+  color: var(--text-muted, #60716d) !important;
   font-size: 11px !important;
   font-weight: 400 !important;
   text-overflow: ellipsis !important;
@@ -13603,13 +13867,13 @@ body :is(.intake-detail-actions, .ltd-footer) {
   padding: 3px 9px !important;
   border-radius: 999px !important;
   background: #dff3eb !important;
-  color: #086b50 !important;
+  color: var(--primary, #137a76) !important;
   font-size: 10px !important;
   font-weight: 600 !important;
   line-height: 1 !important;
 }
 .appointment-create-dialog--check-up .checkup-history-empty {
-  color: #60716d !important;
+  color: var(--text-muted, #60716d) !important;
   font-size: 13px !important;
 }
 
@@ -13650,7 +13914,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
 .appointment-create-dialog--follow-up .doctor-appointment-grid > label {
   min-width: 0 !important;
   gap: 7px !important;
-  color: #172b24 !important;
+  color: var(--ink, #0d4a48) !important;
   font-size: 14px !important;
   font-weight: 600 !important;
 }
@@ -13663,10 +13927,10 @@ body :is(.intake-detail-actions, .ltd-footer) {
   height: 48px !important;
   box-sizing: border-box !important;
   padding: 0 14px !important;
-  border: 1px solid #bed6c5 !important;
+  border: 1px solid var(--input-border, #6e9995) !important;
   border-radius: 10px !important;
-  background: #f7faf8 !important;
-  color: #172b24 !important;
+  background: var(--hover-row, #f7faf8) !important;
+  color: var(--ink, #0d4a48) !important;
   font-size: 15.5px !important;
   font-weight: 400 !important;
   line-height: 1.4 !important;
@@ -13679,7 +13943,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
 }
 .appointment-create-dialog--follow-up .doctor-appointment-grid input::placeholder,
 .appointment-create-dialog--follow-up .doctor-appointment-grid textarea::placeholder {
-  color: #8a9691 !important;
+  color: var(--text-muted, #8a9691) !important;
   opacity: 1 !important;
 }
 .appointment-create-dialog--follow-up .doctor-appointment-grid select {
@@ -13717,9 +13981,9 @@ body :is(.intake-detail-actions, .ltd-footer) {
   height: 40px !important;
   min-height: 40px !important;
   padding: 10px 12px !important;
-  border-color: #e1e8e4 !important;
-  background: #f1f4f3 !important;
-  color: #60716d !important;
+  border-color: var(--input-border, #e1e8e4) !important;
+  background: var(--hover-row, #f1f4f3) !important;
+  color: var(--text-muted, #60716d) !important;
 }
 .appointment-create-dialog--follow-up .followup-reason-field {
   grid-column: 1 / 7 !important;
@@ -13736,10 +14000,10 @@ body :is(.intake-detail-actions, .ltd-footer) {
   min-height: 48px !important;
   height: 48px !important;
   padding: 0 14px !important;
-  border: 1px solid #bed6c5 !important;
+  border: 1px solid var(--input-border, #6e9995) !important;
   border-radius: 10px !important;
-  background: #f7faf8 !important;
-  color: #172b24 !important;
+  background: var(--hover-row, #f7faf8) !important;
+  color: var(--ink, #0d4a48) !important;
   font-size: 15.5px !important;
   font-family: inherit !important;
 }
@@ -13757,7 +14021,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
 }
 .appointment-create-dialog--follow-up .appointment-create-footer > span {
   margin-right: auto !important;
-  color: #5a6661 !important;
+  color: var(--text-muted, #5a6661) !important;
   font-size: 14px !important;
   font-weight: 400 !important;
 }
@@ -13790,7 +14054,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
 }
 .appointment-create-dialog--check-up .appointment-create-footer .checkup-form-hint {
   margin-right: auto !important;
-  color: #5a6661 !important;
+  color: var(--text-muted, #5a6661) !important;
   font-size: 14px !important;
   font-weight: 400 !important;
 }
@@ -13817,16 +14081,16 @@ body :is(.intake-detail-actions, .ltd-footer) {
   height: auto !important;
   max-height: calc(100dvh - 32px) !important;
   overflow: hidden !important;
-  color: #172b24 !important;
+  color: var(--ink, #0d4a48) !important;
 }
 .appointment-create-dialog--new > h2 {
-  color: #086b50 !important;
+  color: var(--primary-hover, #0f6764) !important;
   font-size: 25px !important;
   line-height: 1.2 !important;
   font-weight: 700 !important;
 }
 .appointment-create-dialog--new > p {
-  color: #5a6661 !important;
+  color: var(--text-muted, #5a6661) !important;
   font-size: 15px !important;
   font-weight: 400 !important;
 }
@@ -13835,7 +14099,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
   align-items: center;
   gap: 8px;
   margin: 0 0 16px;
-  color: #5a6661;
+  color: var(--text-muted, #5a6661);
   font-size: 13px;
 }
 .appointment-create-dialog--new .vaccination-stepper > span:not(.vaccination-stepper-connector) {
@@ -13851,30 +14115,30 @@ body :is(.intake-detail-actions, .ltd-footer) {
   flex: 0 0 20px;
   place-items: center;
   border-radius: 50%;
-  background: #edf3f1;
-  color: #5a6661;
+  background: var(--hover-row, #edf3f1);
+  color: var(--text-muted, #5a6661);
   font-size: 11px;
   font-weight: 700;
 }
 .appointment-create-dialog--new .vaccination-stepper .is-complete > span,
 .appointment-create-dialog--new .vaccination-stepper .is-active > span {
-  background: #086b50 !important;
+  background: var(--primary, #137a76) !important;
   color: #fff !important;
 }
 .appointment-create-dialog--new .vaccination-stepper .is-complete {
-  color: #5a6661 !important;
+  color: var(--text-muted, #5a6661) !important;
 }
 .appointment-create-dialog--new .vaccination-stepper .is-active {
-  color: #14211c !important;
+  color: var(--ink, #14211c) !important;
   font-weight: 700;
 }
 .appointment-create-dialog--new .vaccination-stepper .is-pending {
-  color: #8a9691 !important;
+  color: var(--text-muted, #8a9691) !important;
 }
 .appointment-create-dialog--new .vaccination-stepper-connector {
   width: 28px;
   height: 1px;
-  background: #b8d5cc;
+  background: var(--neutral-bg, #b8d5cc);
 }
 .appointment-create-dialog--vaccination .vaccination-reason-chips {
   gap: 8px;
@@ -13894,7 +14158,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
   padding: 28px 32px 24px !important;
   border-radius: 16px !important;
   overflow: hidden !important;
-  color: #172b24 !important;
+  color: var(--ink, #0d4a48) !important;
   font-family: 'Inter', system-ui, sans-serif !important;
 }
 .appointment-create-dialog--vaccination > h2,
@@ -13914,7 +14178,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
 }
 .appointment-create-dialog--vaccination > p {
   margin: 6px 0 16px !important;
-  color: #5a6661 !important;
+  color: var(--text-muted, #5a6661) !important;
   font-size: 15px !important;
   line-height: 1.4 !important;
 }
@@ -13961,9 +14225,9 @@ body :is(.intake-detail-actions, .ltd-footer) {
 .appointment-create-dialog--vaccination .appointment-vaccination-grid select,
 .appointment-create-dialog--vaccination .appointment-vaccination-grid textarea {
   padding: 0 14px !important;
-  border-color: #bed6c5 !important;
-  background: #f7faf8 !important;
-  color: #172b24 !important;
+  border-color: var(--input-border, #6e9995) !important;
+  background: var(--hover-row, #f7faf8) !important;
+  color: var(--ink, #0d4a48) !important;
 }
 .appointment-create-dialog--vaccination .appointment-vaccination-grid textarea {
   height: 72px !important;
@@ -13972,9 +14236,9 @@ body :is(.intake-detail-actions, .ltd-footer) {
 }
 .appointment-create-dialog--vaccination .vaccination-patient-card {
   padding: 0 14px !important;
-  border-color: #bed6c5 !important;
-  background: #f7faf8 !important;
-  color: #172b24 !important;
+  border-color: var(--border, #d4e9e6) !important;
+  background: var(--hover-row, #f7faf8) !important;
+  color: var(--ink, #0d4a48) !important;
 }
 .appointment-create-dialog--vaccination .vaccination-product-field .service-picker-control,
 .appointment-create-dialog--vaccination .vaccination-product-field .service-picker-input {
@@ -13995,10 +14259,10 @@ body :is(.intake-detail-actions, .ltd-footer) {
   min-height: 50px !important;
   height: 50px !important;
   padding: 0 42px 0 14px !important;
-  border: 1px solid #bed6c5 !important;
+  border: 1px solid var(--input-border, #6e9995) !important;
   border-radius: 10px !important;
-  background: #f7faf8 !important;
-  color: #172b24 !important;
+  background: var(--hover-row, #f7faf8) !important;
+  color: var(--ink, #0d4a48) !important;
   font-size: 15.5px !important;
 }
 .appointment-create-dialog--vaccination .vaccination-product-field > .service-picker-control,
@@ -14010,14 +14274,14 @@ body :is(.intake-detail-actions, .ltd-footer) {
   max-height: 50px !important;
 }
 .appointment-create-dialog--vaccination .vaccination-product-field .service-picker-input {
-  border: 1px solid #bed6c5 !important;
+  border: 1px solid var(--input-border, #6e9995) !important;
   border-radius: 10px !important;
-  background: #f7faf8 !important;
-  color: #172b24 !important;
+  background: var(--hover-row, #f7faf8) !important;
+  color: var(--ink, #0d4a48) !important;
   font-weight: 500 !important;
 }
 .appointment-create-dialog--vaccination .vaccination-product-field .service-picker-input::placeholder {
-  color: #8a9691 !important;
+  color: var(--text-muted, #8a9691) !important;
   opacity: 1 !important;
 }
 .appointment-create-dialog--vaccination .vaccination-product-field .service-picker-input {
@@ -14025,12 +14289,12 @@ body :is(.intake-detail-actions, .ltd-footer) {
   line-height: 48px !important;
 }
 .appointment-create-dialog--vaccination .vaccination-product-field .service-picker-toggle {
-  color: #3c4a45 !important;
+  color: var(--ink, #3c4a45) !important;
 }
 .appointment-create-dialog--vaccination .vaccination-history-panel {
-  border-color: #e1e8e4 !important;
+  border-color: var(--border, #e1e8e4) !important;
   border-radius: 10px !important;
-  background: #f7faf8 !important;
+  background: var(--hover-row, #f7faf8) !important;
 }
 .appointment-create-dialog--vaccination .vaccination-history-heading strong {
   font-size: 15.5px !important;
@@ -14042,16 +14306,16 @@ body :is(.intake-detail-actions, .ltd-footer) {
 .appointment-create-dialog--vaccination .vaccination-reason-chip {
   min-height: 48px !important;
   padding: 0 14px !important;
-  border-color: #bed6c5 !important;
+  border-color: var(--border, #d4e9e6) !important;
   border-radius: 999px !important;
   background: #fff !important;
-  color: #172b24 !important;
+  color: var(--ink, #0d4a48) !important;
   font-size: 15px !important;
 }
 .appointment-create-dialog--vaccination .vaccination-reason-chip.is-selected {
-  border-color: #086b50 !important;
-  background: #e7f4ec !important;
-  color: #0b4f3f !important;
+  border-color: var(--input-border, #6e9995) !important;
+  background: var(--primary-soft, #d8f6f2) !important;
+  color: var(--primary-hover, #0b4f3f) !important;
 }
 .appointment-create-dialog--vaccination .appointment-create-footer {
   gap: 12px !important;
@@ -14074,12 +14338,12 @@ body :is(.intake-detail-actions, .ltd-footer) {
 .appointment-create-dialog--new .doctor-appointment-grid > label {
   min-width: 0 !important;
   gap: 7px !important;
-  color: #172b24 !important;
+  color: var(--ink, #0d4a48) !important;
   font-size: 14px !important;
   font-weight: 600 !important;
 }
 .appointment-create-dialog--new .doctor-appointment-grid > label > span:first-child {
-  color: #172b24 !important;
+  color: var(--ink, #0d4a48) !important;
 }
 .appointment-create-dialog--new .doctor-appointment-grid input,
 .appointment-create-dialog--new .doctor-appointment-grid select,
@@ -14090,16 +14354,16 @@ body :is(.intake-detail-actions, .ltd-footer) {
   min-height: 48px !important;
   height: 48px !important;
   padding: 0 14px !important;
-  border: 1px solid #bed6c5 !important;
+  border: 1px solid var(--input-border, #6e9995) !important;
   border-radius: 10px !important;
-  background: #f7faf8 !important;
-  color: #172b24 !important;
+  background: var(--hover-row, #f7faf8) !important;
+  color: var(--ink, #0d4a48) !important;
   font-size: 15.5px !important;
   font-weight: 500 !important;
 }
 .appointment-create-dialog--new .doctor-appointment-grid input::placeholder,
 .appointment-create-dialog--new .doctor-appointment-grid textarea::placeholder {
-  color: #6f7d77 !important;
+  color: var(--text-muted, #6f7d77) !important;
   opacity: 1 !important;
 }
 .appointment-create-dialog--new .doctor-appointment-grid select {
@@ -14109,7 +14373,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
   width: 100% !important;
   margin-top: 16px !important;
   padding-top: 16px !important;
-  border-top: 1px solid #e6ece9 !important;
+  border-top: 1px solid var(--border, #e6ece9) !important;
   gap: 12px !important;
   box-sizing: border-box !important;
 }
@@ -14121,16 +14385,16 @@ body :is(.intake-detail-actions, .ltd-footer) {
   font-size: 15.5px !important;
 }
 .appointment-create-dialog--new .appointment-create-footer button:first-of-type {
-  color: #172b24 !important;
+  color: var(--ink, #0d4a48) !important;
   font-weight: 600 !important;
 }
 .appointment-create-dialog--new .appointment-create-footer button:last-of-type {
   color: #fff !important;
-  background: #086b50 !important;
+  background: var(--primary, #137a76) !important;
 }
 .appointment-create-dialog--new .appointment-create-footer button:disabled {
-  color: #6b7580 !important;
-  background: #d3d8dc !important;
+  color: var(--text-muted, #6b7580) !important;
+  background: var(--neutral-bg, #d3d8dc) !important;
 }
 @media (max-width: 650px) {
   .appointment-create-dialog--new {
@@ -14156,7 +14420,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
   padding: 28px 32px 24px !important;
   border-radius: 16px !important;
   overflow: hidden !important;
-  color: #172b24 !important;
+  color: var(--ink, #0d4a48) !important;
   font-family: 'Inter', system-ui, sans-serif !important;
 }
 .appointment-create-dialog--treatment > h2,
@@ -14171,13 +14435,13 @@ body :is(.intake-detail-actions, .ltd-footer) {
   font-family: 'Inter', system-ui, sans-serif !important;
 }
 .appointment-create-dialog--treatment > h2 {
-  color: #086b50 !important;
+  color: var(--primary-hover, #0f6764) !important;
   font-size: 25px !important;
   line-height: 1.2 !important;
 }
 .appointment-create-dialog--treatment > p {
   margin: 6px 0 16px !important;
-  color: #5a6661 !important;
+  color: var(--text-muted, #5a6661) !important;
   font-size: 15px !important;
   line-height: 1.4 !important;
 }
@@ -14192,7 +14456,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
 .appointment-create-dialog--treatment .doctor-appointment-grid > label {
   min-width: 0 !important;
   gap: 7px !important;
-  color: #172b24 !important;
+  color: var(--ink, #0d4a48) !important;
   font-size: 14px !important;
   font-weight: 600 !important;
 }
@@ -14221,14 +14485,14 @@ body :is(.intake-detail-actions, .ltd-footer) {
   height: 48px !important;
   box-sizing: border-box !important;
   padding: 0 14px !important;
-  border: 1px solid #bed6c5 !important;
+  border: 1px solid var(--input-border, #6e9995) !important;
   border-radius: 10px !important;
-  background: #f7faf8 !important;
-  color: #172b24 !important;
+  background: var(--hover-row, #f7faf8) !important;
+  color: var(--ink, #0d4a48) !important;
   font-size: 15.5px !important;
 }
 .appointment-create-dialog--treatment .doctor-appointment-grid input::placeholder {
-  color: #8a9691 !important;
+  color: var(--text-muted, #8a9691) !important;
   opacity: 1 !important;
 }
 .appointment-create-dialog--treatment .treatment-plan-follow-up-field .lab-date-time-picker,
@@ -14241,10 +14505,10 @@ body :is(.intake-detail-actions, .ltd-footer) {
   min-height: 40px !important;
   height: 40px !important;
   padding: 0 12px !important;
-  border: 1px solid #bed6c5 !important;
+  border: 1px solid var(--border, #d4e9e6) !important;
   border-radius: 9px !important;
-  background: #f7faf8 !important;
-  color: #172b24 !important;
+  background: var(--hover-row, #f7faf8) !important;
+  color: var(--ink, #0d4a48) !important;
   font-size: 13.5px !important;
 }
 .appointment-create-dialog--treatment .treatment-plan-date .lab-date-time-trigger {
@@ -14257,10 +14521,10 @@ body :is(.intake-detail-actions, .ltd-footer) {
   min-height: 40px !important;
   height: 40px !important;
   padding: 0 12px !important;
-  border: 1px solid #bed6c5 !important;
+  border: 1px solid var(--border, #d4e9e6) !important;
   border-radius: 8px !important;
-  background: #f7faf8 !important;
-  color: #172b24 !important;
+  background: var(--hover-row, #f7faf8) !important;
+  color: var(--ink, #0d4a48) !important;
   font-size: 14px !important;
   font-weight: 400 !important;
   line-height: 1 !important;
@@ -14299,10 +14563,10 @@ body :is(.intake-detail-actions, .ltd-footer) {
   justify-content: space-between;
   gap: 8px;
   padding: 0 12px !important;
-  border: 1px solid #bed6c5 !important;
+  border: 1px solid var(--input-border, #6e9995) !important;
   border-radius: 9px !important;
-  background: #f7faf8 !important;
-  color: #172b24 !important;
+  background: var(--hover-row, #f7faf8) !important;
+  color: var(--ink, #0d4a48) !important;
   font-size: 13.5px !important;
   text-align: left;
 }
@@ -14311,21 +14575,21 @@ body :is(.intake-detail-actions, .ltd-footer) {
 .appointment-create-dialog--treatment .treatment-plan-select .filter-select-trigger[aria-expanded="true"] {
   outline: none !important;
   outline-offset: 0 !important;
-  border-color: #bed6c5 !important;
+  border-color: var(--input-border, #6e9995) !important;
 }
 .appointment-create-dialog--treatment .treatment-plan-select .filter-select-chevron {
   width: 8px;
   height: 8px;
   flex: 0 0 8px;
-  border-right: 2px solid #3c4a45;
-  border-bottom: 2px solid #3c4a45;
+  border-right: 2px solid var(--input-border, #3c4a45);
+  border-bottom: 2px solid var(--input-border, #3c4a45);
   transform: rotate(45deg) translateY(-2px);
 }
 .appointment-create-dialog--treatment .treatment-plan-select-menu {
   display: grid;
   gap: 2px;
   padding: 6px;
-  border: 1px solid #bed6c5;
+  border: 1px solid var(--input-border, #6e9995);
   border-radius: 10px;
   background: #fff;
   box-shadow: 0 8px 20px rgba(24, 48, 36, .14);
@@ -14341,25 +14605,25 @@ body :is(.intake-detail-actions, .ltd-footer) {
 }
 .appointment-create-dialog--treatment .treatment-plan-select-option:hover,
 .appointment-create-dialog--treatment .treatment-plan-select-option.highlighted {
-  background: #e7f4ec;
+  background: var(--hover-row, #f4fbfa);
   color: #0e3850;
 }
 .appointment-create-dialog--treatment .treatment-plan-select-option[aria-selected="true"] {
-  background: #e7f4ec;
+  background: var(--primary-soft, #d8f6f2);
   color: #0e3850;
 }
 .appointment-create-dialog--treatment .treatment-plan-select-option[aria-selected="true"]::after {
   position: absolute;
   top: 50%;
   right: 12px;
-  color: #086b50;
+  color: var(--primary-hover, #0f6764);
   content: '✓';
   font-size: 15px;
   font-weight: 700;
   transform: translateY(-50%);
 }
 .appointment-create-dialog--treatment .treatment-plan-existing-field small {
-  color: #5a6661 !important;
+  color: var(--text-muted, #5a6661) !important;
   font-size: 11px !important;
 }
 .appointment-create-dialog--treatment .treatment-plan-steps-section {
@@ -14367,19 +14631,19 @@ body :is(.intake-detail-actions, .ltd-footer) {
   margin-top: 2px !important;
 }
 .appointment-create-dialog--treatment .treatment-plan-steps-section > div:first-child strong {
-  color: #14211c !important;
+  color: var(--ink, #14211c) !important;
   font-size: 15px !important;
 }
 .appointment-create-dialog--treatment .treatment-plan-steps-section > div:first-child p {
-  color: #5a6661 !important;
+  color: var(--text-muted, #5a6661) !important;
   font-size: 11px !important;
 }
 .appointment-create-dialog--treatment .treatment-plan-steps-section > div:first-child button {
   min-height: 48px !important;
   padding: 8px 14px !important;
-  border-color: #bed6c5 !important;
+  border-color: var(--border, #d4e9e6) !important;
   border-radius: 10px !important;
-  color: #086b50 !important;
+  color: var(--primary-hover, #0f6764) !important;
   font-size: 13px !important;
 }
 .appointment-create-dialog--treatment .treatment-plan-steps-section > div:not(:first-child) {
@@ -14395,9 +14659,9 @@ body :is(.intake-detail-actions, .ltd-footer) {
   padding: 6px !important;
   display: grid !important;
   place-items: center !important;
-  border: 1px solid #bed6c5 !important;
+  border: 1px solid var(--border, #d4e9e6) !important;
   background: #fff !important;
-  color: #a8b3af !important;
+  color: var(--text-muted, #a8b3af) !important;
   border-radius: 10px !important;
 }
 .appointment-create-dialog--treatment .treatment-plan-steps-section > div:not(:first-child) button svg {
@@ -14405,21 +14669,21 @@ body :is(.intake-detail-actions, .ltd-footer) {
   height: 15px !important;
 }
 .appointment-create-dialog--treatment .treatment-plan-steps-section > div:not(:first-child) button:disabled {
-  border-color: #bed6c5 !important;
+  border-color: var(--border, #d4e9e6) !important;
   background: #fff !important;
-  color: #a8b3af !important;
+  color: var(--text-muted, #a8b3af) !important;
   opacity: 1 !important;
 }
 .appointment-create-dialog--treatment .treatment-plan-medication-section {
   gap: 10px !important;
   margin-top: 2px !important;
   padding: 12px !important;
-  border-color: #bed6c5 !important;
+  border-color: var(--border, #d4e9e6) !important;
   border-radius: 9px !important;
-  background: #f7faf8 !important;
+  background: var(--hover-row, #f7faf8) !important;
 }
 .appointment-create-dialog--treatment .treatment-plan-medication-section > label {
-  color: #172b24 !important;
+  color: var(--ink, #0d4a48) !important;
   font-size: 13px !important;
 }
 .appointment-create-dialog--treatment .treatment-plan-medication-section input[type="checkbox"] {
@@ -14431,7 +14695,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
   width: 100% !important;
   margin-top: 16px !important;
   padding-top: 16px !important;
-  border-top: 1px solid #e6ece9 !important;
+  border-top: 1px solid var(--border, #e6ece9) !important;
   gap: 10px !important;
 }
 .appointment-create-dialog--treatment .appointment-create-footer button {
@@ -14447,7 +14711,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
   order: initial;
   width: auto;
   margin: 0 auto 0 0;
-  color: #5a6661 !important;
+  color: var(--text-muted, #5a6661) !important;
   font-size: 14px !important;
   font-weight: 400 !important;
   text-align: left;
@@ -14648,17 +14912,17 @@ body :is(.intake-detail-actions, .ltd-footer) {
   overflow-x: hidden !important;
   overflow-y: auto !important;
   font-family: 'Inter', system-ui, sans-serif !important;
-  color: #172b24 !important;
+  color: var(--ink, #0d4a48) !important;
 }
 .appointment-create-dialog--confinement > h2 {
-  color: #086b50 !important;
+  color: var(--primary-hover, #0f6764) !important;
   font-size: 22px !important;
   line-height: 1.2 !important;
   font-weight: 700 !important;
 }
 .appointment-create-dialog--confinement > p {
   margin: 6px 0 14px !important;
-  color: #5a6661 !important;
+  color: var(--text-muted, #5a6661) !important;
   font-size: 13px !important;
   line-height: 1.4 !important;
 }
@@ -14669,7 +14933,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
   align-self: stretch;
   gap: 8px;
   margin: 0 0 16px;
-  color: #172b24;
+  color: var(--ink, #0d4a48);
   font-size: 11px;
 }
 .appointment-create-dialog--confinement .confinement-step-progress-items {
@@ -14684,7 +14948,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
   padding: 0;
   border: 0;
   background: transparent;
-  color: #647c75;
+  color: var(--text-muted, #4f6b69);
   cursor: pointer;
   font: inherit;
   text-align: left;
@@ -14695,10 +14959,10 @@ body :is(.intake-detail-actions, .ltd-footer) {
 .appointment-create-dialog--confinement .confinement-step-progress-items > button > span {
   height: 5px;
   border-radius: 999px;
-  background: #d5dfdb;
+  background: var(--neutral-bg, #d5dfdb);
 }
 .appointment-create-dialog--confinement .confinement-step-progress-items > button.is-complete > span {
-  background: #087260;
+  background: var(--primary, #137a76);
 }
 .appointment-create-dialog--confinement .confinement-step-progress-items small {
   overflow: hidden;
@@ -14724,7 +14988,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
   min-width: 0 !important;
   flex-direction: column !important;
   gap: 5px !important;
-  color: #172b24 !important;
+  color: var(--ink, #0d4a48) !important;
   font-size: 12px !important;
   font-weight: 600 !important;
 }
@@ -14745,10 +15009,10 @@ body :is(.intake-detail-actions, .ltd-footer) {
   height: 38px !important;
   box-sizing: border-box !important;
   padding: 0 12px !important;
-  border: 1px solid #bed6c5 !important;
+  border: 1px solid var(--input-border, #6e9995) !important;
   border-radius: 9px !important;
-  background: #f7faf8 !important;
-  color: #172b24 !important;
+  background: var(--hover-row, #f7faf8) !important;
+  color: var(--ink, #0d4a48) !important;
   font-family: inherit !important;
   font-size: 13px !important;
   font-weight: 400 !important;
@@ -14778,8 +15042,8 @@ body :is(.intake-detail-actions, .ltd-footer) {
   display: flex;
   align-items: center;
   gap: 9px;
-  border-color: #e1e8e4 !important;
-  background: #f1f4f3 !important;
+  border-color: var(--border, #e1e8e4) !important;
+  background: var(--hover-row, #f1f4f3) !important;
 }
 .appointment-create-dialog--confinement .confinement-pet-avatar {
   display: grid;
@@ -14788,13 +15052,13 @@ body :is(.intake-detail-actions, .ltd-footer) {
   flex: 0 0 22px;
   place-items: center;
   border-radius: 50%;
-  background: #e2f3ed;
-  color: #087260;
+  background: var(--hover-row, #e2f3ed);
+  color: var(--primary-hover, #0f6764);
   font-size: 11px;
   font-weight: 700;
 }
 .appointment-create-dialog--confinement .confinement-pet-species {
-  color: #647c75;
+  color: var(--text-muted, #4f6b69);
 }
 .appointment-create-dialog--confinement .appointment-confinement-workflow {
   grid-column: 1 / -1 !important;
@@ -14813,15 +15077,15 @@ body :is(.intake-detail-actions, .ltd-footer) {
   grid-column: 1 / -1 !important;
   min-width: 0;
   padding: 12px 14px !important;
-  border: 1px solid #e1e8e4;
+  border: 1px solid var(--border, #e1e8e4);
   border-radius: 10px;
-  background: #f1f4f3;
+  background: var(--hover-row, #f1f4f3);
 }
 .appointment-create-dialog--confinement .confinement-patient-overview > strong,
 .appointment-create-dialog--confinement .appointment-confinement-workflow > div[style*="padding"] > strong {
   display: block;
   margin-bottom: 6px;
-  color: #013826 !important;
+  color: var(--primary-hover, #0f6764) !important;
   font-size: 12px !important;
 }
 .appointment-create-dialog--confinement .confinement-patient-overview > div {
@@ -14829,11 +15093,11 @@ body :is(.intake-detail-actions, .ltd-footer) {
   grid-template-columns: 90px minmax(0, 1fr);
   gap: 8px;
   padding: 6px 0;
-  border-top: 1px solid #e1e8e4;
+  border-top: 1px solid var(--border, #e1e8e4);
   font-size: 12px;
 }
 .appointment-create-dialog--confinement .confinement-patient-overview > div > span:first-child {
-  color: #647c75;
+  color: var(--text-muted, #4f6b69);
 }
 .appointment-create-dialog--confinement .appointment-confinement-workflow > label {
   display: flex !important;
@@ -14841,7 +15105,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
   min-width: 0 !important;
   flex-direction: column !important;
   gap: 7px !important;
-  color: #172b24 !important;
+  color: var(--ink, #0d4a48) !important;
   font-size: 12px !important;
   font-weight: 600 !important;
 }
@@ -14859,10 +15123,10 @@ body :is(.intake-detail-actions, .ltd-footer) {
   height: 40px !important;
   box-sizing: border-box !important;
   padding: 0 12px !important;
-  border: 1px solid #bed6c5 !important;
+  border: 1px solid var(--input-border, #6e9995) !important;
   border-radius: 9px !important;
-  background: #f7faf8 !important;
-  color: #172b24 !important;
+  background: var(--hover-row, #f7faf8) !important;
+  color: var(--ink, #0d4a48) !important;
   font-family: inherit !important;
   font-size: 13px !important;
   font-weight: 400 !important;
@@ -14893,7 +15157,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
 }
 .appointment-create-dialog--confinement .confinement-form-hint {
   margin-right: auto;
-  color: #5a6661;
+  color: var(--text-muted, #5a6661);
   font-size: 11px;
 }
 @media (max-width: 650px) {
@@ -14951,7 +15215,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
 }
 .appointment-create-dialog--surgery .doctor-appointment-grid > label {
   gap: 7px !important;
-  color: #172b24 !important;
+  color: var(--ink, #0d4a48) !important;
   font-size: 14px !important;
   font-weight: 600 !important;
 }
@@ -14960,10 +15224,10 @@ body :is(.intake-detail-actions, .ltd-footer) {
   min-height: 48px !important;
   height: 48px !important;
   padding: 0 14px !important;
-  border: 1px solid #bed6c5 !important;
+  border: 1px solid var(--input-border, #6e9995) !important;
   border-radius: 10px !important;
-  background: #f7faf8 !important;
-  color: #172b24 !important;
+  background: var(--hover-row, #f7faf8) !important;
+  color: var(--ink, #0d4a48) !important;
   font-size: 15.5px !important;
   font-weight: 400 !important;
 }
@@ -14971,17 +15235,17 @@ body :is(.intake-detail-actions, .ltd-footer) {
   min-height: 72px !important;
   height: 72px !important;
   padding: 12px 14px !important;
-  border: 1px solid #bed6c5 !important;
+  border: 1px solid var(--input-border, #6e9995) !important;
   border-radius: 10px !important;
-  background: #f7faf8 !important;
-  color: #172b24 !important;
+  background: var(--hover-row, #f7faf8) !important;
+  color: var(--ink, #0d4a48) !important;
   font-size: 15.5px !important;
   font-weight: 400 !important;
   resize: none !important;
 }
 .appointment-create-dialog--surgery .doctor-appointment-grid input::placeholder,
 .appointment-create-dialog--surgery .doctor-appointment-grid textarea::placeholder {
-  color: #8a9691 !important;
+  color: var(--text-muted, #8a9691) !important;
   opacity: 1 !important;
 }
 .appointment-create-dialog--surgery .doctor-appointment-grid select {
@@ -14998,15 +15262,15 @@ body :is(.intake-detail-actions, .ltd-footer) {
   height: 40px !important;
   min-height: 40px !important;
   padding: 0 11px !important;
-  border: 1px solid #bed6c5 !important;
+  border: 1px solid var(--border, #d4e9e6) !important;
   border-radius: 999px !important;
   background: #fff !important;
-  color: #172b24 !important;
+  color: var(--ink, #0d4a48) !important;
   font-size: 13px !important;
 }
 .appointment-create-dialog--surgery .surgery-status-options button[aria-pressed="true"] {
-  border-color: #086b50 !important;
-  background: #e7f4ec !important;
+  border-color: var(--primary, #137a76) !important;
+  background: var(--primary-soft, #d8f6f2) !important;
   color: #0b4f3f !important;
 }
 .appointment-create-dialog--surgery .surgery-appointment-footer {
@@ -15022,7 +15286,7 @@ body :is(.intake-detail-actions, .ltd-footer) {
   font-size: 15.5px !important;
 }
 .appointment-create-dialog--surgery .surgery-form-hint {
-  color: #5a6661 !important;
+  color: var(--text-muted, #5a6661) !important;
   font-size: 14px !important;
   font-weight: 400 !important;
 }
@@ -15048,7 +15312,7 @@ html body .appointment-create-dialog--confinement > .confinement-step-progress {
   flex: none !important;
 }
 html body .appointment-create-dialog--confinement > h2 {
-  color: #086b50 !important;
+  color: var(--primary, #137a76) !important;
   font-size: 25px !important;
   line-height: 1.2 !important;
 }
@@ -15090,7 +15354,7 @@ html body .appointment-create-dialog--confinement .doctor-appointment-grid > lab
   min-width: 0 !important;
   margin: 0 !important;
   gap: 7px !important;
-  color: #172b24 !important;
+  color: var(--ink, #0d4a48) !important;
   font-size: 14px !important;
   font-weight: 600 !important;
 }
@@ -15142,7 +15406,7 @@ html body .appointment-create-dialog--confinement .confinement-patient-overview 
   padding: 16px !important;
   border: 1px solid #e1e8e4 !important;
   border-radius: 10px !important;
-  background: #fafbf8 !important;
+  background: var(--hover-row, #f4fbfa) !important;
 }
 html body .appointment-create-dialog--confinement .confinement-patient-overview > strong {
   margin-bottom: 8px !important;
@@ -15157,7 +15421,7 @@ html body .appointment-create-dialog--confinement .appointment-confinement-workf
   flex-direction: column !important;
   gap: 7px !important;
   margin: 0 !important;
-  color: #172b24 !important;
+  color: var(--ink, #0d4a48) !important;
   font-size: 14px !important;
   font-weight: 600 !important;
 }
@@ -15191,7 +15455,7 @@ html body .appointment-create-dialog--confinement .confinement-consent-upload-la
   display: flex !important;
   flex-direction: column !important;
   gap: 4px !important;
-  color: #172b24 !important;
+  color: var(--ink, #0d4a48) !important;
   font-size: 14px !important;
   font-weight: 600 !important;
 }
@@ -15216,7 +15480,7 @@ html body .appointment-create-dialog--confinement .confinement-consent-remove-fi
   border: 1px solid #c5d6d0 !important;
   border-radius: 8px !important;
   background: #fff !important;
-  color: #086b50 !important;
+  color: var(--primary, #137a76) !important;
   cursor: pointer !important;
   font: 600 13px 'Inter', system-ui, sans-serif !important;
 }
@@ -15246,7 +15510,7 @@ html body .appointment-create-dialog--confinement .confinement-consent-preview i
   max-width: min(100%, 360px) !important;
   max-height: 180px !important;
   object-fit: contain !important;
-  border: 1px solid #bed6c5 !important;
+  border: 1px solid var(--border, #d4e9e6) !important;
   border-radius: 8px !important;
   background: #fff !important;
 }
@@ -15256,10 +15520,10 @@ html body .appointment-create-dialog--confinement .confinement-consent-pdf,
   min-width: 180px !important;
   min-height: 60px !important;
   place-items: center !important;
-  border: 1px solid #bed6c5 !important;
+  border: 1px solid var(--border, #d4e9e6) !important;
   border-radius: 8px !important;
   background: #fff !important;
-  color: #526b64 !important;
+  color: var(--text-muted, #4f6b69) !important;
   font-size: 13px !important;
 }
 html body .appointment-create-dialog--confinement .confinement-consent-preview a,
@@ -15271,7 +15535,7 @@ html body .appointment-create-dialog--confinement .confinement-consent-preview a
   border: 1px solid #c5d6d0 !important;
   border-radius: 8px !important;
   background: #fff !important;
-  color: #086b50 !important;
+  color: var(--primary, #137a76) !important;
   font-size: 13px !important;
   font-weight: 600 !important;
   text-decoration: none !important;
@@ -15280,7 +15544,7 @@ html body .appointment-create-dialog--confinement .confinement-consent-preview-f
 .clinic-appointment-details .confinement-consent-preview-filename {
   max-width: 100% !important;
   overflow-wrap: anywhere !important;
-  color: #526b64 !important;
+  color: var(--text-muted, #4f6b69) !important;
   font-size: 12px !important;
 }
 html body .appointment-create-dialog--confinement .confinement-admission-reason-field {
@@ -15315,10 +15579,10 @@ html body .appointment-create-dialog--confinement .confinement-pet-card {
   min-height: 48px !important;
   height: 48px !important;
   padding: 0 14px !important;
-  border: 1px solid #bed6c5 !important;
+  border: 1px solid var(--border, #d4e9e6) !important;
   border-radius: 10px !important;
   background-color: #f7faf8 !important;
-  color: #172b24 !important;
+  color: var(--ink, #0d4a48) !important;
   font-family: 'Inter', system-ui, sans-serif !important;
   font-size: 15.5px !important;
   font-weight: 400 !important;
@@ -15327,7 +15591,7 @@ html body .appointment-create-dialog--confinement .confinement-pet-card {
   display: flex !important;
   align-items: center !important;
   gap: 9px !important;
-  background-color: #fafbf8 !important;
+  background-color: var(--hover-row, #f4fbfa) !important;
 }
 html body .appointment-create-dialog--confinement .confinement-pet-card > span:last-child {
   display: flex !important;
@@ -15405,7 +15669,7 @@ html body .appointment-create-dialog--grooming .doctor-appointment-grid > label 
   min-width: 0 !important;
   align-content: start !important;
   gap: 7px !important;
-  color: #172b24 !important;
+  color: var(--ink, #0d4a48) !important;
   font-size: 14px !important;
   font-weight: 600 !important;
 }
@@ -15423,10 +15687,10 @@ html body .appointment-create-dialog--grooming .doctor-appointment-grid textarea
   min-height: 48px !important;
   height: 48px !important;
   padding: 0 12px !important;
-  border: 1px solid #bed6c5 !important;
+  border: 1px solid var(--border, #d4e9e6) !important;
   border-radius: 8px !important;
   background: #f7faf8 !important;
-  color: #172b24 !important;
+  color: var(--ink, #0d4a48) !important;
   font-size: 14px !important;
   font-weight: 400 !important;
 }
@@ -15491,10 +15755,10 @@ html body .appointment-create-dialog--grooming .grooming-chip-group button {
   align-items: center !important;
   justify-content: center !important;
   padding: 0 12px !important;
-  border: 1px solid #bed6c5 !important;
+  border: 1px solid var(--border, #d4e9e6) !important;
   border-radius: 999px !important;
   background: #fff !important;
-  color: #172b24 !important;
+  color: var(--ink, #0d4a48) !important;
   font: inherit !important;
   font-size: 14px !important;
   font-weight: 500 !important;
@@ -15502,8 +15766,8 @@ html body .appointment-create-dialog--grooming .grooming-chip-group button {
   cursor: pointer !important;
 }
 html body .appointment-create-dialog--grooming .grooming-chip-group button.is-selected {
-  border-color: #086b50 !important;
-  background: #e7f4ec !important;
+  border-color: var(--primary, #137a76) !important;
+  background: var(--primary-soft, #d8f6f2) !important;
   color: #0b4f3f !important;
 }
 html body .appointment-create-dialog--grooming .appointment-create-footer {
@@ -15554,7 +15818,7 @@ html body .appointment-create-dialog--general {
   overflow: hidden !important;
 }
 html body .appointment-create-dialog--general > h2 {
-  color: #086b50 !important;
+  color: var(--primary, #137a76) !important;
   font-size: 21px !important;
   line-height: 1.2 !important;
 }
@@ -15580,7 +15844,7 @@ html body .appointment-create-dialog--general .doctor-appointment-grid > label {
   min-width: 0 !important;
   align-content: start !important;
   gap: 6px !important;
-  color: #172b24 !important;
+  color: var(--ink, #0d4a48) !important;
   font-size: 12px !important;
   font-weight: 600 !important;
 }
@@ -15643,10 +15907,10 @@ html body .appointment-create-dialog--general .doctor-appointment-grid textarea 
   min-height: 46px !important;
   height: 46px !important;
   padding: 0 12px !important;
-  border: 1px solid #bed6c5 !important;
+  border: 1px solid var(--border, #d4e9e6) !important;
   border-radius: 9px !important;
   background: #f7faf8 !important;
-  color: #172b24 !important;
+  color: var(--ink, #0d4a48) !important;
   font-size: 13px !important;
   font-weight: 400 !important;
 }
@@ -15680,7 +15944,7 @@ html body .appointment-create-dialog--general .general-history-card {
   border: 1px solid #e1e8e4 !important;
   border-radius: 9px !important;
   background: #f1f4f3 !important;
-  color: #172b24 !important;
+  color: var(--ink, #0d4a48) !important;
 }
 html body .appointment-create-dialog--general .general-history-card-content {
   display: grid !important;
@@ -15783,7 +16047,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .doctor-appointment
   min-width: 0 !important;
   gap: 7px !important;
   align-content: start !important;
-  color: #172b24 !important;
+  color: var(--ink, #0d4a48) !important;
   font-size: 14px !important;
 }
 html body .vi-modal--appt.appointment-create-dialog--general .appointment-service-field {
@@ -15880,6 +16144,97 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 .billing-invoice-dialog {
   font-family: 'DM Sans', sans-serif !important;
   color: #111827 !important;
+}
+
+.billing-invoice-dialog.billing-invoice-detail-view {
+  --invoice-gutter: clamp(16px, 3vw, 24px);
+  --invoice-section-inset: clamp(12px, 2.5vw, 18px);
+}
+
+.billing-invoice-detail-view > header {
+  flex: 0 0 auto;
+  align-items: flex-start !important;
+  padding: 16px var(--invoice-gutter) !important;
+}
+
+.billing-invoice-dialog.billing-invoice-detail-view > header h2 {
+  color: var(--ink, #0d4a48) !important;
+  line-height: 1.3;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+}
+
+.billing-invoice-detail-view > header > button {
+  border-color: var(--input-border, #6e9995) !important;
+  color: var(--ink, #0d4a48) !important;
+}
+
+.billing-invoice-detail-view > .billing-invoice-dialog-content {
+  grid-auto-rows: max-content;
+  align-content: start;
+  gap: 16px !important;
+  padding: 16px var(--invoice-gutter) 18px !important;
+  overscroll-behavior-y: contain;
+}
+
+.billing-invoice-detail-view .billing-invoice-dialog-content > section {
+  min-width: 0;
+  padding: 14px var(--invoice-section-inset) 16px !important;
+}
+
+.billing-invoice-detail-view :is(
+  .billing-invoice-visit,
+  .billing-invoice-clinical-summary,
+  .billing-invoice-charges,
+  .billing-invoice-attachments
+) { border-color: var(--border, #d4e9e6) !important; }
+
+.billing-invoice-detail-view :is(
+  .billing-invoice-visit,
+  .billing-invoice-clinical-summary,
+  .billing-invoice-charges
+) > h3,
+.billing-invoice-detail-view .billing-invoice-attachments-header {
+  margin: -14px calc(-1 * var(--invoice-section-inset)) 12px !important;
+  padding: 8px var(--invoice-section-inset);
+  border-radius: 9px 9px 0 0;
+  background: var(--hover-band, #e6f5f2);
+}
+
+.billing-invoice-dialog.billing-invoice-detail-view .billing-invoice-dialog-content > section > h3,
+.billing-invoice-detail-view .billing-invoice-attachments-header > h3 {
+  color: var(--ink, #0d4a48) !important;
+  font-weight: 700 !important;
+}
+
+.billing-invoice-detail-view .billing-invoice-visit-grid { column-gap: 12px !important; }
+.billing-invoice-detail-view .billing-invoice-visit-identities { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px; }
+.billing-invoice-detail-view :is(.billing-invoice-visit-identities > div, .billing-invoice-visit-field) { padding: 10px 8px !important; }
+.billing-invoice-detail-view .billing-invoice-visit-identities > div > :is(.billing-invoice-field-value, .billing-invoice-profile-meta),
+.billing-invoice-detail-view .billing-invoice-visit-identities > div > div > :is(.billing-invoice-field-value, .billing-invoice-profile-meta) {
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+}
+.billing-invoice-detail-view .billing-invoice-field-value { font-weight: 600 !important; }
+.billing-invoice-detail-view .billing-invoice-summary-row > span,
+.billing-invoice-detail-view .billing-invoice-charges :is(th, td) { padding: 11px 12px !important; }
+.billing-invoice-detail-view .billing-invoice-charges :is(thead, tfoot) th { background: var(--hover-band, #e6f5f2) !important; }
+.billing-invoice-detail-view .billing-invoice-payment-summary { flex-wrap: wrap; margin-top: 12px !important; }
+.billing-invoice-detail-view .billing-invoice-outstanding { border-color: var(--warning-bg, #fdf1dc) !important; background: #fcf8ed !important; }
+.billing-invoice-detail-view .billing-invoice-attachment { min-height: 48px; }
+
+.billing-invoice-detail-view > .billing-invoice-send-footer {
+  flex: 0 0 auto;
+  margin: 0 var(--invoice-gutter) 16px;
+  padding: 13px 15px;
+  border-color: var(--border, #d4e9e6);
+  background: var(--hover-band, #e6f5f2);
+}
+
+@media (max-width: 480px) {
+  .billing-invoice-detail-view .billing-invoice-visit-identities { grid-template-columns: minmax(0, 1fr) !important; gap: 0; }
+  .billing-invoice-detail-view .billing-invoice-summary-row { grid-template-columns: minmax(78px, 25%) minmax(0, 1fr) !important; }
+  .billing-invoice-detail-view .billing-invoice-summary-row > span { padding-inline: 8px !important; }
 }
 
 .billing-invoice-dialog-content {
@@ -16203,7 +16558,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   padding: 0 10px;
   border-radius: 999px;
   background: #eef2f1;
-  color: #526b64;
+  color: var(--text-muted, #4f6b69);
   font-size: 11px;
   font-weight: 700;
   white-space: nowrap;
@@ -16218,7 +16573,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 
 .clinic-inpatient-summary-status.is-admitted {
   background: #e5f3ed;
-  color: #086b58;
+  color: var(--primary, #137a76);
 }
 
 .clinic-inpatient-summary-status.is-discharged {
@@ -16244,11 +16599,18 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 
 .clinic-inpatient-summary-content {
   display: grid;
+  grid-auto-rows: max-content;
+  align-content: start;
   min-height: 0;
   flex: 1 1 auto;
   gap: 10px;
   overflow: auto;
+  overscroll-behavior-y: contain;
   padding: 12px 20px;
+}
+
+.clinic-inpatient-summary-dialog > :is(.clinic-inpatient-summary-header, .clinic-inpatient-summary-footer) {
+  flex-shrink: 0;
 }
 
 .clinic-inpatient-summary-pet {
@@ -16269,7 +16631,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   place-items: center;
   border-radius: 50%;
   background: #dcefe8;
-  color: #086b58;
+  color: var(--primary, #137a76);
   font-size: 20px;
   font-weight: 700;
 }
@@ -16357,7 +16719,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 
 .clinic-inpatient-summary-authorization strong {
   overflow-wrap: anywhere;
-  color: #173d37;
+  color: var(--text, #1f3b3a);
   font-size: 12px;
   font-weight: 600;
   text-transform: capitalize;
@@ -16438,7 +16800,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 
 .clinic-inpatient-summary-assessment > p {
   margin-top: 7px;
-  color: #526b64;
+  color: var(--text-muted, #4f6b69);
 }
 
 .clinic-inpatient-summary-assessment > p > span {
@@ -16447,9 +16809,32 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 
 .clinic-inpatient-summary-action-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, max-content);
   align-items: center;
-  gap: 10px;
+  gap: 8px 12px;
+  padding: 0 0 8px;
+  overflow: hidden;
+}
+
+.clinic-inpatient-summary-action-row > h3 {
+  grid-column: 1 / -1;
+  padding: 5px 12px;
+  background: var(--table-head, #eef8f6);
+}
+
+.clinic-inpatient-summary-action-row > p {
+  min-width: 0;
+  margin: 0 0 0 12px;
+}
+
+.clinic-inpatient-summary-action-row > p:last-child { margin-right: 12px; }
+
+.clinic-inpatient-summary-action-row > button {
+  box-sizing: border-box;
+  justify-self: end;
+  margin-right: 12px;
+  min-width: min(138px, 100%);
+  max-width: calc(100% - 12px);
 }
 
 .clinic-inpatient-summary-action-row > button,
@@ -16459,7 +16844,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   border: 1px solid #cfe0da;
   border-radius: 6px;
   background: #fff;
-  color: #086b58;
+  color: var(--primary, #137a76);
   font: inherit;
   font-size: 10px;
   font-weight: 600;
@@ -16473,16 +16858,20 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 }
 
 .clinic-inpatient-summary-action-row > button.is-primary {
-  border-color: #086b58;
-  background: #086b58;
+  border-color: var(--primary, #137a76);
+  background: var(--primary, #137a76);
   color: #fff;
 }
 
-.clinic-inpatient-summary-action-row > button.is-link,
+.clinic-inpatient-summary-action-row > button.is-link {
+  border-color: var(--border, #d4e9e6);
+  background: var(--surface, #fff);
+}
+
 .clinic-inpatient-summary-discharge > button.is-link {
   border-color: transparent;
   background: transparent;
-  color: #086b58;
+  color: var(--primary, #137a76);
 }
 
 .clinic-inpatient-summary-discharge {
@@ -16552,8 +16941,8 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 }
 
 .clinic-inpatient-summary-footer > .clinic-inpatient-summary-full {
-  border-color: #086b58;
-  background: #086b58;
+  border-color: var(--primary, #137a76);
+  background: var(--primary, #137a76);
   color: #fff;
 }
 
@@ -16585,8 +16974,10 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   }
 
   .clinic-inpatient-summary-action-row > button {
-    justify-self: start;
+    white-space: normal;
   }
+
+  .clinic-inpatient-summary-action-row > p { margin-right: 12px; }
 
   .clinic-inpatient-summary-footer {
     display: grid;
@@ -16663,7 +17054,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   border-radius: 50%;
   object-fit: cover;
   background: #dcefe9;
-  color: #086b58;
+  color: var(--primary, #137a76);
   font-size: 23px;
   font-weight: 700;
 }
@@ -16842,9 +17233,9 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   align-items: center;
   justify-content: center;
   padding: 0 11px;
-  border: 1px solid #087260;
+  border: 1px solid var(--primary, #137a76);
   border-radius: 6px;
-  background: #087260;
+  background: var(--primary, #137a76);
   color: #fff;
   font: inherit;
   font-size: 10px;
@@ -16861,7 +17252,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 .clinic-inpatient-details-table-wrap {
   width: 100%;
   overflow-x: auto;
-  border: 1px solid #e5eeea;
+  border: 1px solid var(--border, #d4e9e6);
   border-radius: 6px;
 }
 
@@ -17068,7 +17459,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   padding: 0;
   border: 0;
   background: transparent;
-  color: #086b58;
+  color: var(--primary, #137a76);
   font: inherit;
   font-size: 11px;
   font-weight: 650;
@@ -17429,7 +17820,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   cursor: pointer;
 }
 
-.clinic-inpatient-attachments li > button > span { color: #087260; font-size: 16px; }
+.clinic-inpatient-attachments li > button > span { color: var(--primary, #137a76); font-size: 16px; }
 .clinic-inpatient-attachments li > small { color: #71817c; font-size: 10px; }
 
 @media (max-width: 900px) {
@@ -17658,9 +18049,9 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   gap: 10px;
   margin-top: 16px;
   padding: 14px;
-  border: 1px solid #dcece5;
+  border: 1px solid var(--border, #d4e9e6);
   border-radius: 8px;
-  background: #fafbf8;
+  background: var(--hover-row, #f4fbfa);
 }
 
 .clinic-inpatient-plan-monitoring h4,
@@ -17685,7 +18076,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 .clinic-inpatient-plan-monitoring-metrics > div {
   min-width: 0;
   padding: 10px;
-  border: 1px solid #e5eeea;
+  border: 1px solid var(--border, #d4e9e6);
   border-radius: 6px;
   background: #fff;
 }
@@ -17721,7 +18112,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   display: grid;
   gap: 3px;
   padding: 10px;
-  border: 1px solid #e5eeea;
+  border: 1px solid var(--border, #d4e9e6);
   border-radius: 6px;
   background: #fff;
   color: #334155;
@@ -17790,7 +18181,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 }
 .admin-sidebar { background: #013826 !important; }
 .sidebar-nav-item.active, .sidebar-nav-item.active:hover { background: #0a966b !important; color: #fff !important; }
-.clinic-records-tabnav-item.active { background: #064e3b; border-color: #064e3b; color: #fff; font-weight: 700; }
+.clinic-records-tabnav-item.active { background: var(--primary, #137a76); border-color: var(--primary, #137a76); color: #fff; font-weight: 700; }
 
 .patient-registration-content {
   padding: 18px 20px 24px !important;
@@ -17804,14 +18195,14 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 .patient-registration-content .patient-registration-tabs button {
   min-height: 42px;
   padding: 9px 16px !important;
-  border-color: #d6e4dd !important;
+  border-color: var(--border, #d6e4dd) !important;
   border-radius: 10px !important;
   font-family: inherit;
   font-size: 13px !important;
 }
 
 .patient-registration-content .patient-registration-tabs button.is-active {
-  border-color: #086b50 !important;
+  border-color: var(--primary, #086b50) !important;
   color: #fff !important;
 }
 
@@ -17819,8 +18210,8 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   width: 22px !important;
   height: 22px !important;
   border-radius: 50% !important;
-  background: #b8e9d1 !important;
-  color: #075b3f !important;
+  background: var(--hover-row, #b8e9d1) !important;
+  color: var(--primary-hover, #075b3f) !important;
 }
 
 .patient-registration-content .patient-registration-card {
@@ -17828,7 +18219,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   box-sizing: border-box;
   display: block;
   padding: 18px 16px 14px !important;
-  border-color: #e1ebe7 !important;
+  border-color: var(--border, #e1ebe7) !important;
   border-radius: 14px !important;
   box-shadow: 0 2px 6px rgba(18, 54, 41, .08) !important;
 }
@@ -17838,7 +18229,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   align-items: center;
   margin: 0 6px 16px;
   padding: 0 16px 14px;
-  border-bottom: 1px solid #edf2ef;
+  border-bottom: 1px solid var(--border, #edf2ef);
 }
 
 .patient-registration-step-wrap {
@@ -17853,7 +18244,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   min-width: 0;
   align-items: center;
   gap: 9px;
-  color: #52616f;
+  color: var(--text-muted, #52616f);
   font-size: 13px;
   font-weight: 650;
   white-space: nowrap;
@@ -17867,8 +18258,8 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   height: 32px;
   place-items: center;
   border-radius: 50%;
-  background: #e8ecec;
-  color: #263238;
+  background: var(--hover-row, #e8ecec);
+  color: var(--ink, #263238);
   font-size: 14px;
   font-weight: 700;
 }
@@ -17877,12 +18268,12 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   color: #fff;
   padding: 5px 12px 5px 5px;
   border-radius: 99px;
-  background: #0b7654;
+  background: var(--primary, #0b7654);
 }
 
 .patient-registration-step.is-active .patient-registration-step-number,
 .patient-registration-step.is-done .patient-registration-step-number {
-  background: #0b7654;
+  background: var(--primary, #0b7654);
   color: #fff;
 }
 
@@ -17891,11 +18282,11 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   min-width: 12px;
   flex: 1;
   margin: 0 12px;
-  background: #d7dfdc;
+  background: var(--neutral-bg, #d7dfdc);
 }
 
 .patient-registration-step-line.is-done {
-  background: #0b7654;
+  background: var(--primary, #0b7654);
 }
 
 .patient-registration-body {
@@ -17910,7 +18301,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   min-width: 0;
   align-self: start;
   padding: 18px 20px 8px;
-  border: 1px solid #e4ece8;
+  border: 1px solid var(--border, #e4ece8);
   border-radius: 13px;
   background: #fff;
 }
@@ -17920,12 +18311,12 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   align-items: flex-start;
   gap: 8px;
   margin-bottom: 16px;
-  color: #06452f;
+  color: var(--primary-hover, #06452f);
 }
 
 .patient-registration-section-title h3 {
   margin: 0;
-  color: #06452f;
+  color: var(--primary-hover, #06452f);
   font-size: 20px;
   font-weight: 750;
   line-height: 1.25;
@@ -17933,7 +18324,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 
 .patient-registration-section-title p {
   margin: 5px 0 0;
-  color: #536273;
+  color: var(--text-muted, #536273);
   font-size: 13px;
 }
 
@@ -17965,16 +18356,16 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 .patient-registration-content .patient-registration-age-date .lab-date-time-trigger {
   min-height: 40px;
   padding: 9px 12px;
-  border: 1px solid #cfdadf;
+  border: 1px solid var(--border, #cfdadf);
   border-radius: 8px;
   background: #fff;
-  color: #273545;
+  color: var(--ink, #273545);
   font-size: 14px;
   box-shadow: 0 1px 2px rgba(15, 23, 42, .03);
 }
 
 .patient-registration-content .patient-registration-age-date .lab-date-time-trigger > span.placeholder {
-  color: #788493;
+  color: var(--text-muted, #788493);
 }
 
 .patient-registration-content .patient-registration-select {
@@ -17991,10 +18382,10 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   justify-content: space-between;
   gap: 10px;
   padding: 9px 12px;
-  border: 1px solid #cfdadf;
+  border: 1px solid var(--input-border, #cfdadf);
   border-radius: 8px;
   background: #fff;
-  color: #273545;
+  color: var(--ink, #273545);
   font: inherit;
   font-size: 14px;
   font-weight: 400;
@@ -18004,7 +18395,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 
 .patient-registration-content .patient-registration-select .filter-select-trigger:focus-visible,
 .patient-registration-content .patient-registration-select .filter-select-trigger[aria-expanded="true"] {
-  border-color: #78b7a1;
+  border-color: var(--input-border, #78b7a1);
   outline: none;
   box-shadow: none;
 }
@@ -18017,7 +18408,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 }
 
 .patient-registration-content .patient-registration-select.is-placeholder .filter-select-trigger > span:first-child {
-  color: #788493;
+  color: var(--text-muted, #788493);
 }
 
 .patient-registration-content .patient-registration-select .filter-select-chevron {
@@ -18040,10 +18431,10 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   min-width: 0;
   min-height: 40px;
   padding: 9px 12px;
-  border: 1px solid #cfdadf;
+  border: 1px solid var(--input-border, #cfdadf);
   border-radius: 8px;
   background: #fff;
-  color: #273545;
+  color: var(--ink, #273545);
   font: inherit;
   font-size: 14px;
   box-shadow: 0 1px 2px rgba(15, 23, 42, .03);
@@ -18055,8 +18446,8 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   height: 30px;
   place-items: center;
   border-radius: 99px;
-  background: #f0f3f2;
-  color: #52616f;
+  background: var(--hover-row, #f0f3f2);
+  color: var(--text-muted, #52616f);
   font-size: 13px;
   font-weight: 600;
 }
@@ -18064,7 +18455,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 .patient-registration-content .patient-registration-field {
   gap: 6px !important;
   margin-bottom: 14px !important;
-  color: #19242b !important;
+  color: var(--ink, #19242b) !important;
   font-size: 13px !important;
   font-weight: 650 !important;
 }
@@ -18079,10 +18470,10 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 .patient-registration-content .patient-registration-field textarea {
   min-height: 40px;
   padding: 9px 12px !important;
-  border: 1px solid #cfdadf !important;
+  border: 1px solid var(--input-border, #cfdadf) !important;
   border-radius: 8px !important;
   background: #fff !important;
-  color: #273545 !important;
+  color: var(--ink, #273545) !important;
   font-family: inherit;
   font-size: 14px !important;
   box-shadow: 0 1px 2px rgba(15, 23, 42, .03);
@@ -18090,14 +18481,14 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 
 .patient-registration-content .patient-registration-field input:focus,
 .patient-registration-content .patient-registration-field textarea:focus {
-  border-color: #78b7a1 !important;
+  border-color: var(--input-border, #78b7a1) !important;
   outline: none;
   box-shadow: none;
 }
 
 .patient-registration-content .patient-registration-field input::placeholder,
 .patient-registration-content .patient-registration-field textarea::placeholder {
-  color: #788493;
+  color: var(--text-muted, #788493);
   opacity: 1;
 }
 
@@ -18139,7 +18530,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   border-color: #cfe3da;
   border-radius: 9px;
   background: #f7fbf9;
-  color: #075b43;
+  color: var(--primary-hover, #0f6764);
 }
 .lab-date-time-popover.patient-registration-calendar .lab-date-time-year-picker {
   position: relative;
@@ -18156,7 +18547,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   border: 1px solid #cfe3da;
   border-radius: 9px;
   background: #f7fbf9;
-  color: #075b43;
+  color: var(--primary-hover, #0f6764);
   font: inherit;
   font-size: 13px;
   font-weight: 650;
@@ -18218,7 +18609,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   color: #24483d;
 }
 .lab-date-time-popover.patient-registration-calendar .lab-date-time-calendar-grid > button.today {
-  border-color: #78b7a1;
+  border-color: var(--input-border, #6e9995);
   box-shadow: none;
 }
 .lab-date-time-popover.patient-registration-calendar .lab-date-time-calendar-grid > button.selected {
@@ -18235,7 +18626,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 .lab-date-time-popover.patient-registration-calendar .lab-date-time-calendar-grid > button:hover:not(:disabled):not(.selected) {
   border-color: #a8d4c1;
   background: #e2f2e9;
-  color: #075b43;
+  color: var(--primary-hover, #0f6764);
 }
 .lab-date-time-popover.patient-registration-calendar .lab-date-time-calendar-grid > button:disabled {
   border-color: transparent;
@@ -18266,7 +18657,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   min-width: 0;
   padding: 18px 16px;
   border-radius: 13px;
-  background: #f0f8f3;
+  background: var(--hover-row, #f0f8f3);
 }
 
 .patient-registration-progress-header {
@@ -18278,13 +18669,13 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 
 .patient-registration-progress-header h3 {
   margin: 0;
-  color: #06452f;
+  color: var(--primary-hover, #06452f);
   font-size: 16px;
   font-weight: 750;
 }
 
 .patient-registration-progress-header > span {
-  color: #526273;
+  color: var(--text-muted, #526273);
   font-size: 13px;
   white-space: nowrap;
 }
@@ -18294,14 +18685,14 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   overflow: hidden;
   margin: 16px 0 18px;
   border-radius: 99px;
-  background: #d7e0dd;
+  background: var(--neutral-bg, #d7e0dd);
 }
 
 .patient-registration-progress-track > span {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: #0b9a65;
+  background: var(--primary, #0b9a65);
   transition: width .2s ease;
 }
 
@@ -18328,7 +18719,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 
 .patient-registration-progress li.is-active .patient-registration-progress-number,
 .patient-registration-progress li.is-done .patient-registration-progress-number {
-  background: #0b9a65;
+  background: var(--primary, #0b9a65);
   color: #fff;
 }
 
@@ -18338,14 +18729,14 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 }
 
 .patient-registration-progress li strong {
-  color: #17212a;
+  color: var(--ink, #17212a);
   font-size: 13px;
   font-weight: 700;
 }
 
 .patient-registration-progress li p {
   margin: 2px 0 0;
-  color: #526273;
+  color: var(--text-muted, #526273);
   font-size: 12px;
   line-height: 1.4;
 }
@@ -18359,7 +18750,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   gap: 10px;
   margin: 20px -4px 0;
   padding: 14px 0 0;
-  border-top: 1px solid #edf2ef;
+  border-top: 1px solid var(--border, #edf2ef);
 }
 
 .patient-registration-footer-actions {
@@ -18383,9 +18774,9 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   min-width: 145px;
 }
 .patient-registration-content .patient-registration-secondary-action:hover:not(:disabled) {
-  border-color: #78b7a1 !important;
-  background: #e7f4ec !important;
-  color: #013826 !important;
+  border-color: var(--border, #78b7a1) !important;
+  background: var(--hover-row, #e7f4ec) !important;
+  color: var(--primary-hover, #013826) !important;
 }
 
 @media (max-width: 760px) {
@@ -18493,10 +18884,10 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   justify-content: center;
   gap: 7px;
   padding: 18px;
-  border: 1.5px dashed #9bc9b5;
+  border: 1.5px dashed var(--border, #9bc9b5);
   border-radius: 12px;
-  background: #f5faf7;
-  color: #17212a;
+  background: var(--hover-row, #f5faf7);
+  color: var(--ink, #17212a);
   text-align: center;
   cursor: pointer;
   transition: background .15s ease, border-color .15s ease;
@@ -18504,8 +18895,8 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 
 .patient-registration-dropzone:hover,
 .patient-registration-dropzone:focus-within {
-  border-color: #0b7654;
-  background: #eff8f2;
+  border-color: var(--input-border, #0b7654);
+  background: var(--hover-row, #eff8f2);
 }
 
 .patient-registration-dropzone input {
@@ -18517,7 +18908,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 }
 
 .patient-registration-upload-icon {
-  color: #086b50;
+  color: var(--primary-hover, #086b50);
   font-size: 28px;
   font-weight: 700;
   line-height: 1;
@@ -18529,13 +18920,13 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 }
 
 .patient-registration-dropzone small {
-  color: #526273;
+  color: var(--text-muted, #526273);
   font-size: 12px;
 }
 
 .patient-registration-files-heading {
   margin: 16px 0 8px;
-  color: #17212a;
+  color: var(--ink, #17212a);
   font-size: 14px;
   font-weight: 700;
 }
@@ -18555,7 +18946,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   align-items: center;
   gap: 10px;
   padding: 7px 10px;
-  border: 1px solid #e1e9e7;
+  border: 1px solid var(--border, #e1e9e7);
   border-radius: 10px;
   background: #fff;
 }
@@ -18567,8 +18958,8 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   flex: 0 0 32px;
   place-items: center;
   border-radius: 8px;
-  background: #e7f4ec;
-  color: #086b50;
+  background: var(--hover-row, #e7f4ec);
+  color: var(--primary-hover, #086b50);
   font-size: 9px;
   font-weight: 800;
 }
@@ -18588,12 +18979,12 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 }
 
 .patient-registration-file-name strong {
-  color: #17212a;
+  color: var(--ink, #17212a);
   font-size: 13px;
 }
 
 .patient-registration-file-name small {
-  color: #526273;
+  color: var(--text-muted, #526273);
   font-size: 11px;
 }
 
@@ -18604,7 +18995,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   flex: 0 0 32px;
   place-items: center;
   border-radius: 7px;
-  color: #59645f;
+  color: var(--text-muted, #59645f);
   font-size: 20px;
 }
 
@@ -18625,18 +19016,18 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   align-items: center;
   gap: 12px;
   padding: 9px 12px;
-  border: 1px solid #d8e1de;
+  border: 1px solid var(--border, #d8e1de);
   border-radius: 11px;
   background: #fff;
-  color: #17212a;
+  color: var(--ink, #17212a);
   text-align: left;
   transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
 }
 
 .patient-registration-doctor-card:hover,
 .patient-registration-doctor-card.is-selected {
-  border-color: #14856c;
-  background: #f1faf5;
+  border-color: var(--input-border, #14856c);
+  background: var(--primary-soft, #f1faf5);
   box-shadow: 0 0 0 1px #14856c inset;
 }
 
@@ -18647,8 +19038,8 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   flex: 0 0 39px;
   place-items: center;
   border-radius: 50%;
-  background: #dff2e7;
-  color: #086b50;
+  background: var(--hover-row, #dff2e7);
+  color: var(--primary-hover, #086b50);
   font-size: 13px;
   font-weight: 750;
 }
@@ -18662,7 +19053,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 
 .patient-registration-doctor-copy strong {
   overflow: hidden;
-  color: #17212a;
+  color: var(--ink, #17212a);
   font-size: 14px;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -18670,13 +19061,13 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 
 .patient-registration-doctor-copy small,
 .patient-registration-doctor-queue {
-  color: #526273;
+  color: var(--text-muted, #526273);
   font-size: 12px;
 }
 
 .patient-registration-doctor-queue {
   padding: 0 12px;
-  border-left: 1px solid #d5dfdc;
+  border-left: 1px solid var(--border, #d5dfdc);
   white-space: nowrap;
 }
 
@@ -18704,38 +19095,38 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   width: 17px;
   height: 17px;
   flex: 0 0 17px;
-  border: 1.5px solid #aebcb7;
+  border: 1.5px solid var(--border, #aebcb7);
   border-radius: 50%;
 }
 
 .patient-registration-doctor-card.is-selected .patient-registration-doctor-radio {
-  border: 5px solid #0b7654;
+  border: 5px solid var(--input-border, #0b7654);
 }
 
 .patient-registration-empty-doctors {
   padding: 14px;
-  border: 1px solid #e1e9e7;
+  border: 1px solid var(--border, #e1e9e7);
   border-radius: 10px;
-  color: #526273;
+  color: var(--text-muted, #526273);
 }
 
 .patient-registration-summary {
   min-width: 0;
   padding: 18px;
-  border: 1px solid #e0ebe5;
+  border: 1px solid var(--border, #e0ebe5);
   border-radius: 13px;
-  background: #f3f9f5;
+  background: var(--hover-row, #f3f9f5);
 }
 
 .patient-registration-summary h3 {
   margin: 0;
-  color: #06452f;
+  color: var(--primary-hover, #06452f);
   font-size: 17px;
 }
 
 .patient-registration-summary > p {
   margin: 5px 0 14px;
-  color: #526273;
+  color: var(--text-muted, #526273);
   font-size: 12px;
 }
 
@@ -18743,25 +19134,25 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   display: grid;
   gap: 3px;
   padding: 11px 0;
-  border-top: 1px solid #dce8e1;
+  border-top: 1px solid var(--border, #dce8e1);
 }
 
 .patient-registration-summary-section strong,
 .patient-registration-summary-vet > strong {
-  color: #526273;
+  color: var(--text-muted, #526273);
   font-size: 11px;
   font-weight: 600;
 }
 
 .patient-registration-summary-section b,
 .patient-registration-summary-vet b {
-  color: #17212a;
+  color: var(--ink, #17212a);
   font-size: 13px;
 }
 
 .patient-registration-summary-section span,
 .patient-registration-summary-vet span {
-  color: #526273;
+  color: var(--text-muted, #526273);
   font-size: 12px;
   line-height: 1.45;
 }
@@ -18772,7 +19163,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   margin-top: 4px;
   padding: 13px;
   border-radius: 10px;
-  background: #e4f4e9;
+  background: var(--hover-row, #e4f4e9);
 }
 
 .patient-registration-confirm-modal {
@@ -18782,7 +19173,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   overflow-y: auto;
   box-sizing: border-box;
   padding: 28px;
-  border: 1px solid #e2e9e7;
+  border: 1px solid var(--border, #e2e9e7);
   border-radius: 16px;
   background: #fff;
   box-shadow: 0 20px 50px rgba(15, 23, 42, .28);
@@ -18791,13 +19182,13 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 .patient-registration-confirm-modal h2 {
   margin: 0;
   padding-right: 35px;
-  color: #10251d;
+  color: var(--ink, #10251d);
   font-size: 23px;
 }
 
 .patient-registration-confirm-subtitle {
   margin: 8px 0 18px;
-  color: #526273;
+  color: var(--text-muted, #526273);
   font-size: 14px;
 }
 
@@ -18808,7 +19199,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   margin-bottom: 12px;
   padding: 15px 17px;
   border-radius: 12px;
-  background: #f0f8f3;
+  background: var(--hover-row, #f0f8f3);
 }
 
 .patient-registration-confirm-patient > div,
@@ -18820,24 +19211,24 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 
 .patient-registration-confirm-patient > div + div {
   padding-left: 18px;
-  border-left: 1px solid #cfddd5;
+  border-left: 1px solid var(--border, #cfddd5);
 }
 
 .patient-registration-confirm-patient small,
 .patient-registration-confirm-details small {
-  color: #526273;
+  color: var(--text-muted, #526273);
   font-size: 12px;
 }
 
 .patient-registration-confirm-patient strong,
 .patient-registration-confirm-details strong {
-  color: #17212a;
+  color: var(--ink, #17212a);
   font-size: 16px;
 }
 
 .patient-registration-confirm-patient span,
 .patient-registration-confirm-details span {
-  color: #526273;
+  color: var(--text-muted, #526273);
   font-size: 13px;
 }
 
@@ -18845,7 +19236,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   display: grid;
   gap: 12px;
   padding: 14px 17px;
-  border: 1px solid #e1e9e7;
+  border: 1px solid var(--border, #e1e9e7);
   border-radius: 12px;
 }
 
@@ -18860,8 +19251,8 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   right: 0;
   padding: 7px 12px;
   border-radius: 99px;
-  background: #e3f7e9;
-  color: #087a3c;
+  background: var(--hover-row, #e3f7e9);
+  color: var(--primary-hover, #087a3c);
   font-size: 12px;
   font-style: normal;
   font-weight: 650;
@@ -18898,17 +19289,17 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 
 .patient-registration-edit-returned {
   padding: 7px 10px;
-  border: 1px solid #b8d7c6;
+  border: 1px solid var(--border, #b8d7c6);
   border-radius: 8px;
-  background: #f1faf5;
-  color: #075b3f;
+  background: var(--hover-row, #f1faf5);
+  color: var(--primary-hover, #075b3f);
   font-size: 12px;
   font-weight: 650;
   white-space: nowrap;
 }
 
 .patient-registration-edit-returned:hover {
-  background: #e1f3e8;
+  background: var(--hover-row, #e1f3e8);
 }
 
 .patient-registration-submissions-wrap {
@@ -19094,7 +19485,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   width: 14px;
   height: 14px;
   flex-basis: 14px;
-  color: #526b64;
+  color: var(--text-muted, #4f6b69);
 }
 
 .patient-submissions-date-picker .lab-date-time-trigger > span.placeholder {
@@ -19368,7 +19759,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 
   .patient-registration-confirm-patient > div + div {
     padding: 12px 0 0;
-    border-top: 1px solid #cfddd5;
+    border-top: 1px solid var(--border, #cfddd5);
     border-left: 0;
   }
 }
@@ -19395,7 +19786,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   flex: 1;
 }
 .appointment-page-heading h1 {
-  color: #013826;
+  color: var(--primary-hover, #013826);
   font-size: 1.25rem;
   font-weight: 600;
   letter-spacing: -.01em;
@@ -19403,7 +19794,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 }
 .appointment-page-heading p {
   margin-top: 3px;
-  color: #526b64;
+  color: var(--text-muted, #526b64);
   font-size: .8rem;
 }
 .appointment-header-actions {
@@ -19418,7 +19809,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   align-items: center;
   gap: 10px;
   padding: 0 11px;
-  border: 1px solid #bed6c5;
+  border: 1px solid var(--border, #bed6c5);
   border-radius: 8px;
   background: #fff;
 }
@@ -19427,7 +19818,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   width: 17px;
   height: 17px;
   flex: 0 0 auto;
-  color: #243b32;
+  color: var(--ink, #243b32);
 }
 .appointment-date-display-icon svg {
   width: 100%;
@@ -19441,7 +19832,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 }
 .appointment-date-display-text strong {
   overflow: hidden;
-  color: #172b24;
+  color: var(--ink, #172b24);
   font-size: .72rem;
   font-weight: 650;
   text-overflow: ellipsis;
@@ -19449,7 +19840,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 }
 .appointment-date-display-text small {
   overflow: hidden;
-  color: #687870;
+  color: var(--text-muted, #687870);
   font-size: .61rem;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -19463,7 +19854,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   padding: 0 13px;
   border: 0;
   border-radius: 8px;
-  background: #086b50;
+  background: var(--primary, #086b50);
   color: #fff;
   font: inherit;
   font-size: .71rem;
@@ -19473,7 +19864,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   transition: background .15s ease, box-shadow .15s ease;
 }
 .appointment-new-button:hover {
-  background: #013826;
+  background: var(--primary-hover, #013826);
   box-shadow: 0 2px 6px #01382624;
 }
 .appointment-new-button > span {
@@ -19506,9 +19897,9 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   margin-bottom: 13px;
   overflow: hidden;
   padding: 24px 28px;
-  border: 1px solid #d0e2d7;
+  border: 1px solid var(--border, #d0e2d7);
   border-radius: 16px;
-  background: linear-gradient(112deg, #f8fcf9 0%, #f2f9f4 72%, #eaf6ed 100%);
+  background: linear-gradient(112deg, var(--hover-row, #f8fcf9) 0%, var(--hover-row, #f2f9f4) 72%, var(--hover-row, #eaf6ed) 100%);
 }
 .appointment-stat-card {
   position: relative;
@@ -19527,7 +19918,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   right: 0;
   width: 1px;
   height: 100%;
-  background: #cbded2;
+  background: var(--neutral-bg, #cbded2);
   content: '';
 }
 .appointment-stat-grid::after {
@@ -19549,20 +19940,20 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 }
 .appointment-stat-copy > span {
   overflow: hidden;
-  color: #18352b;
+  color: var(--ink, #18352b);
   font-size: .92rem;
   font-weight: 650;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .appointment-stat-copy > strong {
-  color: #071d14;
+  color: var(--ink, #071d14);
   font-size: 2rem;
   font-weight: 750;
   line-height: 1.05;
 }
 .appointment-stat-copy > small {
-  color: #29463c;
+  color: var(--ink, #29463c);
   font-size: .82rem;
 }
 .appointment-stat-action {
@@ -19580,7 +19971,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   height: 15px;
   flex: 0 0 auto;
   margin-left: auto;
-  color: #69766f;
+  color: var(--text-muted, #69766f);
 }
 .appointment-stat-chevron svg {
   width: 100%;
@@ -19595,7 +19986,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   overflow-x: auto;
   margin-bottom: 9px;
   padding: 4px;
-  border: 1px solid #e2e9e5;
+  border: 1px solid var(--border, #e2e9e5);
   border-radius: 9px;
   background: #fff;
   scrollbar-width: none;
@@ -19615,7 +20006,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   border: 0;
   border-radius: 7px;
   background: transparent;
-  color: #31453d;
+  color: var(--ink, #31453d);
   font: inherit;
   font-size: .76rem;
   font-weight: 650;
@@ -19623,10 +20014,10 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   cursor: pointer;
 }
 .appointment-tab:hover {
-  background: #f3f8f5;
+  background: var(--hover-row, #f3f8f5);
 }
 .appointment-tab.is-active {
-  background: #086b50;
+  background: var(--primary, #086b50);
   color: #fff;
 }
 .appointment-tab > span {
@@ -19658,15 +20049,15 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   margin-bottom: 9px;
   padding: 6px 10px;
   border-radius: 7px;
-  background: #eaf6ee;
-  color: #305446;
+  background: var(--hover-row, #eaf6ee);
+  color: var(--ink, #305446);
 }
 .appointment-info-banner > span {
   display: flex;
   width: 14px;
   height: 14px;
   flex: 0 0 auto;
-  color: #16835d;
+  color: var(--primary-hover, #16835d);
 }
 .appointment-info-banner svg {
   width: 100%;
@@ -19679,17 +20070,17 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 .appointment-status-filter {
   margin-bottom: 10px;
   padding: 10px 0 9px;
-  border-bottom: 1px solid #e4ebe6;
+  border-bottom: 1px solid var(--border, #e4ebe6);
 }
 .appointment-status-filter h2 {
   margin-bottom: 9px;
-  color: #172b24;
+  color: var(--ink, #172b24);
   font-size: .88rem;
   font-weight: 650;
 }
 .appointment-filter-label {
   margin: 0 0 6px;
-  color: #52635b;
+  color: var(--text-muted, #52635b);
   font-size: .68rem;
   font-weight: 650;
   letter-spacing: .01em;
@@ -19713,10 +20104,10 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   justify-content: center;
   flex: 0 0 auto;
   padding: 0 14px;
-  border: 1px solid #d5e0d9;
+  border: 1px solid var(--border, #d5e0d9);
   border-radius: 999px;
   background: #fff;
-  color: #344a40;
+  color: var(--ink, #344a40);
   font: inherit;
   font-size: .78rem;
   font-weight: 600;
@@ -19725,21 +20116,21 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   transition: background .15s ease, color .15s ease, border-color .15s ease;
 }
 .appointment-status-filter-option:hover {
-  border-color: #8db9a0;
-  background: #f3f8f5;
+  border-color: var(--border, #8db9a0);
+  background: var(--hover-row, #f3f8f5);
 }
 .appointment-status-filter-option.is-active {
-  border-color: #80cbb6;
-  background: #e7f5f0;
-  color: #174b3e;
+  border-color: var(--border, #80cbb6);
+  background: var(--primary-soft, #e7f5f0);
+  color: var(--primary-hover, #174b3e);
 }
 .appointment-status-filter-option:focus-visible {
-  outline: 2px solid #22886d;
+  outline: 2px solid var(--input-border, #22886d);
   outline-offset: 2px;
 }
 .appointment-status-filter > p {
   margin-top: 7px;
-  color: #64746c;
+  color: var(--text-muted, #64746c);
   font-size: .67rem;
   line-height: 1.4;
 }
@@ -19768,13 +20159,13 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   align-items: center;
   gap: 8px;
   padding: 0 10px;
-  border: 1px solid #dce5e0;
+  border: 1px solid var(--border, #dce5e0);
   border-radius: 8px;
   background: #fff;
-  color: #63756d;
+  color: var(--text-muted, #63756d);
 }
 .appointment-search:focus-within {
-  border-color: #78b7a1;
+  border-color: var(--input-border, #78b7a1);
   box-shadow: none;
 }
 .appointment-search > span {
@@ -19793,26 +20184,26 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   border: 0;
   outline: 0;
   background: transparent;
-  color: #263b37;
+  color: var(--ink, #263b37);
   font: inherit;
   font-size: .76rem;
 }
 .appointment-search input::placeholder {
-  color: #788780;
+  color: var(--text-muted, #788780);
 }
 .appointment-filter-row > select {
   min-width: 0;
   min-height: 42px;
   padding: 0 10px;
-  border: 1px solid #dce5e0;
+  border: 1px solid var(--input-border, #dce5e0);
   border-radius: 8px;
   background: #fff;
-  color: #31453d;
+  color: var(--ink, #31453d);
   font: inherit;
   font-size: .76rem;
 }
 .appointment-filter-row > select:focus {
-  border-color: #78b7a1 !important;
+  border-color: var(--input-border, #78b7a1) !important;
   outline: none !important;
   box-shadow: none !important;
 }
@@ -19828,13 +20219,13 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   font-size: .76rem;
 }
 .appointment-history-date-range .lab-date-range-trigger:focus-visible {
-  border-color: #78b7a1;
+  border-color: var(--input-border, #6e9995);
   outline: none;
   box-shadow: none;
 }
 .appointment-history-date-range .lab-date-range-trigger:hover,
 .appointment-history-date-range .lab-date-range-trigger[aria-expanded="true"] {
-  border-color: #78b7a1;
+  border-color: var(--input-border, #6e9995);
   box-shadow: none;
 }
 .appointment-history-date-range .lab-date-range-popover {
@@ -19870,7 +20261,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 }
 .appointment-table-card {
   overflow: hidden;
-  border: 1px solid #e1e9e5;
+  border: 1px solid var(--border, #e1e9e5);
   border-radius: 11px;
   background: #fff;
   box-shadow: 0 2px 6px #153d2b08;
@@ -19882,8 +20273,8 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   justify-content: space-between;
   gap: 12px;
   padding: 8px 12px;
-  border-bottom: 1px solid #013826;
-  background: #013826;
+  border-bottom: 1px solid var(--primary, #013826);
+  background: var(--primary, #013826);
 }
 .appointment-table-heading h2 {
   color: #fff;
@@ -19891,7 +20282,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   font-weight: 700;
 }
 .appointment-table-heading h2 > span {
-  color: #b8d8ca;
+  color: var(--primary-soft, #b8d8ca);
   font-weight: 500;
 }
 .appointment-legend {
@@ -19937,9 +20328,9 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 .appointment-table-card .clinic-appointments-table th {
   height: 34px;
   padding: 0 10px;
-  border-bottom: 1px solid #e8eeea;
-  background: #e7f4ec;
-  color: #013826;
+  border-bottom: 1px solid var(--border, #e8eeea);
+  background: var(--hover-row, #f4fbfa);
+  color: var(--primary-hover, #0f6764);
   font-size: .7rem;
   font-weight: 700;
   white-space: nowrap;
@@ -20086,7 +20477,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 }
 .appointment-table-empty {
   height: 76px !important;
-  color: #697a71 !important;
+  color: var(--text-muted, #697a71) !important;
   text-align: center;
 }
 .appointment-table-footer {
@@ -20096,8 +20487,8 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   justify-content: space-between;
   gap: 10px;
   padding: 5px 12px;
-  border-top: 1px solid #e8eeea;
-  color: #64746c;
+  border-top: 1px solid var(--border, #e8eeea);
+  color: var(--text-muted, #64746c);
   font-size: .68rem;
 }
 .appointment-pagination {
@@ -20108,14 +20499,14 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 .appointment-pagination button {
   width: 24px;
   height: 24px;
-  border: 1px solid #dce5e0;
+  border: 1px solid var(--border, #dce5e0);
   border-radius: 6px;
   background: #fff;
-  color: #31453d;
+  color: var(--ink, #31453d);
   cursor: pointer;
 }
 .appointment-pagination button:disabled {
-  color: #aab4ae;
+  color: var(--text-muted, #aab4ae);
   cursor: not-allowed;
 }
 .appointment-access-denied {
@@ -20160,7 +20551,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
     top: 8px;
     height: calc(100% - 16px);
   }
-  .appointment-stat-card:nth-child(-n+2) { border-bottom: 1px solid #cbded2; }
+  .appointment-stat-card:nth-child(-n+2) { border-bottom: 1px solid var(--border, #cbded2); }
   .appointment-view-toolbar {
     align-items: stretch;
   }
@@ -20251,25 +20642,25 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 .lab-intake-wizard .lab-patient-information > h4,
 .lab-intake-wizard .lab-wizard-owner-card > h4,
 .lab-intake-wizard .lab-visit-overview > h4,
-.lab-intake-wizard .lab-wizard-additional-patient-details > h4 { margin: 0; padding: 7px 18px; background: linear-gradient(110deg, #08782d, #005e29); color: #fff; font-size: 16px; font-weight: 750; }
-.lab-intake-wizard .lab-wizard-header h2 { color: #087129; font-size: 28px; }
+.lab-intake-wizard .lab-wizard-additional-patient-details > h4 { margin: 0; padding: 7px 18px; background: linear-gradient(110deg, var(--primary, #137a76), var(--primary-hover, #0f6764)); color: #fff; font-size: 16px; font-weight: 750; }
+.lab-intake-wizard .lab-wizard-header h2 { color: var(--primary, #137a76); font-size: 28px; }
 .lab-intake-wizard .lab-wizard-patient-overview { border: 0; border-radius: 9px; margin: 5px 10px; background: #f3f8f4; }
-.lab-intake-wizard .lab-wizard-patient-identity strong { color: #111b15; font-size: 18px; }
-.lab-intake-wizard .lab-wizard-pet-initial { background: #d4efd5; color: #087129; font-size: 24px; }
-.lab-intake-wizard .lab-wizard-patient-fact strong { color: #15231b; font-weight: 700; }
+.lab-intake-wizard .lab-wizard-patient-identity strong { color: var(--ink, #0d4a48); font-size: 18px; }
+.lab-intake-wizard .lab-wizard-pet-initial { background: var(--primary-soft, #d8f6f2); color: var(--primary, #137a76); font-size: 24px; }
+.lab-intake-wizard .lab-wizard-patient-fact strong { color: var(--ink, #0d4a48); font-weight: 700; }
 .lab-intake-wizard .lab-owner-visit-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 .lab-intake-wizard .lab-wizard-owner-details { grid-template-columns: 38px minmax(0, 1.1fr) minmax(0, 1fr); padding: 18px 14px; background: #fff; min-height: 82px; }
-.lab-intake-wizard .lab-wizard-owner-name strong { font-size: 13px; color: #15231b; overflow-wrap: anywhere; }
+.lab-intake-wizard .lab-wizard-owner-name strong { font-size: 13px; color: var(--ink, #0d4a48); overflow-wrap: anywhere; }
 .lab-intake-wizard .lab-wizard-owner-contact { border-left: 1px solid #dce5e2; padding-left: 12px; }
-.lab-intake-wizard .lab-wizard-owner-avatar { display: grid; place-items: center; border-radius: 50%; background: #e0f3e4; color: #087129; font-size: 20px; }
+.lab-intake-wizard .lab-wizard-owner-avatar { display: grid; place-items: center; border-radius: 50%; background: var(--hover-band, #e6f5f2); color: var(--primary, #137a76); font-size: 20px; }
 .lab-intake-wizard .lab-visit-metrics { display: grid; grid-template-columns: .9fr 1.2fr .9fr; gap: 8px; padding: 10px 10px 6px; }
-.lab-intake-wizard .lab-visit-metrics > div { display: flex; align-items: center; gap: 8px; padding: 10px 8px; min-width: 0; background: #f0f7f1; border-radius: 9px; }
-.lab-intake-wizard .lab-visit-metrics svg { width: 22px; height: 22px; flex: 0 0 22px; color: #087129; }
+.lab-intake-wizard .lab-visit-metrics > div { display: flex; align-items: center; gap: 8px; padding: 10px 8px; min-width: 0; background: var(--hover-row, #f4fbfa); border-radius: 9px; }
+.lab-intake-wizard .lab-visit-metrics svg { width: 22px; height: 22px; flex: 0 0 22px; color: var(--primary, #137a76); }
 .lab-intake-wizard .lab-visit-metrics span { display: grid; gap: 7px; min-width: 0; }
-.lab-intake-wizard .lab-visit-metrics small { font-size: 11px; color: #28372d; }
-.lab-intake-wizard .lab-visit-metrics strong { font-size: 12px; color: #17241c; overflow-wrap: anywhere; }
-.lab-intake-wizard .lab-visit-source { display: block; padding: 0 12px 8px; font-size: 10px; color: #617268; }
-.lab-intake-wizard .lab-visit-overview > p { padding: 12px; font-size: 12px; color: #52655a; }
+.lab-intake-wizard .lab-visit-metrics small { font-size: 11px; color: var(--text, #1f3b3a); }
+.lab-intake-wizard .lab-visit-metrics strong { font-size: 12px; color: var(--ink, #0d4a48); overflow-wrap: anywhere; }
+.lab-intake-wizard .lab-visit-source { display: block; padding: 0 12px 8px; font-size: 10px; color: var(--text-muted, #4f6b69); }
+.lab-intake-wizard .lab-visit-overview > p { padding: 12px; font-size: 12px; color: var(--text-muted, #4f6b69); }
 .lab-intake-wizard .lab-visit-triage { width: fit-content; padding: 3px 9px; border-radius: 20px; background: #e8ece9; }
 .lab-intake-wizard .lab-visit-triage.is-priority { background: #fff0a2; color: #715000; }
 .lab-intake-wizard .lab-visit-triage.is-urgent { background: #ffe0de; color: #a52620; }
@@ -20279,7 +20670,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 .lab-intake-wizard .lab-clinical-history-list { border: 0; padding: 4px 18px 8px; }
 .lab-intake-wizard .lab-clinical-history-list section { grid-template-columns: minmax(210px, .9fr) minmax(0, 1.8fr); padding: 9px 6px; }
 .lab-intake-wizard .lab-clinical-history-list section:last-child { border-bottom: 0; }
-.lab-intake-wizard .lab-clinical-history-list h5 { color: #08672b; }
+.lab-intake-wizard .lab-clinical-history-list h5 { color: var(--primary, #137a76); }
 .lab-intake-wizard .lab-clinical-history-state,
 .lab-intake-wizard .lab-clinical-history-error { padding: 10px 18px; }
 @media (max-width: 800px) {
@@ -20298,14 +20689,14 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 /* Test Details presentation; existing controls and validation are unchanged. */
 .lab-intake-wizard .lab-test-details-step { display: grid; gap: 16px; }
 .lab-intake-wizard .lab-test-design-card { min-width: 0; border: 1px solid #dce3e9; border-radius: 11px; background: #fff; }
-.lab-intake-wizard .lab-test-design-card > h3 { margin: 0; padding: 6px 20px; border-radius: 10px 10px 0 0; background: linear-gradient(110deg, #08782d, #005e29); color: #fff; font-size: 16px; line-height: 1.35; font-weight: 750; }
+.lab-intake-wizard .lab-test-design-card > h3 { margin: 0; padding: 6px 20px; border-radius: 10px 10px 0 0; background: linear-gradient(110deg, var(--primary, #137a76), var(--primary-hover, #0f6764)); color: #fff; font-size: 16px; line-height: 1.35; font-weight: 750; }
 .lab-intake-wizard .lab-test-design-card .lab-wizard-test-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px 24px; margin: 0; padding: 12px 20px 18px; }
 .lab-intake-wizard .lab-test-design-card .lab-wizard-test-grid > * { grid-column: span 2; }
 .lab-intake-wizard .lab-test-design-card .lab-wizard-test-type,
 .lab-intake-wizard .lab-test-design-card .lab-wizard-priority { grid-column: span 3; }
 .lab-intake-wizard .lab-test-design-card .lab-wizard-test-grid > .lab-wizard-field-full { grid-column: 1 / -1; }
 .lab-intake-wizard .lab-test-design-card .lab-wizard-fields-grid { gap: 10px 36px; margin: 0; padding: 12px 20px 18px; }
-.lab-intake-wizard .lab-test-design-card .lab-wizard-field { font-size: 12px; color: #111c17; gap: 5px; }
+.lab-intake-wizard .lab-test-design-card .lab-wizard-field { font-size: 12px; color: var(--ink, #0d4a48); gap: 5px; }
 .lab-intake-wizard .lab-test-design-card .lab-wizard-field > span small { color: #526581; font-size: 12px; }
 .lab-intake-wizard .lab-test-design-card .lab-wizard-field input,
 .lab-intake-wizard .lab-test-design-card .lab-wizard-field select,
@@ -20314,11 +20705,11 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 .lab-intake-wizard .lab-test-design-card .lab-wizard-notes-field textarea { min-height: 46px; }
 .lab-intake-wizard .lab-test-design-card .lab-wizard-field > small { justify-self: end; color: #526581; font-size: 11px; font-weight: 400; }
 .lab-intake-wizard .lab-test-design-card .lab-wizard-priority legend,
-.lab-intake-wizard .lab-test-design-card .lab-wizard-system-field > span { color: #111c17; font-size: 12px; font-weight: 700; }
+.lab-intake-wizard .lab-test-design-card .lab-wizard-system-field > span { color: var(--ink, #0d4a48); font-size: 12px; font-weight: 700; }
 .lab-intake-wizard .lab-test-design-card .lab-wizard-priority > div { gap: 20px; }
-.lab-intake-wizard .lab-test-design-card .lab-wizard-priority button { min-height: 34px; border-color: #8dc798; color: #075c17; padding: 5px 14px; }
-.lab-intake-wizard .lab-test-design-card .lab-wizard-priority button.selected { background: #e6f3e7; }
-.lab-intake-wizard .lab-test-design-card .lab-wizard-priority button.selected > span { border-color: #08721b; }
+.lab-intake-wizard .lab-test-design-card .lab-wizard-priority button { min-height: 34px; border-color: var(--border, #d4e9e6); color: var(--primary-hover, #0f6764); padding: 5px 14px; }
+.lab-intake-wizard .lab-test-design-card .lab-wizard-priority button.selected { background: var(--hover-band, #e6f5f2); }
+.lab-intake-wizard .lab-test-design-card .lab-wizard-priority button.selected > span { border-color: var(--primary, #137a76); }
 .lab-intake-wizard .lab-test-design-card .lab-wizard-system-field > strong { min-height: 33px; padding: 6px 10px; box-sizing: border-box; background: #f0f1f5; border-color: #d8deea; font-weight: 400; }
 .lab-intake-wizard .lab-test-design-card .lab-wizard-filter-select { min-height: 33px; }
 .lab-intake-wizard .lab-test-design-card .lab-wizard-search-control { min-height: 33px; }
@@ -20336,7 +20727,7 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
   border: 0;
   border-radius: 6px;
   background: #fff;
-  color: #004f43;
+  color: var(--ink, #0d4a48);
   font: inherit;
   font-size: 12px;
   font-weight: 400;
@@ -20345,34 +20736,34 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 }
 .patient-diagnosis-dialog .filter-select-menu > button.filter-select-option:hover,
 .patient-diagnosis-dialog .filter-select-menu > button.filter-select-option.highlighted {
-  background: #e7f4ec;
-  color: #013826;
+  background: var(--hover-band, #e6f5f2);
+  color: var(--ink, #0d4a48);
 }
 .patient-diagnosis-dialog .filter-select-menu > button.filter-select-option[aria-selected="true"] {
-  background: #086b50;
+  background: var(--primary-hover, #0f6764);
   color: #fff;
 }
 
 /* Lab review uses the same green summary cards as the consultation reference. */
 .lab-intake-wizard .lab-wizard-review-page { display: grid; gap: 14px; }
-.lab-intake-wizard .lab-wizard-review-header { padding: 12px 28px; border: 0; border-radius: 10px; background: #edf7ee; }
+.lab-intake-wizard .lab-wizard-review-header { padding: 12px 28px; border: 0; border-radius: 10px; background: var(--hover-row, #f4fbfa); }
 .lab-intake-wizard .lab-wizard-review-icon { display: none; }
-.lab-intake-wizard .lab-wizard-review-header h3 { color: #086018; font-size: 20px; }
-.lab-intake-wizard .lab-wizard-review-header p { color: #17241b; font-size: 13px; }
+.lab-intake-wizard .lab-wizard-review-header h3 { color: var(--primary-hover, #0f6764); font-size: 20px; }
+.lab-intake-wizard .lab-wizard-review-header p { color: var(--ink, #0d4a48); font-size: 13px; }
 .lab-intake-wizard .lab-wizard-review-group { padding: 0; overflow: hidden; border: 1px solid #ccd6df; border-radius: 10px; background: #fff; }
-.lab-intake-wizard .lab-wizard-review-group-heading { margin: 0; padding: 5px 18px; background: linear-gradient(110deg, #08782d, #005e29); }
+.lab-intake-wizard .lab-wizard-review-group-heading { margin: 0; padding: 5px 18px; background: linear-gradient(110deg, var(--primary, #137a76), var(--primary-hover, #0f6764)); }
 .lab-intake-wizard .lab-wizard-review-group-heading h4 { color: #fff; font-size: 16px; font-weight: 750; }
 .lab-intake-wizard .lab-wizard-review-group-heading button { display: inline-flex; align-items: center; gap: 7px; padding: 0 4px; min-height: 20px; border: 0; border-radius: 0; color: #fff; background: transparent; font-size: 12px; font-weight: 700; }
 .lab-intake-wizard .lab-wizard-review-group-heading button:hover { color: #fff; text-decoration: underline; }
 .lab-intake-wizard .lab-wizard-review-patient { padding: 6px 16px; gap: 16px; }
 .lab-intake-wizard .lab-wizard-review-patient > img,
-.lab-intake-wizard .lab-wizard-review-patient-avatar { width: 54px; height: 50px; border-radius: 9px; background: #d9f3cc; color: #087129; font-size: 24px; }
-.lab-intake-wizard .lab-wizard-review-patient strong { color: #131c16; font-size: 16px; }
-.lab-intake-wizard .lab-wizard-review-patient > div > span { color: #253329; font-size: 12px; }
+.lab-intake-wizard .lab-wizard-review-patient-avatar { width: 54px; height: 50px; border-radius: 9px; background: var(--primary-soft, #d8f6f2); color: var(--primary, #137a76); font-size: 24px; }
+.lab-intake-wizard .lab-wizard-review-patient strong { color: var(--ink, #0d4a48); font-size: 16px; }
+.lab-intake-wizard .lab-wizard-review-patient > div > span { color: var(--text, #1f3b3a); font-size: 12px; }
 .lab-intake-wizard .lab-wizard-review-list { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 5px 30px; margin: 0; padding: 12px 28px 14px; }
 .lab-intake-wizard .lab-wizard-review-list > div { display: grid; grid-template-columns: minmax(130px, .9fr) minmax(0, 1.2fr); gap: 14px; padding: 0; border: 0; }
-.lab-intake-wizard .lab-wizard-review-list dt { color: #17241b; font-size: 12px; font-weight: 650; }
-.lab-intake-wizard .lab-wizard-review-list dd { color: #111b14; font-size: 12px; font-weight: 700; white-space: pre-wrap; }
+.lab-intake-wizard .lab-wizard-review-list dt { color: var(--ink, #0d4a48); font-size: 12px; font-weight: 650; }
+.lab-intake-wizard .lab-wizard-review-list dd { color: var(--ink, #0d4a48); font-size: 12px; font-weight: 700; white-space: pre-wrap; }
 .lab-intake-wizard .lab-review-test-type,
 .lab-intake-wizard .lab-review-specimen { grid-column: 1; grid-row: 1; }
 .lab-intake-wizard .lab-review-priority,
@@ -20384,11 +20775,11 @@ html body .vi-modal--appt.appointment-create-dialog--general .appointment-create
 .lab-intake-wizard .lab-review-collector { grid-column: 2; grid-row: 2; }
 .lab-intake-wizard .lab-review-order-date { grid-column: 2; grid-row: 3; }
 .lab-intake-wizard .lab-review-sample-id { grid-column: 1 / -1; }
-.lab-intake-wizard .lab-wizard-review-priority { background: #d5f1c8; color: #086018; font-size: 12px; padding: 1px 9px; }
-.lab-intake-wizard .lab-wizard-review-after-save { padding: 12px 28px; border: 0; border-radius: 10px; background: #edf7ee; }
+.lab-intake-wizard .lab-wizard-review-priority { background: var(--primary-soft, #d8f6f2); color: var(--primary-hover, #0f6764); font-size: 12px; padding: 1px 9px; }
+.lab-intake-wizard .lab-wizard-review-after-save { padding: 12px 28px; border: 0; border-radius: 10px; background: var(--hover-row, #f4fbfa); }
 .lab-intake-wizard .lab-wizard-review-after-save > svg { display: none; }
-.lab-intake-wizard .lab-wizard-review-after-save strong { color: #086018; font-size: 15px; font-weight: 750; }
-.lab-intake-wizard .lab-wizard-review-after-save p { color: #18261d; font-size: 12px; }
+.lab-intake-wizard .lab-wizard-review-after-save strong { color: var(--primary-hover, #0f6764); font-size: 15px; font-weight: 750; }
+.lab-intake-wizard .lab-wizard-review-after-save p { color: var(--ink, #0d4a48); font-size: 12px; }
 .lab-intake-wizard .lab-wizard-review-footer { justify-content: flex-end; gap: 16px; }
 .lab-intake-wizard .lab-wizard-review-footer > button,
 .lab-intake-wizard .lab-wizard-review-footer > div { flex: 0 1 190px; }
@@ -20418,9 +20809,9 @@ select.global-native-select:focus-visible { outline: 2px solid #0b7650; outline-
 
 /* Shared VetIntel styling for clinic record creation dialogs. */
 .clinic-add-form-dialog {
-  --clinic-form-ink: #193a32;
+  --clinic-form-ink: var(--text, #1f3b3a);
   --clinic-form-muted: #60766e;
-  --clinic-form-border: #c6e2d4;
+  --clinic-form-border: var(--border, #d4e9e6);
   position: relative !important;
   isolation: isolate;
   border: 1px solid #d5e8dd !important;
@@ -20446,7 +20837,7 @@ select.global-native-select:focus-visible { outline: 2px solid #0b7650; outline-
 
 .clinic-add-form-dialog h2,
 .clinic-add-form-dialog .vi-modal__title {
-  color: #064b39 !important;
+  color: var(--ink, #0d4a48) !important;
   font-family: 'DM Sans', sans-serif !important;
   font-size: 1.2rem !important;
   font-weight: 750 !important;
@@ -20480,7 +20871,7 @@ select.global-native-select:focus-visible { outline: 2px solid #0b7650; outline-
 }
 
 .clinic-add-form-dialog h3 {
-  color: #075b43;
+  color: var(--primary-hover, #0f6764);
   font-family: 'DM Sans', sans-serif;
   font-size: .82rem;
   font-weight: 750;
@@ -20543,9 +20934,29 @@ select.global-native-select:focus-visible { outline: 2px solid #0b7650; outline-
   box-shadow: 0 0 0 3px rgba(10, 150, 107, .08);
 }
 
+/* The icon wrapper supplies the field border and focus ring. */
+.clinic-add-form-dialog.lab-intake-wizard .lab-test-design-card :is(
+  .lab-wizard-search-control > input.lab-wizard-search-input,
+  .lab-wizard-filter-select-shell .filter-select-trigger
+) {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+
+.clinic-add-form-dialog.lab-intake-wizard .lab-test-design-card :is(
+  .lab-wizard-search-control,
+  .lab-wizard-filter-select-shell
+):focus-within {
+  border-color: var(--primary, #137a76);
+  box-shadow: 0 0 0 2px var(--focus-ring, #137a7633);
+}
+
 .clinic-add-form-dialog input[type="checkbox"],
 .clinic-add-form-dialog input[type="radio"] {
-  accent-color: #087454;
+  accent-color: var(--primary, #137a76);
 }
 
 .clinic-add-form-dialog .clinic-add-form-footer,
@@ -20579,14 +20990,14 @@ select.global-native-select:focus-visible { outline: 2px solid #0b7650; outline-
 .clinic-add-form-dialog .appointment-create-footer > button[type="button"] {
   border: 0 !important;
   background: transparent !important;
-  color: #086b50 !important;
+  color: var(--primary, #137a76) !important;
 }
 
 .clinic-add-form-dialog .clinic-add-form-footer > button[type="submit"],
 .clinic-add-form-dialog .lab-wizard-footer .lab-wizard-next,
 .clinic-add-form-dialog .appointment-create-footer > button[type="submit"] {
-  border: 1px solid #086b50 !important;
-  background: #086b50 !important;
+  border: 1px solid var(--primary, #137a76) !important;
+  background: var(--primary, #137a76) !important;
   color: #fff !important;
   box-shadow: 0 2px 4px rgba(8, 107, 80, .16);
 }
@@ -20594,8 +21005,8 @@ select.global-native-select:focus-visible { outline: 2px solid #0b7650; outline-
 .clinic-add-form-dialog .clinic-add-form-footer > button[type="submit"]:hover:not(:disabled),
 .clinic-add-form-dialog .lab-wizard-footer .lab-wizard-next:hover:not(:disabled),
 .clinic-add-form-dialog .appointment-create-footer > button[type="submit"]:hover:not(:disabled) {
-  border-color: #05583f !important;
-  background: #05583f !important;
+  border-color: var(--primary-hover, #0f6764) !important;
+  background: var(--primary-hover, #0f6764) !important;
 }
 
 .clinic-add-form-dialog .clinic-add-form-footer > button:disabled,
@@ -20623,25 +21034,29 @@ select.global-native-select:focus-visible { outline: 2px solid #0b7650; outline-
 .clinic-add-form-dialog .clinic-inpatient-admit-back {
   border: 0 !important;
   background: transparent !important;
-  color: #086b50 !important;
+  color: var(--primary, #137a76) !important;
 }
 
 .clinic-add-form-dialog .clinic-inpatient-admit-next,
 .clinic-add-form-dialog .clinic-inpatient-admit-footer-nav > button:last-child {
-  border: 1px solid #086b50 !important;
-  background: #086b50 !important;
+  border: 1px solid var(--primary, #137a76) !important;
+  background: var(--primary, #137a76) !important;
   color: #fff !important;
+}
+
+.clinic-add-form-dialog .clinic-inpatient-admit-next:hover:not(:disabled),
+.clinic-add-form-dialog .clinic-inpatient-admit-footer-nav > button:last-child:hover:not(:disabled) {
+  border-color: var(--primary-hover, #0f6764) !important;
+  background: var(--primary-hover, #0f6764) !important;
 }
 
 .clinic-add-form-dialog .lab-wizard-steps li.active > span,
 .clinic-add-form-dialog .lab-wizard-steps li.complete > span {
-  background: #087454;
+  background: var(--primary, #137a76);
 }
 
 .clinic-add-form-dialog .clinic-inpatient-admit-tabs button.is-active {
-  border-color: #c6e2d4;
-  background: #e7f4ec;
-  color: #075b43;
+  color: var(--primary-hover, #0f6764);
 }
 
 @media (max-width: 640px) {
@@ -20674,3 +21089,256 @@ select.global-native-select:focus-visible { outline: 2px solid #0b7650; outline-
   }
 }
 
+
+/* Vaccination reference layout shared by the Clinical Records audit dialogs. */
+.lab-audit-dialog.clinical-audit-template[role="dialog"][aria-modal="true"] {
+  --audit-ink: var(--text, #1f3b3a);
+  --audit-heading: var(--ink, #0d4a48);
+  --audit-muted: var(--text-muted, #4f6b69);
+  --audit-border: var(--border, #d4e9e6);
+  --audit-surface: var(--hover-band, #e6f5f2);
+  --audit-date-width: 122px;
+  --audit-marker-width: 18px;
+  --audit-timeline-gap: 10px;
+  display: flex;
+  flex-direction: column;
+  width: min(640px, calc(100vw - 32px)) !important;
+  height: auto !important;
+  max-height: min(650px, calc(100dvh - 40px)) !important;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 15px;
+  background: #fff;
+  color: var(--audit-ink);
+}
+
+.lab-audit-dialog.clinical-audit-template[role="dialog"] .lab-audit-header {
+  position: relative;
+  flex: none;
+  padding: 13px 48px 12px 18px !important;
+  border-bottom: 1px solid #dbe7e2;
+  background: #fff;
+}
+.clinical-audit-template .lab-audit-header > button {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+.lab-audit-dialog.clinical-audit-template .lab-audit-header h2 {
+  color: var(--audit-heading);
+  font-size: clamp(1.13rem, 2.8vw, 1.35rem) !important;
+  font-weight: 700 !important;
+}
+.lab-audit-dialog.clinical-audit-template .lab-audit-header p {
+  color: var(--audit-muted);
+  font-size: .92rem !important;
+}
+.lab-audit-dialog.clinical-audit-template .lab-audit-content {
+  display: grid;
+  align-content: start;
+  flex: 1 1 auto;
+  gap: 12px !important;
+  min-height: 0;
+  padding: 12px 15px 16px !important;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  background: #fff;
+}
+.clinical-audit-template .audit-record-summary {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 36px;
+  margin: 0;
+  padding: 11px 16px;
+  border: 1px solid var(--audit-border);
+  border-radius: 13px;
+  background: var(--audit-surface);
+}
+.clinical-audit-template .audit-record-summary::after {
+  position: absolute;
+  inset: 15px auto 15px 50%;
+  width: 1px;
+  background: var(--audit-border);
+  content: '';
+}
+.clinical-audit-template .audit-record-summary dt { color: var(--audit-muted); font-size: .86rem; }
+.clinical-audit-template .audit-record-summary dd {
+  margin: 2px 0 0;
+  color: var(--audit-ink);
+  font-size: .96rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.lab-audit-dialog.clinical-audit-template .lab-audit-timeline > h3 {
+  margin: 0 0 12px !important;
+  color: var(--audit-heading);
+  font-size: 1.13rem !important;
+  font-weight: 700 !important;
+}
+.clinical-audit-template .lab-audit-timeline ol {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.clinical-audit-template .lab-audit-timeline ol::before {
+  top: 21px;
+  bottom: 15px;
+  left: calc(var(--audit-date-width) + var(--audit-timeline-gap) + var(--audit-marker-width) / 2);
+  background: #c4d9d1;
+}
+.lab-audit-dialog.clinical-audit-template .lab-audit-timeline li.audit-timeline-entry {
+  grid-template-columns: var(--audit-date-width) var(--audit-marker-width) minmax(0, 1fr) !important;
+  gap: var(--audit-timeline-gap) !important;
+  padding: 0 !important;
+}
+.lab-audit-dialog.clinical-audit-template .lab-audit-timeline li.audit-timeline-entry > time {
+  padding: 12px 0 0 !important;
+  color: var(--audit-muted);
+  font-size: .82rem !important;
+  overflow-wrap: anywhere;
+}
+.clinical-audit-template .audit-timeline-marker {
+  justify-self: center;
+  width: 15px;
+  height: 15px;
+  margin-top: 15px;
+  background: var(--primary, #137a76);
+  box-shadow: none;
+}
+.lab-audit-dialog.clinical-audit-template .lab-audit-timeline li.audit-timeline-entry > .audit-event-card {
+  padding: 10px 16px;
+  border-color: var(--audit-border);
+  border-radius: 12px;
+  background: var(--audit-surface);
+}
+.lab-audit-dialog.clinical-audit-template .lab-audit-timeline li.audit-timeline-entry .audit-event-card strong {
+  color: var(--audit-heading);
+  font-size: .97rem !important;
+  font-weight: 700 !important;
+}
+.lab-audit-dialog.clinical-audit-template .lab-audit-timeline li.audit-timeline-entry .audit-event-card p {
+  margin-top: 2px !important;
+  color: var(--audit-muted);
+  font-size: .86rem !important;
+  overflow-wrap: anywhere;
+}
+.clinical-audit-template .audit-event-actor { flex: 0 1 132px; }
+.clinical-audit-template .audit-event-actor b,
+.clinical-audit-template .audit-event-actor small {
+  color: var(--audit-ink);
+  font-size: .81rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.clinical-audit-template .audit-event-actor small { color: var(--audit-muted); text-transform: capitalize; }
+.lab-audit-dialog.clinical-audit-template :is(.lab-audit-footer, .clinic-record-details-footer) {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 9px 15px !important;
+  border-top: 1px solid #dbe7e2;
+  background: #fff;
+}
+.lab-audit-dialog.clinical-audit-template :is(.lab-audit-footer, .clinic-record-details-footer) button {
+  min-width: 126px !important;
+  min-height: 40px !important;
+  padding: 7px 16px !important;
+  border-radius: 10px;
+  font-size: .91rem !important;
+  font-weight: 700 !important;
+}
+.lab-audit-dialog.clinical-audit-template .lab-audit-back-button {
+  border: 1px solid var(--input-border, #6e9995) !important;
+  background: #fff !important;
+  color: var(--audit-heading) !important;
+}
+.lab-audit-dialog.clinical-audit-template .lab-audit-close-button {
+  border: 1px solid var(--primary, #137a76) !important;
+  background: var(--primary, #137a76) !important;
+  color: #fff !important;
+}
+.lab-audit-dialog.clinical-audit-template .lab-audit-back-button:hover { background: var(--hover-row, #f4fbfa) !important; }
+.lab-audit-dialog.clinical-audit-template .lab-audit-close-button:hover { background: var(--primary-hover, #0f6764) !important; }
+.clinical-audit-template button:focus-visible { outline: 2px solid var(--primary, #137a76); outline-offset: 2px; }
+
+@media (min-width: 601px) and (max-width: 1366px) and (pointer: coarse) {
+  .lab-audit-dialog.clinical-audit-template[role="dialog"][aria-modal="true"] {
+    width: min(600px, calc(100vw - 48px)) !important;
+    max-height: min(620px, calc(100dvh - 56px)) !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .lab-audit-dialog.clinical-audit-template[role="dialog"][aria-modal="true"] {
+    --audit-marker-width: 18px;
+    --audit-timeline-gap: 8px;
+  }
+  .clinical-audit-template .audit-record-summary { gap: 9px 18px; padding: 12px; }
+  .clinical-audit-template .lab-audit-timeline ol::before { left: calc(var(--audit-marker-width) / 2); top: 12px; }
+  .lab-audit-dialog.clinical-audit-template .lab-audit-timeline li.audit-timeline-entry {
+    grid-template-columns: var(--audit-marker-width) minmax(0, 1fr) !important;
+    row-gap: 5px !important;
+  }
+  .lab-audit-dialog.clinical-audit-template .lab-audit-timeline li.audit-timeline-entry > time {
+    grid-column: 2 !important;
+    padding: 0 !important;
+  }
+  .lab-audit-dialog.clinical-audit-template .audit-timeline-entry > .audit-timeline-marker {
+    grid-column: 1 !important;
+    grid-row: 1 / span 2 !important;
+    margin-top: 4px;
+  }
+  .lab-audit-dialog.clinical-audit-template .lab-audit-timeline li.audit-timeline-entry > .audit-event-card {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+  }
+  .clinical-audit-template .audit-event-card > header { flex-wrap: wrap; gap: 7px; }
+  .clinical-audit-template .audit-event-actor { flex-basis: auto; max-width: 100%; }
+  .lab-audit-dialog.clinical-audit-template :is(.lab-audit-footer, .clinic-record-details-footer) button {
+    flex: 1;
+    min-width: 0 !important;
+  }
+}
+
+.lab-filter-bar.clinic-record-search-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.clinic-record-search-toolbar > .lab-results-search {
+  flex: 1 1 180px;
+  min-width: 0;
+  margin: 0;
+}
+
+.clinic-record-search-toolbar > .lab-archive-tabs {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.clinic-inpatient-filter-bar.clinic-record-search-toolbar > .lab-results-add {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.clinic-pet-filter-bar.clinic-record-search-toolbar > .lab-records-filter-select {
+  flex: 0 1 160px;
+  width: 160px;
+}
+
+@media (max-width: 600px) {
+  .clinic-pet-filter-bar.clinic-record-search-toolbar > .lab-results-search {
+    flex-basis: 110px;
+  }
+
+  .clinic-pet-filter-bar.clinic-record-search-toolbar > .lab-records-filter-select {
+    order: 1;
+    flex-basis: 100%;
+  }
+}

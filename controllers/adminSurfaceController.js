@@ -316,14 +316,20 @@ exports.demoRequests = {
   create: async (req, res, next) => {
     try {
       const b = req.body;
-      if (!b.clinic_name || !b.contact_name || !b.email || !b.phone || !b.preferred_date || !b.preferred_time) {
-        return res.status(400).json({ error: 'Clinic, contact, email, phone, date, and time are required' });
+      if (![b.clinic_name, b.contact_name, b.email].every(value => typeof value === 'string' && value.trim())) {
+        return res.status(400).json({ error: 'Clinic name, contact person, and email are required' });
       }
+      if (b.plan_interest && !['Starter', 'Professional', 'Enterprise'].includes(b.plan_interest)) {
+        return res.status(400).json({ error: 'Choose a valid plan of interest' });
+      }
+      const notes = b.plan_interest
+        ? [`Plan of interest: ${b.plan_interest}`, b.notes].filter(Boolean).join('\n\n')
+        : b.notes || null;
       const result = await db.query(
         `INSERT INTO demo_requests
           (clinic_name, contact_name, phone, email, staff_count, preferred_date, preferred_time, notes)
          VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *`,
-        [b.clinic_name, b.contact_name, b.phone, b.email, b.staff_count || null, b.preferred_date, b.preferred_time, b.notes || null],
+        [b.clinic_name.trim(), b.contact_name.trim(), b.phone || null, b.email.trim(), b.staff_count || null, b.preferred_date || null, b.preferred_time || null, notes],
       );
       res.status(201).json(result.rows[0]);
     } catch (error) { next(error); }

@@ -38,7 +38,7 @@ export default function ServicesManagementPage({ user, initialTab = 'services', 
             </nav>);
 
   return (
-    <div style={{ flex: 1, overflowY: 'auto', background: '#f4f7fa' }}>
+    <div style={{ flex: 1, overflowY: 'auto', background: 'var(--page, #f4f7fa)' }}>
       <Topbar
         user={user}
         title="Services Management"

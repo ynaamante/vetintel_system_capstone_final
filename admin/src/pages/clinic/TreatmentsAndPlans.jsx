@@ -88,8 +88,18 @@ export function PatientMedicationsPanel({ user, patientId, patientName, onCountC
   const datePopoverRef = useRef(null);
   const [selectedMedication, setSelectedMedication] = useState(null);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [medicationPlanRequest, setMedicationPlanRequest] = useState(null);
+  const prescriptionHistoryRef = useRef(null);
   const [archiveSaving, setArchiveSaving] = useState(false);
   const [archiveError, setArchiveError] = useState('');
+  useEffect(() => {
+    if (historyOpen) prescriptionHistoryRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [historyOpen]);
+  const openMedication = item => {
+    setHistoryOpen(false);
+    setArchiveError('');
+    setSelectedMedication(item);
+  };
   const load = useCallback(async () => {
     if (!patientId) { setMedications([]); setPlans([]); setTreatmentRecords([]); onCountChange?.(0); setLoading(false); return; }
     setLoading(true);
@@ -148,8 +158,7 @@ export function PatientMedicationsPanel({ user, patientId, patientName, onCountC
   }, [dateRangeOpen]);
   const displayDate = value => {
     if (!value) return '—';
-    const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? String(value).slice(0, 10) : formatDateText(date);
+    return formatDateText(value, undefined, String(value).slice(0, 10));
   };
   const medicationStatus = item => {
     if (item.archived) return 'archived';
@@ -216,7 +225,7 @@ export function PatientMedicationsPanel({ user, patientId, patientName, onCountC
           reason: selectedMedication.archived ? 'Prescription restored from patient medication history.' : 'Prescription archived from patient medication history.',
         }),
       });
-      setSelectedMedication(updated);
+      setSelectedMedication(current => current?.id === updated.id ? { ...current, ...updated } : current);
       await load();
     } catch (archiveError) {
       setArchiveError(archiveError.message);
@@ -283,11 +292,11 @@ export function PatientMedicationsPanel({ user, patientId, patientName, onCountC
               tabIndex={0}
               aria-label={`View ${item.medication} prescription details`}
               aria-haspopup="dialog"
-              onClick={() => setSelectedMedication(item)}
+              onClick={() => openMedication(item)}
               onKeyDown={event => {
                 if (event.key === 'Enter' || event.key === ' ') {
                   event.preventDefault();
-                  setSelectedMedication(item);
+                  openMedication(item);
                 }
               }}
             >
@@ -309,7 +318,7 @@ export function PatientMedicationsPanel({ user, patientId, patientName, onCountC
       <header className="medication-detail-header">
         <div className="medication-detail-heading">
           <h2>Medication Details</h2>
-          <button type="button" className="visit-detail-close" aria-label="Close medication details" onClick={() => setSelectedMedication(null)}>×</button>
+          <button type="button" className="visit-detail-close" aria-label="Close medication details" onClick={() => setSelectedMedication(null)}>Close</button>
         </div>
         <div className="medication-detail-summary">
           <div>
@@ -321,16 +330,13 @@ export function PatientMedicationsPanel({ user, patientId, patientName, onCountC
         {selectedMedication.isMock && <div className="medication-detail-example">Example only · not prescribed</div>}
       </header>
       <div className="medication-detail-body">
-        <section className="medication-detail-section medication-diagnosis-section">
-          <div className="medication-diagnosis-grid">
-            <div><span>Reason / Diagnosis</span><strong>{selectedMedication.treatment_plan || selectedMedication.treatment_plan_diagnosis || 'Not recorded'}</strong><small>{selectedMedication.treatment_plan && selectedMedication.treatment_plan_diagnosis ? selectedMedication.treatment_plan_diagnosis : ' '}</small></div>
-            <div><span>Prescribing Veterinarian</span><strong>{selectedMedication.issued_by || 'Clinic team'}</strong><small>Veterinarian</small></div>
-          </div>
-        </section>
-        <section className="medication-detail-section medication-dosing-section">
+        <section className="medication-detail-section medication-prescription-section">
+          <h3>Prescription Details</h3>
           <div className="medication-dosing-grid">
-            <div><span>Dosage &amp; Route</span><strong>{[selectedMedication.dosage, selectedMedication.route].filter(Boolean).join(' · ') || 'Not recorded'}</strong><small>{selectedMedication.quantity || ' '}</small></div>
-            <div><span>Frequency</span><strong>{selectedMedication.frequency || 'Not recorded'}</strong><small>{selectedMedication.frequency ? 'Administration schedule' : ' '}</small></div>
+            <div><span>Reason / Diagnosis</span><strong>{selectedMedication.treatment_plan || selectedMedication.treatment_plan_diagnosis || 'Not recorded'}</strong>{selectedMedication.treatment_plan && selectedMedication.treatment_plan_diagnosis && <small>{selectedMedication.treatment_plan_diagnosis}</small>}</div>
+            <div><span>Prescribing Veterinarian</span><strong>{selectedMedication.issued_by || 'Not recorded'}</strong>{selectedMedication.issued_by && <small>Veterinarian</small>}</div>
+            <div><span>Dosage &amp; Route</span><strong>{[selectedMedication.dosage, selectedMedication.route].filter(Boolean).join(' · ') || 'Not recorded'}</strong></div>
+            <div><span>Frequency</span><strong>{selectedMedication.frequency || 'Not recorded'}</strong>{selectedMedication.frequency && <small>Administration schedule</small>}</div>
           </div>
           <div className="medication-dates-grid">
             <div><span>Start Date</span><strong>{displayDate(selectedMedication.start_date)}</strong></div>
@@ -338,9 +344,12 @@ export function PatientMedicationsPanel({ user, patientId, patientName, onCountC
             <div><span>Duration</span><strong>{duration(selectedMedication)}</strong></div>
           </div>
         </section>
-        <section className="medication-detail-section medication-plan-card">
-          <div><h3>Treatment Plan</h3><span>{selectedMedication.treatment_plan ? `Linked to "${selectedMedication.treatment_plan}"` : 'No linked treatment plan'}</span></div>
-        </section>
+        {selectedMedication.treatment_plan_id && !selectedMedication.isMock
+          ? <button type="button" className="medication-linked-plan" onClick={() => setMedicationPlanRequest({ planId: selectedMedication.treatment_plan_id })}>
+            <div><strong>Treatment Plan</strong><span>{selectedMedication.treatment_plan ? `Linked to “${selectedMedication.treatment_plan}”` : 'Open linked treatment plan'}</span></div>
+            <span aria-hidden="true" className="medication-plan-chevron">›</span>
+          </button>
+          : <div className="medication-linked-plan"><div><strong>Treatment Plan</strong><span>{selectedMedication.treatment_plan ? `Linked to “${selectedMedication.treatment_plan}”` : 'No linked treatment plan'}</span></div></div>}
         <section className="medication-detail-section medication-instructions-section">
           <h3>Instructions</h3>
           {instructions.length
@@ -355,17 +364,9 @@ export function PatientMedicationsPanel({ user, patientId, patientName, onCountC
             .map(medication => <div className="medication-history-entry" key={`administered-${record.id}`}><div><strong>Administered</strong><small>{displayDate(record.performed_at)}</small><small>{record.veterinarian || 'Treatment record'}</small></div></div>))}
           <div className="medication-history-entry created"><div><strong>Created</strong><small>{displayDate(selectedMedication.issued_at)}</small><small>{selectedMedication.issued_by || 'Clinic team'}</small></div></div>
         </section>
-        <section className="medication-history-collapsible">
-          <button
-            type="button"
-            className="medication-history-button"
-            aria-expanded={historyOpen}
-            aria-controls="full-medication-history"
-            onClick={() => setHistoryOpen(value => !value)}
-          >
-            {historyOpen ? 'Hide full prescription history' : 'View full prescription history'}
-          </button>
-          {historyOpen && <div className="medication-history-expanded" id="full-medication-history">
+        <div className="medication-history-expanded" ref={prescriptionHistoryRef} id="full-medication-history" hidden={!historyOpen}>
+          {historyOpen && <>
+            <h3>Full Prescription History</h3>
             <div className="medication-history-entry created"><div><strong>Prescription created</strong><small>{displayDate(selectedMedication.issued_at)}</small><small>{selectedMedication.issued_by || 'Clinic team'}</small></div></div>
             {selectedMedication.start_date && <div className="medication-history-entry"><div><strong>Course started</strong><small>{displayDate(selectedMedication.start_date)}</small></div></div>}
             {selectedRelatedRecords.flatMap(record => (record.medications || [])
@@ -373,22 +374,25 @@ export function PatientMedicationsPanel({ user, patientId, patientName, onCountC
               .map(medication => <div className="medication-history-entry" key={`history-administered-${record.id}`}><div><strong>Administered</strong><small>{displayDate(record.performed_at)}</small><small>{record.veterinarian || 'Treatment record'}</small></div></div>))}
             <div className="medication-history-entry current"><div><strong>Current status: {medicationStatus(selectedMedication).replace(/_/g, ' ')}</strong><small>{selectedMedication.end_date ? `Course ends ${displayDate(selectedMedication.end_date)}` : 'No end date recorded'}</small></div></div>
             {!selectedMedication.issued_at && !selectedMedication.start_date && selectedRelatedRecords.length === 0 && <p>No prescription history has been recorded yet.</p>}
-          </div>}
-        </section>
-        <footer className="medication-detail-actions">
-          {!selectedMedication.isMock && <>
-            {archiveError && <p role="alert">{archiveError}</p>}
+          </>}
+        </div>
+      </div>
+      <footer className="medication-detail-actions">
+        {archiveError && <p role="alert">{archiveError}</p>}
+        <button type="button" className="medication-history-button" aria-expanded={historyOpen} aria-controls="full-medication-history" onClick={() => setHistoryOpen(value => !value)}>
+          {historyOpen ? 'Hide Full Prescription History' : 'View Full Prescription History'}
+        </button>
+        {!selectedMedication.isMock && (
           <button
             type="button"
-            className="detail-edit"
+            className={`medication-archive-button${selectedMedication.archived ? ' is-restore' : ''}`}
             disabled={archiveSaving}
             onClick={toggleArchived}
-            style={selectedMedication.archived ? undefined : { color: '#b42318', borderColor: '#f0c9c7' }}
-          >{archiveSaving ? 'Saving…' : selectedMedication.archived ? 'Restore prescription' : 'Archive prescription'}</button>
-          </>}
-        </footer>
-      </div>
+          >{archiveSaving ? 'Saving…' : selectedMedication.archived ? 'Restore Prescription' : 'Archive Prescription'}</button>
+        )}
+      </footer>
     </aside>}
+    {medicationPlanRequest && <TreatmentPlansTab user={user} patientName={patientName} standalonePlanRequest={medicationPlanRequest} onStandalonePlanClose={() => setMedicationPlanRequest(null)} />}
   </section>;
 }
 
@@ -511,7 +515,7 @@ export function PatientTreatmentRecordsPanel({ user, patientId, patientName, onC
               </td>
               <td style={{ padding: '11px 9px', borderBottom: '1px solid #e2e8f0', color: '#334155', fontSize: 12 }}>{row.date ? formatDateText(row.date) : '—'}</td>
               <td style={{ padding: '11px 9px', borderBottom: '1px solid #e2e8f0', color: '#334155', fontSize: 12 }}>
-                {row.kind === 'plan' ? <><div>{completed}/{total} steps</div><div style={{ height: 5, marginTop: 5, borderRadius: 5, background: '#e2e8f0', overflow: 'hidden' }}><div style={{ width: `${Math.round(completed / total * 100)}%`, height: '100%', background: '#0c8b6e' }} /></div></> : 'Completed'}
+                {row.kind === 'plan' ? <><div>{completed}/{total} steps</div><div style={{ height: 5, marginTop: 5, borderRadius: 5, background: '#e2e8f0', overflow: 'hidden' }}><div style={{ width: `${Math.round(completed / total * 100)}%`, height: '100%', background: 'var(--primary, #137a76)' }} /></div></> : 'Completed'}
               </td>
               <td style={{ padding: '11px 9px', borderBottom: '1px solid #e2e8f0', color: '#334155', fontSize: 12 }}>{row.kind === 'plan' ? `${medications.length} prescribed` : '—'}</td>
               <td style={{ padding: '11px 9px', borderBottom: '1px solid #e2e8f0' }}><span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '4px 8px', borderRadius: 14, background: isCompleted ? '#e7f7ef' : '#f1f5f9', color: isCompleted ? '#075c35' : '#334155', fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap' }}>{row.status}</span></td>

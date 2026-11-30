@@ -18,6 +18,7 @@ import SharedInventoryPanel from '../../components/SharedInventoryPanel';
 import VaccinationVisitEditor from './VaccinationVisitEditor';
 import VisitWorkflowDialog, { visitRequest } from './VisitWorkflowDialog';
 import RecordActionsModal from '../../components/RecordActionsModal';
+import RecordDetailSection from '../../components/RecordDetailSection';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import jsPDF from 'jspdf';
@@ -185,11 +186,11 @@ function PlanMedicationFields({ form, setForm, treatmentPlans, fixedTreatmentPla
     <label style={labelStyle}>Quantity to dispense<input value={form.quantity} onChange={event => updateField('quantity', event.target.value)} placeholder="e.g. 14 tablets" style={inputStyle} /></label>
     <label style={labelStyle}>Start date <span className="system-required-star">*</span><LabDateTimePicker mode="date" required value={form.date} onChange={date => updateField('date', date)} style={{ ...inputStyle, padding: '9px 10px' }} /></label>
     <label style={labelStyle}>End date<LabDateTimePicker mode="date" min={form.date || undefined} value={form.endDate} onChange={endDate => updateField('endDate', endDate)} style={{ ...inputStyle, padding: '9px 10px' }} />{!form.endDate && calculateMedicationEndDate(form.date, form.duration) && <small style={{ color: '#64748b', fontWeight: 400 }}>Calculated: {formatDateText(calculateMedicationEndDate(form.date, form.duration))}</small>}</label>
-    <label style={{ ...labelStyle, gridColumn: '1 / -1' }}>Instructions for owner<textarea rows={3} value={form.instructions} onChange={event => updateField('instructions', event.target.value)} placeholder="Enter administration instructions, precautions, or other prescribed directions..." style={{ resize: 'vertical', ...inputStyle, font: 'inherit', fontSize: '.78rem', outlineColor: '#78b7a1' }} /></label>
+    <label style={{ ...labelStyle, gridColumn: '1 / -1' }}>Instructions for owner<textarea rows={3} value={form.instructions} onChange={event => updateField('instructions', event.target.value)} placeholder="Enter administration instructions, precautions, or other prescribed directions..." style={{ resize: 'vertical', ...inputStyle, font: 'inherit', fontSize: '.78rem', outlineColor: 'var(--input-border, #6e9995)' }} /></label>
     {fixedTreatmentPlan
       ? <label style={{ ...labelStyle, gridColumn: '1 / -1' }}>Linked treatment plan<select required value={String(fixedTreatmentPlan.id || '')} onChange={() => {}} style={selectStyle}><option value={String(fixedTreatmentPlan.id || '')}>{fixedTreatmentPlan.title || 'No linked treatment plan'}</option></select></label>
       : <label style={{ ...labelStyle, gridColumn: '1 / -1' }}>Linked treatment plan<select value={form.treatmentPlanId} onChange={event => updateField('treatmentPlanId', event.target.value)} style={selectStyle}><option value="">No linked plan (optional)</option>{(treatmentPlans || []).map(plan => <option key={plan.databaseId} value={plan.databaseId}>{plan.title}</option>)}</select></label>}
-    <div style={{ ...labelStyle, gridColumn: '1 / -1' }}>Prescribed by<div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#013826', fontWeight: 500 }}><span aria-hidden="true">♙</span>{prescriber || 'Current veterinarian'}</div></div>
+    <div style={{ ...labelStyle, gridColumn: '1 / -1' }}>Prescribed by<div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--ink, #0d4a48)', fontWeight: 500 }}><span aria-hidden="true">♙</span>{prescriber || 'Current veterinarian'}</div></div>
   </div>;
 }
 
@@ -313,7 +314,7 @@ const T = {
     width: '100%', padding: '9px 14px 9px 36px',
     border: '1px solid var(--input-border, #e8ecf0)', borderRadius: 8,
     fontSize: '.78rem', color: 'var(--text, #111827)',
-    background: 'var(--surface, #f1f6ef)', outline: 'none', marginBottom: 20,
+    background: 'var(--surface, #f4fbfa)', outline: 'none', marginBottom: 20,
   },
   searchWrap: { position: 'relative', marginBottom: 20 },
   searchIcon: { position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', width: 13, height: 13, color: 'var(--text-muted, #64748b)', display: 'flex' },
@@ -331,7 +332,7 @@ const T = {
     display: 'flex', alignItems: 'center', gap: 6,
     padding: '7px 14px', border: 'none',
     borderRadius: 8, fontSize: '.75rem', color: '#fff',
-    background: 'var(--primary, #086b50)', cursor: 'pointer', fontWeight: 500,
+    background: 'var(--primary, #137a76)', cursor: 'pointer', fontWeight: 500,
   },
 };
 
@@ -431,7 +432,6 @@ export function LabResultsTab({ patientName, patientRecord, user, onCountChange,
   const [dateTo, setDateTo] = useState('');
   const [dateRangeOpen, setDateRangeOpen] = useState(false);
   const [sortOrder, setSortOrder] = useState('newest');
-  const [viewMode, setViewMode] = useState('list');
   const [page, setPage] = useState(1);
   const pageSize = 10;
   const [actionLabTest, setActionLabTest] = useState(null);
@@ -1062,11 +1062,6 @@ export function LabResultsTab({ patientName, patientRecord, user, onCountChange,
       setLabActionReturn(null);
     }
   };
-  const openResultEntryFromActions = result => {
-    setLabActionReturn(result);
-    setActionLabTest(null);
-    openResultEditor(result, 'results');
-  };
   const renderActionMenu = result => (
     <button
       type="button"
@@ -1101,38 +1096,6 @@ export function LabResultsTab({ patientName, patientRecord, user, onCountChange,
     setHistoryResult(result);
     setActionLabTest(null);
   };
-  const historyTimeline = historyResult ? [
-    ...((historyResult.lastUpdatedAt || historyResult.updatedAt) ? [{
-      title: 'Result Updated',
-      date: historyResult.lastUpdatedAt || historyResult.updatedAt,
-      actor: historyResult.lastUpdatedBy || 'Clinic staff',
-      detail: 'Test details or result information were updated.',
-    }] : []),
-    ...((historyResult.resultDate || historyResult.reportedAt) && (
-      historyResult.measurements?.length ||
-      historyResult.interpretation ||
-      ['results-ready', 'finalized'].includes(String(historyResult.status || '').toLowerCase())
-    ) ? [{
-      title: 'Result Received',
-      date: historyResult.reportedAt || (historyResult.resultTime && historyResult.resultDate
-        ? `${historyResult.resultDate}T${historyResult.resultTime}`
-        : historyResult.resultDate),
-      actor: historyResult.laboratory || 'Laboratory',
-      detail: `Lab result was received from ${historyResult.laboratory || 'the laboratory'}.`,
-    }] : []),
-    ...(historyResult.dateCreated || historyResult.createdAt ? [{
-      title: 'Test Created',
-      date: historyResult.createdAt || historyResult.dateCreated,
-      actor: historyResult.createdBy || historyResult.requestedBy || 'Clinic staff',
-      detail: 'Lab test order was created.',
-    }] : []),
-    ...((historyResult.orderDateTime || historyResult.date) ? [{
-      title: 'Test Requested',
-      date: historyResult.orderDateTime || historyResult.date,
-      actor: historyResult.requestedBy || 'Clinic staff',
-      detail: 'Lab test was requested.',
-    }] : []),
-  ].sort((first, second) => new Date(second.date).getTime() - new Date(first.date).getTime()) : [];
   return (
     <div className={`lab-results-tab${patientRecord ? ' patient-record-lab-results' : ''}`}>
       <div hidden={requestOnly}>
@@ -1258,53 +1221,28 @@ export function LabResultsTab({ patientName, patientRecord, user, onCountChange,
                 onClick={() => { setShowArchivedResults(true); setPage(1); }}
               >Archived <span>{archivedResultCount}</span></button>
             </div>
-            <div className="lab-view-toggle" role="group" aria-label="Lab test view">
-              <button type="button" aria-label="List view" aria-pressed={viewMode === 'list'} className={viewMode === 'list' ? 'active' : ''} onClick={() => setViewMode('list')}>☷</button>
-              <button type="button" aria-label="Grid view" aria-pressed={viewMode === 'grid'} className={viewMode === 'grid' ? 'active' : ''} onClick={() => setViewMode('grid')}>▦</button>
-            </div>
           </div>
       </div>}
       <section className="lab-results-list">
-        {viewMode === 'list' ? (
-          <div className="lab-results-table-wrap">
-            <table className="lab-results-table">
-              <thead><tr><th>Pet</th><th>Test</th><th>Date</th><th>Status</th><th className="clinic-action-heading" aria-label="Row actions" /></tr></thead>
-              <tbody>
-                {paginatedResults.map(result => {
-                  const time = String(result.date).match(/\b\d{1,2}:\d{2}\s(?:AM|PM)\b/i)?.[0];
-                  const openActions = () => patientRecord ? openLabTestView(result) : openLabTestActions(result);
-                  return <tr key={result.id} className="clinic-action-row" tabIndex={0} onClick={openActions} onKeyDown={event => handleClinicActionRowKeyDown(event, openActions)}>
-                    <td data-label="Pet" className="lab-result-pet">{result.pet}</td>
-                    <td data-label="Test"><div className="lab-result-test"><strong>{result.testType}</strong><span>{result.id}</span></div></td>
-                    <td data-label="Date"><div className="lab-result-date"><strong>{formatDateText(result.date, undefined, result.date)}</strong>{time && <span>{time}</span>}</div></td>
-                    <td data-label="Status"><StatusIndicator status={result.status || 'ordered'} /></td>
-                    <td data-label="Actions" className="lab-result-actions">{renderActionMenu(result)}</td>
-                  </tr>;
-                })}
-                {!paginatedResults.length && <tr><td className="lab-results-empty" colSpan="5">No lab tests match the selected search and filters.</td></tr>}
-              </tbody>
-            </table>
-          </div>
-        ) : (
-          <div className="lab-results-card-grid">
-            {paginatedResults.map(result => {
-              const time = String(result.date).match(/\b\d{1,2}:\d{2}\s(?:AM|PM)\b/i)?.[0];
-              const openActions = () => patientRecord ? openLabTestView(result) : openLabTestActions(result);
-              return <article className="lab-results-card clinic-action-row" key={result.id} tabIndex={0} onClick={openActions} onKeyDown={event => handleClinicActionRowKeyDown(event, openActions)}>
-                <div className="lab-results-card-heading">
-                  <div className="lab-card-identity">
-                    <span><small>Pet</small><strong>{result.pet}</strong></span>
-                    <span><small>Test</small><strong>{result.testType} · {result.id}</strong></span>
-                  </div>
-                  {renderActionMenu(result)}
-                </div>
-                <div className="lab-results-card-meta"><span>{formatDateText(result.date, undefined, result.date)}{time ? ` · ${time}` : ''}</span><StatusIndicator status={result.status || 'ordered'} /></div>
-                {result.summary && <p>{result.summary}</p>}
-              </article>;
-            })}
-            {!paginatedResults.length && <div className="lab-results-empty">No lab tests match the selected search and filters.</div>}
-          </div>
-        )}
+        <div className="lab-results-table-wrap">
+          <table className="lab-results-table">
+            <thead><tr><th>Pet</th><th>Test</th><th>Date</th><th>Status</th><th className="clinic-action-heading" aria-label="Row actions" /></tr></thead>
+            <tbody>
+              {paginatedResults.map(result => {
+                const time = String(result.date).match(/\b\d{1,2}:\d{2}\s(?:AM|PM)\b/i)?.[0];
+                const openActions = () => patientRecord ? openLabTestView(result) : openLabTestActions(result);
+                return <tr key={result.id} className="clinic-action-row" tabIndex={0} onClick={openActions} onKeyDown={event => handleClinicActionRowKeyDown(event, openActions)}>
+                  <td data-label="Pet" className="lab-result-pet">{result.pet}</td>
+                  <td data-label="Test"><div className="lab-result-test"><strong>{result.testType}</strong><span>{result.id}</span></div></td>
+                  <td data-label="Date"><div className="lab-result-date"><strong>{formatDateText(result.date, undefined, result.date)}</strong>{time && <span>{time}</span>}</div></td>
+                  <td data-label="Status"><StatusIndicator status={result.status || 'ordered'} /></td>
+                  <td data-label="Actions" className="lab-result-actions">{renderActionMenu(result)}</td>
+                </tr>;
+              })}
+              {!paginatedResults.length && <tr><td className="lab-results-empty" colSpan="5">No lab tests match the selected search and filters.</td></tr>}
+            </tbody>
+          </table>
+        </div>
       </section>
       <footer className="lab-results-pagination">
         <div>
@@ -1709,9 +1647,8 @@ export function LabResultsTab({ patientName, patientRecord, user, onCountChange,
         onClose={() => setActionLabTest(null)}
         actions={[
           { label: 'View Test', description: 'Review the test details and any recorded results.', onClick: () => openLabTestView(actionLabTest) },
-          { label: 'Enter Results', description: 'Record findings and interpretation for this test.', disabled: actionLabTest.archived, onClick: () => openResultEntryFromActions(actionLabTest) },
           { label: 'Cancel Test', description: 'Cancel this lab test order. You will be asked to confirm.', disabled: actionLabTest.archived, unavailable: getStatusKey(actionLabTest.status) === 'cancelled', destructive: true, onClick: () => { setLabActionReturn(actionLabTest); setActionLabTest(null); requestLabTestAction('cancel', actionLabTest); } },
-          { label: 'View Audit History', description: 'See changes and activity recorded for this lab test.', onClick: () => openLabTestHistory(actionLabTest) },
+          { permission: 'View Clinical Record Audit History', label: 'View Audit History', description: 'See changes and activity recorded for this lab test.', onClick: () => openLabTestHistory(actionLabTest) },
           { label: actionLabTest.archived ? 'Restore Test' : 'Archive Test', description: actionLabTest.archived ? 'Restore this test to the active lab-test list.' : 'Archive this lab test from the active list.', destructive: !actionLabTest.archived, onClick: () => { setLabActionReturn(actionLabTest); setActionLabTest(null); requestLabTestAction('archive', actionLabTest); } },
         ]}
       />}
@@ -1871,7 +1808,7 @@ export function LabResultsTab({ patientName, patientRecord, user, onCountChange,
       </div>}
       {viewResult && <LabTestDrawer key={viewResult.id} user={user} record={viewResult} initialTab={viewResultTab} onClose={() => { setViewResult(null); setLabActionReturn(null); }} onBack={labActionReturn ? () => backToLabTestActions(() => setViewResult(null)) : undefined} onEdit={() => { const selectedResult = viewResult; setViewResult(null); openResultEditor(selectedResult, 'results'); }} onDownload={() => downloadResult(viewResult)} />}
       {historyResult && <div className="lab-audit-backdrop" onClick={() => { setHistoryResult(null); setLabActionReturn(null); }}>
-        <div className="lab-audit-dialog" role="dialog" aria-modal="true" aria-labelledby="lab-audit-title" onClick={event => event.stopPropagation()}>
+        <div className="lab-audit-dialog clinical-audit-template" role="dialog" aria-modal="true" aria-labelledby="lab-audit-title" onClick={event => event.stopPropagation()}>
           <header className="lab-audit-header">
             <div><h2 id="lab-audit-title">Lab Test Audit History</h2><p>{historyResult.pet || 'Patient'} · Recorded changes to this lab test</p></div>
             <button type="button" aria-label="Close audit history" onClick={() => { setHistoryResult(null); setLabActionReturn(null); }}>{Icons.close}</button>
@@ -1881,6 +1818,9 @@ export function LabResultsTab({ patientName, patientRecord, user, onCountChange,
             <button type="button" role="tab" aria-selected={historyTab === 'result'} className={historyTab === 'result' ? 'active' : ''} onClick={() => setHistoryTab('result')}>Test Result</button>
           </div>
           <div className="lab-audit-content">
+            <ClinicRecordAuditEntries user={user} table="lab_results" recordId={historyResult.databaseId}
+              createdAt={historyResult.dateCreated || historyResult.orderDateTime} createdBy={historyResult.createdBy || historyResult.requestedBy}
+              updatedBy={historyResult.lastUpdatedBy} subject={historyResult.pet}>
             {historyTab === 'details' ? <dl className="lab-audit-summary">
               <div><dt>Test Name</dt><dd>{historyResult.testType || '—'}</dd></div>
               <div><dt>Date Requested</dt><dd>{formatDateTimeText(historyResult.orderDateTime || historyResult.date, 'en-US', historyResult.orderDateTime || historyResult.date || '—')}</dd></div>
@@ -1896,12 +1836,7 @@ export function LabResultsTab({ patientName, patientRecord, user, onCountChange,
               <div className="lab-audit-result-meta"><div><span>Date completed</span><strong>{historyResult.resultDate ? formatDateTimeText(historyResult.resultTime ? `${historyResult.resultDate}T${historyResult.resultTime}` : historyResult.resultDate, 'en-US', historyResult.resultDate) : '—'}</strong></div><div><span>Interpretation</span><strong>{historyResult.interpretation || '—'}</strong></div></div>
               {historyResult.measurements?.length ? <div className="lab-audit-result-table-wrap"><table className="lab-audit-result-table"><thead><tr><th>Test / analyte</th><th>Result</th><th>Unit</th><th>Reference range</th></tr></thead><tbody>{historyResult.measurements.map((measurement, index) => <tr key={`${measurement.name}-${index}`}><td>{measurement.name || '—'}</td><td>{measurement.value || '—'}</td><td>{measurement.unit || '—'}</td><td>{measurement.referenceRange || '—'}</td></tr>)}</tbody></table></div> : <p className="lab-audit-empty">No individual test values recorded.</p>}
             </section>}
-            <section className="lab-audit-timeline lab-result-audit-timeline">
-              <h3>Activity Timeline</h3>
-              {historyTimeline.length ? <ol>{historyTimeline.map((event, index) => <AuditTimelineEntry key={`${event.title}-${event.date}-${index}`}
-                date={formatDateTimeText(event.date, 'en-US', event.date)} dateTime={event.date} title={event.title} detail={event.detail}
-                actor={event.title === 'Result Received' ? '' : event.actor} />)}</ol> : <p className="lab-audit-empty">No dated activity has been recorded for this test.</p>}
-            </section>
+            </ClinicRecordAuditEntries>
           </div>
           <footer className="lab-audit-footer">{labActionReturn && <button type="button" className="lab-audit-back-button" onClick={() => backToLabTestActions(() => setHistoryResult(null))}>Back to actions</button>}<button type="button" className="lab-audit-close-button" onClick={() => { setHistoryResult(null); setLabActionReturn(null); }}>Close</button></footer>
         </div>
@@ -1918,7 +1853,7 @@ export function LabResultsTab({ patientName, patientRecord, user, onCountChange,
           </p>
           <div className="clinic-add-form-footer" style={{ ...modalStyles.footer, marginTop: 20 }}>
             <button type="button" style={modalStyles.cancel} onClick={() => backToLabTestActions(() => setLabTestConfirmation(null))}>{labActionReturn ? 'Back to actions' : 'Keep test'}</button>
-            <button type="button" style={{ ...T.primaryBtn, padding: '9px 14px', fontSize: '.76rem', background: labTestConfirmation.action === 'archive' && !labTestConfirmation.result.archived ? '#a33b2e' : '#013826' }} onClick={confirmLabTestAction}>
+            <button type="button" style={{ ...T.primaryBtn, padding: '9px 14px', fontSize: '.76rem', background: labTestConfirmation.action === 'archive' && !labTestConfirmation.result.archived ? '#a33b2e' : 'var(--primary, #137a76)' }} onClick={confirmLabTestAction}>
               {labTestConfirmation.action === 'archive' ? (labTestConfirmation.result.archived ? 'Restore test' : 'Archive test') : 'Cancel test'}
             </button>
           </div>
@@ -1928,14 +1863,11 @@ export function LabResultsTab({ patientName, patientRecord, user, onCountChange,
   );
 }
 
-function InpatientTab({ user, onOpenTreatmentPlan, appointments = [], externalAdmissionRequest = null, onExternalAdmissionClose, onExternalAdmissionSave }) {
+function InpatientTab({ user, onOpenTreatmentPlan, externalAdmissionRequest = null, onExternalAdmissionClose, onExternalAdmissionSave }) {
   const [filter, setFilter] = useState('all');
   const [search, setSearch] = useState('');
   const [actionRecord, setActionRecord] = useState(null);
   const [historyRecord, setHistoryRecord] = useState(null);
-  const [inpatientAuditEntries, setInpatientAuditEntries] = useState([]);
-  const [inpatientAuditLoading, setInpatientAuditLoading] = useState(false);
-  const [inpatientAuditError, setInpatientAuditError] = useState('');
   const [localRecords, setLocalRecords] = usePageState(user, `InpatientTab:localRecords:all`, []);
   const [clinicPets, setClinicPets] = usePageState(user, `InpatientTab:clinicPets:all`, []);
   const [treatmentPlans, setTreatmentPlans] = usePageState(user, `InpatientTab:treatmentPlans:all`, []);
@@ -2047,12 +1979,6 @@ function InpatientTab({ user, onOpenTreatmentPlan, appointments = [], externalAd
   ));
   const admittedCount = localRecords.filter(record => record.status === 'admitted').length;
   const dischargedCount = localRecords.filter(record => record.status === 'discharged').length;
-  const pendingAdmissions = appointments.filter(appointment => {
-    let notes = appointment.notes || {};
-    if (typeof notes === 'string') { try { notes = JSON.parse(notes); } catch { notes = {}; } }
-    return !appointment.archived && /inpatient|confinement|hospital|admission/.test(String(notes.service_category || appointment.type || '').toLowerCase())
-      && !['completed', 'complete', 'cancelled', 'canceled', 'no show', 'no-show'].includes(String(appointment.status || '').toLowerCase());
-  });
   const petOptions = clinicPets;
   const selectedAdmissionPet = clinicPets.find(pet => String(pet.id) === String(admitForm.pet_id));
   const selectedRecordPet = selectedRecord
@@ -2370,30 +2296,6 @@ function InpatientTab({ user, onOpenTreatmentPlan, appointments = [], externalAd
     setDischargeForm({ discharge_assessment: '', home_instructions: '', outstanding_concerns: '', follow_up_recommendations: '' });
     setRecordsError('');
   };
-  useEffect(() => {
-    if (!historyRecord) return undefined;
-    const controller = new AbortController();
-    setInpatientAuditEntries([]);
-    setInpatientAuditError('');
-    if (!user?.clinic_id || !user?.token) {
-      setInpatientAuditLoading(false);
-      setInpatientAuditError('Sign in to this clinic to load inpatient audit history.');
-      return () => controller.abort();
-    }
-    const apiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:3000/api').replace(/\/+$/, '');
-    const query = new URLSearchParams({ clinic_id: String(user.clinic_id), table_name: 'clinic_inpatient_stays', record_id: String(historyRecord.databaseId || historyRecord.id) });
-    setInpatientAuditLoading(true);
-    fetch(`${apiUrl}/audit-trail/filter?${query}`, { headers: { Authorization: `Bearer ${user.token}` }, signal: controller.signal })
-      .then(async response => {
-        const payload = await response.json().catch(() => null);
-        if (!response.ok) throw new Error(payload?.error || `Unable to load inpatient audit history (HTTP ${response.status}).`);
-        if (!Array.isArray(payload)) throw new Error('The inpatient audit endpoint returned an invalid response.');
-        setInpatientAuditEntries(payload);
-      })
-      .catch(error => { if (error.name !== 'AbortError') setInpatientAuditError(error.message || 'Unable to load inpatient audit history.'); })
-      .finally(() => { if (!controller.signal.aborted) setInpatientAuditLoading(false); });
-    return () => controller.abort();
-  }, [historyRecord, user?.clinic_id, user?.token]);
   const openFullInpatientRecord = focusRef => {
     setShowFullInpatientRecord(true);
     if (focusRef === inpatientMonitoringRef) openInpatientObservationForm();
@@ -2432,7 +2334,6 @@ function InpatientTab({ user, onOpenTreatmentPlan, appointments = [], externalAd
           <p className="lab-results-description">Track hospitalized patients, ward assignments, and discharge status.</p>
         </div>
       </div>
-      {pendingAdmissions.length > 0 && <section className="lab-clinical-history-state" style={{ margin: '0 0 14px' }}><strong>Scheduled for inpatient assessment</strong>{pendingAdmissions.map(appointment => <div key={appointment.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, marginTop: 8, color: '#334155' }}><span>{appointment.pet} · {appointment.reason}</span><span>{formatDateTimeText(appointment.start_time, 'en-US', appointment.start_time)} · Awaiting admission confirmation</span></div>)}</section>}
       <div className="lab-status-row clinic-management-status-row clinic-inpatient-status-row">
         <div className="lab-status-filters" role="tablist" aria-label="Inpatient status">
           {[
@@ -2448,13 +2349,13 @@ function InpatientTab({ user, onOpenTreatmentPlan, appointments = [], externalAd
             onClick={() => setFilter(value)}
           >{label}<span>{count}</span></button>)}
         </div>
-        <button type="button" className="lab-results-add" disabled={!hasAction(user.permissions,user.role,'Manage Inpatient Care')} onClick={() => setAdmitOpen(true)}>{Icons.plus} Admit Patient</button>
       </div>
-      <div className="lab-filter-bar clinic-inpatient-filter-bar">
+      <div className="lab-filter-bar clinic-inpatient-filter-bar clinic-record-search-toolbar">
         <label className="lab-results-search">
           {Icons.search}
           <input type="search" aria-label="Search inpatient records" placeholder="Search patient, owner, ward, diagnosis, or record ID..." value={search} onChange={event => setSearch(event.target.value)} />
         </label>
+        <button type="button" className="lab-results-add" disabled={!hasAction(user.permissions,user.role,'Manage Inpatient Care')} onClick={() => setAdmitOpen(true)}>{Icons.plus} Admit Patient</button>
       </div>
       {recordsError && !selectedRecord && <div role="alert" style={{ margin: '10px 0', color: '#b42318', fontSize: '.75rem' }}>{recordsError}</div>}
       {loadingRecords && <div role="status" style={{ margin: '10px 0', color: '#526571', fontSize: '.75rem' }}>Loading inpatient stays...</div>}
@@ -2509,7 +2410,7 @@ function InpatientTab({ user, onOpenTreatmentPlan, appointments = [], externalAd
           <div className="clinic-inpatient-admit-body">
           <div id="inpatient-admission-tabpanel" role="tabpanel" aria-labelledby={`inpatient-admission-tab-${activeAdmissionTab}`} className={`clinic-inpatient-admit-fields${activeAdmissionTab === 1 ? ' clinic-inpatient-assessment-fields' : ''}`} style={{ display: activeAdmissionTab === 5 ? 'none' : 'grid', gridTemplateColumns: '1fr 1fr', gap: activeAdmissionTab === 1 ? '10px 14px' : '14px 16px', marginTop: activeAdmissionTab === 1 ? 14 : 18 }}>
             {activeAdmissionTab === 0 && <>
-            <strong style={{ gridColumn: '1 / -1', color: '#193a32', fontSize: '.78rem' }}>1. Patient &amp; Owner</strong>
+            <strong style={{ gridColumn: '1 / -1', color: 'var(--text, #1f3b3a)', fontSize: '.78rem' }}>1. Patient &amp; Owner</strong>
             <label className="clinic-inpatient-admit-span" style={{ display: 'grid', gap: 6, color: '#202020', fontSize: '.73rem', fontWeight: 600 }}>Search patient by name or ID
               <input value={patientSearch} onChange={event => setPatientSearch(event.target.value)} placeholder="Search patient name or ID..." style={{ border: '1px solid #d6e5e0', borderRadius: 8, background: '#fff', color: '#111827', padding: '11px 12px', fontSize: '.78rem' }} />
             </label>
@@ -2535,7 +2436,7 @@ function InpatientTab({ user, onOpenTreatmentPlan, appointments = [], externalAd
             <div className="clinic-inpatient-owner-summary clinic-inpatient-admit-span"><strong>Owner Information</strong><span>{selectedAdmissionPet?.owner || 'Select a patient to view owner details'}</span><span>{selectedAdmissionPet?.owner_phone || ''}</span><span>{selectedAdmissionPet?.owner_email || ''}</span></div>
             </>}
             {activeAdmissionTab === 1 && <>
-            <strong style={{ gridColumn: '1 / -1', marginTop: 3, color: '#193a32', fontSize: '.78rem' }}>Admission &amp; Clinical Assessment</strong>
+            <strong style={{ gridColumn: '1 / -1', marginTop: 3, color: 'var(--text, #1f3b3a)', fontSize: '.78rem' }}>Admission &amp; Clinical Assessment</strong>
             <label style={{ display: 'grid', gap: 6, color: '#202020', fontSize: '.73rem', fontWeight: 600 }}>Admission Date &amp; Time*
               <input required type="datetime-local" value={admitForm.admitted_at} onChange={event => setAdmitForm(previous => ({ ...previous, admitted_at: event.target.value }))} />
             </label>
@@ -2563,7 +2464,7 @@ function InpatientTab({ user, onOpenTreatmentPlan, appointments = [], externalAd
               Admission Reason*
               <input required value={admitForm.admission_reason} onChange={event => setAdmitForm(previous => ({ ...previous, admission_reason: event.target.value }))} placeholder="e.g. Post-operative recovery" style={{ border: 'none', borderRadius: 9, background: '#f1f1f3', color: '#111827', padding: '10px 13px', fontSize: '.75rem', outline: 'none' }} />
             </label>
-            {false && <><strong className="clinic-inpatient-admit-span" style={{ marginTop: 3, color: '#193a32', fontSize: '.78rem' }}>Initial Clinical Assessment</strong>
+            {false && <><strong className="clinic-inpatient-admit-span" style={{ marginTop: 3, color: 'var(--text, #1f3b3a)', fontSize: '.78rem' }}>Initial Clinical Assessment</strong>
             {[
               ['Weight (kg)', 'patient_weight', 'number'], ['Temperature (°C)', 'temperature', 'number'],
             ].map(([label, field, type]) => <label key={field} style={{ display: 'grid', gap: 6, color: '#202020', fontSize: '.73rem', fontWeight: 600 }}>{label}<input type={type} min="0" step="any" value={admitForm[field]} onChange={event => setAdmitForm(previous => ({ ...previous, [field]: event.target.value }))} /></label>)}
@@ -2572,10 +2473,10 @@ function InpatientTab({ user, onOpenTreatmentPlan, appointments = [], externalAd
             <label style={{ display: 'grid', gap: 6, color: '#202020', fontSize: '.73rem', fontWeight: 600 }}>Relevant Medical History<input value={admitForm.relevant_medical_history} onChange={event => setAdmitForm(previous => ({ ...previous, relevant_medical_history: event.target.value }))} placeholder="Previous episodes, conditions, or procedures" /></label></>}
             </>}
             {activeAdmissionTab === 2 && <>
-            <strong style={{ gridColumn: '1 / -1', marginTop: 3, color: '#193a32', fontSize: '.78rem' }}>Treatment Plan</strong>
+            <strong style={{ gridColumn: '1 / -1', marginTop: 3, color: 'var(--text, #1f3b3a)', fontSize: '.78rem' }}>Treatment Plan</strong>
             <label style={{ display: 'grid', gridColumn: '1 / -1', gap: 6, color: '#202020', fontSize: '.73rem', fontWeight: 600 }}>
               Link Treatment Plan (optional)
-              <select value={treatmentPlanMode === 'new' ? '__new__' : treatmentPlanMode === 'existing' ? admitForm.treatment_plan_id : ''} onChange={event => { const value = event.target.value; setTreatmentPlanMode(value === '__new__' ? 'new' : value ? 'existing' : 'none'); setPendingNewPlanId(''); setAdmitForm(previous => ({ ...previous, treatment_plan_id: value === '__new__' ? '' : value })); }} style={{ width: '100%', border: '1px solid #bed6c5', borderRadius: 9, background: '#fff', color: '#111827', padding: '10px 13px', fontSize: '.75rem' }}>
+              <select value={treatmentPlanMode === 'new' ? '__new__' : treatmentPlanMode === 'existing' ? admitForm.treatment_plan_id : ''} onChange={event => { const value = event.target.value; setTreatmentPlanMode(value === '__new__' ? 'new' : value ? 'existing' : 'none'); setPendingNewPlanId(''); setAdmitForm(previous => ({ ...previous, treatment_plan_id: value === '__new__' ? '' : value })); }} style={{ width: '100%', border: '1px solid var(--border, #d4e9e6)', borderRadius: 9, background: '#fff', color: '#111827', padding: '10px 13px', fontSize: '.75rem' }}>
                 <option value="">No linked plan</option>
                 {treatmentPlans.filter(plan => String(plan.pet_id) === String(admitForm.pet_id) && !plan.archived).map(plan => <option key={plan.id} value={plan.id}>{plan.title} ({plan.status})</option>)}
                 <option value="__new__">Create new treatment plan...</option>
@@ -2585,22 +2486,22 @@ function InpatientTab({ user, onOpenTreatmentPlan, appointments = [], externalAd
             {treatmentPlanMode === 'new' && <>
               {pendingNewPlanId && <div role="status" style={{ gridColumn: '1 / -1', color: '#315b49', fontSize: '.7rem' }}>Treatment plan created and will be linked to this admission.</div>}
               <label style={{ display: 'grid', gridColumn: '1 / -1', gap: 6, color: '#202020', fontSize: '.73rem', fontWeight: 600 }}>New Plan Title*
-                <input required value={newPlanForm.title} onChange={event => setNewPlanForm(previous => ({ ...previous, title: event.target.value }))} placeholder="e.g. Post-operative recovery" style={{ border: '1px solid #bed6c5', borderRadius: 7, padding: '9px 12px', color: '#111827', fontSize: '.75rem' }} />
+                <input required value={newPlanForm.title} onChange={event => setNewPlanForm(previous => ({ ...previous, title: event.target.value }))} placeholder="e.g. Post-operative recovery" style={{ border: '1px solid var(--border, #d4e9e6)', borderRadius: 7, padding: '9px 12px', color: '#111827', fontSize: '.75rem' }} />
               </label>
               <label style={{ display: 'grid', gridColumn: '1 / -1', gap: 6, color: '#202020', fontSize: '.73rem', fontWeight: 600 }}>Plan Diagnosis*
-                <input required value={newPlanForm.diagnosis} onChange={event => setNewPlanForm(previous => ({ ...previous, diagnosis: event.target.value }))} placeholder="Treatment plan diagnosis" style={{ border: '1px solid #bed6c5', borderRadius: 7, padding: '9px 12px', color: '#111827', fontSize: '.75rem' }} />
+                <input required value={newPlanForm.diagnosis} onChange={event => setNewPlanForm(previous => ({ ...previous, diagnosis: event.target.value }))} placeholder="Treatment plan diagnosis" style={{ border: '1px solid var(--border, #d4e9e6)', borderRadius: 7, padding: '9px 12px', color: '#111827', fontSize: '.75rem' }} />
               </label>
               <label style={{ display: 'grid', gridColumn: '1 / -1', gap: 6, color: '#202020', fontSize: '.73rem', fontWeight: 600 }}>First Planned Step*
-                <input required value={newPlanForm.first_step} onChange={event => setNewPlanForm(previous => ({ ...previous, first_step: event.target.value }))} placeholder="First treatment or monitoring step" style={{ border: '1px solid #bed6c5', borderRadius: 7, padding: '9px 12px', color: '#111827', fontSize: '.75rem' }} />
+                <input required value={newPlanForm.first_step} onChange={event => setNewPlanForm(previous => ({ ...previous, first_step: event.target.value }))} placeholder="First treatment or monitoring step" style={{ border: '1px solid var(--border, #d4e9e6)', borderRadius: 7, padding: '9px 12px', color: '#111827', fontSize: '.75rem' }} />
               </label>
               <div style={{ gridColumn: '1 / -1', color: '#64748b', fontSize: '.68rem' }}>This creates one Treatment Plan for the selected patient. Plan steps are managed there, not duplicated in the admission.</div>
             </>}
             </>}
             {activeAdmissionTab === 3 && <>
-            <strong style={{ gridColumn: '1 / -1', marginTop: 3, color: '#193a32', fontSize: '.78rem' }}>Hospitalization Plan</strong>
+            <strong style={{ gridColumn: '1 / -1', marginTop: 3, color: 'var(--text, #1f3b3a)', fontSize: '.78rem' }}>Hospitalization Plan</strong>
             <label style={{ display: 'grid', gap: 6, color: '#202020', fontSize: '.73rem', fontWeight: 600 }}>
               Expected Discharge Date
-              <LabDateTimePicker mode="date" value={admitForm.expected_discharge_at} onChange={expected_discharge_at => setAdmitForm(previous => ({ ...previous, expected_discharge_at }))} style={{ border: '1px solid #bed6c5', borderRadius: 9, background: '#fff', color: '#111827', padding: '10px 13px', fontSize: '.75rem', outline: 'none' }} />
+              <LabDateTimePicker mode="date" value={admitForm.expected_discharge_at} onChange={expected_discharge_at => setAdmitForm(previous => ({ ...previous, expected_discharge_at }))} style={{ border: '1px solid var(--border, #d4e9e6)', borderRadius: 9, background: '#fff', color: '#111827', padding: '10px 13px', fontSize: '.75rem', outline: 'none' }} />
             </label>
             </>}
             {activeAdmissionTab === 3 && <><label style={{ display: 'grid', gap: 6, color: '#202020', fontSize: '.73rem', fontWeight: 600 }}>
@@ -2613,7 +2514,7 @@ function InpatientTab({ user, onOpenTreatmentPlan, appointments = [], externalAd
                 <span style={{ position: 'absolute', right: 13, top: '46%', transform: 'translateY(-50%)', color: '#aeb4c0', pointerEvents: 'none', fontSize: 16, lineHeight: 1 }}>⌄</span>
               </span>
             </label></>}
-            {activeAdmissionTab === 1 && <><strong className="clinic-inpatient-admit-span" style={{ marginTop: 3, color: '#193a32', fontSize: '.78rem' }}>Initial Clinical Assessment</strong>
+            {activeAdmissionTab === 1 && <><strong className="clinic-inpatient-admit-span" style={{ marginTop: 3, color: 'var(--text, #1f3b3a)', fontSize: '.78rem' }}>Initial Clinical Assessment</strong>
             {[
               ['Weight (kg)', 'patient_weight', 'number'], ['Temperature (°C)', 'temperature', 'number'],
             ].map(([label, field, type]) => <label key={field} style={{ display: 'grid', gap: 6, color: '#202020', fontSize: '.73rem', fontWeight: 600 }}>{label}<input type={type} min="0" step="any" value={admitForm[field]} onChange={event => setAdmitForm(previous => ({ ...previous, [field]: event.target.value }))} /></label>)}
@@ -2630,27 +2531,27 @@ function InpatientTab({ user, onOpenTreatmentPlan, appointments = [], externalAd
             </>}
             {activeAdmissionTab === 4 && <div className="clinic-inpatient-consent-fields" style={{ gridColumn: '1 / -1', display: 'grid', gap: 16 }}>
               <div style={{ display: 'grid', gap: 6 }}>
-                <strong style={{ color: '#193a32', fontSize: '1.04rem', fontWeight: 700 }}>Consent &amp; Authorization</strong>
+                <strong style={{ color: 'var(--text, #1f3b3a)', fontSize: '1.04rem', fontWeight: 700 }}>Consent &amp; Authorization</strong>
                 <span style={{ color: '#64748b', fontSize: '.72rem' }}>Record the owner's authorization for admission and inpatient care.</span>
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px 16px' }}>
                 <label style={{ display: 'grid', gap: 6, color: '#202020', fontSize: '.73rem', fontWeight: 600 }}>Admission Consent Status *
-                  <select value={admitForm.consent_status} onChange={event => setAdmitForm(previous => ({ ...previous, consent_status: event.target.value }))} style={{ border: '1px solid #d1e0d9', borderRadius: 8, background: '#fff', color: '#111827', padding: '10px 12px', fontSize: '.78rem' }}>
+                  <select value={admitForm.consent_status} onChange={event => setAdmitForm(previous => ({ ...previous, consent_status: event.target.value }))} style={{ border: '1px solid var(--border, #d4e9e6)', borderRadius: 8, background: '#fff', color: '#111827', padding: '10px 12px', fontSize: '.78rem' }}>
                     {[['obtained', 'Consent Obtained'], ['pending', 'Pending'], ['declined', 'Declined'], ['emergency', 'Emergency exception']].map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                   </select>
                 </label>
                 <label style={{ display: 'grid', gap: 6, color: '#202020', fontSize: '.73rem', fontWeight: 600 }}>Authorized By *
-                  <select value={admitForm.authorized_by} onChange={event => setAdmitForm(previous => ({ ...previous, authorized_by: event.target.value }))} style={{ border: '1px solid #d1e0d9', borderRadius: 8, background: '#fff', color: '#111827', padding: '10px 12px', fontSize: '.78rem' }}>
+                  <select value={admitForm.authorized_by} onChange={event => setAdmitForm(previous => ({ ...previous, authorized_by: event.target.value }))} style={{ border: '1px solid var(--border, #d4e9e6)', borderRadius: 8, background: '#fff', color: '#111827', padding: '10px 12px', fontSize: '.78rem' }}>
                     {!admitForm.authorized_by && <option value="" disabled>Select owner</option>}
                     {selectedAdmissionPet?.owner && <option value={`${selectedAdmissionPet.owner} (Owner)`}>{`${selectedAdmissionPet.owner} (Owner)`}</option>}
                     {selectedAdmissionPet?.owner && <option value={selectedAdmissionPet.owner}>{selectedAdmissionPet.owner}</option>}
                   </select>
                 </label>
                 <label style={{ display: 'grid', gap: 6, color: '#202020', fontSize: '.73rem', fontWeight: 600 }}>Consent Date &amp; Time *
-                  <input type="datetime-local" value={admitForm.consent_date_time} onChange={event => setAdmitForm(previous => ({ ...previous, consent_date_time: event.target.value }))} style={{ border: '1px solid #d1e0d9', borderRadius: 8, background: '#fff', color: '#111827', padding: '10px 12px', fontSize: '.78rem' }} />
+                  <input type="datetime-local" value={admitForm.consent_date_time} onChange={event => setAdmitForm(previous => ({ ...previous, consent_date_time: event.target.value }))} style={{ border: '1px solid var(--border, #d4e9e6)', borderRadius: 8, background: '#fff', color: '#111827', padding: '10px 12px', fontSize: '.78rem' }} />
                 </label>
                 <label style={{ display: 'grid', gap: 6, color: '#202020', fontSize: '.73rem', fontWeight: 600 }}>Consent Scope *
-                  <select value={admitForm.consent_scope} onChange={event => setAdmitForm(previous => ({ ...previous, consent_scope: event.target.value }))} style={{ border: '1px solid #d1e0d9', borderRadius: 8, background: '#fff', color: '#111827', padding: '10px 12px', fontSize: '.78rem' }}>
+                  <select value={admitForm.consent_scope} onChange={event => setAdmitForm(previous => ({ ...previous, consent_scope: event.target.value }))} style={{ border: '1px solid var(--border, #d4e9e6)', borderRadius: 8, background: '#fff', color: '#111827', padding: '10px 12px', fontSize: '.78rem' }}>
                     {['Hospital admission and inpatient care', 'Hospital admission and treatment plan', 'Hospital admission and emergency procedures', 'Hospital admission and outpatient follow-up'].map(option => <option key={option} value={option}>{option}</option>)}
                   </select>
                 </label>
@@ -2667,7 +2568,7 @@ function InpatientTab({ user, onOpenTreatmentPlan, appointments = [], externalAd
                 </div>
               </div>
               <label style={{ display: 'grid', gap: 6, color: '#202020', fontSize: '.73rem', fontWeight: 600 }}>Consent Notes
-                <textarea value={admitForm.consent_notes} onChange={event => setAdmitForm(previous => ({ ...previous, consent_notes: event.target.value }))} rows={2} placeholder="Authorization details or estimate scope" style={{ border: '1px solid #d1e0d9', borderRadius: 8, background: '#fff', color: '#111827', fontFamily: 'inherit', fontSize: '.78rem', padding: '9px 12px' }} />
+                <textarea value={admitForm.consent_notes} onChange={event => setAdmitForm(previous => ({ ...previous, consent_notes: event.target.value }))} rows={2} placeholder="Authorization details or estimate scope" style={{ border: '1px solid var(--border, #d4e9e6)', borderRadius: 8, background: '#fff', color: '#111827', fontFamily: 'inherit', fontSize: '.78rem', padding: '9px 12px' }} />
               </label>
               <div style={{ display: 'grid', gap: 8 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: '#202020', fontSize: '.73rem', fontWeight: 600 }}>
@@ -2721,30 +2622,23 @@ function InpatientTab({ user, onOpenTreatmentPlan, appointments = [], externalAd
         onClose={() => setActionRecord(null)}
         actions={[
           { label: 'View Inpatient Details', description: 'Review the admission, patient, ward, and care information.', onClick: () => { const record = actionRecord; setActionRecord(null); openInpatientRecord(record); } },
-          { label: 'Audit History', description: 'Review the recorded activity and changes for this inpatient stay.', onClick: () => { setHistoryRecord(actionRecord); setInpatientAuditError(''); setActionRecord(null); } },
+          { permission: 'View Clinical Record Audit History', label: 'Audit History', description: 'Review the recorded activity and changes for this inpatient stay.', onClick: () => { setHistoryRecord(actionRecord); setActionRecord(null); } },
           ...(actionRecord.treatment_plan_id ? [{ label: 'View Treatment Plan', description: 'Open the care plan linked to this inpatient stay.', onClick: () => { const record = actionRecord; setActionRecord(null); onOpenTreatmentPlan?.(record); } }] : []),
         ]}
       />}
       {historyRecord && <div className="lab-audit-backdrop" onClick={() => setHistoryRecord(null)}>
-        <div className="lab-audit-dialog" role="dialog" aria-modal="true" aria-labelledby="inpatient-audit-title" onClick={event => event.stopPropagation()}>
+        <div className="lab-audit-dialog clinical-audit-template" role="dialog" aria-modal="true" aria-labelledby="inpatient-audit-title" onClick={event => event.stopPropagation()}>
           <header className="lab-audit-header">
             <div><h2 id="inpatient-audit-title">Inpatient Audit History</h2><p>{historyRecord.pet || 'Patient'} · Recorded changes to this inpatient stay</p></div>
             <button type="button" aria-label="Close inpatient audit history" onClick={() => setHistoryRecord(null)}>{Icons.close}</button>
           </header>
           <div className="lab-audit-content">
-            {inpatientAuditLoading && <p className="lab-audit-empty">Loading inpatient activity…</p>}
-            {inpatientAuditError && <p className="lab-clinical-history-error" role="alert">{inpatientAuditError}</p>}
-            {!inpatientAuditLoading && !inpatientAuditError && (inpatientAuditEntries.length
-              ? <ol className="lab-audit-timeline">{inpatientAuditEntries.map((entry, index) => {
-                const oldData = entry.old_data || {};
-                const newData = entry.new_data || {};
-                const changedFields = Object.keys(oldData).filter(key => key !== '_audit' && JSON.stringify(oldData[key]) !== JSON.stringify(newData[key]));
-                const action = String(entry.action || 'activity').replace(/[_-]+/g, ' ');
-                return <AuditTimelineEntry key={entry.id || `${entry.timestamp}-${index}`} date={formatDateTimeText(entry.timestamp, 'en-US', entry.timestamp)} dateTime={entry.timestamp} title={`${action.charAt(0).toUpperCase()}${action.slice(1)} inpatient stay`} detail={entry.reason || newData._audit?.reason || (changedFields.length ? `Updated ${changedFields.map(field => field.replace(/_/g, ' ')).join(', ')}.` : '')} actor={entry.actor_name || entry.user_name} actorRole={entry.actor_role || 'Clinic staff'} changes={changedFields.map(field => ({ field: field.replace(/_/g, ' '), previous: oldData[field], next: newData[field] }))} />;
-              })}</ol>
-              : <p className="lab-audit-empty">No recorded activity was found for this inpatient stay.</p>)}
+            <ClinicRecordAuditEntries user={user} table="clinic_inpatient_stays" recordId={historyRecord.databaseId || historyRecord.id} subject={historyRecord.pet} />
           </div>
-          <footer className="lab-audit-footer"><button type="button" className="lab-audit-close-button" onClick={() => setHistoryRecord(null)}>Close</button></footer>
+          <footer className="lab-audit-footer">
+            <button type="button" className="lab-audit-back-button" onClick={() => { setActionRecord(historyRecord); setHistoryRecord(null); }}>Back to actions</button>
+            <button type="button" className="lab-audit-close-button" onClick={() => setHistoryRecord(null)}>Close</button>
+          </footer>
         </div>
       </div>}
       {selectedRecord && !showFullInpatientRecord && <div className="clinic-inpatient-summary-backdrop" onClick={() => setSelectedRecord(null)}>
@@ -2806,15 +2700,18 @@ function InpatientTab({ user, onOpenTreatmentPlan, appointments = [], externalAd
               <p><span>Known Allergies:</span> {selectedRecord.known_allergies || 'None recorded'}</p>
             </section>
             <section className="clinic-inpatient-summary-action-row">
-              <div><h3>Latest Monitoring</h3><p>{loadingCare ? 'Loading observations…' : careLogs.observations[0]?.clinical_progress || 'No observations recorded yet.'}</p></div>
+              <h3>Latest Monitoring</h3>
+              <p>{loadingCare ? 'Loading observations…' : careLogs.observations[0]?.clinical_progress || 'No observations recorded yet.'}</p>
               {selectedRecord.status === 'admitted' && <button type="button" className="is-primary" onClick={() => openFullInpatientRecord(inpatientMonitoringRef)}>Add Observation</button>}
             </section>
             <section className="clinic-inpatient-summary-action-row">
-              <div><h3>Medication Administration</h3><p>{careLogs.medications.length ? `${careLogs.medications.length} medication record${careLogs.medications.length === 1 ? '' : 's'} recorded.` : 'No doses or medication outcomes recorded.'}</p></div>
+              <h3>Medication Administration</h3>
+              <p>{careLogs.medications.length ? `${careLogs.medications.length} medication record${careLogs.medications.length === 1 ? '' : 's'} recorded.` : 'No doses or medication outcomes recorded.'}</p>
               <button type="button" className="is-link" onClick={() => openFullInpatientRecord(inpatientMedicationRef)}>View Medication Log</button>
             </section>
             <section className="clinic-inpatient-summary-action-row">
-              <div><h3>Treatment Plan</h3><p>{selectedRecord.treatment_plan_id ? selectedRecord.treatment_plan_title || 'Treatment plan linked.' : 'No treatment plan linked.'}</p></div>
+              <h3>Treatment Plan</h3>
+              <p>{selectedRecord.treatment_plan_id ? selectedRecord.treatment_plan_title || 'Treatment plan linked.' : 'No treatment plan linked.'}</p>
               <button type="button" className="is-link" disabled={!selectedRecord.treatment_plan_id} onClick={() => onOpenTreatmentPlan?.(selectedRecord)}>View Treatment Plans</button>
             </section>
             <section className={`clinic-inpatient-summary-discharge${selectedRecord.status === 'discharged' ? ' is-discharged' : ''}`}>
@@ -3024,7 +2921,7 @@ function InpatientTab({ user, onOpenTreatmentPlan, appointments = [], externalAd
       {selectedRecord && showObservationForm && createPortal(<div style={{ ...modalStyles.backdrop, zIndex: 1450 }} onClick={() => !savingCare && setShowObservationForm(false)}>
         <ModalDialog as="form" size="standard" role="dialog" aria-modal="true" aria-labelledby="inpatient-observation-title" onClick={event => event.stopPropagation()} onSubmit={submitCareLog} style={{ ...modalStyles.dialog, position: 'relative', width: 'min(760px, calc(100vw - 32px))', maxHeight: 'calc(100vh - 32px)', overflowY: 'auto', padding: '25px 28px 22px' }}>
           <h2 id="inpatient-observation-title" style={{ margin: 0, color: '#1f2937', fontSize: '1.15rem' }}>Record inpatient observation</h2>
-          <p style={{ margin: '6px 0 0', paddingBottom: 14, borderBottom: '1px solid #e5eeea', color: '#64748b', fontSize: '.78rem' }}>Record current measurements and clinical notes for {selectedRecord.pet}.</p>
+          <p style={{ margin: '6px 0 0', paddingBottom: 14, borderBottom: '1px solid var(--border, #d4e9e6)', color: '#64748b', fontSize: '.78rem' }}>Record current measurements and clinical notes for {selectedRecord.pet}.</p>
           <div className="clinic-inpatient-details-form clinic-inpatient-observation-form" style={{ marginTop: 16 }}>
             <label>Observation date<span className="system-required-star">*</span><LabDateTimePicker mode="date" required max={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)} value={careForm.date} onChange={date => setCareForm(previous => ({ ...previous, date }))} /></label>
             <label>Time<span className="system-required-star">*</span><LabDateTimePicker mode="time" required value={careForm.time} onChange={time => setCareForm(previous => ({ ...previous, time }))} /></label>
@@ -3054,7 +2951,7 @@ function InpatientTab({ user, onOpenTreatmentPlan, appointments = [], externalAd
         <ModalDialog as="form" size="standard" role="dialog" aria-modal="true" aria-labelledby="inpatient-add-medication-title" onClick={event => event.stopPropagation()} onSubmit={saveInpatientPlanMedication} className="clinic-add-form-dialog" style={{ ...modalStyles.dialog, position: 'relative', width: 'min(500px, calc(100vw - 32px))', maxHeight: 'calc(100vh - 32px)', overflowY: 'auto', padding: '25px 28px 22px' }}>
           <button type="button" disabled={savingPlanMedication} onClick={() => setAddPlanMedicationOpen(false)} style={{ position: 'absolute', top: 20, right: 24, border: 0, background: 'transparent', color: '#475569', padding: 4, fontSize: '.78rem', fontWeight: 600, cursor: 'pointer' }}>Close</button>
           <h2 id="inpatient-add-medication-title" style={{ margin: 0, color: '#1f2937', fontSize: '1.15rem' }}>Add Medication</h2>
-          <div style={{ marginTop: 6, paddingBottom: 14, borderBottom: '1px solid #e5eeea', color: '#64748b', fontSize: '.78rem' }}>Add a prescribed medication to {selectedRecord.pet}&apos;s treatment record.</div>
+          <div style={{ marginTop: 6, paddingBottom: 14, borderBottom: '1px solid var(--border, #d4e9e6)', color: '#64748b', fontSize: '.78rem' }}>Add a prescribed medication to {selectedRecord.pet}&apos;s treatment record.</div>
           {planMedicationError && <div role="alert" style={{ marginTop: 14, padding: 10, border: '1px solid #fecaca', borderRadius: 8, background: '#fff7f7', color: '#b42318', fontSize: '.75rem' }}>{planMedicationError}</div>}
           <PlanMedicationFields
             form={planMedicationForm}
@@ -3096,9 +2993,6 @@ export function TreatmentPlansTab({ patientName, user, standalonePlanRequest, on
   const [selectedPlan, setSelectedPlan] = useState(null);
   const [actionPlan, setActionPlan] = useState(null);
   const [historyPlan, setHistoryPlan] = useState(null);
-  const [planAuditEntries, setPlanAuditEntries] = useState([]);
-  const [planAuditLoading, setPlanAuditLoading] = useState(false);
-  const [planAuditError, setPlanAuditError] = useState('');
   const [selectedPlanTab, setSelectedPlanTab] = useState('Plan Details');
   const [planStepState, setPlanStepState] = useState({});
   const [planOverrides, setPlanOverrides] = useState({});
@@ -3136,30 +3030,6 @@ export function TreatmentPlansTab({ patientName, user, standalonePlanRequest, on
   const [openTreatmentActions, setOpenTreatmentActions] = useState(null);
   const [treatmentRecordError, setTreatmentRecordError] = useState('');
   const [savingTreatmentRecord, setSavingTreatmentRecord] = useState(false);
-  useEffect(() => {
-    if (!historyPlan) return undefined;
-    const controller = new AbortController();
-    setPlanAuditEntries([]);
-    setPlanAuditError('');
-    if (!user?.clinic_id || !user?.token) {
-      setPlanAuditLoading(false);
-      setPlanAuditError('Sign in to this clinic to load treatment plan audit history.');
-      return () => controller.abort();
-    }
-    const apiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:3000/api').replace(/\/+$/, '');
-    const query = new URLSearchParams({ clinic_id: String(user.clinic_id), table_name: 'treatment_plans', record_id: String(historyPlan.databaseId || historyPlan.id) });
-    setPlanAuditLoading(true);
-    fetch(`${apiUrl}/audit-trail/filter?${query}`, { headers: { Authorization: `Bearer ${user.token}` }, signal: controller.signal })
-      .then(async response => {
-        const payload = await response.json().catch(() => null);
-        if (!response.ok) throw new Error(payload?.error || `Unable to load treatment plan audit history (HTTP ${response.status}).`);
-        if (!Array.isArray(payload)) throw new Error('The treatment plan audit endpoint returned an invalid response.');
-        setPlanAuditEntries(payload);
-      })
-      .catch(error => { if (error.name !== 'AbortError') setPlanAuditError(error.message || 'Unable to load treatment plan audit history.'); })
-      .finally(() => { if (!controller.signal.aborted) setPlanAuditLoading(false); });
-    return () => controller.abort();
-  }, [historyPlan, user?.clinic_id, user?.token]);
   useEffect(() => {
     if (!user?.token || !user?.clinic_id) return undefined;
     const controller = new AbortController();
@@ -3985,7 +3855,7 @@ export function TreatmentPlansTab({ patientName, user, standalonePlanRequest, on
           <input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search by pet name, owner, or diagnosis..." style={{ ...T.search, marginBottom: 0, padding: '9px 12px 9px 34px', fontSize: '.74rem' }} />
         </div>
         <span style={{ position: 'relative', display: 'block' }}>
-          <select value={patientFilter} onChange={event => setPatientFilter(event.target.value)} style={{ width: '100%', height: 36, appearance: 'none', border: '1px solid #e2e8f0', borderRadius: 8, background: '#f1f6ef', color: '#111827', padding: '0 34px 0 12px', fontSize: '.74rem', outline: 'none', cursor: 'pointer' }}>
+          <select value={patientFilter} onChange={event => setPatientFilter(event.target.value)} style={{ width: '100%', height: 36, appearance: 'none', border: '1px solid #e2e8f0', borderRadius: 8, background: 'var(--hover-row, #f4fbfa)', color: '#111827', padding: '0 34px 0 12px', fontSize: '.74rem', outline: 'none', cursor: 'pointer' }}>
             <option value="all">All Patients</option>{patientOptions.map(patient => <option key={patient} value={patient}>{patient}</option>)}
           </select>
           <span style={{ position: 'absolute', right: 12, top: '50%', transform: 'translateY(-50%)', color: '#64748b', pointerEvents: 'none', fontSize: 15, lineHeight: 1 }}>⌄</span>
@@ -4011,8 +3881,8 @@ export function TreatmentPlansTab({ patientName, user, standalonePlanRequest, on
               const patient = clinicPets.find(item => item.name === record.patient);
               const openPlanActions = () => { setArchivePlanError(''); setActionPlan(plan); };
               return <tr key={record.id} className="clinic-action-row" tabIndex={0} onClick={openPlanActions} onKeyDown={event => handleClinicActionRowKeyDown(event, openPlanActions)}>
-                <td style={{ ...T.td, padding: '13px 9px' }}><div style={{ display: 'flex', alignItems: 'center', gap: 9 }}><div style={{ width: 32, height: 32, flexShrink: 0, borderRadius: '50%', background: '#e7f4ec', color: '#013826', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '.78rem' }}>{String(record.patient || '?').slice(0, 1)}</div><div><div style={{ color: '#111827', fontWeight: 700, fontSize: '.78rem' }}>{record.patient}</div><div style={{ color: '#64748b', fontSize: '.68rem' }}>{plan?.species || patient?.species || 'Patient record'}</div></div></div></td>
-                <td style={{ ...T.td, padding: '13px 9px', color: '#013826', fontWeight: 700, fontSize: '.78rem' }}><div>{record.title}</div><div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 5, marginTop: 3, color: '#64748b', fontWeight: 400, fontSize: '.68rem' }}><span>{plan.isMock ? 'Reference sample · not saved' : `Plan · ${plan.id}`}</span></div></td>
+                <td style={{ ...T.td, padding: '13px 9px' }}><div style={{ display: 'flex', alignItems: 'center', gap: 9 }}><div style={{ width: 32, height: 32, flexShrink: 0, borderRadius: '50%', background: 'var(--primary-soft, #d8f6f2)', color: 'var(--ink, #0d4a48)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '.78rem' }}>{String(record.patient || '?').slice(0, 1)}</div><div><div style={{ color: '#111827', fontWeight: 700, fontSize: '.78rem' }}>{record.patient}</div><div style={{ color: '#64748b', fontSize: '.68rem' }}>{plan?.species || patient?.species || 'Patient record'}</div></div></div></td>
+                <td style={{ ...T.td, padding: '13px 9px', color: 'var(--ink, #0d4a48)', fontWeight: 700, fontSize: '.78rem' }}><div>{record.title}</div><div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 5, marginTop: 3, color: '#64748b', fontWeight: 400, fontSize: '.68rem' }}><span>{plan.isMock ? 'Reference sample · not saved' : `Plan · ${plan.id}`}</span></div></td>
                 <td style={{ ...T.tdMuted, padding: '13px 9px', color: '#475569', fontSize: '.7rem' }}>{record.diagnosis}</td>
                 <td style={{ ...T.tdMuted, padding: '13px 9px', color: '#475569', fontSize: '.7rem', lineHeight: 1.45 }}>{record.details}</td>
                 <td style={{ ...T.td, padding: '13px 9px' }}><StatusIndicator status={plan?.archived ? 'Archived' : record.status} /></td>
@@ -4043,30 +3913,23 @@ export function TreatmentPlansTab({ patientName, user, standalonePlanRequest, on
         error={archivePlanError}
         actions={[
           { label: 'View Treatment Plan Details', description: 'Review plan instructions, progress, medications, and follow-up.', onClick: () => { setSelectedPlan(actionPlan); setSelectedPlanTab('Plan Details'); setActionPlan(null); } },
-          { label: 'Audit History', description: 'Review the recorded activity and changes for this treatment plan.', unavailable: !actionPlan.databaseId, onClick: () => { setHistoryPlan(actionPlan); setPlanAuditError(''); setActionPlan(null); } },
+          { permission: 'View Clinical Record Audit History', label: 'Audit History', description: 'Review the recorded activity and changes for this treatment plan.', unavailable: !actionPlan.databaseId, onClick: () => { setHistoryPlan(actionPlan); setActionPlan(null); } },
           { label: actionPlan.archived ? 'Restore Treatment Plan' : 'Archive Treatment Plan', description: actionPlan.archived ? 'Return this plan to the active list.' : 'Move this plan out of the active list.', destructive: !actionPlan.archived, unavailable: !actionPlan.databaseId, onClick: async () => { if (await togglePlanArchive(actionPlan)) setActionPlan(null); } },
         ]}
       />}
       {historyPlan && <div className="lab-audit-backdrop" onClick={() => setHistoryPlan(null)}>
-        <div className="lab-audit-dialog" role="dialog" aria-modal="true" aria-labelledby="treatment-plan-audit-title" onClick={event => event.stopPropagation()}>
+        <div className="lab-audit-dialog clinical-audit-template" role="dialog" aria-modal="true" aria-labelledby="treatment-plan-audit-title" onClick={event => event.stopPropagation()}>
           <header className="lab-audit-header">
             <div><h2 id="treatment-plan-audit-title">Treatment Plan Audit History</h2><p>{historyPlan.pet || 'Patient'} · Recorded changes to this treatment plan</p></div>
             <button type="button" aria-label="Close treatment plan audit history" onClick={() => setHistoryPlan(null)}>{Icons.close}</button>
           </header>
           <div className="lab-audit-content">
-            {planAuditLoading && <p className="lab-audit-empty">Loading treatment plan activity…</p>}
-            {planAuditError && <p className="lab-clinical-history-error" role="alert">{planAuditError}</p>}
-            {!planAuditLoading && !planAuditError && (planAuditEntries.length
-              ? <ol className="lab-audit-timeline">{planAuditEntries.map((entry, index) => {
-                const oldData = entry.old_data || {};
-                const newData = entry.new_data || {};
-                const changedFields = Object.keys(oldData).filter(key => key !== '_audit' && JSON.stringify(oldData[key]) !== JSON.stringify(newData[key]));
-                const action = String(entry.action || 'activity').replace(/[_-]+/g, ' ');
-                return <AuditTimelineEntry key={entry.id || `${entry.timestamp}-${index}`} date={formatDateTimeText(entry.timestamp, 'en-US', entry.timestamp)} dateTime={entry.timestamp} title={`${action.charAt(0).toUpperCase()}${action.slice(1)} treatment plan`} detail={entry.reason || newData._audit?.reason || (changedFields.length ? `Updated ${changedFields.map(field => field.replace(/_/g, ' ')).join(', ')}.` : '')} actor={entry.actor_name || entry.user_name} actorRole={entry.actor_role || 'Clinic staff'} changes={changedFields.map(field => ({ field: field.replace(/_/g, ' '), previous: oldData[field], next: newData[field] }))} />;
-              })}</ol>
-              : <p className="lab-audit-empty">No recorded activity was found for this treatment plan.</p>)}
+            <ClinicRecordAuditEntries user={user} table="treatment_plans" recordId={historyPlan.databaseId} subject={historyPlan.pet} />
           </div>
-          <footer className="lab-audit-footer"><button type="button" className="lab-audit-close-button" onClick={() => setHistoryPlan(null)}>Close</button></footer>
+          <footer className="lab-audit-footer">
+            <button type="button" className="lab-audit-back-button" onClick={() => { setActionPlan(historyPlan); setHistoryPlan(null); }}>Back to actions</button>
+            <button type="button" className="lab-audit-close-button" onClick={() => setHistoryPlan(null)}>Close</button>
+          </footer>
         </div>
       </div>}
       {clinicalRecordsError && <div role="alert" style={{ marginTop: 12, padding: '10px 12px', borderRadius: 8, border: '1px solid #fecaca', background: '#fef2f2', color: '#b91c1c', fontSize: '.78rem' }}>{clinicalRecordsError}</div>}
@@ -4074,57 +3937,57 @@ export function TreatmentPlansTab({ patientName, user, standalonePlanRequest, on
         <ModalDialog as="form" size="large" role="dialog" aria-modal="true" aria-labelledby="create-plan-title" onSubmit={saveNewPlan} onClick={event => event.stopPropagation()} className="clinic-add-form-dialog clinic-create-plan-dialog" style={{ ...modalStyles.dialog, minHeight: 0, width: 'min(720px, calc(100vw - 24px))', maxHeight: 'calc(100vh - 32px)', overflowY: 'auto', padding: '26px 28px 22px', fontSize: '1rem' }}>
           <button type="button" aria-label="Close create treatment plan" onClick={closeCreatePlan} style={modalStyles.close}>{Icons.close}</button>
           <div style={{ paddingRight: 25 }}>
-            <h2 id="create-plan-title" style={{ margin: 0, color: '#193a32', fontSize: '1.4rem', fontWeight: 700 }}>Create Treatment Plan</h2>
-            <div style={{ marginTop: 7, color: '#526b64', fontSize: '.95rem', lineHeight: 1.45 }}>Create a structured care plan and assign follow-up steps to a patient.</div>
+            <h2 id="create-plan-title" style={{ margin: 0, color: 'var(--text, #1f3b3a)', fontSize: '1.4rem', fontWeight: 700 }}>Create Treatment Plan</h2>
+            <div style={{ marginTop: 7, color: 'var(--text-muted, #4f6b69)', fontSize: '.95rem', lineHeight: 1.45 }}>Create a structured care plan and assign follow-up steps to a patient.</div>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '14px 16px', marginTop: 19 }}>
-            <label style={{ display: 'grid', gap: 7, color: '#193a32', fontSize: '1rem', fontWeight: 600 }}>
+            <label style={{ display: 'grid', gap: 7, color: 'var(--text, #1f3b3a)', fontSize: '1rem', fontWeight: 600 }}>
               Patient (Pet)*
-              <select required disabled={createOnly} value={createPlanForm.pet} onChange={event => setCreatePlanForm(previous => ({ ...previous, pet: event.target.value }))} style={{ width: '100%', minWidth: 0, height: 48, border: '1px solid #bed6c5', borderRadius: 9, background: '#fff', color: '#193a32', padding: '0 14px', fontSize: '1rem', outlineColor: '#78b7a1' }}>
+              <select required disabled={createOnly} value={createPlanForm.pet} onChange={event => setCreatePlanForm(previous => ({ ...previous, pet: event.target.value }))} style={{ width: '100%', minWidth: 0, height: 48, border: '1px solid var(--border, #d4e9e6)', borderRadius: 9, background: '#fff', color: 'var(--text, #1f3b3a)', padding: '0 14px', fontSize: '1rem', outlineColor: 'var(--input-border, #6e9995)' }}>
                 <option value="" disabled>Select patient</option>
                 {patientOptions.map(patient => <option key={patient} value={patient}>{patient}</option>)}
               </select>
             </label>
-            <label style={{ display: 'grid', gap: 7, color: '#193a32', fontSize: '1rem', fontWeight: 600 }}>
+            <label style={{ display: 'grid', gap: 7, color: 'var(--text, #1f3b3a)', fontSize: '1rem', fontWeight: 600 }}>
               Plan title*
-              <input required value={createPlanForm.title} onChange={event => setCreatePlanForm(previous => ({ ...previous, title: event.target.value }))} placeholder="e.g. Post-surgery recovery" style={{ width: '100%', minWidth: 0, height: 48, boxSizing: 'border-box', border: '1px solid #bed6c5', borderRadius: 9, padding: '0 14px', color: '#193a32', font: 'inherit', fontWeight: 400, outlineColor: '#78b7a1' }} />
+              <input required value={createPlanForm.title} onChange={event => setCreatePlanForm(previous => ({ ...previous, title: event.target.value }))} placeholder="e.g. Post-surgery recovery" style={{ width: '100%', minWidth: 0, height: 48, boxSizing: 'border-box', border: '1px solid var(--border, #d4e9e6)', borderRadius: 9, padding: '0 14px', color: 'var(--text, #1f3b3a)', font: 'inherit', fontWeight: 400, outlineColor: 'var(--input-border, #6e9995)' }} />
             </label>
-            <label style={{ display: 'grid', gap: 7, color: '#193a32', fontSize: '1rem', fontWeight: 600 }}>
+            <label style={{ display: 'grid', gap: 7, color: 'var(--text, #1f3b3a)', fontSize: '1rem', fontWeight: 600 }}>
               Diagnosis*
-              <input required value={createPlanForm.diagnosis} onChange={event => setCreatePlanForm(previous => ({ ...previous, diagnosis: event.target.value }))} placeholder="Enter diagnosis or reason for care" style={{ width: '100%', minWidth: 0, height: 48, boxSizing: 'border-box', border: '1px solid #bed6c5', borderRadius: 9, padding: '0 14px', color: '#193a32', font: 'inherit', fontWeight: 400, outlineColor: '#78b7a1' }} />
+              <input required value={createPlanForm.diagnosis} onChange={event => setCreatePlanForm(previous => ({ ...previous, diagnosis: event.target.value }))} placeholder="Enter diagnosis or reason for care" style={{ width: '100%', minWidth: 0, height: 48, boxSizing: 'border-box', border: '1px solid var(--border, #d4e9e6)', borderRadius: 9, padding: '0 14px', color: 'var(--text, #1f3b3a)', font: 'inherit', fontWeight: 400, outlineColor: 'var(--input-border, #6e9995)' }} />
             </label>
-            <label style={{ display: 'grid', gap: 7, color: '#193a32', fontSize: '1rem', fontWeight: 600 }}>
+            <label style={{ display: 'grid', gap: 7, color: 'var(--text, #1f3b3a)', fontSize: '1rem', fontWeight: 600 }}>
               Severity
-              <select value={createPlanForm.severity} onChange={event => setCreatePlanForm(previous => ({ ...previous, severity: event.target.value }))} style={{ width: '100%', height: 48, border: '1px solid #bed6c5', borderRadius: 9, background: '#fff', color: '#193a32', padding: '0 14px', fontSize: '1rem', outlineColor: '#78b7a1' }}>
+              <select value={createPlanForm.severity} onChange={event => setCreatePlanForm(previous => ({ ...previous, severity: event.target.value }))} style={{ width: '100%', height: 48, border: '1px solid var(--border, #d4e9e6)', borderRadius: 9, background: '#fff', color: 'var(--text, #1f3b3a)', padding: '0 14px', fontSize: '1rem', outlineColor: 'var(--input-border, #6e9995)' }}>
                 <option>Low</option><option>Mild</option><option>Moderate</option><option>Severe</option><option>High</option>
               </select>
             </label>
-            <label style={{ display: 'grid', gap: 7, color: '#193a32', fontSize: '1rem', fontWeight: 600 }}>
+            <label style={{ display: 'grid', gap: 7, color: 'var(--text, #1f3b3a)', fontSize: '1rem', fontWeight: 600 }}>
               Attending veterinarian
               <select value={createPlanForm.veterinarianId} onChange={event => {
                 setCreatePlanForm(previous => ({ ...previous, veterinarianId: event.target.value }));
-              }} style={{ width: '100%', height: 48, border: '1px solid #bed6c5', borderRadius: 9, background: '#fff', color: '#193a32', padding: '0 14px', fontSize: '1rem', outlineColor: '#78b7a1' }}>
+              }} style={{ width: '100%', height: 48, border: '1px solid var(--border, #d4e9e6)', borderRadius: 9, background: '#fff', color: 'var(--text, #1f3b3a)', padding: '0 14px', fontSize: '1rem', outlineColor: 'var(--input-border, #6e9995)' }}>
                 <option value="">{clinicVeterinarians.length ? 'Select veterinarian' : 'No active veterinarians found'}</option>
                 {clinicVeterinarians.map(veterinarian => <option key={veterinarian.id} value={veterinarian.id}>{veterinarian.name} ({veterinarian.role})</option>)}
               </select>
             </label>
-            <label style={{ display: 'grid', gap: 7, color: '#193a32', fontSize: '1rem', fontWeight: 600 }}>
+            <label style={{ display: 'grid', gap: 7, color: 'var(--text, #1f3b3a)', fontSize: '1rem', fontWeight: 600 }}>
               Expected follow-up
-              <LabDateTimePicker mode="date" value={createPlanForm.followUp} onChange={followUp => setCreatePlanForm(previous => ({ ...previous, followUp }))} style={{ width: '100%', height: 48, boxSizing: 'border-box', border: '1px solid #bed6c5', borderRadius: 9, background: '#fff', color: '#193a32', padding: '0 14px', font: 'inherit', outlineColor: '#78b7a1' }} />
+              <LabDateTimePicker mode="date" value={createPlanForm.followUp} onChange={followUp => setCreatePlanForm(previous => ({ ...previous, followUp }))} style={{ width: '100%', height: 48, boxSizing: 'border-box', border: '1px solid var(--border, #d4e9e6)', borderRadius: 9, background: '#fff', color: 'var(--text, #1f3b3a)', padding: '0 14px', font: 'inherit', outlineColor: 'var(--input-border, #6e9995)' }} />
             </label>
           </div>
           <section style={{ display: 'grid', gap: 10, marginTop: 20 }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
               <div>
-                <h3 style={{ margin: 0, color: '#193a32', fontSize: '1.1rem' }}>Treatment steps<span className="system-required-star">*</span></h3>
-                <p style={{ margin: '4px 0 0', color: '#526b64', fontSize: '.9rem', lineHeight: 1.4 }}>Add the actions that make up this care plan.</p>
+                <h3 style={{ margin: 0, color: 'var(--text, #1f3b3a)', fontSize: '1.1rem' }}>Treatment steps<span className="system-required-star">*</span></h3>
+                <p style={{ margin: '4px 0 0', color: 'var(--text-muted, #4f6b69)', fontSize: '.9rem', lineHeight: 1.4 }}>Add the actions that make up this care plan.</p>
               </div>
-              <button type="button" onClick={() => setCreatePlanForm(previous => ({ ...previous, steps: [...previous.steps, { title: '', due: '' }] }))} style={{ ...modalStyles.cancel, minHeight: 44, padding: '8px 13px', color: '#013826', fontSize: '.95rem' }}>＋ Add step</button>
+              <button type="button" onClick={() => setCreatePlanForm(previous => ({ ...previous, steps: [...previous.steps, { title: '', due: '' }] }))} style={{ ...modalStyles.cancel, minHeight: 44, padding: '8px 13px', color: 'var(--ink, #0d4a48)', fontSize: '.95rem' }}>＋ Add step</button>
             </div>
             {createPlanForm.steps.map((step, index) => (
               <div key={index} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(145px, .55fr) auto', gap: 9, alignItems: 'center' }}>
-                <input aria-label={`Treatment step ${index + 1}`} value={step.title} onChange={event => setCreatePlanForm(previous => ({ ...previous, steps: previous.steps.map((item, stepIndex) => stepIndex === index ? { ...item, title: event.target.value } : item) }))} placeholder={`Step ${index + 1} · e.g. Initial assessment`} style={{ width: '100%', minWidth: 0, height: 48, boxSizing: 'border-box', border: '1px solid #bed6c5', borderRadius: 9, padding: '0 14px', color: '#193a32', font: 'inherit', fontSize: '1rem', outlineColor: '#78b7a1' }} />
-                <LabDateTimePicker mode="date" label={`Treatment step ${index + 1} due date`} value={step.due} onChange={due => setCreatePlanForm(previous => ({ ...previous, steps: previous.steps.map((item, stepIndex) => stepIndex === index ? { ...item, due } : item) }))} style={{ width: '100%', minWidth: 0, height: 48, boxSizing: 'border-box', border: '1px solid #bed6c5', borderRadius: 9, padding: '0 10px', color: '#193a32', font: 'inherit', fontSize: '.95rem', outlineColor: '#78b7a1' }} />
+                <input aria-label={`Treatment step ${index + 1}`} value={step.title} onChange={event => setCreatePlanForm(previous => ({ ...previous, steps: previous.steps.map((item, stepIndex) => stepIndex === index ? { ...item, title: event.target.value } : item) }))} placeholder={`Step ${index + 1} · e.g. Initial assessment`} style={{ width: '100%', minWidth: 0, height: 48, boxSizing: 'border-box', border: '1px solid var(--border, #d4e9e6)', borderRadius: 9, padding: '0 14px', color: 'var(--text, #1f3b3a)', font: 'inherit', fontSize: '1rem', outlineColor: 'var(--input-border, #6e9995)' }} />
+                <LabDateTimePicker mode="date" label={`Treatment step ${index + 1} due date`} value={step.due} onChange={due => setCreatePlanForm(previous => ({ ...previous, steps: previous.steps.map((item, stepIndex) => stepIndex === index ? { ...item, due } : item) }))} style={{ width: '100%', minWidth: 0, height: 48, boxSizing: 'border-box', border: '1px solid var(--border, #d4e9e6)', borderRadius: 9, padding: '0 10px', color: 'var(--text, #1f3b3a)', font: 'inherit', fontSize: '.95rem', outlineColor: 'var(--input-border, #6e9995)' }} />
                 <button
                   type="button"
                   disabled={createPlanForm.steps.length === 1}
@@ -4137,7 +4000,7 @@ export function TreatmentPlansTab({ patientName, user, standalonePlanRequest, on
                     minHeight: 42,
                     justifyContent: 'center',
                     color: createPlanForm.steps.length === 1 ? '#9aa8a2' : '#b42318',
-                    background: createPlanForm.steps.length === 1 ? '#f1f6ef' : '#fff5f5',
+                    background: createPlanForm.steps.length === 1 ? 'var(--hover-row, #f4fbfa)' : '#fff5f5',
                     border: `1px solid ${createPlanForm.steps.length === 1 ? '#e5ebe8' : '#f3d5d5'}`,
                     padding: 7,
                     cursor: createPlanForm.steps.length === 1 ? 'not-allowed' : 'pointer',
@@ -4150,8 +4013,8 @@ export function TreatmentPlansTab({ patientName, user, standalonePlanRequest, on
               </div>
             ))}
           </section>
-          <section style={{ display: 'grid', gap: 12, marginTop: 22, padding: 16, border: '1px solid #bed6c5', borderRadius: 10, background: '#fafbf8' }}>
-            <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, color: '#193a32', fontSize: '.95rem', fontWeight: 650, cursor: 'pointer' }}>
+          <section style={{ display: 'grid', gap: 12, marginTop: 22, padding: 16, border: '1px solid var(--border, #d4e9e6)', borderRadius: 10, background: 'var(--hover-row, #f4fbfa)' }}>
+            <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, color: 'var(--text, #1f3b3a)', fontSize: '.95rem', fontWeight: 650, cursor: 'pointer' }}>
               <input
                 type="checkbox"
                 checked={createPlanForm.includeMedication}
@@ -4161,7 +4024,7 @@ export function TreatmentPlansTab({ patientName, user, standalonePlanRequest, on
               Add a medication prescription to this treatment plan
             </label>
             {createPlanForm.includeMedication && <>
-              <p style={{ margin: '-5px 0 2px 28px', color: '#526b64', fontSize: '.84rem', lineHeight: 1.45 }}>
+              <p style={{ margin: '-5px 0 2px 28px', color: 'var(--text-muted, #4f6b69)', fontSize: '.84rem', lineHeight: 1.45 }}>
                 The prescription will be saved for this patient and linked to the plan.
               </p>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px 14px' }}>
@@ -4171,32 +4034,32 @@ export function TreatmentPlansTab({ patientName, user, standalonePlanRequest, on
                   ['Route', 'route', 'e.g. Oral'],
                   ['Frequency', 'frequency', 'e.g. Twice daily'],
                   ['Quantity', 'quantity', 'e.g. 14 capsules'],
-                ].map(([label, key, placeholder]) => <label key={key} style={{ display: 'grid', gap: 6, color: '#193a32', fontSize: '.86rem', fontWeight: 600 }}>
+                ].map(([label, key, placeholder]) => <label key={key} style={{ display: 'grid', gap: 6, color: 'var(--text, #1f3b3a)', fontSize: '.86rem', fontWeight: 600 }}>
                   {label}
                   <input
                     required={key === 'name' || key === 'dosage'}
                     value={createPlanForm.medication[key]}
                     onChange={event => setCreatePlanForm(previous => ({ ...previous, medication: { ...previous.medication, [key]: event.target.value } }))}
                     placeholder={placeholder}
-                    style={{ width: '100%', minWidth: 0, height: 43, boxSizing: 'border-box', border: '1px solid #bed6c5', borderRadius: 8, padding: '0 11px', color: '#193a32', font: 'inherit', fontSize: '.9rem', fontWeight: 400, outlineColor: '#78b7a1' }}
+                    style={{ width: '100%', minWidth: 0, height: 43, boxSizing: 'border-box', border: '1px solid var(--border, #d4e9e6)', borderRadius: 8, padding: '0 11px', color: 'var(--text, #1f3b3a)', font: 'inherit', fontSize: '.9rem', fontWeight: 400, outlineColor: 'var(--input-border, #6e9995)' }}
                   />
                 </label>)}
-                <label style={{ display: 'grid', gap: 6, color: '#193a32', fontSize: '.86rem', fontWeight: 600 }}>
+                <label style={{ display: 'grid', gap: 6, color: 'var(--text, #1f3b3a)', fontSize: '.86rem', fontWeight: 600 }}>
                   Start date
-                  <LabDateTimePicker mode="date" value={createPlanForm.medication.startDate} max={createPlanForm.medication.endDate || undefined} onChange={startDate => setCreatePlanForm(previous => ({ ...previous, medication: { ...previous.medication, startDate } }))} style={{ width: '100%', minWidth: 0, height: 43, boxSizing: 'border-box', border: '1px solid #bed6c5', borderRadius: 8, padding: '0 11px', color: '#193a32', font: 'inherit', outlineColor: '#78b7a1' }} />
+                  <LabDateTimePicker mode="date" value={createPlanForm.medication.startDate} max={createPlanForm.medication.endDate || undefined} onChange={startDate => setCreatePlanForm(previous => ({ ...previous, medication: { ...previous.medication, startDate } }))} style={{ width: '100%', minWidth: 0, height: 43, boxSizing: 'border-box', border: '1px solid var(--border, #d4e9e6)', borderRadius: 8, padding: '0 11px', color: 'var(--text, #1f3b3a)', font: 'inherit', outlineColor: 'var(--input-border, #6e9995)' }} />
                 </label>
-                <label style={{ display: 'grid', gap: 6, color: '#193a32', fontSize: '.86rem', fontWeight: 600 }}>
+                <label style={{ display: 'grid', gap: 6, color: 'var(--text, #1f3b3a)', fontSize: '.86rem', fontWeight: 600 }}>
                   End date
-                  <LabDateTimePicker mode="date" value={createPlanForm.medication.endDate} min={createPlanForm.medication.startDate || undefined} onChange={endDate => setCreatePlanForm(previous => ({ ...previous, medication: { ...previous.medication, endDate } }))} style={{ width: '100%', minWidth: 0, height: 43, boxSizing: 'border-box', border: '1px solid #bed6c5', borderRadius: 8, padding: '0 11px', color: '#193a32', font: 'inherit', outlineColor: '#78b7a1' }} />
+                  <LabDateTimePicker mode="date" value={createPlanForm.medication.endDate} min={createPlanForm.medication.startDate || undefined} onChange={endDate => setCreatePlanForm(previous => ({ ...previous, medication: { ...previous.medication, endDate } }))} style={{ width: '100%', minWidth: 0, height: 43, boxSizing: 'border-box', border: '1px solid var(--border, #d4e9e6)', borderRadius: 8, padding: '0 11px', color: 'var(--text, #1f3b3a)', font: 'inherit', outlineColor: 'var(--input-border, #6e9995)' }} />
                 </label>
-                <label style={{ display: 'grid', gridColumn: '1 / -1', gap: 6, color: '#193a32', fontSize: '.86rem', fontWeight: 600 }}>
+                <label style={{ display: 'grid', gridColumn: '1 / -1', gap: 6, color: 'var(--text, #1f3b3a)', fontSize: '.86rem', fontWeight: 600 }}>
                   Instructions
                   <textarea
                     rows={2}
                     value={createPlanForm.medication.instructions}
                     onChange={event => setCreatePlanForm(previous => ({ ...previous, medication: { ...previous.medication, instructions: event.target.value } }))}
                     placeholder="Instructions for administering this medication"
-                    style={{ width: '100%', boxSizing: 'border-box', resize: 'vertical', border: '1px solid #bed6c5', borderRadius: 8, padding: 10, color: '#193a32', font: 'inherit', fontSize: '.9rem', fontWeight: 400, outlineColor: '#78b7a1' }}
+                    style={{ width: '100%', boxSizing: 'border-box', resize: 'vertical', border: '1px solid var(--border, #d4e9e6)', borderRadius: 8, padding: 10, color: 'var(--text, #1f3b3a)', font: 'inherit', fontSize: '.9rem', fontWeight: 400, outlineColor: 'var(--input-border, #6e9995)' }}
                   />
                 </label>
               </div>
@@ -4209,12 +4072,12 @@ export function TreatmentPlansTab({ patientName, user, standalonePlanRequest, on
           </div>
         </ModalDialog>
       </div>, portalTarget || document.body)}
-      {selectedPlan && !fullPlanOpen && <div style={modalStyles.backdrop} onClick={() => setSelectedPlan(null)}>
-        <div role="dialog" aria-modal="true" aria-labelledby="treatment-plan-details-title" onClick={event => event.stopPropagation()} style={{ ...modalStyles.dialog, position: 'relative', display: 'flex', flexDirection: 'column', width: 'min(760px, calc(100vw - 20px))', maxHeight: 'calc(100vh - 20px)', overflow: 'hidden', padding: 0, borderRadius: 16 }}>
-          <button type="button" aria-label="Close treatment plan details" onClick={() => setSelectedPlan(null)} style={{ ...modalStyles.close, zIndex: 1, top: 18, right: 20, width: 'auto', height: 'auto', fontSize: '.8rem', fontWeight: 600 }}>Close</button>
+      {selectedPlan && !fullPlanOpen && createPortal(<div className="clinic-plan-details-backdrop" style={modalStyles.backdrop} onClick={() => setSelectedPlan(null)}>
+        <div className="clinic-plan-details-dialog" role="dialog" aria-modal="true" aria-labelledby="treatment-plan-details-title" onClick={event => event.stopPropagation()} style={{ ...modalStyles.dialog, padding: 0, overflow: 'hidden', borderRadius: 14 }}>
+          <button type="button" className="clinic-plan-close" aria-label="Close treatment plan details" onClick={() => setSelectedPlan(null)}>Close</button>
           <header style={{ flex: '0 0 auto', padding: '22px 30px 12px', background: '#fff' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 13, paddingRight: 26 }}>
-              <div style={{ position: 'relative', width: 52, height: 52, flex: '0 0 52px', overflow: 'hidden', borderRadius: '50%', background: '#e7f4ec', color: '#013826', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.15rem', fontWeight: 700 }}>
+            <div className="clinic-plan-profile">
+              <div style={{ position: 'relative', width: 52, height: 52, flex: '0 0 52px', overflow: 'hidden', borderRadius: '50%', background: 'var(--primary-soft, #d8f6f2)', color: 'var(--ink, #0d4a48)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.15rem', fontWeight: 700 }}>
                 {selectedPlan.pet.trim().slice(0, 1).toUpperCase()}
                 <ClinicAttachmentImage
                   src={getPetPhotoUrl(selectedPatient)}
@@ -4224,7 +4087,13 @@ export function TreatmentPlansTab({ patientName, user, standalonePlanRequest, on
                   style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }}
                 />
               </div>
-              <div style={{ minWidth: 0 }}><h2 id="treatment-plan-details-title" style={{ margin: 0, color: '#1f2937', fontSize: '1.25rem' }}>{selectedPlan.pet} <StatusIndicator status={selectedPlan.status} style={{ marginLeft: 7, verticalAlign: 'middle', fontSize: '.78rem' }} /></h2><div style={{ marginTop: 4, color: '#64748b', fontSize: '.82rem' }}>{selectedPatient?.species || 'Pet'} · {selectedPatientAge || '—'} · Owner: {selectedPatient?.owner || selectedPlan.owner || '—'}</div></div>
+              <div className="clinic-plan-profile-text">
+                <div className="clinic-plan-profile-heading">
+                  <h2 id="treatment-plan-details-title">{selectedPlan.pet}</h2>
+                  <StatusIndicator className="clinic-plan-status" status={selectedPlan.status} />
+                </div>
+                <p>{selectedPatient?.species || 'Pet'} ? {selectedPatientAge || '?'} ? Owner: {selectedPatient?.owner || selectedPlan.owner || '?'}</p>
+              </div>
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 22px', margin: '13px 0 0 65px', color: '#334155', fontSize: '.75rem' }}>
               <span>{selectedPatient?.weight || selectedPlan.weight || 'Weight not recorded'}</span>
@@ -4235,14 +4104,20 @@ export function TreatmentPlansTab({ patientName, user, standalonePlanRequest, on
           {selectedPlan.isMock && <div role="note" style={{ margin: '10px 30px 0', padding: '9px 11px', border: '1px solid #ead9a7', borderRadius: 8, background: '#fffaf0', color: '#755b16', fontSize: '.74rem' }}>
             Reference sample only — this is not a real patient record and cannot be edited or saved.
           </div>}
-          <nav aria-label="Treatment plan sections" style={{ display: 'flex', flex: '0 0 auto', gap: 0, padding: '0 30px', borderBottom: '1px solid #e2e8f0', background: '#fff' }}>
-            {[['Plan Details', 'Plan'], ['Medications', 'Medications'], ['Notes', 'Notes']].map(([tab, label]) => <button key={tab} type="button" aria-current={selectedPlanTab === tab ? 'page' : undefined} onClick={() => setSelectedPlanTab(tab)} style={{ display: 'inline-flex', alignItems: 'center', gap: 7, marginRight: 25, padding: '11px 0 10px', border: 0, borderBottom: selectedPlanTab === tab ? '3px solid #013826' : '3px solid transparent', background: 'transparent', color: selectedPlanTab === tab ? '#013826' : '#64748b', fontWeight: selectedPlanTab === tab ? 700 : 500, fontSize: '.8rem', cursor: 'pointer' }}>{label}{tab === 'Medications' && <span style={{ borderRadius: 6, padding: '2px 5px', background: '#edf5f2', color: '#526663', fontSize: '.65rem' }}>{currentMedicationCount}</span>}{tab === 'Notes' && <span style={{ borderRadius: 6, padding: '2px 5px', background: '#edf5f2', color: '#526663', fontSize: '.65rem' }}>{currentNoteCount}</span>}</button>)}
+          <nav className="clinic-plan-tabs" aria-label="Treatment plan sections">
+            {[['Plan Details', 'Plan'], ['Medications', 'Medications'], ['Notes', 'Notes']].map(([tab, label]) => (
+              <button key={tab} type="button" aria-current={selectedPlanTab === tab ? 'page' : undefined} onClick={() => setSelectedPlanTab(tab)}>
+                {label}
+                {tab === 'Medications' && <span>{currentMedicationCount}</span>}
+                {tab === 'Notes' && <span>{currentNoteCount}</span>}
+              </button>
+            ))}
           </nav>
-          <div style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', padding: '0 30px 20px', background: '#fff' }}>
+          <div className="clinic-plan-details-body" style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', padding: '0 30px 20px', background: '#fff' }}>
           {selectedPlanTab === 'Medications' ? <div style={{ marginTop: 19 }}>
             <h3 style={{ margin: 0, color: '#526663', fontSize: '.72rem', letterSpacing: '.07em', textTransform: 'uppercase' }}>Current medications</h3>
-            <div style={{ marginTop: 5, borderTop: '1px solid #dcece5' }}>
-              {(selectedPlan.medications || []).map((medication, index) => <div key={`${medication.id || medication.name}-${index}`} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 14, padding: '11px 4px', borderBottom: '1px solid #e5eeea', color: '#475569', fontSize: '.72rem' }}>
+            <div style={{ marginTop: 5, borderTop: '1px solid var(--border, #d4e9e6)' }}>
+              {(selectedPlan.medications || []).map((medication, index) => <div key={`${medication.id || medication.name}-${index}`} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 14, padding: '11px 4px', borderBottom: '1px solid var(--border, #d4e9e6)', color: '#475569', fontSize: '.72rem' }}>
                 <div><strong style={{ display: 'block', color: '#1f2937', fontSize: '.77rem' }}>{medication.name}</strong><span style={{ display: 'block', marginTop: 3, color: '#64748b' }}>{medication.dose} · {medication.route || 'Route not recorded'} · {medication.frequency}</span><small style={{ display: 'block', marginTop: 2, color: '#64748b' }}>{medication.day ? `${medication.day} of ${medication.duration} · ` : ''}Next dose {medication.nextDue || medication.duration || 'Not scheduled'}</small></div>
                 <StatusIndicator status={medication.status} style={{ flexShrink: 0, fontSize: '.7rem' }} />
               </div>)}
@@ -4253,40 +4128,50 @@ export function TreatmentPlansTab({ patientName, user, standalonePlanRequest, on
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>{selectedPlanMedications.map((medication, index) => {
                 const key = `${selectedPlan.id}-${medication.name}-${index}`;
                 const logged = doseLog[key];
-                return <button key={key} type="button" aria-pressed={!!logged} disabled={!!logged} onClick={() => logMedicationDose(key)} style={{ border: `1px solid ${logged ? '#b7e4d7' : '#dcece5'}`, borderRadius: 7, background: logged ? '#e7f4ec' : '#fff', color: '#013826', padding: '7px 9px', fontSize: '.68rem', cursor: logged ? 'default' : 'pointer' }}>{logged ? '✓' : '○'} {medication.name} · {logged ? `Given ${formatDoseTime(logged)}` : '9:00 AM'}</button>;
+                return <button key={key} type="button" aria-pressed={!!logged} disabled={!!logged} onClick={() => logMedicationDose(key)} style={{ border: `1px solid ${logged ? 'var(--border, #d4e9e6)' : 'var(--border, #d4e9e6)'}`, borderRadius: 7, background: logged ? 'var(--primary-soft, #d8f6f2)' : '#fff', color: 'var(--ink, #0d4a48)', padding: '7px 9px', fontSize: '.68rem', cursor: logged ? 'default' : 'pointer' }}>{logged ? '✓' : '○'} {medication.name} · {logged ? `Given ${formatDoseTime(logged)}` : '9:00 AM'}</button>;
               })}</div>
             </div>
             <h3 style={{ margin: '20px 0 0', color: '#526663', fontSize: '.72rem', letterSpacing: '.07em', textTransform: 'uppercase' }}>Past medications</h3>
-            <div style={{ marginTop: 5, borderTop: '1px solid #dcece5' }}>{(selectedPlan.pastMedications || []).map(item => <div key={item} style={{ padding: '10px 4px', borderBottom: '1px solid #e5eeea', color: '#475569', fontSize: '.72rem' }}>{item}</div>)}</div>
+            <div style={{ marginTop: 5, borderTop: '1px solid var(--border, #d4e9e6)' }}>{(selectedPlan.pastMedications || []).map(item => <div key={item} style={{ padding: '10px 4px', borderBottom: '1px solid var(--border, #d4e9e6)', color: '#475569', fontSize: '.72rem' }}>{item}</div>)}</div>
           </div> : selectedPlanTab === 'Notes' ? <div style={{ marginTop: 19 }}>
             {selectedPlan.isMock
-              ? <div style={{ display: 'grid', gap: 9 }}><h3 style={{ margin: 0, color: '#013826', fontSize: '.95rem' }}>Example clinical updates</h3>{selectedPlan.clinicalUpdates.map((note, index) => <div key={`${note.date}-${index}`} style={{ padding: 12, border: '1px solid #eef2f7', borderRadius: 8 }}><div style={{ color: '#334155', fontSize: '.78rem' }}>{note.text}</div><div style={{ marginTop: 5, color: '#64748b', fontSize: '.68rem' }}>{formatDateText(note.date, undefined, note.date)} · {note.author}</div></div>)}</div>
-              : <><div style={{ display: 'grid', gap: 10, padding: 14, border: '1px solid #d8f4e8', borderRadius: 10, background: '#f8fbff' }}><h3 style={{ margin: 0, color: '#013826', fontSize: '.95rem' }}>Add Note</h3><textarea value={planNote} onChange={event => { setPlanNote(event.target.value); setPlanNoteError(''); }} placeholder="Write a note about this patient's condition, treatment, or follow-up..." rows={4} style={{ resize: 'vertical', border: '1px solid #d8f4e8', borderRadius: 8, padding: 11, color: '#111827', fontFamily: 'inherit', fontSize: '.78rem', outline: 'none' }} /></div>
+              ? <div style={{ display: 'grid', gap: 9 }}><h3 style={{ margin: 0, color: 'var(--ink, #0d4a48)', fontSize: '.95rem' }}>Example clinical updates</h3>{selectedPlan.clinicalUpdates.map((note, index) => <div key={`${note.date}-${index}`} style={{ padding: 12, border: '1px solid #eef2f7', borderRadius: 8 }}><div style={{ color: '#334155', fontSize: '.78rem' }}>{note.text}</div><div style={{ marginTop: 5, color: '#64748b', fontSize: '.68rem' }}>{formatDateText(note.date, undefined, note.date)} · {note.author}</div></div>)}</div>
+              : <><div style={{ display: 'grid', gap: 10, padding: 14, border: '1px solid var(--border, #d4e9e6)', borderRadius: 10, background: '#f8fbff' }}><h3 style={{ margin: 0, color: 'var(--ink, #0d4a48)', fontSize: '.95rem' }}>Add Note</h3><textarea value={planNote} onChange={event => { setPlanNote(event.target.value); setPlanNoteError(''); }} placeholder="Write a note about this patient's condition, treatment, or follow-up..." rows={4} style={{ resize: 'vertical', border: '1px solid var(--border, #d4e9e6)', borderRadius: 8, padding: 11, color: '#111827', fontFamily: 'inherit', fontSize: '.78rem', outline: 'none' }} /></div>
                 {planNoteError && <div role="alert" style={{ marginTop: 10, color: '#b42318', fontSize: '.75rem' }}>{planNoteError}</div>}
-                <h3 style={{ margin: '22px 0 10px', color: '#013826', fontSize: '.95rem' }}>Patient Notes</h3><div style={{ display: 'grid', gap: 9 }}>{[...(selectedPlan.notes || [])].reverse().map((note, index) => <div key={`${note.date}-${index}`} style={{ padding: 12, border: '1px solid #eef2f7', borderRadius: 8 }}><div style={{ color: '#334155', fontSize: '.78rem' }}>{note.text}</div><div style={{ marginTop: 5, color: '#64748b', fontSize: '.68rem' }}>{formatDateText(note.date, undefined, note.date)} · {note.author || 'Clinic team'}</div></div>)}{!selectedPlan.notes?.length && <p style={{ margin: 0, padding: 12, color: '#64748b', fontSize: '.78rem' }}>No patient notes have been added to this plan.</p>}</div></>}
+                <h3 style={{ margin: '22px 0 10px', color: 'var(--ink, #0d4a48)', fontSize: '.95rem' }}>Patient Notes</h3><div style={{ display: 'grid', gap: 9 }}>{[...(selectedPlan.notes || [])].reverse().map((note, index) => <div key={`${note.date}-${index}`} style={{ padding: 12, border: '1px solid #eef2f7', borderRadius: 8 }}><div style={{ color: '#334155', fontSize: '.78rem' }}>{note.text}</div><div style={{ marginTop: 5, color: '#64748b', fontSize: '.68rem' }}>{formatDateText(note.date, undefined, note.date)} · {note.author || 'Clinic team'}</div></div>)}{!selectedPlan.notes?.length && <p style={{ margin: 0, padding: 12, color: '#64748b', fontSize: '.78rem' }}>No patient notes have been added to this plan.</p>}</div></>}
           </div> : <>
-          <div style={{ marginTop: 18, paddingBottom: 15, borderBottom: '1px solid #e2e8f0' }}><strong style={{ display: 'block', color: '#1f2937', fontSize: '.9rem' }}>{selectedPlan.title}</strong><span style={{ display: 'block', marginTop: 4, color: '#64748b', fontSize: '.72rem' }}>{selectedPlan.id} · Created {selectedPlan.created} · {selectedPlan.doctor}</span></div>
-          {nextPlanStep && <div style={{ marginTop: 14, padding: '12px 14px', border: `1px solid ${nextPlanStep.overdue ? '#f2d5a6' : '#d8e9e2'}`, borderRadius: 11, background: nextPlanStep.overdue ? '#fff8eb' : '#f6fbf8' }}>
-            <div style={{ color: nextPlanStep.overdue ? '#9a5b00' : '#526663', fontSize: '.68rem', fontWeight: 700, letterSpacing: '.03em' }}>NEXT ACTION{nextPlanStep.overdue ? ' · OVERDUE' : ''}</div>
-            <strong style={{ display: 'block', marginTop: 5, color: '#1f2937', fontSize: '.95rem' }}>{nextPlanStep.title}</strong>
-            <span style={{ display: 'block', marginTop: 3, color: '#64748b', fontSize: '.75rem' }}>Was due {nextPlanStep.due || selectedPlan.nextActionDue || selectedPlan.followUp || 'Not scheduled'} · {nextPlanStep.assignee || selectedPlan.doctor}</span>
-          </div>}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '17px 24px', marginTop: 17 }}>
-            <div><div style={{ color: '#64748b', fontSize: '.72rem' }}>Diagnosis</div><strong style={{ display: 'block', marginTop: 3, color: '#1f2937', fontSize: '.82rem' }}>{selectedPlan.diagnosis}</strong><span style={{ display: 'block', marginTop: 2, color: '#64748b', fontSize: '.7rem' }}>{selectedPlan.diagnosisConfirmation || 'Confirmation not recorded'}</span></div>
-            <div><div style={{ color: '#64748b', fontSize: '.72rem' }}>Severity</div><strong style={{ display: 'block', marginTop: 3, color: '#1f2937', fontSize: '.82rem' }}>{selectedPlan.severity || 'Not recorded'}</strong></div>
-            <div><div style={{ color: '#64748b', fontSize: '.72rem' }}>Start date</div><strong style={{ display: 'block', marginTop: 3, color: '#1f2937', fontSize: '.82rem' }}>{selectedPlan.created}</strong></div>
-            <div><div style={{ color: '#64748b', fontSize: '.72rem' }}>Next follow-up</div><strong style={{ display: 'block', marginTop: 3, color: '#1f2937', fontSize: '.82rem' }}>{selectedPlan.followUp || (selectedPlan.status === 'completed' ? 'Completed' : 'Not scheduled')}</strong></div>
+          <div className="clinic-plan-title">
+            <h3>{selectedPlan.title}</h3>
+            <p>{selectedPlan.id} ? Created {selectedPlan.created} ? {selectedPlan.doctor}</p>
           </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 21, color: '#013826', fontSize: '.78rem', fontWeight: 700 }}><span>Progress</span><span>{selectedPlanCheckedSteps.filter(Boolean).length} of {selectedPlan.totalSteps} steps</span></div>
-          <div style={{ height: 9, marginTop: 7, background: '#e2e8f0', borderRadius: 6, overflow: 'hidden' }}><div style={{ width: `${(selectedPlanCheckedSteps.filter(Boolean).length / selectedPlan.totalSteps) * 100}%`, height: '100%', background: '#139b76', borderRadius: 6, transition: 'width .2s ease' }} /></div>
-          <div style={{ display: 'grid', marginTop: 10 }}>
+          {nextPlanStep && <div className="clinic-plan-next-action">
+            <div>
+              <span>{nextPlanStep.overdue ? 'Next Action ? Overdue' : 'Next Action'}</span>
+              <strong>{nextPlanStep.title}</strong>
+            </div>
+            <div>
+              <span>Due Date</span>
+              <strong className="clinic-plan-date-badge">{formatDateText(nextPlanStep.due || selectedPlan.nextActionDue || selectedPlan.followUp, 'en-US', nextPlanStep.due || selectedPlan.nextActionDue || selectedPlan.followUp || 'Not scheduled')}</strong>
+            </div>
+          </div>}
+          <dl className="clinic-plan-facts">
+            <div><dt>Diagnosis</dt><dd>{selectedPlan.diagnosis}</dd><dd className="clinic-plan-fact-note">{selectedPlan.diagnosisConfirmation || 'Confirmation not recorded'}</dd></div>
+            <div><dt>Severity</dt><dd className="clinic-plan-severity" data-severity={String(selectedPlan.severity || '').toLowerCase()}>{selectedPlan.severity || 'Not recorded'}</dd></div>
+            <div className="clinic-plan-date-card"><dt>Start Date</dt><dd>{selectedPlan.created}</dd></div>
+            <div className="clinic-plan-date-card"><dt>Next Follow-up</dt><dd>{selectedPlan.followUp || (selectedPlan.status === 'completed' ? 'Completed' : 'Not scheduled')}</dd></div>
+          </dl>
+          <div className="clinic-plan-progress-heading"><span>Progress</span><span>{selectedPlanCheckedSteps.filter(Boolean).length} of {selectedPlan.totalSteps} steps</span></div>
+          <progress className="clinic-plan-progress" aria-label="Treatment plan progress" value={selectedPlanCheckedSteps.filter(Boolean).length} max={Math.max(1, selectedPlan.totalSteps || 0)} />
+          <div className="clinic-plan-checklist">
             {selectedPlanSteps.map((step, index) => {
-              const stepStatus = step.done ? `Done ${step.completedAt || step.date}` : step.overdue ? 'Overdue' : `Due ${step.due || step.date}`;
-              const stepStatusColor = step.done ? '#013826' : step.overdue ? '#c51f18' : '#1d55bd';
-              return <button key={step.title} type="button" aria-pressed={step.done} disabled={selectedPlan.isMock || savingPlanProgress} onClick={() => savePlanStepProgress(index, !step.done)} style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '11px 0', border: 0, borderBottom: index < selectedPlanSteps.length - 1 ? '1px solid #e5eeea' : 0, background: 'transparent', textAlign: 'left', cursor: selectedPlan.isMock || savingPlanProgress ? 'wait' : 'pointer' }}>
-                <span style={{ width: 27, height: 27, flex: '0 0 27px', borderRadius: '50%', border: `2px solid ${step.done ? '#0c8b6e' : step.overdue ? '#e42d27' : '#cbd5e1'}`, background: step.done ? '#0c8b6e' : '#fff', color: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '.76rem' }}>{step.done ? '✓' : ''}</span>
-                <span style={{ minWidth: 0, flex: 1 }}><strong style={{ display: 'block', color: '#334155', fontSize: '.78rem' }}>{step.title}</strong><small style={{ display: 'block', marginTop: 3, color: '#64748b', fontSize: '.68rem' }}>{step.assignee || selectedPlan.doctor}</small></span>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: stepStatusColor, fontSize: '.7rem', whiteSpace: 'nowrap' }}><span style={{ width: 8, height: 8, borderRadius: '50%', background: stepStatusColor }} />{stepStatus}</span>
+              const due = step.due || step.date;
+              const stepStatus = step.done
+                ? 'Done: ' + formatDateText(step.completedAt || step.date, 'en-US', step.completedAt || step.date || 'Date not recorded')
+                : due ? (step.overdue ? 'Overdue: ' : 'Due: ') + formatDateText(due, 'en-US', due) : 'Not scheduled';
+              return <button key={step.title + '-' + index} type="button" aria-pressed={step.done} disabled={selectedPlan.isMock || savingPlanProgress} onClick={() => savePlanStepProgress(index, !step.done)}>
+                <span className="clinic-plan-step-marker" aria-hidden="true" />
+                <span className="clinic-plan-step-copy"><strong>{step.title}</strong><small>{step.assignee || selectedPlan.doctor}</small></span>
+                <span className="clinic-plan-date-badge" data-overdue={step.overdue && !step.done}>{stepStatus}</span>
               </button>;
             })}
           </div>
@@ -4294,24 +4179,24 @@ export function TreatmentPlansTab({ patientName, user, standalonePlanRequest, on
           </div>
           {archivePlanError && <div role="alert" style={{ flex: '0 0 auto', padding: '8px 28px 0', color: '#b42318', fontSize: '.75rem' }}>{archivePlanError}</div>}
           <footer style={{ display: 'flex', flex: '0 0 auto', justifyContent: 'space-between', alignItems: 'center', gap: 12, padding: '12px 28px', borderTop: '1px solid #e2e8f0', background: '#fff' }}>
-            <button type="button" onClick={() => setFullPlanOpen(true)} style={{ border: 0, background: 'transparent', color: '#013826', padding: '10px 12px', fontSize: '.76rem', fontWeight: 600, cursor: 'pointer' }}>Open full plan</button>
+            <button type="button" className="clinic-plan-open-full" onClick={() => setFullPlanOpen(true)}>Open Full Plan</button>
             <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', alignItems: 'center', gap: 8 }}>
-            {selectedPlan.databaseId && <button type="button" disabled={archivingPlan} onClick={togglePlanArchive} style={{ border: '1px solid #f0c9c7', borderRadius: 9, background: '#fff', color: selectedPlan.archived ? '#013826' : '#b42318', padding: '10px 12px', fontSize: '.75rem', fontWeight: 700, cursor: archivingPlan ? 'wait' : 'pointer' }}>{archivingPlan ? 'Saving…' : selectedPlan.archived ? 'Restore plan' : 'Archive plan'}</button>}
+            {selectedPlan.databaseId && <button type="button" disabled={archivingPlan} onClick={togglePlanArchive} style={{ border: '1px solid #f0c9c7', borderRadius: 9, background: '#fff', color: selectedPlan.archived ? 'var(--ink, #0d4a48)' : '#b42318', padding: '10px 12px', fontSize: '.75rem', fontWeight: 700, cursor: archivingPlan ? 'wait' : 'pointer' }}>{archivingPlan ? 'Saving…' : selectedPlan.archived ? 'Restore plan' : 'Archive Plan'}</button>}
             {selectedPlanTab === 'Plan Details' ? <button type="button" disabled={!nextPlanStep || selectedPlan.isMock || savingPlanProgress} onClick={() => {
               if (!nextPlanStep) return;
               savePlanStepProgress(nextStepIndex, true);
-            }} style={{ border: 0, borderRadius: 9, background: nextPlanStep && !selectedPlan.isMock ? '#013826' : '#d1e5dd', color: '#fff', padding: '11px 17px', fontSize: '.75rem', fontWeight: 700, cursor: nextPlanStep && !selectedPlan.isMock ? 'pointer' : 'default' }}>{savingPlanProgress ? 'Saving…' : selectedPlan.isMock ? 'Reference sample' : nextPlanStep ? 'Complete step' : 'All steps complete'}</button>
-              : selectedPlanTab === 'Medications' ? !selectedPlan.isMock && <button type="button" className="patient-primary-add" onClick={openAddMedication} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 7, minHeight: 42, whiteSpace: 'nowrap', border: 0, borderRadius: 9, background: '#086b50', color: '#fff', padding: '10px 15px', fontSize: '.8rem', fontWeight: 700, cursor: 'pointer' }}><span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flex: '0 0 16px', width: 16, height: 16 }}>{Icons.plus}</span>Add medication</button>
-                : !selectedPlan.isMock && <button type="button" disabled={!planNote.trim() || savingPlanNote} onClick={savePlanNote} style={{ border: 0, borderRadius: 9, background: planNote.trim() && !savingPlanNote ? '#013826' : '#d1e5dd', color: '#fff', padding: '11px 17px', fontSize: '.75rem', fontWeight: 700, cursor: planNote.trim() && !savingPlanNote ? 'pointer' : 'default' }}>{savingPlanNote ? 'Saving…' : 'Save note'}</button>}
+            }} style={{ border: 0, borderRadius: 9, background: nextPlanStep && !selectedPlan.isMock ? 'var(--primary, #137a76)' : 'var(--disabled-bg, #eef5f4)', color: '#fff', padding: '11px 17px', fontSize: '.75rem', fontWeight: 700, cursor: nextPlanStep && !selectedPlan.isMock ? 'pointer' : 'default' }}>{savingPlanProgress ? 'Saving…' : selectedPlan.isMock ? 'Reference sample' : nextPlanStep ? 'Complete Step' : 'All steps complete'}</button>
+              : selectedPlanTab === 'Medications' ? !selectedPlan.isMock && <button type="button" className="patient-primary-add" onClick={openAddMedication} style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 7, minHeight: 42, whiteSpace: 'nowrap', border: 0, borderRadius: 9, background: 'var(--primary, #137a76)', color: '#fff', padding: '10px 15px', fontSize: '.8rem', fontWeight: 700, cursor: 'pointer' }}><span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flex: '0 0 16px', width: 16, height: 16 }}>{Icons.plus}</span>Add medication</button>
+                : !selectedPlan.isMock && <button type="button" disabled={!planNote.trim() || savingPlanNote} onClick={savePlanNote} style={{ border: 0, borderRadius: 9, background: planNote.trim() && !savingPlanNote ? 'var(--primary, #137a76)' : 'var(--disabled-bg, #eef5f4)', color: '#fff', padding: '11px 17px', fontSize: '.75rem', fontWeight: 700, cursor: planNote.trim() && !savingPlanNote ? 'pointer' : 'default' }}>{savingPlanNote ? 'Saving…' : 'Save note'}</button>}
             </div>
           </footer>
         </div>
-      </div>}
+      </div>, document.body)}
       {addMedicationOpen && selectedPlan && createPortal(<div style={{ ...modalStyles.backdrop, zIndex: 1400 }} onClick={() => setAddMedicationOpen(false)}>
         <ModalDialog as="form" size="standard" role="dialog" aria-modal="true" aria-labelledby="add-medication-title" onClick={event => event.stopPropagation()} onSubmit={savePlanMedication} className="clinic-add-form-dialog" style={{ ...modalStyles.dialog, width: 'min(500px, calc(100vw - 32px))', padding: '25px 28px 22px' }}>
           <button type="button" aria-label="Close add medication" onClick={() => setAddMedicationOpen(false)} style={modalStyles.close}>{Icons.close}</button>
           <h2 id="add-medication-title" style={{ margin: 0, color: '#1f2937', fontSize: '1.15rem' }}>Add Medication</h2>
-          <div style={{ marginTop: 6, paddingBottom: 14, borderBottom: '1px solid #e5eeea', color: '#64748b', fontSize: '.78rem' }}>Add a prescribed medication to {selectedPlan.pet}&apos;s treatment record.</div>
+          <div style={{ marginTop: 6, paddingBottom: 14, borderBottom: '1px solid var(--border, #d4e9e6)', color: '#64748b', fontSize: '.78rem' }}>Add a prescribed medication to {selectedPlan.pet}&apos;s treatment record.</div>
           {addMedicationError && <div role="alert" style={{ marginTop: 14, padding: 10, border: '1px solid #fecaca', borderRadius: 8, background: '#fff7f7', color: '#b42318', fontSize: '.75rem' }}>{addMedicationError}</div>}
           <PlanMedicationFields
             form={medicationForm}
@@ -4323,56 +4208,56 @@ export function TreatmentPlansTab({ patientName, user, standalonePlanRequest, on
         </ModalDialog>
       </div>, document.body)}
       {editPlanOpen && selectedPlan && createPortal(<div onClick={() => setEditPlanOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 1300, display: 'flex', alignItems: 'center', justifyContent: 'center', overflowY: 'auto', padding: 20, boxSizing: 'border-box', background: 'rgba(25, 43, 38, .52)' }}>
-        <form role="dialog" aria-modal="true" aria-labelledby="edit-plan-title" onClick={event => event.stopPropagation()} onSubmit={saveEditedPlan} style={{ position: 'relative', display: 'flex', flexDirection: 'column', width: 'min(554px, 100%)', maxHeight: 'calc(100vh - 40px)', overflow: 'hidden', borderRadius: 20, background: '#fff', boxShadow: '0 24px 70px rgba(15, 35, 28, .26)', color: '#193a32' }}>
-          <button type="button" aria-label="Close edit plan" onClick={() => setEditPlanOpen(false)} style={{ position: 'absolute', top: 22, right: 23, zIndex: 1, display: 'grid', placeItems: 'center', width: 28, height: 28, border: 0, background: 'transparent', color: '#58716b', fontSize: 23, cursor: 'pointer' }}>×</button>
+        <form role="dialog" aria-modal="true" aria-labelledby="edit-plan-title" onClick={event => event.stopPropagation()} onSubmit={saveEditedPlan} style={{ position: 'relative', display: 'flex', flexDirection: 'column', width: 'min(554px, 100%)', maxHeight: 'calc(100vh - 40px)', overflow: 'hidden', borderRadius: 20, background: '#fff', boxShadow: '0 24px 70px rgba(15, 35, 28, .26)', color: 'var(--text, #1f3b3a)' }}>
+          <button type="button" aria-label="Close edit plan" onClick={() => setEditPlanOpen(false)} style={{ position: 'absolute', top: 22, right: 23, zIndex: 1, display: 'grid', placeItems: 'center', width: 28, height: 28, border: 0, background: 'transparent', color: 'var(--text-muted, #4f6b69)', fontSize: 23, cursor: 'pointer' }}>×</button>
           <header style={{ flex: '0 0 auto', padding: '22px 24px 13px' }}>
-            <h2 id="edit-plan-title" style={{ margin: 0, paddingRight: 36, color: '#193a32', fontSize: '1.28rem', fontWeight: 750 }}>Edit plan</h2>
-            <div style={{ marginTop: 4, color: '#58716b', fontSize: '.88rem' }}>{selectedPlan.pet} · {selectedPlan.id}</div>
+            <h2 id="edit-plan-title" style={{ margin: 0, paddingRight: 36, color: 'var(--text, #1f3b3a)', fontSize: '1.28rem', fontWeight: 750 }}>Edit plan</h2>
+            <div style={{ marginTop: 4, color: 'var(--text-muted, #4f6b69)', fontSize: '.88rem' }}>{selectedPlan.pet} · {selectedPlan.id}</div>
           </header>
           <div style={{ flex: '1 1 auto', overflowY: 'auto', display: 'grid', alignContent: 'start', gap: 17, padding: '9px 24px 22px' }}>
-            <label style={{ display: 'grid', gap: 8, color: '#193a32', fontSize: '.88rem', fontWeight: 600 }}>
+            <label style={{ display: 'grid', gap: 8, color: 'var(--text, #1f3b3a)', fontSize: '.88rem', fontWeight: 600 }}>
               Plan title
-              <input required value={editPlanForm.title} onChange={event => setEditPlanForm(previous => ({ ...previous, title: event.target.value }))} style={{ width: '100%', height: 55, boxSizing: 'border-box', border: '1px solid #bed6c5', borderRadius: 13, padding: '0 15px', color: '#193a32', font: 'inherit', fontWeight: 400, outlineColor: '#78b7a1' }} />
+              <input required value={editPlanForm.title} onChange={event => setEditPlanForm(previous => ({ ...previous, title: event.target.value }))} style={{ width: '100%', height: 55, boxSizing: 'border-box', border: '1px solid var(--border, #d4e9e6)', borderRadius: 13, padding: '0 15px', color: 'var(--text, #1f3b3a)', font: 'inherit', fontWeight: 400, outlineColor: 'var(--input-border, #6e9995)' }} />
             </label>
             <fieldset style={{ display: 'grid', gap: 9, margin: 0, padding: 0, border: 0 }}>
-              <legend style={{ marginBottom: 9, color: '#193a32', fontSize: '.88rem', fontWeight: 600 }}>Severity</legend>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 9 }}>{['Mild', 'Moderate', 'Severe'].map(severity => <button key={severity} type="button" aria-pressed={editPlanForm.severity === severity} onClick={() => setEditPlanForm(previous => ({ ...previous, severity }))} style={{ minWidth: 72, height: 47, border: `1px solid ${editPlanForm.severity === severity ? '#013826' : '#bed6c5'}`, borderRadius: 13, background: editPlanForm.severity === severity ? '#e7f4ec' : '#fff', color: editPlanForm.severity === severity ? '#013826' : '#38534c', fontSize: '.8rem', cursor: 'pointer' }}>{severity}</button>)}</div>
+              <legend style={{ marginBottom: 9, color: 'var(--text, #1f3b3a)', fontSize: '.88rem', fontWeight: 600 }}>Severity</legend>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 9 }}>{['Mild', 'Moderate', 'Severe'].map(severity => <button key={severity} type="button" aria-pressed={editPlanForm.severity === severity} onClick={() => setEditPlanForm(previous => ({ ...previous, severity }))} style={{ minWidth: 72, height: 47, border: `1px solid ${editPlanForm.severity === severity ? 'var(--primary, #137a76)' : 'var(--border, #d4e9e6)'}`, borderRadius: 13, background: editPlanForm.severity === severity ? 'var(--primary-soft, #d8f6f2)' : '#fff', color: editPlanForm.severity === severity ? 'var(--ink, #0d4a48)' : 'var(--text-muted, #4f6b69)', fontSize: '.8rem', cursor: 'pointer' }}>{severity}</button>)}</div>
             </fieldset>
             <fieldset style={{ display: 'grid', gap: 9, margin: 0, padding: 0, border: 0 }}>
-              <legend style={{ marginBottom: 9, color: '#193a32', fontSize: '.88rem', fontWeight: 600 }}>Attending veterinarian</legend>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 9 }}>{Array.from(new Set([selectedPlan.doctor, ...clinicVeterinarians.map(member => member.name)].filter(Boolean))).map(doctor => <button key={doctor} type="button" aria-pressed={editPlanForm.doctor === doctor} onClick={() => setEditPlanForm(previous => ({ ...previous, doctor }))} style={{ minHeight: 47, border: `1px solid ${editPlanForm.doctor === doctor ? '#013826' : '#bed6c5'}`, borderRadius: 13, background: editPlanForm.doctor === doctor ? '#e7f4ec' : '#fff', color: editPlanForm.doctor === doctor ? '#013826' : '#38534c', padding: '0 14px', fontSize: '.8rem', cursor: 'pointer' }}>{doctor}</button>)}</div>
+              <legend style={{ marginBottom: 9, color: 'var(--text, #1f3b3a)', fontSize: '.88rem', fontWeight: 600 }}>Attending veterinarian</legend>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 9 }}>{Array.from(new Set([selectedPlan.doctor, ...clinicVeterinarians.map(member => member.name)].filter(Boolean))).map(doctor => <button key={doctor} type="button" aria-pressed={editPlanForm.doctor === doctor} onClick={() => setEditPlanForm(previous => ({ ...previous, doctor }))} style={{ minHeight: 47, border: `1px solid ${editPlanForm.doctor === doctor ? 'var(--primary, #137a76)' : 'var(--border, #d4e9e6)'}`, borderRadius: 13, background: editPlanForm.doctor === doctor ? 'var(--primary-soft, #d8f6f2)' : '#fff', color: editPlanForm.doctor === doctor ? 'var(--ink, #0d4a48)' : 'var(--text-muted, #4f6b69)', padding: '0 14px', fontSize: '.8rem', cursor: 'pointer' }}>{doctor}</button>)}</div>
             </fieldset>
-            <label style={{ display: 'grid', gap: 8, color: '#193a32', fontSize: '.88rem', fontWeight: 600 }}>
+            <label style={{ display: 'grid', gap: 8, color: 'var(--text, #1f3b3a)', fontSize: '.88rem', fontWeight: 600 }}>
               Expected completion
-              <LabDateTimePicker mode="date" value={editPlanForm.completionDate} onChange={completionDate => setEditPlanForm(previous => ({ ...previous, completionDate }))} style={{ width: '100%', height: 55, boxSizing: 'border-box', border: '1px solid #bed6c5', borderRadius: 13, padding: '0 15px', background: '#fff', color: '#193a32', font: 'inherit', fontWeight: 400, outlineColor: '#78b7a1' }} />
+              <LabDateTimePicker mode="date" value={editPlanForm.completionDate} onChange={completionDate => setEditPlanForm(previous => ({ ...previous, completionDate }))} style={{ width: '100%', height: 55, boxSizing: 'border-box', border: '1px solid var(--border, #d4e9e6)', borderRadius: 13, padding: '0 15px', background: '#fff', color: 'var(--text, #1f3b3a)', font: 'inherit', fontWeight: 400, outlineColor: 'var(--input-border, #6e9995)' }} />
             </label>
             {!!editPlanForm.steps.length && <section style={{ display: 'grid', gap: 13 }}>
-              <h3 style={{ margin: '3px 0 0', color: '#58716b', fontSize: '.8rem', fontWeight: 750, letterSpacing: '.08em' }}>REMAINING STEPS</h3>
+              <h3 style={{ margin: '3px 0 0', color: 'var(--text-muted, #4f6b69)', fontSize: '.8rem', fontWeight: 750, letterSpacing: '.08em' }}>REMAINING STEPS</h3>
               {editPlanForm.steps.map(step => <div key={step.index} style={{ display: 'grid', gap: 8 }}>
-                <strong style={{ color: '#193a32', fontSize: '.88rem' }}>{step.index + 1}. {step.title}</strong>
+                <strong style={{ color: 'var(--text, #1f3b3a)', fontSize: '.88rem' }}>{step.index + 1}. {step.title}</strong>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                  <select aria-label={`${step.title} assignee`} value={step.assignee} onChange={event => setEditPlanForm(previous => ({ ...previous, steps: previous.steps.map(item => item.index === step.index ? { ...item, assignee: event.target.value } : item) }))} style={{ minWidth: 0, height: 56, border: '1px solid #bed6c5', borderRadius: 13, padding: '0 13px', background: '#fff', color: '#38534c', fontSize: '.8rem' }}>{Array.from(new Set([step.assignee, selectedPlan.doctor, ...clinicVeterinarians.map(member => member.name)].filter(Boolean))).map(doctor => <option key={doctor} value={doctor}>{doctor}</option>)}</select>
-                  <input aria-label={`${step.title} due date`} value={step.due} onChange={event => setEditPlanForm(previous => ({ ...previous, steps: previous.steps.map(item => item.index === step.index ? { ...item, due: event.target.value } : item) }))} placeholder="Due date and time" style={{ minWidth: 0, height: 56, boxSizing: 'border-box', border: '1px solid #bed6c5', borderRadius: 13, padding: '0 13px', color: '#38534c', fontSize: '.8rem', outlineColor: '#78b7a1' }} />
+                  <select aria-label={`${step.title} assignee`} value={step.assignee} onChange={event => setEditPlanForm(previous => ({ ...previous, steps: previous.steps.map(item => item.index === step.index ? { ...item, assignee: event.target.value } : item) }))} style={{ minWidth: 0, height: 56, border: '1px solid var(--border, #d4e9e6)', borderRadius: 13, padding: '0 13px', background: '#fff', color: 'var(--text-muted, #4f6b69)', fontSize: '.8rem' }}>{Array.from(new Set([step.assignee, selectedPlan.doctor, ...clinicVeterinarians.map(member => member.name)].filter(Boolean))).map(doctor => <option key={doctor} value={doctor}>{doctor}</option>)}</select>
+                  <input aria-label={`${step.title} due date`} value={step.due} onChange={event => setEditPlanForm(previous => ({ ...previous, steps: previous.steps.map(item => item.index === step.index ? { ...item, due: event.target.value } : item) }))} placeholder="Due date and time" style={{ minWidth: 0, height: 56, boxSizing: 'border-box', border: '1px solid var(--border, #d4e9e6)', borderRadius: 13, padding: '0 13px', color: 'var(--text-muted, #4f6b69)', fontSize: '.8rem', outlineColor: 'var(--input-border, #6e9995)' }} />
                 </div>
               </div>)}
-              <p style={{ margin: 0, color: '#58716b', fontSize: '.76rem', lineHeight: 1.45 }}>Changing a due date reschedules the step and clears its overdue flag. Every change is logged in Clinical Updates.</p>
+              <p style={{ margin: 0, color: 'var(--text-muted, #4f6b69)', fontSize: '.76rem', lineHeight: 1.45 }}>Changing a due date reschedules the step and clears its overdue flag. Every change is logged in Clinical Updates.</p>
             </section>}
           </div>
           <footer style={{ flex: '0 0 auto', display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 22, padding: '16px 24px', borderTop: '1px solid #e1ebe6', background: '#fff' }}>
-            <button type="button" onClick={() => setEditPlanOpen(false)} style={{ border: 0, background: 'transparent', color: '#013826', padding: '10px 8px', fontSize: '.82rem', cursor: 'pointer' }}>Cancel</button>
-            <button type="submit" style={{ minWidth: 123, border: 0, borderRadius: 12, background: '#086b50', color: '#fff', padding: '15px 17px', fontSize: '.82rem', fontWeight: 700, cursor: 'pointer' }}>Save changes</button>
+            <button type="button" onClick={() => setEditPlanOpen(false)} style={{ border: 0, background: 'transparent', color: 'var(--ink, #0d4a48)', padding: '10px 8px', fontSize: '.82rem', cursor: 'pointer' }}>Cancel</button>
+            <button type="submit" style={{ minWidth: 123, border: 0, borderRadius: 12, background: 'var(--primary, #137a76)', color: '#fff', padding: '15px 17px', fontSize: '.82rem', fontWeight: 700, cursor: 'pointer' }}>Save changes</button>
           </footer>
         </form>
       </div>, document.body)}
       {standalonePlanRequest && !selectedPlan && createPortal(<div role={clinicalRecordsError ? 'alert' : 'status'} style={{ position: 'fixed', inset: 0, zIndex: 1200, display: 'grid', placeItems: 'center', background: '#f4f7fb', color: clinicalRecordsError ? '#b42318' : '#334155', fontSize: 15 }}>{clinicalRecordsError || 'Loading full treatment plan…'}{clinicalRecordsError && <button type="button" onClick={() => onStandalonePlanClose?.()} style={{ marginTop: 12 }}>Back to patient record</button>}</div>, document.body)}
       {fullPlanOpen && selectedPlan && createPortal(<div style={{ position: 'fixed', inset: 0, zIndex: 1200, overflowY: 'auto', background: '#f4f7fb', padding: '24px 20px 40px', boxSizing: 'border-box' }}>
-        <style>{`.full-plan-columns{grid-template-columns:minmax(0,1.35fr) minmax(300px,.8fr)}@media(max-width:900px){.full-plan-columns{grid-template-columns:minmax(0,1fr)!important}}@media(max-width:620px){.full-plan-metadata{grid-template-columns:repeat(2,minmax(0,1fr))!important}.full-plan-metadata>div{border-right:0!important;border-bottom:1px solid #e5eeea}.full-treatment-plan{font-size:15px!important}}`}</style>
+        <style>{`.full-plan-columns{grid-template-columns:minmax(0,1.35fr) minmax(300px,.8fr)}@media(max-width:900px){.full-plan-columns{grid-template-columns:minmax(0,1fr)!important}}@media(max-width:620px){.full-plan-metadata{grid-template-columns:repeat(2,minmax(0,1fr))!important}.full-plan-metadata>div{border-right:0!important;border-bottom:1px solid var(--border, #d4e9e6)}.full-treatment-plan{font-size:15px!important}}`}</style>
         <div className="full-treatment-plan" role="dialog" aria-modal="true" aria-labelledby="full-plan-title" style={{ width: 'min(1180px, 100%)', margin: '0 auto', padding: '4px 0', fontSize: '16px' }}>
-          <button type="button" onClick={() => standalonePlanRequest ? onStandalonePlanClose?.() : setFullPlanOpen(false)} style={{ border: 0, background: 'transparent', color: '#013826', padding: 0, fontSize: '.95rem', fontWeight: 700, cursor: 'pointer' }}>← Back to Treatment Plans</button>
-          <div style={{ marginTop: 18, padding: '25px 27px', border: '1px solid #dcece5', borderRadius: 14, background: '#fff' }}>
+          <button type="button" onClick={() => standalonePlanRequest ? onStandalonePlanClose?.() : setFullPlanOpen(false)} style={{ border: 0, background: 'transparent', color: 'var(--ink, #0d4a48)', padding: 0, fontSize: '.95rem', fontWeight: 700, cursor: 'pointer' }}>← Back to Treatment Plans</button>
+          <div style={{ marginTop: 18, padding: '25px 27px', border: '1px solid var(--border, #d4e9e6)', borderRadius: 14, background: '#fff' }}>
             {selectedPlan.isMock && <div role="note" style={{ marginBottom: 18, padding: '10px 12px', border: '1px solid #ead9a7', borderRadius: 8, background: '#fffaf0', color: '#755b16', fontSize: '.8rem' }}><strong>Reference sample only:</strong> this fully filled example is for viewing purposes and is not a real patient record. All details are illustrative.</div>}
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <div style={{ position: 'relative', width: 46, height: 46, flex: '0 0 46px', overflow: 'hidden', borderRadius: '50%', background: '#e7f4ec', color: '#013826', display: 'grid', placeItems: 'center', fontSize: '1.05rem', fontWeight: 800 }}>
+              <div style={{ position: 'relative', width: 46, height: 46, flex: '0 0 46px', overflow: 'hidden', borderRadius: '50%', background: 'var(--primary-soft, #d8f6f2)', color: 'var(--ink, #0d4a48)', display: 'grid', placeItems: 'center', fontSize: '1.05rem', fontWeight: 800 }}>
                 {selectedPlan.pet.trim().slice(0, 1).toUpperCase()}
                 <ClinicAttachmentImage src={getPetPhotoUrl(selectedPatient)} attachmentId={selectedPatient?.photo_attachment_id} user={user} alt={`${selectedPlan.pet} profile`} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }} />
               </div>
@@ -4383,16 +4268,16 @@ export function TreatmentPlansTab({ patientName, user, standalonePlanRequest, on
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 9 }}>{selectedPlan.isolationRequired && <span style={{ padding: '5px 9px', borderRadius: 6, color: '#b42318', background: '#fff1f0', fontSize: '.76rem' }}>⚠ Isolation required</span>}{selectedPlan.reportedToDiseaseMonitoring && <span style={{ padding: '5px 9px', borderRadius: 6, color: '#1d55bd', background: '#eef4ff', fontSize: '.76rem' }}>● Reported to Disease Monitoring</span>}</div>
               </div>
             </div>
-            <div className="full-plan-metadata" style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', marginTop: 16, border: '1px solid #e5eeea', borderRadius: 9, overflow: 'hidden' }}>{[
+            <div className="full-plan-metadata" style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', marginTop: 16, border: '1px solid var(--border, #d4e9e6)', borderRadius: 9, overflow: 'hidden' }}>{[
               ['Weight', selectedPatient?.weight || selectedPlan.weight || 'Not recorded'],
               ['Species · Age', `${selectedPatient?.species || selectedPlan.species || 'Pet'} · ${selectedPatientAge || selectedPlan.age || '—'}`],
               ['Sex', selectedPatientSex || selectedPlan.sex || 'Not recorded'],
               ['Allergies', selectedPlan.allergies || selectedPatient?.allergies || 'Not recorded'],
               ['Vaccines', selectedPlan.vaccines || 'Not recorded'],
-            ].map(([label, value], index) => <div key={label} style={{ minWidth: 0, padding: '13px 14px', borderRight: index < 4 ? '1px solid #e5eeea' : 0 }}><small style={{ display: 'block', color: '#64748b', fontSize: '.76rem' }}>{label}</small><strong style={{ display: 'block', marginTop: 4, color: '#1f2937', fontSize: '.86rem' }}>{value}</strong></div>)}</div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, marginTop: 18, color: '#334155', fontSize: '.86rem' }}><strong>Plan progress</strong><span>Step {Math.min(selectedPlanCheckedSteps.filter(Boolean).length + 1, selectedPlan.totalSteps)} of {selectedPlan.totalSteps} · Expected completion {selectedPlan.followUp || 'Not scheduled'}</span></div><div style={{ height: 10, marginTop: 7, background: '#e1ebe6', borderRadius: 7, overflow: 'hidden' }}><div style={{ width: `${selectedPlanCheckedSteps.filter(Boolean).length / selectedPlan.totalSteps * 100}%`, height: '100%', background: '#0c8b6e', borderRadius: 7 }} /></div>
+            ].map(([label, value], index) => <div key={label} style={{ minWidth: 0, padding: '13px 14px', borderRight: index < 4 ? '1px solid var(--border, #d4e9e6)' : 0 }}><small style={{ display: 'block', color: '#64748b', fontSize: '.76rem' }}>{label}</small><strong style={{ display: 'block', marginTop: 4, color: '#1f2937', fontSize: '.86rem' }}>{value}</strong></div>)}</div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, marginTop: 18, color: '#334155', fontSize: '.86rem' }}><strong>Plan progress</strong><span>Step {Math.min(selectedPlanCheckedSteps.filter(Boolean).length + 1, selectedPlan.totalSteps)} of {selectedPlan.totalSteps} · Expected completion {selectedPlan.followUp || 'Not scheduled'}</span></div><div style={{ height: 10, marginTop: 7, background: '#e1ebe6', borderRadius: 7, overflow: 'hidden' }}><div style={{ width: `${selectedPlanCheckedSteps.filter(Boolean).length / selectedPlan.totalSteps * 100}%`, height: '100%', background: 'var(--primary, #137a76)', borderRadius: 7 }} /></div>
           </div>
-          {nextPlanStep && <section style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 14, marginTop: 16, padding: '19px 21px', border: `1px solid ${nextPlanStep.overdue ? '#f2d5a6' : '#dcece5'}`, borderRadius: 12, background: nextPlanStep.overdue ? '#fff8eb' : '#fff' }}>
+          {nextPlanStep && <section style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 14, marginTop: 16, padding: '19px 21px', border: `1px solid ${nextPlanStep.overdue ? '#f2d5a6' : 'var(--border, #d4e9e6)'}`, borderRadius: 12, background: nextPlanStep.overdue ? '#fff8eb' : '#fff' }}>
             <div><div style={{ color: nextPlanStep.overdue ? '#9a5b00' : '#64748b', fontSize: '.78rem', fontWeight: 700, letterSpacing: '.04em' }}>NEXT ACTION · {nextPlanStep.overdue ? 'OVERDUE' : 'SCHEDULED'}</div><strong style={{ display: 'block', marginTop: 5, color: '#1f2937', fontSize: '1.08rem' }}>{nextPlanStep.title}</strong><span style={{ color: '#64748b', fontSize: '.84rem' }}>Was due {nextPlanStep.due || selectedPlan.nextActionDue || selectedPlan.followUp || 'Not scheduled'} · Assigned to {nextPlanStep.assignee || selectedPlan.doctor}</span></div>
             {!selectedPlan.isMock && <div style={{ display: 'flex', flexWrap: 'wrap', gap: 9 }}><button type="button" disabled={savingPlanProgress} onClick={() => {
               if (!nextPlanStep) return;
@@ -4401,24 +4286,24 @@ export function TreatmentPlansTab({ patientName, user, standalonePlanRequest, on
           </section>}
           <div className="full-plan-columns" style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.35fr) minmax(300px, .8fr)', gap: 18, marginTop: 17, alignItems: 'start' }}>
             <div style={{ display: 'grid', gap: 16, minWidth: 0 }}>
-              <section style={{ border: '1px solid #dcece5', borderRadius: 13, padding: '21px 22px', background: '#fff' }}>
+              <section style={{ border: '1px solid var(--border, #d4e9e6)', borderRadius: 13, padding: '21px 22px', background: '#fff' }}>
                 <h3 style={{ margin: 0, color: '#1f2937', fontSize: '1.02rem' }}>Treatment Steps</h3>
                 <p style={{ margin: '5px 0 0', color: '#64748b', fontSize: '.78rem' }}>What needs to be done?</p>
                 <div style={{ display: 'grid', marginTop: 12 }}>{selectedPlanSteps.map((step, index) => {
                   const statusLabel = step.done ? `Done ${step.completedAt || step.date}` : step.overdue ? 'Overdue' : `Scheduled ${step.due || step.date}`;
-                  const tone = step.done ? '#0c8b6e' : step.overdue ? '#dc2626' : '#3674e8';
-                  return <div key={step.title} style={{ display: 'grid', gridTemplateColumns: '34px minmax(0, 1fr) auto', gap: 12, alignItems: 'center', padding: '15px 0', borderBottom: index < selectedPlanSteps.length - 1 ? '1px solid #e5eeea' : 0 }}>
+                  const tone = step.done ? 'var(--primary, #137a76)' : step.overdue ? '#dc2626' : '#3674e8';
+                  return <div key={step.title} style={{ display: 'grid', gridTemplateColumns: '34px minmax(0, 1fr) auto', gap: 12, alignItems: 'center', padding: '15px 0', borderBottom: index < selectedPlanSteps.length - 1 ? '1px solid var(--border, #d4e9e6)' : 0 }}>
                     <span style={{ width: 29, height: 29, borderRadius: '50%', border: `2px solid ${tone}`, background: step.done ? tone : '#fff', color: step.done ? '#fff' : tone, display: 'grid', placeItems: 'center', fontSize: '.82rem' }}>{step.done ? '✓' : index + 1}</span>
                     <div><strong style={{ display: 'block', color: '#1f2937', fontSize: '.86rem' }}>{step.title}</strong><small style={{ display: 'block', marginTop: 4, color: '#64748b', fontSize: '.76rem', lineHeight: 1.4 }}>{step.detail} · {step.assignee || selectedPlan.doctor}</small></div>
                     <span style={{ color: tone, fontSize: '.76rem', whiteSpace: 'nowrap' }}>● {statusLabel}</span>
                   </div>;
                 })}</div>
               </section>
-              <section style={{ border: '1px solid #dcece5', borderRadius: 13, padding: '21px 22px', background: '#fff', minWidth: 0 }}>
+              <section style={{ border: '1px solid var(--border, #d4e9e6)', borderRadius: 13, padding: '21px 22px', background: '#fff', minWidth: 0 }}>
                 <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}><div><h3 style={{ margin: 0, color: '#1f2937', fontSize: '1.02rem' }}>Medications</h3><p style={{ margin: '5px 0 0', color: '#64748b', fontSize: '.78rem' }}>What medication should be given?</p></div>{!selectedPlan.isMock && <button type="button" className="full-plan-add-medication" onClick={openAddMedication}><span aria-hidden="true">{Icons.plus}</span>Add medication</button>}</div>
                 <div style={{ overflowX: 'auto', marginTop: 14 }}>
                   <div style={{ minWidth: 630 }}>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.5fr) minmax(0, .7fr) minmax(0, .65fr) minmax(0, 1.2fr) minmax(0, .9fr) 92px', gap: 10, padding: '0 5px 9px', borderBottom: '1px solid #dcece5', color: '#64748b', fontSize: '.73rem', fontWeight: 700 }}><span>Drug</span><span>Dose</span><span>Route</span><span>Frequency</span><span>Next due</span><span>Status</span></div>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.5fr) minmax(0, .7fr) minmax(0, .65fr) minmax(0, 1.2fr) minmax(0, .9fr) 92px', gap: 10, padding: '0 5px 9px', borderBottom: '1px solid var(--border, #d4e9e6)', color: '#64748b', fontSize: '.73rem', fontWeight: 700 }}><span>Drug</span><span>Dose</span><span>Route</span><span>Frequency</span><span>Next due</span><span>Status</span></div>
                     {(selectedPlan.medications || []).map((medication, index) => <div key={`${medication.id || medication.name}-${index}`} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.5fr) minmax(0, .7fr) minmax(0, .65fr) minmax(0, 1.2fr) minmax(0, .9fr) 92px', gap: 10, alignItems: 'center', padding: '13px 5px', borderBottom: '1px solid #e8efec', color: '#334155', fontSize: '.78rem' }}>
                       <span style={{ minWidth: 0 }}><strong style={{ display: 'block', color: '#1f2937', fontSize: '.83rem', overflowWrap: 'anywhere' }}>{medication.name}</strong><small style={{ display: 'block', marginTop: 3, color: '#64748b', fontSize: '.73rem' }}>{medication.day || medication.duration}</small></span><span style={{ minWidth: 0 }}>{medication.dose}</span><span style={{ minWidth: 0 }}>{medication.route || '—'}</span><span style={{ minWidth: 0 }}>{medication.frequency}</span><span style={{ minWidth: 0 }}>{medication.nextDue || medication.duration}</span><span style={{ minWidth: 0, whiteSpace: 'nowrap' }}><StatusIndicator status={medication.status} style={{ fontSize: '.74rem' }} /></span>
                     </div>)}
@@ -4430,17 +4315,17 @@ export function TreatmentPlansTab({ patientName, user, standalonePlanRequest, on
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>{selectedPlanMedications.map((medication, index) => {
                     const key = `${selectedPlan.id}-${medication.name}-${index}`;
                     const logged = doseLog[key];
-                    return <button key={key} type="button" aria-pressed={!!logged} disabled={!!logged || selectedPlan.isMock} onClick={() => logMedicationDose(key)} style={{ border: '1px solid #cfe8dc', borderRadius: 8, background: logged ? '#e7f4ec' : '#fff', color: '#013826', padding: '9px 11px', fontSize: '.76rem', cursor: logged || selectedPlan.isMock ? 'default' : 'pointer' }}>{logged ? '✓' : '○'} {medication.name} · {logged ? `Given ${formatDoseTime(logged)}` : '9:00 AM'}</button>;
+                    return <button key={key} type="button" aria-pressed={!!logged} disabled={!!logged || selectedPlan.isMock} onClick={() => logMedicationDose(key)} style={{ border: '1px solid var(--border, #d4e9e6)', borderRadius: 8, background: logged ? 'var(--primary-soft, #d8f6f2)' : '#fff', color: 'var(--ink, #0d4a48)', padding: '9px 11px', fontSize: '.76rem', cursor: logged || selectedPlan.isMock ? 'default' : 'pointer' }}>{logged ? '✓' : '○'} {medication.name} · {logged ? `Given ${formatDoseTime(logged)}` : '9:00 AM'}</button>;
                   })}</div>
                 </div>
               </section>
-              <section style={{ border: '1px solid #dcece5', borderRadius: 13, padding: '20px 21px', background: '#fff', minWidth: 0 }}>
+              <section style={{ border: '1px solid var(--border, #d4e9e6)', borderRadius: 13, padding: '20px 21px', background: '#fff', minWidth: 0 }}>
                 <h3 style={{ margin: 0, color: '#1f2937', fontSize: '1.02rem' }}>Medication notes</h3>
                 <p style={{ margin: '5px 0 0', color: '#64748b', fontSize: '.78rem' }}>Owner instructions and notes saved with each medication.</p>
                 <div style={{ display: 'grid', gap: 9, marginTop: 13 }}>
                   {selectedPlanMedications.filter(medication => medication.instructions?.trim()).map((medication, index) => (
-                    <article key={`${medication.id || medication.name}-${index}`} style={{ padding: '12px 13px', border: '1px solid #dcece5', borderLeft: '3px solid #0c8b6e', borderRadius: 9, background: '#fafbf8' }}>
-                      <strong style={{ display: 'block', color: '#013826', fontSize: '.82rem' }}>{medication.name}</strong>
+                    <article key={`${medication.id || medication.name}-${index}`} style={{ padding: '12px 13px', border: '1px solid var(--border, #d4e9e6)', borderLeft: '3px solid var(--primary, #137a76)', borderRadius: 9, background: 'var(--hover-row, #f4fbfa)' }}>
+                      <strong style={{ display: 'block', color: 'var(--ink, #0d4a48)', fontSize: '.82rem' }}>{medication.name}</strong>
                       <p style={{ margin: '6px 0 0', color: '#475569', fontSize: '.8rem', lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>{medication.instructions}</p>
                     </article>
                   ))}
@@ -4449,7 +4334,7 @@ export function TreatmentPlansTab({ patientName, user, standalonePlanRequest, on
               </section>
             </div>
             <div style={{ display: 'grid', gap: 15, minWidth: 0 }}>
-              <section style={{ border: '1px solid #dcece5', borderRadius: 13, padding: '20px 21px', background: '#fff' }}>
+              <section style={{ border: '1px solid var(--border, #d4e9e6)', borderRadius: 13, padding: '20px 21px', background: '#fff' }}>
                 {(() => {
                   const monitoring = selectedPlan.monitoring || {};
                   const legacyObservations = selectedPlanClinicalUpdates.map(update => ({
@@ -4474,7 +4359,7 @@ export function TreatmentPlansTab({ patientName, user, standalonePlanRequest, on
                     ['pain_assessment', 'Pain assessment'],
                   ];
                   return <>
-                    <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 14, paddingBottom: 15, borderBottom: '1px solid #e5eeea' }}>
+                    <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 14, paddingBottom: 15, borderBottom: '1px solid var(--border, #d4e9e6)' }}>
                       <div>
                         <h3 style={{ margin: 0, color: '#1f2937', fontSize: '1.02rem' }}>Clinical Monitoring</h3>
                         <p style={{ margin: '4px 0 13px', color: '#64748b', fontSize: '.78rem' }}>Latest recorded observations</p>
@@ -4486,13 +4371,13 @@ export function TreatmentPlansTab({ patientName, user, standalonePlanRequest, on
                       </div>
                     </header>
                     {monitoringFormOpen && createPortal(<div onClick={() => !savingMonitoring && setMonitoringFormOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 1350, display: 'flex', alignItems: 'center', justifyContent: 'center', overflowY: 'auto', padding: 16, boxSizing: 'border-box', background: 'rgba(15, 23, 42, .48)' }}>
-                      <form className="clinic-add-form-dialog clinic-add-observation-dialog" role="dialog" aria-modal="true" aria-labelledby="add-observation-title" onClick={event => event.stopPropagation()} onSubmit={saveMonitoring} style={{ width: 'min(680px, 100%)', maxHeight: 'calc(100vh - 32px)', overflowY: 'auto', padding: '22px 24px', border: '1px solid #dcece5', borderRadius: 13, background: '#fff', boxShadow: '0 18px 50px rgba(15,23,42,.24)', color: '#1f2937' }}>
-                        <header style={{ paddingBottom: 12, borderBottom: '1px solid #e5eeea' }}>
+                      <form className="clinic-add-form-dialog clinic-add-observation-dialog" role="dialog" aria-modal="true" aria-labelledby="add-observation-title" onClick={event => event.stopPropagation()} onSubmit={saveMonitoring} style={{ width: 'min(680px, 100%)', maxHeight: 'calc(100vh - 32px)', overflowY: 'auto', padding: '22px 24px', border: '1px solid var(--border, #d4e9e6)', borderRadius: 13, background: '#fff', boxShadow: '0 18px 50px rgba(15,23,42,.24)', color: '#1f2937' }}>
+                        <header style={{ paddingBottom: 12, borderBottom: '1px solid var(--border, #d4e9e6)' }}>
                                       <h2 id="add-observation-title" style={{ margin: 0, fontSize: '1.25rem' }}>Add Clinical Observation</h2>
                                       <p style={{ margin: '6px 0 0', color: '#64748b', fontSize: '.95rem' }}>Record the pet&apos;s current condition.</p>
                         </header>
                         {(() => {
-                                      const inputStyle = { width: '100%', minWidth: 0, minHeight: 48, boxSizing: 'border-box', border: '1px solid #cbd5e1', borderRadius: 8, padding: '11px 12px', color: '#1f2937', font: 'inherit', fontSize: '1rem', outlineColor: '#78b7a1' };
+                                      const inputStyle = { width: '100%', minWidth: 0, minHeight: 48, boxSizing: 'border-box', border: '1px solid #cbd5e1', borderRadius: 8, padding: '11px 12px', color: '#1f2937', font: 'inherit', fontSize: '1rem', outlineColor: 'var(--input-border, #6e9995)' };
                                       const labelStyle = { display: 'grid', gap: 7, color: '#475569', fontSize: '.95rem', fontWeight: 650 };
                           const updateField = (field, value) => setMonitoringForm(previous => ({ ...previous, [field]: value }));
                           const radioGroup = (field, label, options) => <fieldset key={field} style={{ display: 'grid', gap: 7, margin: 0, padding: 0, border: 0 }}>
@@ -4516,7 +4401,7 @@ export function TreatmentPlansTab({ patientName, user, standalonePlanRequest, on
                             {radioGroup('followUpAction', 'Follow-up action', ['Continue routine monitoring', 'Reassessment required', 'Immediate veterinary review'])}
                             <p style={{ gridColumn: '1 / -1', margin: 0, color: '#64748b', fontSize: '.85rem', lineHeight: 1.5 }}>The attending veterinarian should assess findings and determine the appropriate action. Leave a measurement blank if it was not taken.</p>
                             {monitoringError && <div role="alert" style={{ gridColumn: '1 / -1', padding: '9px 10px', border: '1px solid #fecaca', borderRadius: 7, background: '#fff7f7', color: '#b42318', fontSize: '.76rem' }}>{monitoringError}</div>}
-                            <div className="clinic-add-form-footer" style={{ gridColumn: '1 / -1', display: 'flex', justifyContent: 'flex-end', gap: 9, paddingTop: 10, borderTop: '1px solid #e5eeea' }}>
+                            <div className="clinic-add-form-footer" style={{ gridColumn: '1 / -1', display: 'flex', justifyContent: 'flex-end', gap: 9, paddingTop: 10, borderTop: '1px solid var(--border, #d4e9e6)' }}>
                               <button type="button" disabled={savingMonitoring} onClick={() => setMonitoringFormOpen(false)} style={{ ...modalStyles.cancel, minHeight: 48, padding: '11px 16px', fontSize: '.95rem' }}>Cancel</button>
                               <button type="submit" disabled={savingMonitoring} style={{ ...T.primaryBtn, minHeight: 48, padding: '11px 16px', fontSize: '.95rem' }}>{savingMonitoring ? 'Saving…' : 'Save observation'}</button>
                             </div>
@@ -4539,7 +4424,7 @@ export function TreatmentPlansTab({ patientName, user, standalonePlanRequest, on
                     <details style={{ marginTop: 10 }}>
                       <summary style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: '#64748b', fontSize: '.76rem', cursor: 'pointer', listStylePosition: 'inside' }}>View previous observations <span aria-hidden="true">›</span></summary>
                       <div style={{ display: 'grid', gap: 8, marginTop: 10 }}>
-                        {observations.length > 1 ? observations.slice(1).map((observation, index) => <article key={`${observation.date}-${index}`} style={{ padding: '10px 12px', border: '1px solid #e5eeea', borderRadius: 8, background: '#fbfcfb' }}>
+                        {observations.length > 1 ? observations.slice(1).map((observation, index) => <article key={`${observation.date}-${index}`} style={{ padding: '10px 12px', border: '1px solid var(--border, #d4e9e6)', borderRadius: 8, background: '#fbfcfb' }}>
                           <strong style={{ color: '#334155', fontSize: '.74rem' }}>{formatMonitoringDate(observation.date)} · {observation.author || 'Clinic staff'}</strong>
                           <p style={{ margin: '5px 0 0', color: '#475569', fontSize: '.76rem', lineHeight: 1.45 }}>{observation.text || 'Measurements recorded.'}</p>
                           <small style={{ display: 'block', marginTop: 5, color: '#64748b', fontSize: '.7rem' }}>{observation.temperature && `Temperature ${observation.temperature} °C`} {observation.weight && ` · Weight ${observation.weight} kg`} {observation.heart_rate && ` · Heart rate ${observation.heart_rate} bpm`} {observation.respiratory_rate && ` · Respiratory rate ${observation.respiratory_rate} /min`} {observation.hydration && ` · Hydration ${observation.hydration}`} {observation.appetite && ` · Appetite ${observation.appetite}`} {observation.pain_assessment && ` · Pain ${observation.pain_assessment}`} {observation.followUpAction && ` · Follow-up ${observation.followUpAction}`}</small>
@@ -4549,7 +4434,7 @@ export function TreatmentPlansTab({ patientName, user, standalonePlanRequest, on
                   </>;
                 })()}
               </section>
-              <section style={{ border: '1px solid #dcece5', borderRadius: 13, padding: '20px 21px', background: '#fff' }}>
+              <section style={{ border: '1px solid var(--border, #d4e9e6)', borderRadius: 13, padding: '20px 21px', background: '#fff' }}>
                 <h3 style={{ margin: 0, color: '#1f2937', fontSize: '1.02rem' }}>Follow-up schedule</h3>
                 <div style={{ display: 'grid', gap: 10, marginTop: 12 }}>{[
                   [selectedPlan.nextActionDue || selectedPlan.followUp, nextPlanStep?.title || 'Progress check', nextPlanStep?.overdue ? 'Overdue' : 'Due Soon'],
@@ -4562,7 +4447,7 @@ export function TreatmentPlansTab({ patientName, user, standalonePlanRequest, on
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 9, marginTop: 24, paddingTop: 17, borderTop: '1px solid #e2e8f0' }}>{!selectedPlan.isMock && <button type="button" className="full-plan-action-button" onClick={openEditPlan}>Edit Plan</button>}<button type="button" onClick={() => notifySuccess('Treatment plan printed', `${selectedPlan.title} is ready to print.`)} style={{ ...modalStyles.cancel, padding: '10px 14px', fontSize: '.76rem' }}>Print Plan</button></div>
           {!selectedPlan.isMock && selectedPlan.status !== 'completed' && selectedPlan.completedSteps >= selectedPlan.totalSteps && <>
-            <div role="status" style={{ marginTop: 12, padding: '10px 12px', border: `1px solid ${planClosureBlocked ? '#ead9a7' : '#d5e9df'}`, borderRadius: 8, background: planClosureBlocked ? '#fffaf0' : '#f2faf6', color: planClosureBlocked ? '#755b16' : '#315b49', fontSize: '.74rem' }}>
+            <div role="status" style={{ marginTop: 12, padding: '10px 12px', border: `1px solid ${planClosureBlocked ? '#ead9a7' : 'var(--border, #d4e9e6)'}`, borderRadius: 8, background: planClosureBlocked ? '#fffaf0' : '#f2faf6', color: planClosureBlocked ? '#755b16' : '#315b49', fontSize: '.74rem' }}>
               {planReassessmentRequired
                 ? 'All treatment steps are done, but a clinical reassessment is required before closing this plan.'
                 : planFollowUpPending
@@ -4571,7 +4456,7 @@ export function TreatmentPlansTab({ patientName, user, standalonePlanRequest, on
                     ? 'All treatment steps are done. Active medication remains, so the plan remains open.'
                     : 'Treatment steps are complete. You can now formally close the treatment plan.'}
             </div>
-            <button type="button" disabled={savingPlanProgress || planClosureBlocked} onClick={completeTreatmentPlan} style={{ width: '100%', marginTop: 10, border: 0, borderRadius: 8, background: '#086b50', color: '#fff', padding: '12px 14px', fontSize: '.8rem', fontWeight: 700, cursor: savingPlanProgress || planClosureBlocked ? 'not-allowed' : 'pointer', opacity: savingPlanProgress || planClosureBlocked ? .55 : 1 }}>{savingPlanProgress ? 'Completing…' : 'Complete Treatment Plan'}</button>
+            <button type="button" disabled={savingPlanProgress || planClosureBlocked} onClick={completeTreatmentPlan} style={{ width: '100%', marginTop: 10, border: 0, borderRadius: 8, background: 'var(--primary, #137a76)', color: '#fff', padding: '12px 14px', fontSize: '.8rem', fontWeight: 700, cursor: savingPlanProgress || planClosureBlocked ? 'not-allowed' : 'pointer', opacity: savingPlanProgress || planClosureBlocked ? .55 : 1 }}>{savingPlanProgress ? 'Completing…' : 'Complete Treatment Plan'}</button>
           </>}
         </div>
       </div>, document.body)}
@@ -4875,7 +4760,7 @@ function BillingTab({ user, initialInvoiceId = null }) {
             role="dialog"
             aria-modal="true"
             aria-labelledby="billing-invoice-dialog-title"
-            className={`billing-invoice-dialog${correctionActive?" billing-summary-edit-dialog":""}`}
+            className={`billing-invoice-dialog${correctionActive ? " billing-summary-edit-dialog" : " billing-invoice-detail-view"}`}
             onMouseDown={event => event.stopPropagation()}
             style={{ display: 'flex', width: 'min(700px, calc(100vw - 32px))', maxHeight: 'calc(100dvh - 32px)', flexDirection: 'column', overflow: 'hidden', border: '1px solid #dce6e3', borderRadius: 14, background: '#fff', boxShadow: '0 20px 60px rgba(15, 23, 42, .28)', color: '#203444' }}
           >
@@ -4886,7 +4771,7 @@ function BillingTab({ user, initialInvoiceId = null }) {
                   <h2 id="billing-invoice-dialog-title" style={{ margin: 0, overflow: 'hidden', color: '#203444', fontSize: '1rem', fontWeight: 700, textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{selectedInvoice.items?.[0]?.description || `Invoice #${selectedInvoice.id}`}</h2>
                   <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 7, marginTop: 3, color: '#718198', fontSize: '.75rem' }}>
                     <span>{invoiceDate(selectedInvoice.consultation_completed_at || selectedInvoice.visit_date || selectedInvoice.issued_at)}</span>
-                    <span style={{ padding: '3px 8px', borderRadius: 999, background: '#e7f4ec', color: '#086b50', fontWeight: 700 }}>In Billing · {getBillingStatus(selectedInvoice)}</span>
+                    <span style={{ padding: '3px 8px', borderRadius: 999, background: 'var(--primary-soft, #d8f6f2)', color: 'var(--primary, #137a76)', fontWeight: 700 }}>In Billing · {getBillingStatus(selectedInvoice)}</span>
                   </div>
                 </div>
               </div>
@@ -4901,7 +4786,7 @@ function BillingTab({ user, initialInvoiceId = null }) {
                 setSelectedInvoiceId(payload.invoice.id);
               }} />}
               {correctionActive && <p className="billing-invoice-return-reason"><strong>Returned for correction:</strong> {selectedInvoice.metadata?.billing_review_reason || 'No reason recorded.'}</p>}
-              <section style={{ padding: '13px 15px', border: '1px solid #e5ecea', borderRadius: 10, background: '#fff' }}>
+              <section className="billing-invoice-visit" style={{ padding: '13px 15px', border: '1px solid #e5ecea', borderRadius: 10, background: '#fff' }}>
                 <h3 style={{ margin: '0 0 8px', color: '#203444', fontSize: '.9rem', fontWeight: 700 }}>Visit details{correctionActive && <button type="button" className="billing-summary-section-edit" onClick={event=>event.currentTarget.closest("section").querySelector("input,select,textarea")?.focus()}>Edit</button>}</h3>
                 {correctionActive ? <div className="billing-summary-visit-grid">
                   <label className="billing-summary-patient"><span>Patient</span><ClinicAttachmentImage attachmentId={correctionDraft.target_appointment_id===String(selectedInvoice.appointment_id || '')?selectedInvoice.pet_photo_attachment_id:null} user={user} alt="Patient" style={{width:40,height:40,borderRadius:"50%",objectFit:"cover"}} fallback={<span className="billing-summary-patient-initial" aria-hidden="true">{String(correctionOptions.visits.find(visit=>String(visit.id)===correctionDraft.target_appointment_id)?.pet || selectedInvoice.pet || "P").slice(0,1)}</span>}/><select form="invoice-correction-form" className="billing-invoice-inline-input" disabled={correctionSaving} value={correctionDraft.target_appointment_id} onChange={event=>{const visit=correctionOptions.visits.find(item=>String(item.id)===event.target.value);setCorrectionDraft(current=>({...current,target_appointment_id:event.target.value,visit_details:{...current.visit_details,visit_date:String(visit?.start_time || current.visit_details.visit_date).slice(0,10),doctor:visit?.practitioner || current.visit_details.doctor}}));}}><option value={String(selectedInvoice.appointment_id || '')}>{selectedInvoice.pet || 'Current patient'}</option>{correctionOptions.visits.filter(visit=>String(visit.id)!==String(selectedInvoice.appointment_id)).map(visit=><option key={visit.id} value={visit.id}>{visit.pet} ? {String(visit.start_time || '').slice(0,10)}</option>)}</select><small>{correctionDraft.target_appointment_id===String(selectedInvoice.appointment_id || '')?[selectedInvoice.species,selectedInvoice.breed,selectedPetWeight].filter(Boolean).join(' / '):'Selected patient visit'}</small></label>
@@ -4911,15 +4796,15 @@ function BillingTab({ user, initialInvoiceId = null }) {
                   <label><span>Visit date</span><input form="invoice-correction-form" className="billing-invoice-inline-input" type="date" required disabled={correctionSaving} value={correctionDraft.visit_details.visit_date} onChange={event=>setCorrectionDraft(current=>({...current,visit_details:{...current.visit_details,visit_date:event.target.value}}))}/></label>
                   <label><span>Visit status</span><select form="invoice-correction-form" className="billing-invoice-inline-input" disabled={correctionSaving} value={correctionDraft.visit_details.appointment_status} onChange={event=>setCorrectionDraft(current=>({...current,visit_details:{...current.visit_details,appointment_status:event.target.value}}))}>{[...new Set([correctionDraft.visit_details.appointment_status,'Finalized','Completed','In progress'])].map(status=><option key={status}>{status}</option>)}</select></label>
                   {correctionOptionsError && <p role="alert">{correctionOptionsError}</p>}
-                </div> : <>                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 0 }}>
-                  <div style={{ gridColumn: '1 / -1', display: 'grid', gridTemplateColumns: '1fr 1fr', alignItems: 'center', borderBottom: '1px solid #edf1f0' }}>
+                </div> : <>                <div className="billing-invoice-visit-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 0 }}>
+                  <div className="billing-invoice-visit-identities" style={{ gridColumn: '1 / -1', display: 'grid', gridTemplateColumns: '1fr 1fr', alignItems: 'center', borderBottom: '1px solid #edf1f0' }}>
                     <div style={{ display: 'flex', minWidth: 0, alignItems: 'center', gap: 10, padding: '8px 9px' }}>
                       <ClinicAttachmentImage
                         attachmentId={selectedInvoice.pet_photo_attachment_id}
                         user={user}
                         alt=""
                         style={{ width: 48, height: 48, flex: '0 0 auto', borderRadius: '50%', objectFit: 'cover' }}
-                        fallback={<span aria-hidden="true" style={{ display: 'grid', width: 48, height: 48, flex: '0 0 auto', placeItems: 'center', borderRadius: '50%', background: '#eaf3f0', color: '#086b50', fontSize: '.95rem', fontWeight: 700 }}>{String(selectedInvoice.pet || 'P').slice(0, 1).toUpperCase()}</span>}
+                        fallback={<span aria-hidden="true" style={{ display: 'grid', width: 48, height: 48, flex: '0 0 auto', placeItems: 'center', borderRadius: '50%', background: '#eaf3f0', color: 'var(--primary, #137a76)', fontSize: '.95rem', fontWeight: 700 }}>{String(selectedInvoice.pet || 'P').slice(0, 1).toUpperCase()}</span>}
                       />
                       <div style={{ minWidth: 0 }}>
                         <div className="billing-invoice-field-label" style={{ color: '#7a8a9b', fontSize: '.72rem' }}>Patient</div>
@@ -4938,23 +4823,23 @@ function BillingTab({ user, initialInvoiceId = null }) {
                     ['Appointment type', invoiceServiceType],
                     ['Visit date', invoiceDate(selectedInvoice.visit_date || selectedInvoice.consultation_completed_at || selectedInvoice.issued_at)],
                     ['Visit status', invoiceVisitStatus],
-                  ].map(([label, value], index) => <div key={label} style={{ minWidth: 0, padding: '9px 9px', borderBottom: index < 2 ? '1px solid #edf1f0' : 0 }}>
+                  ].map(([label, value], index) => <div key={label} className="billing-invoice-visit-field" style={{ minWidth: 0, padding: '9px 9px', borderBottom: index < 2 ? '1px solid #edf1f0' : 0 }}>
                     <div className="billing-invoice-field-label" style={{ marginBottom: 3, color: '#7a8a9b', fontSize: '.72rem' }}>{label}</div>
                     <div className="billing-invoice-field-value" style={{ overflowWrap: 'anywhere', color: '#263d4d', fontSize: '.82rem', fontWeight: 600 }}>{value}</div>
                   </div>)}
                 </div></>}
               </section>
 
-              <section style={{ padding: '13px 15px', border: '1px solid #e5ecea', borderRadius: 10, background: '#fff' }}>
+              <section className="billing-invoice-clinical-summary" style={{ padding: '13px 15px', border: '1px solid #e5ecea', borderRadius: 10, background: '#fff' }}>
                 <h3 style={{ margin: '0 0 8px', color: '#203444', fontSize: '.9rem', fontWeight: 700 }}>Clinical summary{correctionActive && <button type="button" className="billing-summary-section-edit" onClick={event=>event.currentTarget.closest("section").querySelector("input,select,textarea")?.focus()}>Edit</button>}</h3>
                 <div style={{ overflow: 'hidden', border: '1px solid #e7ecec', borderRadius: 7 }}>
-                  {consultationSummaryRows.map(([label, value], index) => <div key={label} style={{ display: 'grid', gridTemplateColumns: 'minmax(100px, 18%) minmax(0, 1fr)', gap: 0, minHeight: 34, borderBottom: index < consultationSummaryRows.length - 1 ? '1px solid #edf1f0' : 0, color: '#40546a', fontSize: '.78rem' }}>
+                  {consultationSummaryRows.map(([label, value], index) => <div key={label} className="billing-invoice-summary-row" style={{ display: 'grid', gridTemplateColumns: 'minmax(100px, 18%) minmax(0, 1fr)', gap: 0, minHeight: 34, borderBottom: index < consultationSummaryRows.length - 1 ? '1px solid #edf1f0' : 0, color: '#40546a', fontSize: '.78rem' }}>
                     <span className="billing-invoice-summary-label" style={{ padding: '9px 10px', background: '#f5f7f8', color: '#7188a2' }}>{label}</span><span className="billing-invoice-summary-value" style={{ padding: '9px 10px', overflowWrap: 'anywhere', whiteSpace: 'pre-wrap' }}>{correctionActive ? <textarea rows={1} ref={field=>{if(field){field.style.height="0px";field.style.height=Math.max(26,field.scrollHeight+2)+"px";}}} form="invoice-correction-form" className="billing-invoice-inline-input" aria-label={label} placeholder="Not recorded" maxLength={10000} disabled={correctionSaving} value={correctionDraft.summary[["chiefComplaint","diagnosis","clinicalFindings","plan"][index]]} onChange={event=>{const key=["chiefComplaint","diagnosis","clinicalFindings","plan"][index];setCorrectionDraft(current=>({...current,summary:{...current.summary,[key]:event.target.value}}));}}/> : value}</span>
                   </div>)}
                 </div>
               </section>
 
-              <section style={{ padding: '13px 15px', border: '1px solid #e5ecea', borderRadius: 10, background: '#fff' }}>
+              <section className="billing-invoice-charges" style={{ padding: '13px 15px', border: '1px solid #e5ecea', borderRadius: 10, background: '#fff' }}>
                 <h3 style={{ margin: '0 0 8px', color: '#203444', fontSize: '.9rem', fontWeight: 700 }}>{correctionActive?'Charges':'To be paid'}</h3>
                 {correctionActive && <button className="billing-summary-add-item" type="button" disabled={correctionSaving || correctionDraft.items.length>=100} onClick={()=>setCorrectionDraft(current=>({...current,items:[...current.items,{id:Math.min(0,...current.items.map(item=>Number(item.id)))-1,description:'',item_type:'consultation',quantity:1,unit_price:0}]}))}>+ Add Item</button>}
                 <div style={{ overflowX: 'auto' }}>
@@ -4973,13 +4858,13 @@ function BillingTab({ user, initialInvoiceId = null }) {
                   </table>
                 </div>
                 {correctionActive && <label className="billing-invoice-inline-tax">Tax (PHP)<input form="invoice-correction-form" className="billing-invoice-inline-input" type="number" required min="0" max="1000000" step="0.01" disabled={correctionSaving} value={correctionDraft.tax} onChange={event=>setCorrectionDraft(current=>({...current,tax:event.target.value}))}/></label>}
-                <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginTop: 9, color: '#526579', fontSize: '.74rem' }}>
+                <div className="billing-invoice-payment-summary" style={{ display: 'flex', justifyContent: 'space-between', gap: 8, marginTop: 9, color: '#526579', fontSize: '.74rem' }}>
                   <span>Paid: {currency(paymentsByInvoice.get(String(selectedInvoice.id)) || 0)}</span>
                   <strong style={{ color: '#203c4c' }}>Balance due: {currency(correctionActive ? Math.max(0,correctionTotal-(paymentsByInvoice.get(String(selectedInvoice.id))||0)) : selectedInvoiceBalance)}</strong>
                 </div>
               </section>
 
-              <section hidden={Boolean(correctionActive)} style={{ padding: '13px 15px', border: '1px solid #f1e4dc', borderRadius: 10, background: '#fffaf7' }}>
+              <section className="billing-invoice-outstanding" hidden={Boolean(correctionActive)} style={{ padding: '13px 15px', border: '1px solid #f1e4dc', borderRadius: 10, background: '#fffaf7' }}>
                 <h3 style={{ margin: '0 0 9px', color: '#203444', fontSize: '.9rem', fontWeight: 700 }}>Outstanding balances</h3>
                 {selectedPatientOutstandingInvoices.length ? <div style={{ display: 'grid', gap: 5 }}>
                   {selectedPatientOutstandingInvoices.map(invoice => {
@@ -4993,7 +4878,7 @@ function BillingTab({ user, initialInvoiceId = null }) {
                 </div> : <p style={{ margin: 0, color: '#718198', fontSize: '.76rem' }}>No other unpaid invoices for this patient.</p>}
               </section>
 
-              <section style={{ padding: '13px 15px', border: '1px solid #e5ecea', borderRadius: 10, background: '#fff' }}>
+              <section className="billing-invoice-attachments" style={{ padding: '13px 15px', border: '1px solid #e5ecea', borderRadius: 10, background: '#fff' }}>
                 <div className="billing-invoice-attachments-header">
                   <h3 style={{ margin: 0, color: '#203444', fontSize: '.9rem', fontWeight: 700 }}>Attachments</h3>
                   {(correctionActive || (Number.isInteger(Number(selectedInvoice.metadata?.lab_test_id)) && Number(selectedInvoice.metadata?.lab_test_id) > 0)) && (
@@ -5061,7 +4946,7 @@ const inventoryTable = {
   statusDot: { display: 'inline-block', width: 8, height: 8, borderRadius: '50%', fontStyle: 'normal' },
   expiredMark: { color: '#dc2626', fontSize: '.9rem', fontStyle: 'normal', fontWeight: 700, lineHeight: 1 },
   restockButton: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 7, minHeight: 40, padding: '0 13px', border: '1px solid #e2e8f0', borderRadius: 9, background: '#fff', color: '#111827', fontSize: '.7rem', fontWeight: 500, whiteSpace: 'nowrap', cursor: 'pointer' },
-  restockSubmitted: { borderColor: '#b7e4d7', background: '#e7f4ec', color: '#013826' },
+  restockSubmitted: { borderColor: 'var(--border, #d4e9e6)', background: 'var(--primary-soft, #d8f6f2)', color: 'var(--ink, #0d4a48)' },
   restockIcon: { display: 'inline-flex', width: 14, height: 14 },
   emptyAction: { color: '#94a3b8' },
   backdrop: { position: 'fixed', inset: 0, zIndex: 1100, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, background: 'rgba(15,23,42,.45)' },
@@ -5071,8 +4956,8 @@ const inventoryTable = {
   dialogSubtitle: { margin: '5px 0 0', color: '#64748b', fontSize: '.75rem' },
   dialogBody: { display: 'grid', gap: 14, padding: '16px 20px 18px' },
   dialogLabel: { display: 'grid', gap: 7, color: '#111827', fontSize: '.75rem', fontWeight: 600 },
-  dialogInput: { width: '100%', height: 44, boxSizing: 'border-box', border: 0, borderRadius: 9, padding: '0 13px', background: '#f1f1f3', color: '#111827', font: 'inherit', fontSize: '.75rem', outlineColor: '#013826' },
-  dialogTextarea: { width: '100%', minHeight: 72, boxSizing: 'border-box', resize: 'vertical', border: 0, borderRadius: 9, padding: '12px 13px', background: '#f1f1f3', color: '#111827', font: 'inherit', fontSize: '.75rem', outlineColor: '#013826' },
+  dialogInput: { width: '100%', height: 44, boxSizing: 'border-box', border: 0, borderRadius: 9, padding: '0 13px', background: '#f1f1f3', color: '#111827', font: 'inherit', fontSize: '.75rem', outlineColor: 'var(--primary, #137a76)' },
+  dialogTextarea: { width: '100%', minHeight: 72, boxSizing: 'border-box', resize: 'vertical', border: 0, borderRadius: 9, padding: '12px 13px', background: '#f1f1f3', color: '#111827', font: 'inherit', fontSize: '.75rem', outlineColor: 'var(--primary, #137a76)' },
   dialogFooter: { display: 'grid', gap: 9, padding: '15px 20px 14px', borderTop: '1px solid #e5e7eb' },
   dialogCancel: { minHeight: 45, border: '1px solid #e2e8f0', borderRadius: 9, background: '#fff', color: '#111827', font: 'inherit', fontSize: '.75rem', cursor: 'pointer' },
   dialogSubmit: { minHeight: 45, border: 0, borderRadius: 9, background: '#111318', color: '#fff', font: 'inherit', fontSize: '.75rem', fontWeight: 600, cursor: 'pointer' },
@@ -5081,10 +4966,10 @@ const inventoryTable = {
 const consultationStyles = {
   label: { display: 'flex', flexDirection: 'column', gap: 5, color: '#374151', fontSize: '.72rem', fontWeight: 600, marginBottom: 13 },
   input: { width: '100%', boxSizing: 'border-box', border: '1px solid #e5e7eb', borderRadius: 7, background: '#f1f1f3', padding: '8px 10px', color: '#374151', fontSize: '.74rem', outline: 'none' },
-  choice: { minHeight: 34, padding: '0 11px', border: '1px solid #bed6c5', borderRadius: 8, background: '#fff', color: '#38534c', fontSize: '.7rem', cursor: 'pointer' },
-  choiceSelected: { borderColor: '#013826', background: '#e7f4ec', color: '#013826' },
-  addMedicineButton: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%', minHeight: 46, marginBottom: 14, border: '1px dashed #9ddbc8', borderRadius: 9, background: '#e7f4ec', color: '#013826', fontFamily: 'inherit', fontSize: '.74rem', cursor: 'pointer' },
-  medicineCard: { marginBottom: 16, padding: 12, border: '1px solid #dcece5', borderRadius: 11, background: '#fff' },
+  choice: { minHeight: 34, padding: '0 11px', border: '1px solid var(--border, #d4e9e6)', borderRadius: 8, background: '#fff', color: 'var(--text-muted, #4f6b69)', fontSize: '.7rem', cursor: 'pointer' },
+  choiceSelected: { borderColor: 'var(--primary, #137a76)', background: 'var(--primary-soft, #d8f6f2)', color: 'var(--ink, #0d4a48)' },
+  addMedicineButton: { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, width: '100%', minHeight: 46, marginBottom: 14, border: '1px dashed var(--input-border, #6e9995)', borderRadius: 9, background: 'var(--primary-soft, #d8f6f2)', color: 'var(--ink, #0d4a48)', fontFamily: 'inherit', fontSize: '.74rem', cursor: 'pointer' },
+  medicineCard: { marginBottom: 16, padding: 12, border: '1px solid var(--border, #d4e9e6)', borderRadius: 11, background: '#fff' },
   medicineGrid: { display: 'grid', gridTemplateColumns: 'minmax(0, 1.4fr) minmax(65px, .7fr) minmax(72px, .7fr) 34px', gap: 8, alignItems: 'end' },
   medicineLabel: { display: 'flex', minWidth: 0, flexDirection: 'column', gap: 5, color: '#374151', fontSize: '.7rem', fontWeight: 600 },
   removeMedicineButton: { display: 'grid', width: 32, height: 32, placeItems: 'center', marginBottom: 2, border: '1px solid #fecaca', borderRadius: 8, background: '#fff7f7', color: '#b42318', cursor: 'pointer' },
@@ -5092,7 +4977,7 @@ const consultationStyles = {
   doseCalculation: { display: 'grid', gridTemplateColumns: 'minmax(120px, .8fr) minmax(0, 1.2fr)', gap: 9, alignItems: 'end', marginTop: 10 },
   doseRateLabel: { display: 'flex', minWidth: 0, flexDirection: 'column', gap: 5, color: '#526663', fontSize: '.66rem', fontWeight: 600 },
   doseRateInput: { width: '100%', boxSizing: 'border-box', border: '1px solid #e5e7eb', borderRadius: 7, background: '#fff', padding: '7px 9px', color: '#374151', fontSize: '.72rem', outline: 'none' },
-  calculatedDose: { padding: '8px 10px', borderRadius: 8, background: '#e7f4ec', color: '#013826', fontSize: '.68rem', lineHeight: 1.4 },
+  calculatedDose: { padding: '8px 10px', borderRadius: 8, background: 'var(--primary-soft, #d8f6f2)', color: 'var(--ink, #0d4a48)', fontSize: '.68rem', lineHeight: 1.4 },
   summaryRow: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, padding: '8px 0', borderBottom: '1px solid #e2ebe7' },
   summaryLabel: { color: '#111827', fontSize: '.7rem' },
   summaryValue: { color: '#111827', fontSize: '.72rem', minHeight: 15, textAlign: 'right' },
@@ -5264,31 +5149,31 @@ const dashboardStyles = {
   dashboardCount: { marginLeft: 5, padding: '3px 6px', borderRadius: 9, background: '#ef4444', color: '#fff', fontSize: '.65rem' },
   alertRow: { display: 'grid', gridTemplateColumns: '22px 40px minmax(0, 1fr) 62px', gap: 9, alignItems: 'center', padding: '8px 0', borderBottom: '1px solid #e7edf1', color: '#111827', fontSize: '.8rem' },
   alertDot: { width: 19, height: 19, display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%', color: '#fff', fontWeight: 700 },
-  alertAvatar: { width: 40, height: 40, borderRadius: '50%', objectFit: 'cover', background: '#e8f3f0', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: '#013826', fontWeight: 700 },
+  alertAvatar: { width: 40, height: 40, borderRadius: '50%', objectFit: 'cover', background: '#e8f3f0', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: 'var(--ink, #0d4a48)', fontWeight: 700 },
   alertSpecies: { color: '#111827', fontWeight: 500, fontSize: '.68rem' },
   alertTag: { display: 'inline-block', marginLeft: 7, padding: '3px 7px', borderRadius: 10, background: '#fff1f2', color: '#111827', fontSize: '.58rem', fontWeight: 600, verticalAlign: 'middle' },
   alertDetail: { display: 'block', marginTop: 3, color: '#111827', fontSize: '.64rem', lineHeight: 1.25 },
   upcomingRow: { display: 'grid', gridTemplateColumns: '48px minmax(0, 1.15fr) minmax(0, 78px) minmax(0, .85fr) 64px', gap: 7, alignItems: 'center', minHeight: 48, padding: '6px 0', borderBottom: '1px solid #edf2f5', color: '#111827', fontSize: '.68rem' },
-  appointmentAvatar: { width: 30, height: 30, borderRadius: '50%', objectFit: 'cover', background: '#e8f3f0', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: '#013826', fontWeight: 700, flexShrink: 0 },
+  appointmentAvatar: { width: 30, height: 30, borderRadius: '50%', objectFit: 'cover', background: '#e8f3f0', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', color: 'var(--ink, #0d4a48)', fontWeight: 700, flexShrink: 0 },
   appointmentPatient: { display: 'flex', minWidth: 0, alignItems: 'center', gap: 7 },
   appointmentPatientText: { display: 'grid', minWidth: 0, gap: 2, lineHeight: 1.15 },
   appointmentOwner: { color: '#111827', fontSize: '.62rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   appointmentType: { justifySelf: 'start', maxWidth: 78, overflow: 'hidden', textOverflow: 'ellipsis', padding: '4px 8px', borderRadius: 12, background: '#e5f5f1', color: '#111827', fontSize: '.6rem', whiteSpace: 'nowrap' },
   appointmentDoctor: { color: '#111827', fontSize: '.62rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
   appointmentStatus: { display: 'inline-flex', alignItems: 'center', justifySelf: 'end', gap: 5, color: '#111827', fontSize: '.62rem', whiteSpace: 'nowrap' },
-  healthDonut: { width: 112, height: 112, position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%', background: 'conic-gradient(#ef5350 0deg 120deg, #f59e0b 120deg 210deg, #eab308 210deg 285deg, #013826 285deg 360deg)', boxShadow: '0 4px 10px rgba(23,59,84,.12)', flexShrink: 0 },
-  healthDonutInner: { width: 78, height: 78, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', borderRadius: '50%', background: '#fff', color: '#004f43', lineHeight: 1.05, textAlign: 'center', boxShadow: 'inset 0 0 0 1px #edf2f5' },
+  healthDonut: { width: 112, height: 112, position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%', background: 'conic-gradient(#ef5350 0deg 120deg, #f59e0b 120deg 210deg, #eab308 210deg 285deg, var(--primary, #137a76) 285deg 360deg)', boxShadow: '0 4px 10px rgba(23,59,84,.12)', flexShrink: 0 },
+  healthDonutInner: { width: 78, height: 78, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', borderRadius: '50%', background: '#fff', color: 'var(--primary-hover, #0f6764)', lineHeight: 1.05, textAlign: 'center', boxShadow: 'inset 0 0 0 1px #edf2f5' },
   healthDonutTotal: { fontSize: '1.45rem', fontWeight: 800 },
   healthDonutLabel: { maxWidth: 58, marginTop: 4, color: '#668096', fontSize: '.58rem', fontWeight: 700, lineHeight: 1.15 },
   healthLine: { display: 'flex', alignItems: 'center', gap: 8, color: '#31536b', fontSize: '.82rem', lineHeight: 1.2, whiteSpace: 'nowrap' },
   quickGrid: { display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8, marginTop: 12 },
   quickButton: { minHeight: 68, padding: '10px 8px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, border: '1px solid #cbd9e1', borderRadius: 9, background: '#fff', color: '#111827', fontSize: '.76rem', fontWeight: 600, cursor: 'pointer' },
-  quickIcon: { width: 21, height: 21, display: 'flex', color: '#004f43' },
+  quickIcon: { width: 21, height: 21, display: 'flex', color: 'var(--primary-hover, #0f6764)' },
   watchRow: { display: 'grid', gridTemplateColumns: '1.2fr .8fr .8fr', gap: 8, padding: '8px 0', borderBottom: '1px solid #cfe2d9', color: '#111827', fontSize: '.72rem' },
   watchHeading: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 },
   watchTitleBlock: { display: 'flex', flexDirection: 'column', gap: 4 },
   watchFooter: { marginTop: 10, color: '#111827', fontSize: '.68rem' },
-  healthyPetsCard: { display: 'flex', alignItems: 'center', gap: 10, padding: 10, minHeight: 100, background: '#eef9f2' },
+  healthyPetsCard: { display: 'flex', alignItems: 'center', gap: 10, padding: 10, minHeight: 100, background: 'var(--hover-row, #f4fbfa)' },
   petIllustration: { display: 'flex', alignItems: 'center', justifyContent: 'center', width: 108, height: 82, borderRadius: 8, background: '#e3f0ec', overflow: 'hidden', flexShrink: 0 },
   petIllustrationImage: { width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center' },
   pawMark: { color: '#4caf78', fontSize: '1.1rem' },
@@ -5312,7 +5197,7 @@ function DashboardTab({ summary, user, onViewAppointments, onViewPets, onViewDis
     { label: 'Patient Alerts', value: alerts.length, sub: 'Require attention' },
   ];
   const panel = { background: '#fff', border: '1px solid #e4edf3', borderRadius: 10, padding: 14 };
-  const sectionTitle = { fontSize: '1rem', fontWeight: 700, color: '#004f43' };
+  const sectionTitle = { fontSize: '1rem', fontWeight: 700, color: 'var(--primary-hover, #0f6764)' };
   return (
     <div className="clinic-dashboard">
       <div className="clinic-dashboard-summary overview-stats-band" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 0, marginBottom: 18 }} aria-label="Clinic activity summary">
@@ -5327,7 +5212,7 @@ function DashboardTab({ summary, user, onViewAppointments, onViewPets, onViewDis
         <section className="dashboard-alerts-card" style={panel}>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}><span style={{ ...sectionTitle, fontSize: '1rem', color: '#111827' }}>Patient Alerts <b style={dashboardStyles.dashboardCount}>{alerts.length}</b></span>{alerts.length > 5 && <button type="button" onClick={onViewPets} style={dashboardStyles.dashboardLink}>View All →</button>}</div>
           {visibleAlerts.map(alert => {
-            const color = alert.severity === 'high' ? '#ef4444' : alert.severity === 'medium' ? '#f59e0b' : '#013826';
+            const color = alert.severity === 'high' ? '#ef4444' : alert.severity === 'medium' ? '#f59e0b' : 'var(--ink, #0d4a48)';
             return <div key={alert.id} className="dashboard-alert-row" style={dashboardStyles.alertRow}>
               <span style={{ ...dashboardStyles.alertDot, background: color }}>!</span>
               <ClinicAttachmentImage attachmentId={alert.pet_photo_attachment_id} user={user} alt="" style={dashboardStyles.alertAvatar} fallback={<span style={dashboardStyles.alertAvatar}>{String(alert.pet).slice(0, 1).toUpperCase()}</span>} />
@@ -5337,7 +5222,7 @@ function DashboardTab({ summary, user, onViewAppointments, onViewPets, onViewDis
           })}
           {!alerts.length && <p style={{ color: '#64748b', fontSize: '.75rem', padding: '12px 0' }}>No patient alerts require attention.</p>}
         </section>
-        <section className="dashboard-community-card" style={{ ...panel, background: '#f1fbf7' }}><div style={dashboardStyles.watchHeading}><div style={dashboardStyles.watchTitleBlock}><strong style={{ ...sectionTitle, fontSize: '.96rem', color: '#111827' }}>Community Health Watch</strong><small style={{ color: '#475569', fontSize: '.68rem' }}>Disease activity based on reports from connected clinics</small></div><button type="button" onClick={onViewDiseaseIntelligence} style={dashboardStyles.dashboardLink}>View Trends →</button></div><div style={dashboardStyles.watchRow}><b>Disease</b><b>Trend (vs. last month)</b><b>Status</b></div>{[['Rabies', '↑ 12%', 'Moderate'], ['Parvo', '↑ 8%', 'Watch'], ['Distemper', '→ 0%', 'Stable'], ['Leptospirosis', '↓ 4%', 'Low']].map(([name, trend, status]) => <div key={name} style={dashboardStyles.watchRow}><span style={{ color: '#111827', fontWeight: 600 }}>{name}</span><span style={{ color: trend.startsWith('↑') ? '#dc2626' : '#16a34a', fontWeight: 600 }}>{trend}</span><StatusIndicator status={status} style={{ fontSize: '.55rem' }} /></div>)}<div style={dashboardStyles.watchFooter}>3 clinics reporting&nbsp; • &nbsp;Last updated: 10:42 AM</div></section>
+        <section className="dashboard-community-card" style={{ ...panel, background: 'var(--hover-row, #f4fbfa)' }}><div style={dashboardStyles.watchHeading}><div style={dashboardStyles.watchTitleBlock}><strong style={{ ...sectionTitle, fontSize: '.96rem', color: '#111827' }}>Community Health Watch</strong><small style={{ color: '#475569', fontSize: '.68rem' }}>Disease activity based on reports from connected clinics</small></div><button type="button" onClick={onViewDiseaseIntelligence} style={dashboardStyles.dashboardLink}>View Trends →</button></div><div style={dashboardStyles.watchRow}><b>Disease</b><b>Trend (vs. last month)</b><b>Status</b></div>{[['Rabies', '↑ 12%', 'Moderate'], ['Parvo', '↑ 8%', 'Watch'], ['Distemper', '→ 0%', 'Stable'], ['Leptospirosis', '↓ 4%', 'Low']].map(([name, trend, status]) => <div key={name} style={dashboardStyles.watchRow}><span style={{ color: '#111827', fontWeight: 600 }}>{name}</span><span style={{ color: trend.startsWith('↑') ? '#dc2626' : '#16a34a', fontWeight: 600 }}>{trend}</span><StatusIndicator status={status} style={{ fontSize: '.55rem' }} /></div>)}<div style={dashboardStyles.watchFooter}>3 clinics reporting&nbsp; • &nbsp;Last updated: 10:42 AM</div></section>
         <section className="dashboard-upcoming-card" style={panel}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
             <strong style={{ ...sectionTitle, fontSize: '1rem', color: '#111827' }}>Upcoming Appointments</strong>
@@ -5377,7 +5262,7 @@ function DashboardTab({ summary, user, onViewAppointments, onViewPets, onViewDis
           })}
           {!appointmentRows.length && <p style={{ color: '#64748b', fontSize: '.75rem', padding: '12px 0' }}>No upcoming appointments scheduled.</p>}
         </section>
-        <section className="dashboard-risk-card" style={panel}><div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><strong style={{ ...sectionTitle, fontSize: '.96rem' }}>Pet Health Risk Monitoring</strong><button type="button" onClick={onViewPets} style={dashboardStyles.dashboardLink}>View Details →</button></div><div style={{ display: 'flex', alignItems: 'center', gap: 16, marginTop: 14 }}><div style={dashboardStyles.healthDonut} aria-label="24 high-risk pets"><div style={dashboardStyles.healthDonutInner}><strong style={dashboardStyles.healthDonutTotal}>24</strong><small style={dashboardStyles.healthDonutLabel}>Monitored Pets</small></div></div><div style={{ display: 'grid', gap: 9 }}>{[['Vaccination overdue', '#ef4444', pendingVaccinations], ['Condition monitoring', '#f59e0b', 6], ['Missed follow-up', '#eab308', 5], ['Abnormal lab results', '#013826', pendingLabResults], ['Post-treatment monitoring', '#94a3b8', 3]].map(([label, color, count]) => <div key={label} style={dashboardStyles.healthLine}><i style={{ width: 8, height: 8, borderRadius: '50%', background: color, flexShrink: 0 }} /><b style={{ fontSize: '.78rem', color: '#004f43' }}>{count}</b><span>{label}</span></div>)}</div></div></section>
+        <section className="dashboard-risk-card" style={panel}><div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><strong style={{ ...sectionTitle, fontSize: '.96rem' }}>Pet Health Risk Monitoring</strong><button type="button" onClick={onViewPets} style={dashboardStyles.dashboardLink}>View Details →</button></div><div style={{ display: 'flex', alignItems: 'center', gap: 16, marginTop: 14 }}><div style={dashboardStyles.healthDonut} aria-label="24 high-risk pets"><div style={dashboardStyles.healthDonutInner}><strong style={dashboardStyles.healthDonutTotal}>24</strong><small style={dashboardStyles.healthDonutLabel}>Monitored Pets</small></div></div><div style={{ display: 'grid', gap: 9 }}>{[['Vaccination overdue', '#ef4444', pendingVaccinations], ['Condition monitoring', '#f59e0b', 6], ['Missed follow-up', '#eab308', 5], ['Abnormal lab results', 'var(--ink, #0d4a48)', pendingLabResults], ['Post-treatment monitoring', '#94a3b8', 3]].map(([label, color, count]) => <div key={label} style={dashboardStyles.healthLine}><i style={{ width: 8, height: 8, borderRadius: '50%', background: color, flexShrink: 0 }} /><b style={{ fontSize: '.78rem', color: 'var(--primary-hover, #0f6764)' }}>{count}</b><span>{label}</span></div>)}</div></div></section>
         <div className="dashboard-info-cards"><section style={{ ...panel, ...dashboardStyles.healthyPetsCard }}><div style={dashboardStyles.petIllustration}><img style={dashboardStyles.petIllustrationImage} src="/healthy-pets.png" alt="Healthy dog and cat" /></div><div><b style={{ color: '#176b45', fontSize: '.82rem' }}>Healthy pets.<br />Safer communities.</b><p style={{ color: '#56806a', fontSize: '.68rem', lineHeight: 1.4, marginTop: 4 }}>Monitor local trends and keep every patient protected.</p></div></section><section style={{ ...panel, background: '#f0faf8' }}><div style={dashboardStyles.protectedHeading}>▣ <span>Clinic data protected</span></div><p style={{ color: '#668096', fontSize: '.66rem' }}>Owner and patient information stays within this clinic.</p><button type="button" style={dashboardStyles.learnMore}>Learn more</button></section></div>
       </div>
     </div>
@@ -5425,9 +5310,6 @@ function VisitCheckupTab({ user, onOpenVisit, visits = [], appointments = [], on
   const [showArchived, setShowArchived] = useState(false);
   const [actionVisit, setActionVisit] = useState(null);
   const [historyVisit, setHistoryVisit] = useState(null);
-  const [auditEntries, setAuditEntries] = useState([]);
-  const [auditLoading, setAuditLoading] = useState(false);
-  const [auditError, setAuditError] = useState('');
   const [archiveError, setArchiveError] = useState('');
   const [dateRangeOpen, setDateRangeOpen] = useState(false);
   const [dateFrom, setDateFrom] = useState('');
@@ -5475,30 +5357,6 @@ function VisitCheckupTab({ user, onOpenVisit, visits = [], appointments = [], on
       window.removeEventListener('scroll', updatePosition, true);
     };
   }, [dateRangeOpen]);
-  useEffect(() => {
-    if (!historyVisit) return undefined;
-    const controller = new AbortController();
-    setAuditEntries([]);
-    setAuditError('');
-    if (!user?.clinic_id || !user?.token) {
-      setAuditLoading(false);
-      setAuditError('Sign in to this clinic to load visit audit history.');
-      return () => controller.abort();
-    }
-    const apiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:3000/api').replace(/\/+$/, '');
-    const query = new URLSearchParams({ clinic_id: String(user.clinic_id), table_name: 'appointments', record_id: String(historyVisit.appointment_id) });
-    setAuditLoading(true);
-    fetch(`${apiUrl}/audit-trail/filter?${query}`, { headers: { Authorization: `Bearer ${user.token}` }, signal: controller.signal })
-      .then(async response => {
-        const payload = await response.json().catch(() => null);
-        if (!response.ok) throw new Error(payload?.error || `Unable to load visit audit history (HTTP ${response.status}).`);
-        if (!Array.isArray(payload)) throw new Error('The visit audit endpoint returned an invalid response.');
-        setAuditEntries(payload);
-      })
-      .catch(fetchError => { if (fetchError.name !== 'AbortError') setAuditError(fetchError.message || 'Unable to load visit audit history.'); })
-      .finally(() => { if (!controller.signal.aborted) setAuditLoading(false); });
-    return () => controller.abort();
-  }, [historyVisit, user?.clinic_id, user?.token]);
   const archiveVisit = async visit => {
     try {
       const appointment = appointments.find(item => String(item.id) === String(visit.appointment_id)) || { id: visit.appointment_id, archived: visit.archived };
@@ -5536,10 +5394,6 @@ function VisitCheckupTab({ user, onOpenVisit, visits = [], appointments = [], on
   return <div className="lab-results-list clinic-appointments-list clinic-visits-tab" style={{ ...T.wrap, padding: 18 }}>
     <div className="lab-results-header clinic-visits-page-header">
       <div><h2 className="lab-results-title">Visit &amp; Check-up</h2><p className="lab-results-description">Completed visits, active consultations, and scheduled check-ups for this clinic.</p></div>
-      <div className="lab-archive-tabs" role="tablist" aria-label="Active and archived visits">
-        <button type="button" role="tab" aria-selected={!showArchived} className={!showArchived ? 'active' : ''} onClick={() => setShowArchived(false)}>Active</button>
-        <button type="button" role="tab" aria-selected={showArchived} className={showArchived ? 'active' : ''} onClick={() => setShowArchived(true)}>Archived</button>
-      </div>
     </div>
     {error && <div className="lab-clinical-history-error" role="alert">{error}</div>}
     {archiveError && <div className="lab-clinical-history-error" role="alert">{archiveError}</div>}
@@ -5567,19 +5421,25 @@ function VisitCheckupTab({ user, onOpenVisit, visits = [], appointments = [], on
           />
         </div>, document.body)}
       </div>
-      <FilterSelect
-        className="lab-records-filter-select clinic-visits-status-select"
-        label="Filter by visit status"
-        value={visitStatusFilter}
-        onChange={setVisitStatusFilter}
-        options={[
-          { value: 'all', label: 'All Statuses' },
-          { value: 'scheduled', label: 'Scheduled' },
-          { value: 'in-progress', label: 'In Consultation' },
-          { value: 'completed', label: 'Completed' },
-          { value: 'cancelled', label: 'Cancelled' },
-        ]}
-      />
+      <div className="clinic-visits-status-filters">
+        <FilterSelect
+          className="lab-records-filter-select clinic-visits-status-select"
+          label="Filter by visit status"
+          value={visitStatusFilter}
+          onChange={setVisitStatusFilter}
+          options={[
+            { value: 'all', label: 'All Statuses' },
+            { value: 'scheduled', label: 'Scheduled' },
+            { value: 'in-progress', label: 'In Consultation' },
+            { value: 'completed', label: 'Completed' },
+            { value: 'cancelled', label: 'Cancelled' },
+          ]}
+        />
+        <div className="lab-archive-tabs" role="tablist" aria-label="Active and archived visits">
+          <button type="button" role="tab" aria-selected={!showArchived} className={!showArchived ? 'active' : ''} onClick={() => setShowArchived(false)}>Active</button>
+          <button type="button" role="tab" aria-selected={showArchived} className={showArchived ? 'active' : ''} onClick={() => setShowArchived(true)}>Archived</button>
+        </div>
+      </div>
     </div>
     <section className="lab-results-list clinic-appointments-list">
       <div className="lab-results-table-wrap clinic-appointments-table-wrap">
@@ -5618,30 +5478,23 @@ function VisitCheckupTab({ user, onOpenVisit, visits = [], appointments = [], on
       error={archiveError}
       actions={[
         { label: 'View Visit & Check-up Details', description: 'Review the patient, visit notes, schedule, and check-up information.', onClick: () => { const id = actionVisit.appointment_id; setActionVisit(null); onOpenVisit(id); } },
-        { label: 'Audit History', description: 'Review the recorded activity and changes for this visit.', onClick: () => { setHistoryVisit(actionVisit); setAuditError(''); setActionVisit(null); } },
+        { permission: 'View Clinical Record Audit History', label: 'Audit History', description: 'Review the recorded activity and changes for this visit.', onClick: () => { setHistoryVisit(actionVisit); setActionVisit(null); } },
         { label: showArchived ? 'Restore Visit & Check-up' : 'Archive Visit & Check-up', description: showArchived ? 'Return this visit to the active list.' : 'Move this visit out of the active list.', permission: 'Cancel Appointment', destructive: !showArchived, onClick: async () => { if (await archiveVisit(actionVisit)) setActionVisit(null); } },
       ]}
     />}
     {historyVisit && <div className="lab-audit-backdrop" onClick={() => setHistoryVisit(null)}>
-      <div className="lab-audit-dialog" role="dialog" aria-modal="true" aria-labelledby="visit-audit-title" onClick={event => event.stopPropagation()}>
+      <div className="lab-audit-dialog clinical-audit-template" role="dialog" aria-modal="true" aria-labelledby="visit-audit-title" onClick={event => event.stopPropagation()}>
         <header className="lab-audit-header">
           <div><h2 id="visit-audit-title">Visit &amp; Check-up Audit History</h2><p>{historyVisit.pet || 'Patient'} · Recorded changes to this visit</p></div>
           <button type="button" aria-label="Close visit audit history" onClick={() => setHistoryVisit(null)}>{Icons.close}</button>
         </header>
         <div className="lab-audit-content">
-          {auditLoading && <p className="lab-audit-empty">Loading visit activity…</p>}
-          {auditError && <p className="lab-clinical-history-error" role="alert">{auditError}</p>}
-          {!auditLoading && !auditError && (auditEntries.length
-            ? <ol className="lab-audit-timeline">{auditEntries.map((entry, index) => {
-              const oldData = entry.old_data || {};
-              const newData = entry.new_data || {};
-              const changedFields = Object.keys(oldData).filter(key => key !== '_audit' && JSON.stringify(oldData[key]) !== JSON.stringify(newData[key]));
-              const action = String(entry.action || 'activity').replace(/[_-]+/g, ' ');
-              return <AuditTimelineEntry key={entry.id || `${entry.timestamp}-${index}`} date={formatDateTimeText(entry.timestamp, 'en-US', entry.timestamp)} dateTime={entry.timestamp} title={`${action.charAt(0).toUpperCase()}${action.slice(1)} visit`} detail={entry.reason || newData._audit?.reason || (changedFields.length ? `Updated ${changedFields.map(field => field.replace(/_/g, ' ')).join(', ')}.` : '')} actor={entry.actor_name || entry.user_name} actorRole={entry.actor_role || 'Clinic staff'} changes={changedFields.map(field => ({ field: field.replace(/_/g, ' '), previous: oldData[field], next: newData[field] }))} />;
-            })}</ol>
-            : <p className="lab-audit-empty">No recorded activity was found for this visit.</p>)}
+          <ClinicRecordAuditEntries user={user} table="appointments" recordId={historyVisit.appointment_id} subject={historyVisit.pet} />
         </div>
-        <footer className="lab-audit-footer"><button type="button" className="lab-audit-close-button" onClick={() => setHistoryVisit(null)}>Close</button></footer>
+        <footer className="lab-audit-footer">
+            <button type="button" className="lab-audit-back-button" onClick={() => { setActionVisit(historyVisit); setHistoryVisit(null); }}>Back to actions</button>
+            <button type="button" className="lab-audit-close-button" onClick={() => setHistoryVisit(null)}>Close</button>
+          </footer>
       </div>
     </div>}
   </div>;
@@ -5658,17 +5511,6 @@ function OwnerModal({ title, children, onClose, width = 620, className, labelled
   );
 }
 
-function RecordDetailSection({ title, items }) {
-  return <section className="record-detail-section">
-    <h3>{title}</h3>
-    <div className="record-detail-section-grid">
-      {items.map(([label, value]) => <div className="record-detail-section-item" key={label}>
-        <b>{label}</b><span>{value == null || value === '' ? 'Not recorded' : value}</span>
-      </div>)}
-    </div>
-  </section>;
-}
-
 function ConsentDocumentView({ document }) {
   const contentType = String(document?.content_type || '');
   const data = String(document?.data || '');
@@ -5679,21 +5521,6 @@ function ConsentDocumentView({ document }) {
     <a href={data} target="_blank" rel="noreferrer">View consent</a>
     <span className="confinement-consent-preview-filename">{document.filename || 'Consent paper'}</span>
   </div>;
-}
-
-function AuditTimelineEntry({ date, dateTime, title, detail, actor, actorRole = 'Veterinarian', changes }) {
-  return <li className="audit-timeline-entry">
-    <time dateTime={dateTime || undefined}>{date}</time>
-    <span className="audit-timeline-marker" aria-hidden="true">{/creat|scheduled/i.test(title) ? '+' : /delet|archiv/i.test(title) ? '×' : '✎'}</span>
-    <article className="audit-event-card">
-      <header><div><strong>{title}</strong>{detail && <p>{detail}</p>}</div>
-        {actor && <span className="audit-event-actor"><span className="audit-actor-avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span><b>{actor}</b><small>{actorRole}</small></span></span>}
-      </header>
-      {changes?.length > 0 && <div className="audit-field-changes">{changes.map(({ field, previous, next }) => <section key={field}>
-        <span>Field changed</span><strong>{field}</strong><div className="audit-value-comparison"><div><small>Previous value</small><b>{previous || '(empty)'}</b></div><span aria-hidden="true">→</span><div><small>New value</small><b>{next || '(empty)'}</b></div></div>
-      </section>)}</div>}
-    </article>
-  </li>;
 }
 
 function RecordDetailsFooter({ onBack, onClose }) {
@@ -5741,19 +5568,14 @@ function VaccinationDetailsModal({ record, user, onClose, onBack }) {
 function OwnerDetailsModal({ owner, user, onClose, onBack, initialTab = 'details' }) {
   const isAudit = initialTab === 'audit';
   return (
-    <OwnerModal onClose={onClose} width={isAudit ? 850 : 640} className={`clinic-record-details-modal${isAudit ? ' clinic-record-audit-modal lab-audit-dialog' : ''}`} labelledBy="owner-details-title">
+    <OwnerModal onClose={onClose} width={640} className={`clinic-record-details-modal${isAudit ? ' clinic-record-audit-modal lab-audit-dialog clinical-audit-template' : ''}`} labelledBy="owner-details-title">
       <div className={`clinic-record-details-header${isAudit ? ' lab-audit-header' : ''}`}>
         <div><h2 id="owner-details-title" style={modalStyles.title}>Owner {isAudit ? 'Audit History' : 'Details'}</h2>
           {isAudit && <p style={modalStyles.subtitle}>{owner.name} · Recorded changes to this owner profile</p>}</div>
       </div>
       {isAudit ? (
         <div className="clinic-record-audit-panel lab-audit-content">
-          <section className="lab-audit-timeline clinic-record-audit-timeline">
-            <h3>Activity Timeline</h3>
-            <ol>
-              <ClinicRecordAuditEntries user={user} table="clients" recordId={owner.id} />
-            </ol>
-          </section>
+          <ClinicRecordAuditEntries user={user} table="clients" recordId={owner.id} createdAt={owner.created_at} subject={owner.name} />
         </div>
       ) : (
         <div className="record-details-content">
@@ -5778,6 +5600,10 @@ function OwnerDetailsModal({ owner, user, onClose, onBack, initialTab = 'details
 }
 
 function AddOwnerModal({ onClose, onAdd, owner = null }) {
+  const nameInputRef = useRef(null);
+  useEffect(() => {
+    nameInputRef.current?.focus();
+  }, []);
   const [form, setForm] = useState({ name: owner?.name || '', phone: owner?.phone || '', email: owner?.email || '', address: owner?.address || '', street: '', province: '', city: '', barangay: '', zip: '' });
   const [error, setError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
@@ -5809,12 +5635,12 @@ function AddOwnerModal({ onClose, onAdd, owner = null }) {
   const selectedRegion = OWNER_ADDRESS_OPTIONS[0];
   const selectedProvince = selectedRegion?.provinces.find(item => item.name === form.province);
   const selectedMunicipality = selectedProvince?.municipalities.find(item => item.name === form.city);
-  return <OwnerModal onClose={onClose} width={600} className="clinic-add-form-dialog clinic-owner-add-dialog">
-    <h2 style={modalStyles.title}>{owner ? 'Edit Owner' : 'Add New Owner'}</h2>
+  return <OwnerModal onClose={onClose} width={600} className="clinic-add-form-dialog clinic-owner-add-dialog" labelledBy="owner-form-title">
+    <h2 id="owner-form-title" style={modalStyles.title}>{owner ? 'Edit Owner' : 'Add New Owner'}</h2>
     <p style={modalStyles.subtitle}>{owner ? 'Update the owner profile and contact details.' : 'Enter the details of the new pet owner.'}</p>
     <form onSubmit={submit}>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
-        <label style={modalStyles.label}><span>Owner Name<span style={modalStyles.required}>*</span></span><input autoFocus value={form.name} onChange={e => update('name', e.target.value)} placeholder="John Doe" style={{ ...modalStyles.input, ...(fieldErrors.name ? modalStyles.invalidInput : {}) }} aria-invalid={Boolean(fieldErrors.name)} />{fieldErrors.name && <small style={modalStyles.fieldError}>{fieldErrors.name}</small>}</label>
+        <label style={modalStyles.label}><span>Owner Name<span style={modalStyles.required}>*</span></span><input ref={nameInputRef} value={form.name} onChange={e => update('name', e.target.value)} placeholder="John Doe" style={{ ...modalStyles.input, ...(fieldErrors.name ? modalStyles.invalidInput : {}) }} aria-invalid={Boolean(fieldErrors.name)} />{fieldErrors.name && <small style={modalStyles.fieldError}>{fieldErrors.name}</small>}</label>
         <label style={modalStyles.label}><span>Contact Number<span style={modalStyles.required}>*</span></span><input value={form.phone} onChange={e => update('phone', e.target.value)} placeholder="+1 555-0123" style={{ ...modalStyles.input, ...(fieldErrors.phone ? modalStyles.invalidInput : {}) }} aria-invalid={Boolean(fieldErrors.phone)} />{fieldErrors.phone && <small style={modalStyles.fieldError}>{fieldErrors.phone}</small>}</label>
       </div>
       <label style={modalStyles.label}><span>Email Address<span style={modalStyles.required}>*</span></span><input type="email" value={form.email} onChange={e => update('email', e.target.value)} placeholder="john.doe@email.com" style={{ ...modalStyles.input, ...(fieldErrors.email ? modalStyles.invalidInput : {}) }} aria-invalid={Boolean(fieldErrors.email)} />{fieldErrors.email && <small style={modalStyles.fieldError}>{fieldErrors.email}</small>}</label>
@@ -5860,10 +5686,10 @@ const modalStyles = {
   auditDetail: { display: 'block', padding: '9px 11px', borderRadius: 6, background: '#f8fafc', color: '#334155', fontSize: '.82rem', lineHeight: 1.65 },
   auditActor: { display: 'block', marginTop: 9, color: '#64748b', fontStyle: 'normal' },
   vaccinationActionsClose: { position: 'absolute', top: 17, right: 18, border: 0, background: 'none', color: '#111827', cursor: 'pointer', width: 18, height: 18, display: 'flex', padding: 0 },
-  verifyVaccinationDialog: { position: 'relative', width: 'min(560px, 100%)', maxHeight: 'calc(100vh - 32px)', overflowY: 'auto', boxSizing: 'border-box', padding: '22px 24px 18px', border: '1px solid #dcebe5', borderRadius: 14, background: '#fff', boxShadow: '0 20px 55px rgba(15,23,42,.25)', color: '#173d37' },
+  verifyVaccinationDialog: { position: 'relative', width: 'min(560px, 100%)', maxHeight: 'calc(100vh - 32px)', overflowY: 'auto', boxSizing: 'border-box', padding: '22px 24px 18px', border: '1px solid var(--border, #d4e9e6)', borderRadius: 14, background: '#fff', boxShadow: '0 20px 55px rgba(15,23,42,.25)', color: 'var(--text, #1f3b3a)' },
   verifyVaccinationClose: { position: 'absolute', top: 16, right: 17, display: 'grid', width: 36, height: 36, placeItems: 'center', border: 0, borderRadius: 8, background: 'transparent', color: '#526b70', cursor: 'pointer' },
   verifyVaccinationHeading: { display: 'flex', alignItems: 'center', gap: 11, paddingRight: 34 },
-  verifyVaccinationIcon: { display: 'grid', width: 42, height: 42, flex: '0 0 42px', placeItems: 'center', borderRadius: 11, background: '#e7f4ec', color: '#013826' },
+  verifyVaccinationIcon: { display: 'grid', width: 42, height: 42, flex: '0 0 42px', placeItems: 'center', borderRadius: 11, background: 'var(--primary-soft, #d8f6f2)', color: 'var(--ink, #0d4a48)' },
   verifyVaccinationTitle: { margin: 0, color: '#111827', fontSize: '1.12rem', fontWeight: 700, lineHeight: 1.3 },
   verifyVaccinationIntro: { margin: '9px 0 15px', color: '#667085', fontSize: '.8rem', lineHeight: 1.5 },
   verifyVaccinationSummary: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px 16px', padding: 14, borderRadius: 11, background: '#f6f8fa' },
@@ -5874,14 +5700,14 @@ const modalStyles = {
   verifyVaccinationMeaning: { marginTop: 12, padding: '11px 12px', border: '1px solid #b7d5ff', borderRadius: 10, background: '#eff6ff', color: '#1d4ed8', fontSize: '.72rem', lineHeight: 1.45 },
   verifyVaccinationMeaningTitle: { display: 'block', marginBottom: 4, fontSize: '.73rem' },
   verifyVaccinationAttestation: { display: 'flex', alignItems: 'flex-start', gap: 9, marginTop: 13, color: '#475569', fontSize: '.76rem', fontWeight: 600, lineHeight: 1.5, cursor: 'pointer' },
-  verifyVaccinationCheckbox: { width: 18, height: 18, flex: '0 0 18px', margin: '2px 0 0', accentColor: '#013826' },
-  verifyVaccinationEvidence: { display: 'flex', alignItems: 'center', gap: 9, marginTop: 12, padding: 10, border: '1px solid #dcebe5', borderRadius: 9, background: '#f8faf9', color: '#013826', fontSize: '.74rem' },
+  verifyVaccinationCheckbox: { width: 18, height: 18, flex: '0 0 18px', margin: '2px 0 0', accentColor: 'var(--primary, #137a76)' },
+  verifyVaccinationEvidence: { display: 'flex', alignItems: 'center', gap: 9, marginTop: 12, padding: 10, border: '1px solid var(--border, #d4e9e6)', borderRadius: 9, background: '#f8faf9', color: 'var(--ink, #0d4a48)', fontSize: '.74rem' },
   verifyVaccinationEvidenceImage: { width: 48, height: 42, borderRadius: 6, objectFit: 'cover' },
-  verifyVaccinationEvidenceLink: { marginLeft: 'auto', color: '#013826', fontWeight: 650, textDecoration: 'none' },
+  verifyVaccinationEvidenceLink: { marginLeft: 'auto', color: 'var(--ink, #0d4a48)', fontWeight: 650, textDecoration: 'none' },
   verifyVaccinationAudit: { margin: '12px 0 0', padding: '10px 12px', borderRadius: 9, background: '#f6f8fa', color: '#617184', fontSize: '.72rem', lineHeight: 1.45 },
   verifyVaccinationError: { marginTop: 12, padding: '9px 11px', border: '1px solid #fecaca', borderRadius: 8, background: '#fef2f2', color: '#b91c1c', fontSize: '.74rem', lineHeight: 1.45 },
   verifyVaccinationFooter: { display: 'flex', justifyContent: 'flex-end', gap: 9, marginTop: 14, paddingTop: 13, borderTop: '1px solid #e7eeeb' },
-  vaccinationActionsTitle: { margin: 0, color: '#004f43', fontSize: '1.05rem', fontWeight: 600, lineHeight: 1.25 },
+  vaccinationActionsTitle: { margin: 0, color: 'var(--primary-hover, #0f6764)', fontSize: '1.05rem', fontWeight: 600, lineHeight: 1.25 },
   vaccinationActionsSubtitle: { marginTop: 4, color: '#111827', fontSize: '.78rem', lineHeight: 1.3 },
   editVaccinationDialog: { position: 'relative', width: 'min(614px, 100%)', maxWidth: '100%', maxHeight: 'calc(100vh - 68px)', overflowY: 'auto', boxSizing: 'border-box', background: '#fff', borderRadius: 8, padding: '20px 20px 18px', boxShadow: '0 12px 32px rgba(15,23,42,.28)', color: '#111827' },
   editVaccinationTitle: { margin: 0, color: '#111827', fontSize: '1rem', fontWeight: 700, lineHeight: 1.2 },
@@ -5894,7 +5720,7 @@ const modalStyles = {
   editVaccinationGrid: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px 14px' },
   editVaccinationLabel: { display: 'flex', flexDirection: 'column', gap: 4, color: '#111827', fontSize: '.75rem', fontWeight: 700 },
   editVaccinationInput: { width: '100%', boxSizing: 'border-box', border: 0, borderRadius: 7, background: '#f1f1f3', color: '#1f2937', padding: '8px 9px', fontSize: '.75rem', outline: 'none', minHeight: 33 },
-  proofImage: { marginTop: 14, padding: '10px 12px', border: '1px solid #dbe3ee', borderRadius: 9, background: '#f8fafc', color: '#004f43', fontSize: '.68rem' },
+  proofImage: { marginTop: 14, padding: '10px 12px', border: '1px solid #dbe3ee', borderRadius: 9, background: '#f8fafc', color: 'var(--primary-hover, #0f6764)', fontSize: '.68rem' },
   proofIcon: { width: 13, height: 13, display: 'inline-flex', marginRight: 5, verticalAlign: 'middle' },
   proofContent: { display: 'flex', alignItems: 'center', gap: 10, marginTop: 8 },
   proofPreview: { display: 'grid', placeItems: 'center', alignContent: 'center', width: 67, height: 53, border: '1px solid #cbd5e1', borderRadius: 5, background: 'linear-gradient(135deg, #fff 0 38%, #f7d9e8 38% 48%, #fff 48% 62%, #c8e6f2 62% 72%, #fff 72%)', color: '#475569', fontSize: '.55rem', lineHeight: 1.1 },
@@ -5902,8 +5728,7 @@ const modalStyles = {
   proofCaption: { display: 'block', marginBottom: 5, color: '#334155', fontSize: '.62rem' },
   proofButtons: { display: 'flex', gap: 7 },
   smallSecondary: { border: '1px solid #cbd5e1', borderRadius: 6, background: '#fff', color: '#111827', padding: '5px 8px', fontSize: '.62rem', cursor: 'pointer' },
-  editAudit: { marginTop: 13, color: '#013826', fontSize: '.64rem' },
-  editAuditEntries: { display: 'grid', gap: 3, marginTop: 7, paddingLeft: 10, borderLeft: '2px solid #dbe3ee', color: '#013826', lineHeight: 1.3 },
+  editAudit: { marginTop: 13, color: 'var(--ink, #0d4a48)', fontSize: '.64rem' },
   editVaccinationFooter: { display: 'flex', justifyContent: 'flex-end', gap: 7, marginTop: 16 },
   addVaccinationDialog: { position: 'relative', width: 'min(600px, 100%)', maxWidth: '100%', maxHeight: 'calc(100dvh - 24px)', overflowY: 'auto', boxSizing: 'border-box', background: '#fff', borderRadius: 8, padding: '22px 24px 20px', boxShadow: '0 12px 32px rgba(15,23,42,.28)', color: '#111827' },
   addVaccinationTitle: { margin: 0, color: '#111827', fontSize: '1.05rem', fontWeight: 600, lineHeight: 1.25 },
@@ -5912,20 +5737,20 @@ const modalStyles = {
   addVaccinationLabel: { display: 'flex', flexDirection: 'column', gap: 6, color: '#111827', fontSize: '.7rem', fontWeight: 700 },
   addVaccinationLabelText: { display: 'inline-flex', alignItems: 'center', lineHeight: 1.2 },
   addVaccinationInput: { width: '100%', boxSizing: 'border-box', border: 0, borderRadius: 7, background: '#f1f1f3', color: '#1f2937', padding: '8px 9px', fontSize: '.72rem', outline: 'none', minHeight: 33 },
-  captureSticker: { marginTop: 14, padding: '11px 12px', border: '1px solid #dbe3ee', borderRadius: 9, background: '#f8fafc', color: '#004f43', fontSize: '.72rem' },
+  captureSticker: { marginTop: 14, padding: '11px 12px', border: '1px solid #dbe3ee', borderRadius: 9, background: '#f8fafc', color: 'var(--primary-hover, #0f6764)', fontSize: '.72rem' },
   captureStickerText: { color: '#52627a', fontSize: '.68rem' },
   captureStickerDescription: { margin: '8px 0 9px', color: '#52627a', fontSize: '.68rem', lineHeight: 1.4 },
   stickerSelected: { display: 'flex', alignItems: 'center', gap: 8, marginTop: 10, paddingTop: 9, borderTop: '1px solid #dbe3ee', color: '#334155', fontSize: '.68rem' },
   stickerPreview: { width: 42, height: 34, objectFit: 'cover', border: '1px solid #cbd5e1', borderRadius: 4, background: '#fff' },
   removeSticker: { marginLeft: 'auto', border: 0, background: 'transparent', color: '#b91c1c', fontSize: '.66rem', cursor: 'pointer' },
   addVaccinationFooter: { display: 'flex', justifyContent: 'flex-end', gap: 7, marginTop: 16 },
-  doctorAppointmentDialog: { position: 'relative', width: 'min(560px, calc(100vw - 24px))', maxWidth: '100%', maxHeight: 'calc(100dvh - 24px)', overflowY: 'auto', boxSizing: 'border-box', border: '1px solid #dcebe5', background: '#fff', borderRadius: 10, padding: '16px 16px 14px', boxShadow: '0 18px 50px rgba(15,23,42,.22)', color: '#173d37' },
-  doctorAppointmentTitle: { margin: 0, color: '#004f43', fontSize: '1.05rem', fontWeight: 700 },
-  doctorAppointmentIntro: { margin: '4px 0 12px', color: '#647c75', fontSize: '.72rem', lineHeight: 1.4 },
+  doctorAppointmentDialog: { position: 'relative', width: 'min(560px, calc(100vw - 24px))', maxWidth: '100%', maxHeight: 'calc(100dvh - 24px)', overflowY: 'auto', boxSizing: 'border-box', border: '1px solid var(--border, #d4e9e6)', background: '#fff', borderRadius: 10, padding: '16px 16px 14px', boxShadow: '0 18px 50px rgba(15,23,42,.22)', color: 'var(--text, #1f3b3a)' },
+  doctorAppointmentTitle: { margin: 0, color: 'var(--primary-hover, #0f6764)', fontSize: '1.05rem', fontWeight: 700 },
+  doctorAppointmentIntro: { margin: '4px 0 12px', color: 'var(--text-muted, #4f6b69)', fontSize: '.72rem', lineHeight: 1.4 },
   doctorAppointmentGrid: { display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '8px 10px' },
   doctorAppointmentLabel: { display: 'flex', minWidth: 0, flexDirection: 'column', gap: 4, color: '#1f2937', fontSize: '.7rem', fontWeight: 650 },
-  doctorAppointmentInput: { width: '100%', boxSizing: 'border-box', border: '1px solid #dce7e3', borderRadius: 7, background: '#fff', color: '#1f2937', padding: '7px 10px', font: 'inherit', fontSize: '.72rem', outlineColor: '#013826', minHeight: 36 },
-  doctorAppointmentNotes: { width: '100%', minHeight: 52, boxSizing: 'border-box', resize: 'vertical', border: '1px solid #dce7e3', borderRadius: 7, background: '#fff', color: '#1f2937', padding: '8px 10px', fontFamily: 'inherit', fontSize: '.72rem', outlineColor: '#013826' },
+  doctorAppointmentInput: { width: '100%', boxSizing: 'border-box', border: '1px solid #dce7e3', borderRadius: 7, background: '#fff', color: '#1f2937', padding: '7px 10px', font: 'inherit', fontSize: '.72rem', outlineColor: 'var(--primary, #137a76)', minHeight: 36 },
+  doctorAppointmentNotes: { width: '100%', minHeight: 52, boxSizing: 'border-box', resize: 'vertical', border: '1px solid #dce7e3', borderRadius: 7, background: '#fff', color: '#1f2937', padding: '8px 10px', fontFamily: 'inherit', fontSize: '.72rem', outlineColor: 'var(--primary, #137a76)' },
   doctorAppointmentFooter: { display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 12, paddingTop: 12, borderTop: '1px solid #e5eee9' },
   doctorAppointmentDisabled: { background: '#d1d5db', color: '#6b7280', cursor: 'not-allowed' },
 };
@@ -6040,7 +5865,7 @@ function OwnersTab({ owners, user, onOwnersChange }) {
   return <div className="clinic-management-tab" style={{ ...T.wrap, padding: '20px 20px 18px', borderRadius: 14 }}>
     {editingOwner && <AddOwnerModal owner={editingOwner} onClose={() => setEditingOwner(null)} onAdd={editOwner} />}
     {addOpen && <AddOwnerModal onClose={() => setAddOpen(false)} onAdd={addOwner} />}
-  {actionOwner && <RecordActionsModal user={user}
+  {actionOwner && !editingOwner && <RecordActionsModal user={user}
     title="Owner Actions"
     recordLabel={`Owner #${actionOwner.id}`}
     recordName={actionOwner.name || 'Owner'}
@@ -6051,7 +5876,7 @@ function OwnersTab({ owners, user, onOwnersChange }) {
     actions={[
       { label: 'View Details', description: 'Review the owner profile and linked pets.', onClick: () => { setOwnerDetailsTab('details'); setSelectedOwner(actionOwner); } },
       { disabled: !hasAction(user.permissions, user.role, 'Edit Owner'), label: 'Edit Owner', description: 'Update the owner profile and contact details.', onClick: () => setEditingOwner(actionOwner) },
-      { label: 'Audit History', description: 'Review recorded changes to this owner profile.', onClick: () => { setOwnerDetailsTab('audit'); setSelectedOwner(actionOwner); } },
+      { permission: 'View Clinical Record Audit History', label: 'Audit History', description: 'Review recorded changes to this owner profile.', onClick: () => { setOwnerDetailsTab('audit'); setSelectedOwner(actionOwner); } },
       { disabled: !hasAction(user.permissions, user.role, 'Archive Owner'), label: actionOwner.archived ? 'Restore Owner' : 'Archive Owner', description: actionOwner.archived ? 'Return this owner record to the active list.' : 'Move this owner record out of the active list.', destructive: !actionOwner.archived, onClick: async () => {
         try {
           await archiveOwner(actionOwner);
@@ -6076,16 +5901,16 @@ function OwnersTab({ owners, user, onOwnersChange }) {
       </div>
       <button type="button" className="lab-results-add" disabled={!hasAction(user.permissions,user.role,'Create Owner')} onClick={() => setAddOpen(true)}>{Icons.plus} Add New Owner</button>
     </div>
-    <div className="clinic-management-archive-row">
+    <div className="lab-filter-bar clinic-record-search-toolbar">
+      <label className="lab-results-search clinic-management-search">
+        {Icons.search}
+        <input type="search" aria-label="Search owners" placeholder="Search owners..." value={search} onChange={event => setSearch(event.target.value)} />
+      </label>
       <div className="lab-archive-tabs" role="tablist" aria-label="Active and archived owners">
         <button type="button" role="tab" aria-selected={!showArchived} className={!showArchived ? 'active' : ''} onClick={() => setShowArchived(false)}>Active</button>
         <button type="button" role="tab" aria-selected={showArchived} className={showArchived ? 'active' : ''} onClick={() => setShowArchived(true)}>Archived</button>
       </div>
     </div>
-    <label className="lab-results-search clinic-management-search">
-      {Icons.search}
-      <input type="search" aria-label="Search owners" placeholder="Search owners..." value={search} onChange={event => setSearch(event.target.value)} />
-    </label>
     {archiveError && <div role="alert" style={{ marginBottom: 14, padding: '10px 12px', borderRadius: 8, border: '1px solid #fecaca', background: '#fef2f2', color: '#b91c1c', fontSize: '.78rem' }}>{archiveError}</div>}
     <section className="lab-results-list clinic-management-list">
       <div className="lab-results-table-wrap">
@@ -6126,8 +5951,8 @@ const archiveToggleStyle = {
   fontSize: '.75rem',
 };
 const archiveToggleActiveStyle = {
-  background: '#086b50',
-  borderColor: '#013826',
+  background: 'var(--primary, #137a76)',
+  borderColor: 'var(--primary, #137a76)',
   color: '#fff',
 };
 
@@ -6151,7 +5976,7 @@ function PetDetailsModal({ pet, user, onClose, onBack, onUploadPhoto, initialTab
       setPhotoSaving(false);
     }
   };
-  return <OwnerModal onClose={onClose} width={isAudit ? 850 : 640} className={`clinic-record-details-modal${isAudit ? ' clinic-record-audit-modal lab-audit-dialog' : ''}`} labelledBy="pet-details-title">
+  return <OwnerModal onClose={onClose} width={640} className={`clinic-record-details-modal${isAudit ? ' clinic-record-audit-modal lab-audit-dialog clinical-audit-template' : ''}`} labelledBy="pet-details-title">
     <div className={`clinic-record-details-header${isAudit ? ' lab-audit-header' : ''}`}>
       <div><h2 id="pet-details-title" style={modalStyles.title}>Pet {isAudit ? 'Audit History' : 'Details'}</h2>
         {isAudit && <p style={modalStyles.subtitle}>{pet.name} · Recorded changes to this pet profile</p>}</div>
@@ -6189,12 +6014,7 @@ function PetDetailsModal({ pet, user, onClose, onBack, onUploadPhoto, initialTab
         ['Owner', pet.owner], ['Contact number', pet.owner_phone || pet.phone], ['Email', pet.owner_email || pet.email],
       ]} />
     </div> : <div className="clinic-record-audit-panel lab-audit-content">
-      <section className="lab-audit-timeline clinic-record-audit-timeline">
-        <h3>Activity Timeline</h3>
-        <ol>
-          <ClinicRecordAuditEntries user={user} table="pets" recordId={pet.id} />
-        </ol>
-      </section>
+      <ClinicRecordAuditEntries user={user} table="pets" recordId={pet.id} createdAt={pet.created_at} subject={pet.name} />
     </div>}
     <RecordDetailsFooter onBack={onBack} onClose={onClose} />
   </OwnerModal>;
@@ -6435,7 +6255,7 @@ function PetsTab({ pets, owners, user, onPetsChange, onOwnersChange }) {
         actions={[
           { label: 'View Details', description: 'Review the pet profile and health information.', onClick: () => { setPetDetailsTab('details'); setSelectedPet(actionPet); } },
           { label: 'Transfer Pet', description: 'Transfer this pet to a different registered owner.', onClick: () => { setTransferPet(actionPet); setActionPet(null); } },
-          { label: 'Audit History', description: 'Review recorded changes to this pet profile.', onClick: () => { setPetDetailsTab('audit'); setSelectedPet(actionPet); } },
+          { permission: 'View Clinical Record Audit History', label: 'Audit History', description: 'Review recorded changes to this pet profile.', onClick: () => { setPetDetailsTab('audit'); setSelectedPet(actionPet); } },
           { label: actionPet.archived ? 'Restore Pet' : 'Archive Pet', description: actionPet.archived ? 'Return this pet record to the active list.' : 'Move this pet record out of the active list.', destructive: !actionPet.archived, onClick: async () => {
             try {
               await archivePet(actionPet);
@@ -6463,13 +6283,7 @@ function PetsTab({ pets, owners, user, onPetsChange, onOwnersChange }) {
         </div>
         <button type="button" className="lab-results-add" disabled={!hasAction(user.permissions,user.role,'Create Pet Records')} onClick={() => setAddOpen(true)}>{Icons.plus} Add New Pet</button>
       </div>
-      <div className="clinic-management-archive-row">
-        <div className="lab-archive-tabs" role="tablist" aria-label="Active and archived pets">
-          <button type="button" role="tab" aria-selected={!showArchived} className={!showArchived ? 'active' : ''} onClick={() => setShowArchived(false)}>Active</button>
-          <button type="button" role="tab" aria-selected={showArchived} className={showArchived ? 'active' : ''} onClick={() => setShowArchived(true)}>Archived</button>
-        </div>
-      </div>
-      <div className="lab-filter-bar clinic-pet-filter-bar">
+      <div className="lab-filter-bar clinic-pet-filter-bar clinic-record-search-toolbar">
         <label className="lab-results-search clinic-management-search">
           {Icons.search}
           <input type="search" aria-label="Search pets" placeholder="Search pets..." value={search} onChange={event => setSearch(event.target.value)} />
@@ -6481,6 +6295,10 @@ function PetsTab({ pets, owners, user, onPetsChange, onOwnersChange }) {
           onChange={setSpeciesFilter}
           options={[{ value: 'all', label: 'All Species' }, ...speciesOptions.map(species => ({ value: species, label: species }))]}
         />
+        <div className="lab-archive-tabs" role="tablist" aria-label="Active and archived pets">
+          <button type="button" role="tab" aria-selected={!showArchived} className={!showArchived ? 'active' : ''} onClick={() => setShowArchived(false)}>Active</button>
+          <button type="button" role="tab" aria-selected={showArchived} className={showArchived ? 'active' : ''} onClick={() => setShowArchived(true)}>Archived</button>
+        </div>
       </div>
       <section className="lab-results-list clinic-management-list">
       <div className="lab-results-table-wrap">
@@ -6538,9 +6356,6 @@ function AppointmentsTab({ onOpenVisit, onOpenPatient, onOpenVaccinations, onSta
   const [actionAppointment, setActionAppointment] = useState(null);
   const [viewAppointment, setViewAppointment] = useState(null);
   const [historyAppointment, setHistoryAppointment] = useState(null);
-  const [appointmentAuditEntries, setAppointmentAuditEntries] = useState([]);
-  const [appointmentAuditLoading, setAppointmentAuditLoading] = useState(false);
-  const [appointmentAuditError, setAppointmentAuditError] = useState('');
   const [archiveError, setArchiveError] = useState('');
   const [showNewAppointment, setShowNewAppointment] = useState(false);
   const [initialAppointmentType, setInitialAppointmentType] = useState('');
@@ -6593,38 +6408,6 @@ function AppointmentsTab({ onOpenVisit, onOpenPatient, onOpenVaccinations, onSta
       time: parsed.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
     };
   };
-  useEffect(() => {
-    if (!historyAppointment) return undefined;
-    const controller = new AbortController();
-    setAppointmentAuditEntries([]);
-    setAppointmentAuditError('');
-    if (!user?.clinic_id || !user?.token) {
-      setAppointmentAuditLoading(false);
-      setAppointmentAuditError('Sign in to this clinic to load appointment audit history.');
-      return () => controller.abort();
-    }
-    const apiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:3000/api').replace(/\/+$/, '');
-    const query = new URLSearchParams({
-      clinic_id: String(user.clinic_id),
-      table_name: 'appointments',
-      record_id: String(historyAppointment.id),
-    });
-    setAppointmentAuditLoading(true);
-    fetch(`${apiUrl}/audit-trail/filter?${query}`, {
-      headers: { Authorization: `Bearer ${user.token}` },
-      signal: controller.signal,
-    }).then(async response => {
-      const payload = await response.json().catch(() => null);
-      if (!response.ok) throw new Error(payload?.error || `Unable to load appointment audit history (HTTP ${response.status}).`);
-      if (!Array.isArray(payload)) throw new Error('The appointment audit endpoint returned an invalid response.');
-      setAppointmentAuditEntries(payload);
-    }).catch(error => {
-      if (error.name !== 'AbortError') setAppointmentAuditError(error.message || 'Unable to load appointment audit history.');
-    }).finally(() => {
-      if (!controller.signal.aborted) setAppointmentAuditLoading(false);
-    });
-    return () => controller.abort();
-  }, [historyAppointment, user?.clinic_id, user?.token]);
   const archiveAppointment = async appointment => {
     try {
       if (!Number.isInteger(Number(appointment.id))) {
@@ -6847,7 +6630,7 @@ function AppointmentsTab({ onOpenVisit, onOpenPatient, onOpenVaccinations, onSta
             setActionAppointment(null);
           } },
           ...(['scheduled','due','checked_in'].includes(String(actionAppointment.status || '').toLowerCase()) && ['doctor','assistant_doctor','veterinarian'].includes(String(user.role || '').toLowerCase().replace(/[\s-]+/g,'_')) ? [{ label: 'Start Consultation', description: 'Begin consultation and update the receptionist patient queue.', onClick: async () => { try { await onStartConsultation(actionAppointment); setActionAppointment(null); } catch (error) { setArchiveError(error.message); } } }] : []),
-          { label: 'Audit History', description: 'Review the recorded activity and changes for this appointment.', onClick: () => { setHistoryAppointment(actionAppointment); setAppointmentAuditError(''); setActionAppointment(null); } },
+          { permission: 'View Clinical Record Audit History', label: 'Audit History', description: 'Review the recorded activity and changes for this appointment.', onClick: () => { setHistoryAppointment(actionAppointment); setActionAppointment(null); } },
           { label: showArchived ? 'Restore Appointment' : 'Archive Appointment', description: showArchived ? 'Return this appointment to the active list.' : 'Move this appointment out of the active list.', destructive: !showArchived, onClick: async () => { if (await archiveAppointment(actionAppointment)) setActionAppointment(null); } },
         ]}
       />}
@@ -6890,39 +6673,21 @@ function AppointmentsTab({ onOpenVisit, onOpenPatient, onOpenVaccinations, onSta
         </div>
       </OwnerModal>}
       {historyAppointment && <div className="lab-audit-backdrop" onClick={() => setHistoryAppointment(null)}>
-        <div className="lab-audit-dialog" role="dialog" aria-modal="true" aria-labelledby="appointment-audit-title" onClick={event => event.stopPropagation()}>
+        <div className="lab-audit-dialog clinical-audit-template" role="dialog" aria-modal="true" aria-labelledby="appointment-audit-title" onClick={event => event.stopPropagation()}>
           <header className="lab-audit-header">
             <div><h2 id="appointment-audit-title">Appointment Audit History</h2><p>{historyAppointment.pet || historyAppointment.pet_name || 'Patient'} · Recorded changes to this appointment</p></div>
             <button type="button" aria-label="Close appointment audit history" onClick={() => setHistoryAppointment(null)}>{Icons.close}</button>
           </header>
           <div className="lab-audit-content">
-            <dl className="lab-audit-summary">
-              <div><dt>Appointment Type</dt><dd>{historyAppointment.type || historyAppointment.reason || 'Appointment'}</dd></div>
-              <div><dt>Date &amp; Time</dt><dd>{formatDateTimeText(getAppointmentDate(historyAppointment), 'en-US', getAppointmentDate(historyAppointment) || '—')}</dd></div>
-              <div><dt>Veterinarian</dt><dd>{getAppointmentPractitioner(historyAppointment) || '—'}</dd></div>
-              <div><dt>Status</dt><dd><StatusIndicator status={historyAppointment.status || 'scheduled'} /></dd></div>
-            </dl>
-            <section className="lab-audit-timeline appointment-audit-timeline">
-              <h3>Activity Timeline</h3>
-              {appointmentAuditLoading && <p className="lab-audit-empty">Loading appointment activity…</p>}
-              {appointmentAuditError && <p className="lab-clinical-history-error" role="alert">{appointmentAuditError}</p>}
-              {!appointmentAuditLoading && !appointmentAuditError && (appointmentAuditEntries.length
-                ? <ol>{appointmentAuditEntries.map((entry, index) => {
-                  const oldData = entry.old_data || {};
-                  const newData = entry.new_data || {};
-                  const changedFields = Object.keys(oldData).filter(key => key !== '_audit' && JSON.stringify(oldData[key]) !== JSON.stringify(newData[key]));
-                  const actionLabel = String(entry.action || 'activity').replace(/[_-]+/g, ' ');
-                  const description = entry.reason || newData._audit?.reason || (
-                    changedFields.length ? `Updated ${changedFields.map(field => field.replace(/_/g, ' ')).join(', ')}.`
-                      : `${actionLabel.charAt(0).toUpperCase()}${actionLabel.slice(1)} appointment record.`
-                  );
-                  return <AuditTimelineEntry key={entry.id || `${entry.timestamp}-${index}`}
-                    date={formatDateTimeText(entry.timestamp, 'en-US', entry.timestamp || 'Date unavailable')} dateTime={entry.timestamp}
-                    title={`${actionLabel.charAt(0).toUpperCase()}${actionLabel.slice(1)}`} detail={description} actor={entry.user}
-                    changes={changedFields.map(field => ({ field: field.replace(/_/g, ' '), previous: oldData[field], next: newData[field] }))} />;
-                })}</ol>
-                : <p className="lab-audit-empty">No audit activity has been recorded for this appointment.</p>)}
-            </section>
+            <ClinicRecordAuditEntries user={user} table="appointments" recordId={historyAppointment.id}
+              createdAt={historyAppointment.created_at} subject={historyAppointment.pet || historyAppointment.pet_name}>
+              <dl className="lab-audit-summary">
+                <div><dt>Appointment Type</dt><dd>{historyAppointment.type || historyAppointment.reason || 'Appointment'}</dd></div>
+                <div><dt>Date &amp; Time</dt><dd>{formatDateTimeText(getAppointmentDate(historyAppointment), 'en-US', getAppointmentDate(historyAppointment) || '—')}</dd></div>
+                <div><dt>Veterinarian</dt><dd>{getAppointmentPractitioner(historyAppointment) || '—'}</dd></div>
+                <div><dt>Status</dt><dd><StatusIndicator status={historyAppointment.status || 'scheduled'} /></dd></div>
+              </dl>
+            </ClinicRecordAuditEntries>
           </div>
           <footer className="lab-audit-footer">
             <button type="button" className="lab-audit-back-button" onClick={() => { setActionAppointment(historyAppointment); setHistoryAppointment(null); }}>Back to actions</button>
@@ -7527,8 +7292,8 @@ function DoctorNewAppointmentModal({ pets, owners, appointments = [], vaccinatio
         style={{ ...modalStyles.doctorAppointmentDialog, ...(isWorkflowDetailsStep ? { width: ['Confinement', 'General'].includes(appointmentCategory) ? 760 : appointmentCategory === 'Grooming' ? 'min(720px, calc(100vw - 32px))' : 'min(620px, calc(100vw - 32px))', maxWidth: 'calc(100vw - 32px)', height: 'auto', boxSizing: 'border-box', maxHeight: ['Confinement', 'Grooming', 'General'].includes(appointmentCategory) ? 'calc(100dvh - 32px)' : 'none', overflowY: ['Confinement', 'Grooming', 'General'].includes(appointmentCategory) ? 'hidden' : 'visible', padding: ['Confinement', 'General'].includes(appointmentCategory) ? '28px 32px 24px' : appointmentCategory === 'Grooming' ? '26px 30px 24px' : '22px 26px 20px' } : {}) }}
       >
         <button type="button" onClick={onClose} style={isWorkflowDetailsStep ? modalStyles.close : { ...modalStyles.vaccinationActionsClose, width: 'auto', height: 'auto', font: 'inherit', fontSize: '.74rem', fontWeight: 600 }}>{isWorkflowDetailsStep ? Icons.close : 'Close'}</button>
-        <h2 id="doctor-new-appointment-title" style={isWorkflowDetailsStep ? { ...modalStyles.addVaccinationTitle, color: '#013826' } : { ...modalStyles.doctorAppointmentTitle, fontSize: '1.1rem' }}>{isWorkflowDetailsStep ? ({ Vaccination: 'Vaccination Appointment Details', Laboratory: 'Lab Test Details', Treatment: 'Treatment Plan Details', Surgery: 'Surgery Details', Dental: 'Dental Visit Details', 'Check-up': 'Check-up Details', 'Follow-up': 'Follow-up Details', Confinement: 'Confinement Admission Details', Grooming: 'Grooming Details', General: 'General Consultation Details' }[appointmentCategory] || `${appointmentCategory} Details`) : 'New Appointment'}</h2>
-        <p style={isWorkflowDetailsStep ? { ...modalStyles.addVaccinationIntro, margin: '7px 0 14px', color: '#526b64', fontSize: '.95rem' } : modalStyles.doctorAppointmentIntro}>{isWorkflowDetailsStep ? appointmentCategory === 'Dental' ? 'Record the dental service and what the team needs to know.' : appointmentCategory === 'Vaccination' ? 'Details stay with the appointment until the doctor confirms administration.' : appointmentCategory === 'Surgery' ? 'Schedule the procedure and record the pre-op steps.' : appointmentCategory === 'Laboratory' ? 'Enter the test details for this patient. You can complete the request in the Lab Test tab.' : appointmentCategory === 'Confinement' ? 'Enter the admission details to admit this patient through the appointment workflow.' : appointmentCategory === 'Grooming' ? 'Record the service, the requested style and any handling needs.' : appointmentCategory === 'General' ? 'Record the service and the main concern.' : 'Create a structured care plan and assign follow-up steps to a patient.' : 'Schedule a new appointment for a patient.'}</p>
+        <h2 id="doctor-new-appointment-title" style={isWorkflowDetailsStep ? { ...modalStyles.addVaccinationTitle, color: 'var(--ink, #0d4a48)' } : { ...modalStyles.doctorAppointmentTitle, fontSize: '1.1rem' }}>{isWorkflowDetailsStep ? ({ Vaccination: 'Vaccination Appointment Details', Laboratory: 'Lab Test Details', Treatment: 'Treatment Plan Details', Surgery: 'Surgery Details', Dental: 'Dental Visit Details', 'Check-up': 'Check-up Details', 'Follow-up': 'Follow-up Details', Confinement: 'Confinement Admission Details', Grooming: 'Grooming Details', General: 'General Consultation Details' }[appointmentCategory] || `${appointmentCategory} Details`) : 'New Appointment'}</h2>
+        <p style={isWorkflowDetailsStep ? { ...modalStyles.addVaccinationIntro, margin: '7px 0 14px', color: 'var(--text-muted, #4f6b69)', fontSize: '.95rem' } : modalStyles.doctorAppointmentIntro}>{isWorkflowDetailsStep ? appointmentCategory === 'Dental' ? 'Record the dental service and what the team needs to know.' : appointmentCategory === 'Vaccination' ? 'Details stay with the appointment until the doctor confirms administration.' : appointmentCategory === 'Surgery' ? 'Schedule the procedure and record the pre-op steps.' : appointmentCategory === 'Laboratory' ? 'Enter the test details for this patient. You can complete the request in the Lab Test tab.' : appointmentCategory === 'Confinement' ? 'Enter the admission details to admit this patient through the appointment workflow.' : appointmentCategory === 'Grooming' ? 'Record the service, the requested style and any handling needs.' : appointmentCategory === 'General' ? 'Record the service and the main concern.' : 'Create a structured care plan and assign follow-up steps to a patient.' : 'Schedule a new appointment for a patient.'}</p>
         {isWorkflowType && appointmentCategory === 'Confinement' && <div className="confinement-step-progress" aria-label={`Confinement admission step ${confinementStep + 1} of 6`}>
           <strong>Step {confinementStep + 1} of 6</strong>
           <div className="confinement-step-progress-items">
@@ -7610,7 +7375,7 @@ function DoctorNewAppointmentModal({ pets, owners, appointments = [], vaccinatio
               }}
               placeholder="Rabies (IMRAB 3TF)"
               className="doctor-appointment-input service-picker-input"
-              style={{ ...modalStyles.addVaccinationInput, display: 'block', width: '100%', minWidth: 0, minHeight: 0, height: '100%', maxHeight: 'none', boxSizing: 'border-box', padding: '0 42px 0 14px', border: '1px solid #bed6c5', borderRadius: 10, background: '#f7faf8', color: '#172b24', fontSize: '15.5px', fontWeight: 500, lineHeight: 'normal' }}
+              style={{ ...modalStyles.addVaccinationInput, display: 'block', width: '100%', minWidth: 0, minHeight: 0, height: '100%', maxHeight: 'none', boxSizing: 'border-box', padding: '0 42px 0 14px', border: '1px solid var(--border, #d4e9e6)', borderRadius: 10, background: '#f7faf8', color: 'var(--ink, #0d4a48)', fontSize: '15.5px', fontWeight: 500, lineHeight: 'normal' }}
             />
             <button type="button" className="service-picker-toggle" aria-label="Choose from clinic services" aria-expanded={servicePickerOpen} onMouseDown={event => event.preventDefault()} onClick={() => setServicePickerOpen(open => !open)}><span aria-hidden="true" /></button>
             {servicePickerOpen && servicePickerPosition && createPortal(<div className="service-picker-menu" id="appointment-service-options" role="listbox" aria-label="Available clinic services" style={servicePickerPosition}>
@@ -7676,25 +7441,25 @@ function DoctorNewAppointmentModal({ pets, owners, appointments = [], vaccinatio
             <label className="vaccination-booking-notes" style={{ ...modalStyles.addVaccinationLabel, gridColumn: '1 / -1' }}><span style={modalStyles.addVaccinationLabelText}>Booking notes (optional)</span><textarea rows={2} value={form.notes} onChange={event => update('notes', event.target.value)} placeholder="Optional notes for the scheduled vaccination" style={{ ...modalStyles.addVaccinationInput, minHeight: 54, height: 'auto', maxHeight: 90, padding: '8px 10px' }} /></label>
           </>}
           {appointmentCategory === 'Treatment' && step === 2 && <>
-            <label className="treatment-plan-patient-field" style={modalStyles.addVaccinationLabel}><span style={modalStyles.addVaccinationLabelText}>Patient (Pet)<span style={modalStyles.required}>*</span></span><input readOnly value={selectedPet?.name || ''} style={{ ...modalStyles.addVaccinationInput, minHeight: 48, border: '1px solid #bed6c5', background: '#fff', fontSize: '1rem' }} /></label>
-            <label className="treatment-plan-existing-field" style={{ ...modalStyles.addVaccinationLabel, gridColumn: '1 / -1' }}><span style={modalStyles.addVaccinationLabelText}>Existing Treatment Plan</span><select value={form.related_treatment_plan_id} onChange={event => update('related_treatment_plan_id', event.target.value)} style={{ ...modalStyles.addVaccinationInput, minHeight: 48, border: '1px solid #bed6c5', background: '#fff', fontSize: '1rem' }}><option value="">Create a new plan for this care episode</option>{treatmentPlans.map(plan => <option key={plan.id} value={plan.id}>{plan.title} · {plan.status || 'Active'}</option>)}</select><small>Choose an existing plan to avoid creating a duplicate.</small></label>
+            <label className="treatment-plan-patient-field" style={modalStyles.addVaccinationLabel}><span style={modalStyles.addVaccinationLabelText}>Patient (Pet)<span style={modalStyles.required}>*</span></span><input readOnly value={selectedPet?.name || ''} style={{ ...modalStyles.addVaccinationInput, minHeight: 48, border: '1px solid var(--border, #d4e9e6)', background: '#fff', fontSize: '1rem' }} /></label>
+            <label className="treatment-plan-existing-field" style={{ ...modalStyles.addVaccinationLabel, gridColumn: '1 / -1' }}><span style={modalStyles.addVaccinationLabelText}>Existing Treatment Plan</span><select value={form.related_treatment_plan_id} onChange={event => update('related_treatment_plan_id', event.target.value)} style={{ ...modalStyles.addVaccinationInput, minHeight: 48, border: '1px solid var(--border, #d4e9e6)', background: '#fff', fontSize: '1rem' }}><option value="">Create a new plan for this care episode</option>{treatmentPlans.map(plan => <option key={plan.id} value={plan.id}>{plan.title} · {plan.status || 'Active'}</option>)}</select><small>Choose an existing plan to avoid creating a duplicate.</small></label>
             {!form.related_treatment_plan_id && <>
-            <label className="treatment-plan-title-field" style={modalStyles.addVaccinationLabel}><span style={modalStyles.addVaccinationLabelText}>Plan title<span style={modalStyles.required}>*</span></span><input required value={form.treatment_plan_title || (form.service_name ? `${form.service_name} Plan` : '')} onChange={event => update('treatment_plan_title', event.target.value)} placeholder="e.g. Post-surgery recovery" style={{ ...modalStyles.addVaccinationInput, minHeight: 48, border: '1px solid #bed6c5', background: '#fff', fontSize: '1rem' }} /></label>
-            <label className="treatment-plan-diagnosis-field" style={modalStyles.addVaccinationLabel}><span style={modalStyles.addVaccinationLabelText}>Diagnosis<span style={modalStyles.required}>*</span></span><input required value={form.treatment_diagnosis} onChange={event => update('treatment_diagnosis', event.target.value)} placeholder="Enter diagnosis or reason for care" style={{ ...modalStyles.addVaccinationInput, minHeight: 48, border: '1px solid #bed6c5', background: '#fff', fontSize: '1rem' }} /></label>
+            <label className="treatment-plan-title-field" style={modalStyles.addVaccinationLabel}><span style={modalStyles.addVaccinationLabelText}>Plan title<span style={modalStyles.required}>*</span></span><input required value={form.treatment_plan_title || (form.service_name ? `${form.service_name} Plan` : '')} onChange={event => update('treatment_plan_title', event.target.value)} placeholder="e.g. Post-surgery recovery" style={{ ...modalStyles.addVaccinationInput, minHeight: 48, border: '1px solid var(--border, #d4e9e6)', background: '#fff', fontSize: '1rem' }} /></label>
+            <label className="treatment-plan-diagnosis-field" style={modalStyles.addVaccinationLabel}><span style={modalStyles.addVaccinationLabelText}>Diagnosis<span style={modalStyles.required}>*</span></span><input required value={form.treatment_diagnosis} onChange={event => update('treatment_diagnosis', event.target.value)} placeholder="Enter diagnosis or reason for care" style={{ ...modalStyles.addVaccinationInput, minHeight: 48, border: '1px solid var(--border, #d4e9e6)', background: '#fff', fontSize: '1rem' }} /></label>
             <label className="treatment-plan-severity-field" style={modalStyles.addVaccinationLabel}><span style={modalStyles.addVaccinationLabelText}>Severity</span><FilterSelect className="treatment-plan-select" label="Severity" value={form.treatment_severity} onChange={value => update('treatment_severity', value)} options={[['mild', 'Mild'], ['moderate', 'Moderate'], ['severe', 'Severe'], ['critical', 'Critical']].map(([value, label]) => ({ value, label }))} /></label>
             <label className="treatment-plan-veterinarian-field" style={modalStyles.addVaccinationLabel}><span style={modalStyles.addVaccinationLabelText}>Attending veterinarian</span><FilterSelect className="treatment-plan-select" label="Attending veterinarian" value={form.practitioner_id} onChange={value => update('practitioner_id', value)} options={[{ value: '', label: 'Select veterinarian' }, ...veterinarians.map(member => ({ value: String(member.id), label: member.name }))]} /></label>
-            <label className="treatment-plan-follow-up-field" style={modalStyles.addVaccinationLabel}><span style={modalStyles.addVaccinationLabelText}>Expected follow-up</span><LabDateTimePicker className="treatment-plan-date" mode="date" displayFormat="input" value={form.treatment_follow_up} onChange={date => update('treatment_follow_up', date)} style={{ ...modalStyles.addVaccinationInput, minHeight: 48, border: '1px solid #bed6c5', background: '#fff', fontSize: '1rem' }} /></label>
+            <label className="treatment-plan-follow-up-field" style={modalStyles.addVaccinationLabel}><span style={modalStyles.addVaccinationLabelText}>Expected follow-up</span><LabDateTimePicker className="treatment-plan-date" mode="date" displayFormat="input" value={form.treatment_follow_up} onChange={date => update('treatment_follow_up', date)} style={{ ...modalStyles.addVaccinationInput, minHeight: 48, border: '1px solid var(--border, #d4e9e6)', background: '#fff', fontSize: '1rem' }} /></label>
             <section className="treatment-plan-steps-section" style={{ gridColumn: '1 / -1', display: 'grid', gap: 10, marginTop: 4 }}>
-              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}><div><strong style={{ color: '#193a32', fontSize: '1.1rem' }}>Treatment steps<span style={modalStyles.required}>*</span></strong><p style={{ margin: '4px 0 0', color: '#526b64', fontSize: '.9rem' }}>Add the actions that make up this care plan.</p></div><button type="button" onClick={() => update('treatment_plan_steps', [...form.treatment_plan_steps, { title: '', due: '' }])} style={{ ...modalStyles.cancel, minHeight: 42, padding: '8px 13px', color: '#013826', fontSize: '.9rem' }}>＋ Add step</button></div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}><div><strong style={{ color: 'var(--text, #1f3b3a)', fontSize: '1.1rem' }}>Treatment steps<span style={modalStyles.required}>*</span></strong><p style={{ margin: '4px 0 0', color: 'var(--text-muted, #4f6b69)', fontSize: '.9rem' }}>Add the actions that make up this care plan.</p></div><button type="button" onClick={() => update('treatment_plan_steps', [...form.treatment_plan_steps, { title: '', due: '' }])} style={{ ...modalStyles.cancel, minHeight: 42, padding: '8px 13px', color: 'var(--ink, #0d4a48)', fontSize: '.9rem' }}>＋ Add step</button></div>
               {form.treatment_plan_steps.map((planStep, index) => <div key={index} style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(145px, .55fr) auto', gap: 9, alignItems: 'center' }}>
-                <input aria-label={`Treatment step ${index + 1}`} required={index === 0 || Boolean(planStep.title)} value={planStep.title || (index === 0 ? form.treatment_steps || form.service_name : '')} onChange={event => update('treatment_plan_steps', form.treatment_plan_steps.map((item, stepIndex) => stepIndex === index ? { ...item, title: event.target.value } : item))} placeholder={`Step ${index + 1} · e.g. Initial assessment`} style={{ ...modalStyles.addVaccinationInput, minHeight: 48, border: '1px solid #bed6c5', background: '#fff', fontSize: '.95rem' }} />
-                <LabDateTimePicker className="treatment-plan-date" displayFormat="input" mode="date" label={`Treatment step ${index + 1} due date`} value={planStep.due || (index === 0 ? form.date : '')} onChange={due => update('treatment_plan_steps', form.treatment_plan_steps.map((item, stepIndex) => stepIndex === index ? { ...item, due } : item))} style={{ ...modalStyles.addVaccinationInput, minHeight: 48, border: '1px solid #bed6c5', background: '#fff', fontSize: '.95rem' }} />
+                <input aria-label={`Treatment step ${index + 1}`} required={index === 0 || Boolean(planStep.title)} value={planStep.title || (index === 0 ? form.treatment_steps || form.service_name : '')} onChange={event => update('treatment_plan_steps', form.treatment_plan_steps.map((item, stepIndex) => stepIndex === index ? { ...item, title: event.target.value } : item))} placeholder={`Step ${index + 1} · e.g. Initial assessment`} style={{ ...modalStyles.addVaccinationInput, minHeight: 48, border: '1px solid var(--border, #d4e9e6)', background: '#fff', fontSize: '.95rem' }} />
+                <LabDateTimePicker className="treatment-plan-date" displayFormat="input" mode="date" label={`Treatment step ${index + 1} due date`} value={planStep.due || (index === 0 ? form.date : '')} onChange={due => update('treatment_plan_steps', form.treatment_plan_steps.map((item, stepIndex) => stepIndex === index ? { ...item, due } : item))} style={{ ...modalStyles.addVaccinationInput, minHeight: 48, border: '1px solid var(--border, #d4e9e6)', background: '#fff', fontSize: '.95rem' }} />
                 <button type="button" disabled={form.treatment_plan_steps.length === 1} aria-label={`Remove treatment step ${index + 1}`} onClick={() => update('treatment_plan_steps', form.treatment_plan_steps.filter((_, stepIndex) => stepIndex !== index))} style={{ ...modalStyles.cancel, minWidth: 42, minHeight: 42, padding: 7, color: '#b42318' }}>{Icons.trash}</button>
               </div>)}
             </section>
-            <section className="treatment-plan-medication-section" style={{ gridColumn: '1 / -1', display: 'grid', gap: 12, marginTop: 6, padding: 16, border: '1px solid #bed6c5', borderRadius: 10, background: '#fafbf8' }}>
-              <label style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#193a32', fontSize: '.95rem', fontWeight: 650, cursor: 'pointer' }}><input type="checkbox" checked={form.treatment_include_medication} onChange={event => update('treatment_include_medication', event.target.checked)} style={{ width: 18, height: 18, accentColor: '#078673' }} />Add a medication prescription to this treatment plan</label>
-              {form.treatment_include_medication && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px 14px' }}>{[['Medication*', 'name', 'e.g. Amoxicillin'], ['Dosage*', 'dosage', 'e.g. 250 mg'], ['Route', 'route', 'e.g. Oral'], ['Frequency', 'frequency', 'e.g. Twice daily'], ['Quantity', 'quantity', 'e.g. 14 capsules']].map(([label, key, placeholder]) => <label key={key} style={{ display: 'grid', gap: 6, color: '#193a32', fontSize: '.86rem', fontWeight: 600 }}>{label}<input required={key === 'name' || key === 'dosage'} value={form.treatment_medication[key]} onChange={event => update('treatment_medication', { ...form.treatment_medication, [key]: event.target.value })} placeholder={placeholder} style={{ ...modalStyles.addVaccinationInput, minHeight: 43, border: '1px solid #bed6c5', background: '#fff', fontSize: '.9rem' }} /></label>)}</div>}
+            <section className="treatment-plan-medication-section" style={{ gridColumn: '1 / -1', display: 'grid', gap: 12, marginTop: 6, padding: 16, border: '1px solid var(--border, #d4e9e6)', borderRadius: 10, background: 'var(--hover-row, #f4fbfa)' }}>
+              <label style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--text, #1f3b3a)', fontSize: '.95rem', fontWeight: 650, cursor: 'pointer' }}><input type="checkbox" checked={form.treatment_include_medication} onChange={event => update('treatment_include_medication', event.target.checked)} style={{ width: 18, height: 18, accentColor: '#078673' }} />Add a medication prescription to this treatment plan</label>
+              {form.treatment_include_medication && <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px 14px' }}>{[['Medication*', 'name', 'e.g. Amoxicillin'], ['Dosage*', 'dosage', 'e.g. 250 mg'], ['Route', 'route', 'e.g. Oral'], ['Frequency', 'frequency', 'e.g. Twice daily'], ['Quantity', 'quantity', 'e.g. 14 capsules']].map(([label, key, placeholder]) => <label key={key} style={{ display: 'grid', gap: 6, color: 'var(--text, #1f3b3a)', fontSize: '.86rem', fontWeight: 600 }}>{label}<input required={key === 'name' || key === 'dosage'} value={form.treatment_medication[key]} onChange={event => update('treatment_medication', { ...form.treatment_medication, [key]: event.target.value })} placeholder={placeholder} style={{ ...modalStyles.addVaccinationInput, minHeight: 43, border: '1px solid var(--border, #d4e9e6)', background: '#fff', fontSize: '.9rem' }} /></label>)}</div>}
             </section>
             </>}
           </>}
@@ -7756,7 +7521,7 @@ function DoctorNewAppointmentModal({ pets, owners, appointments = [], vaccinatio
             {confinementStep === 2 && <><label style={{ ...modalStyles.doctorAppointmentLabel, gridColumn: '1 / -1' }}><span>Linked Treatment Plan</span><select value={form.related_treatment_plan_id} onChange={event => update('related_treatment_plan_id', event.target.value)} className="doctor-appointment-input" style={modalStyles.doctorAppointmentInput}><option value="">No linked plan</option>{treatmentPlans.map(plan => <option key={plan.id} value={plan.id}>{plan.title} · {plan.status}</option>)}</select></label><p style={{ gridColumn: '1 / -1', color: '#64748b', fontSize: '.75rem' }}>New treatment plans can be created in Treatment Plans; this booking will not create a duplicate plan.</p></>}
             {confinementStep === 3 && <><label className="confinement-ward-field" style={modalStyles.doctorAppointmentLabel}><span>Ward / Cage<span className="doctor-appointment-required">*</span></span><select required value={serviceDetail('ward')} onChange={event => updateServiceDetail('ward', event.target.value)} className="doctor-appointment-input" style={modalStyles.doctorAppointmentInput}><option value="">Select ward / cage</option>{['Ward A - Cage 1', 'Ward A - Cage 2', 'Ward A - Cage 3', 'Ward B - Cage 1', 'Ward B - Cage 2'].map(ward => <option key={ward}>{ward}</option>)}</select></label><label className="confinement-discharge-date-field" style={modalStyles.doctorAppointmentLabel}><span>Expected Discharge Date<span className="doctor-appointment-required">*</span></span><LabDateTimePicker mode="date" value={serviceDetail('expected_discharge_at')} onChange={value => updateServiceDetail('expected_discharge_at', value)} style={modalStyles.doctorAppointmentInput} /></label>{attendingVeterinarianField}</>}
             {confinementStep === 4 && <><label className="confinement-consent-status-field" style={modalStyles.doctorAppointmentLabel}><span>Consent Status<span className="doctor-appointment-required">*</span></span><select required value={serviceDetail('consent_status') || ''} onChange={event => updateServiceDetail('consent_status', event.target.value)} className="doctor-appointment-input" style={modalStyles.doctorAppointmentInput}><option value="">Select consent status</option><option value="obtained">Obtained</option><option value="pending">Pending</option><option value="declined">Declined</option></select></label>{serviceTextField('Authorized By', 'authorized_by', selectedOwner?.name || 'Owner / authorized representative', { required: true, rows: 1, className: 'confinement-authorized-by-field' })}{serviceTextField('Consent Scope', 'consent_scope', 'Hospital admission and inpatient care', { required: true, full: true, className: 'confinement-consent-scope-field' })}{serviceTextField('Consent Notes', 'consent_notes', 'Consent documentation notes', { full: true, className: 'confinement-consent-notes-field' })}<div className="confinement-consent-upload-field"><span className="confinement-consent-upload-label">Signed consent paper <small>Optional · PDF, JPG, or PNG · up to 4 MB</small></span><div className="confinement-consent-upload-actions">{consentPaperFile && <span className="confinement-consent-file-name" title={consentPaperFile.name}>{consentPaperFile.name}</span>}<label className="confinement-consent-upload-button">{consentPaperFile ? 'Replace file' : 'Choose file'}<input type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" onChange={handleConsentPaperChange} /></label>{consentPaperFile && <button type="button" className="confinement-consent-remove-file" onClick={() => setConsentPaperFile(null)}>Remove</button>}</div></div></>}
-            {confinementStep === 5 && <div className="confinement-final-summary" style={{ gridColumn: '1 / -1', padding: 14, border: '1px solid #bed6c5', borderRadius: 9, background: '#f4faf8' }}><strong>Patient Summary</strong><p>{selectedPet?.name} · {selectedOwner?.name}</p><p>{serviceDetail('admission_reason') || 'Confinement'} · {serviceDetail('ward') || 'Ward not assigned'} · Consent: {serviceDetail('consent_status') || 'Not recorded'}</p><small>This creates a scheduled appointment only. Admit the patient through the inpatient admission workflow when the stay is confirmed.</small>{consentPaperFile && <ConsentDocumentView document={{ filename: consentPaperFile.name, content_type: consentPaperFile.type, data: consentPaperPreviewUrl }} />}</div>}
+            {confinementStep === 5 && <div className="confinement-final-summary" style={{ gridColumn: '1 / -1', padding: 14, border: '1px solid var(--border, #d4e9e6)', borderRadius: 9, background: 'var(--hover-row, #f4fbfa)' }}><strong>Patient Summary</strong><p>{selectedPet?.name} · {selectedOwner?.name}</p><p>{serviceDetail('admission_reason') || 'Confinement'} · {serviceDetail('ward') || 'Ward not assigned'} · Consent: {serviceDetail('consent_status') || 'Not recorded'}</p><small>This creates a scheduled appointment only. Admit the patient through the inpatient admission workflow when the stay is confirmed.</small>{consentPaperFile && <ConsentDocumentView document={{ filename: consentPaperFile.name, content_type: consentPaperFile.type, data: consentPaperPreviewUrl }} />}</div>}
           </section>}
           {!isWorkflowDetailsStep && form.type !== 'Vaccination' && <label style={modalStyles.doctorAppointmentLabel}>Duration
             <span className="doctor-appointment-control"><input readOnly value={form.type ? `${durationMinutes} minutes` : 'Auto based on type'} className="doctor-appointment-input" style={{ ...modalStyles.doctorAppointmentInput, color: '#64748b' }} /></span>
@@ -8224,7 +7989,7 @@ function VaccinationsTab({ onVisitEnded, onAppointmentRequestHandled, openAppoin
                   : <StatusIndicator status="Pending Verification" style={{ fontSize: '.65rem' }} />}
               </td>
               <td style={{ ...T.td, padding: '10px 8px', whiteSpace: 'nowrap' }}>
-                <span style={{ display: 'inline-flex', padding: '4px 7px', borderRadius: 99, background: v.shared ? '#e5f7f1' : '#edf4f7', color: v.shared ? '#013826' : '#526c78', fontSize: '.65rem', fontWeight: 650 }}>{v.isScheduledAppointment ? '—' : v.shared ? 'Shared' : 'Not shared'}</span>
+                <span style={{ display: 'inline-flex', padding: '4px 7px', borderRadius: 99, background: v.shared ? 'var(--hover-band, #e6f5f2)' : '#edf4f7', color: v.shared ? 'var(--ink, #0d4a48)' : '#526c78', fontSize: '.65rem', fontWeight: 650 }}>{v.isScheduledAppointment ? '—' : v.shared ? 'Shared' : 'Not shared'}</span>
               </td>
               <td style={{ ...T.td, padding: '10px 8px', textAlign: 'center', whiteSpace: 'nowrap' }}>
                 <button
@@ -8267,8 +8032,8 @@ function VaccinationsTab({ onVisitEnded, onAppointmentRequestHandled, openAppoin
           <div style={modalStyles.addVaccinationGrid}>
             <label style={modalStyles.addVaccinationLabel}><span style={modalStyles.addVaccinationLabelText}>Vaccine / Product Name<span style={modalStyles.required}>*</span></span><input name="type" required placeholder="Rabies (IMRAB 3TF)" style={modalStyles.addVaccinationInput} /></label>
             <label style={modalStyles.addVaccinationLabel}><span style={modalStyles.addVaccinationLabelText}>Manufacturer</span><input name="manufacturer" placeholder="Enter from vaccine label" style={modalStyles.addVaccinationInput} /></label>
-            <label style={modalStyles.addVaccinationLabel}><span style={modalStyles.addVaccinationLabelText}>Lot / Batch Number</span><input name="lotNumber" placeholder="Read from the vaccine vial or sticker" style={modalStyles.addVaccinationInput} /><small style={{ color: '#526b64', fontSize: '.66rem' }}>Batch numbers are unique to each product lot and cannot be inferred from the vaccine name.</small></label>
-            <label style={modalStyles.addVaccinationLabel}><span style={modalStyles.addVaccinationLabelText}>Expiry Date</span><LabDateTimePicker name="expiryDate" mode="date" style={modalStyles.addVaccinationInput} /><small style={{ color: '#526b64', fontSize: '.66rem' }}>Enter the date printed on this vial or sticker; expiry varies by lot.</small></label>
+            <label style={modalStyles.addVaccinationLabel}><span style={modalStyles.addVaccinationLabelText}>Lot / Batch Number</span><input name="lotNumber" placeholder="Read from the vaccine vial or sticker" style={modalStyles.addVaccinationInput} /><small style={{ color: 'var(--text-muted, #4f6b69)', fontSize: '.66rem' }}>Batch numbers are unique to each product lot and cannot be inferred from the vaccine name.</small></label>
+            <label style={modalStyles.addVaccinationLabel}><span style={modalStyles.addVaccinationLabelText}>Expiry Date</span><LabDateTimePicker name="expiryDate" mode="date" style={modalStyles.addVaccinationInput} /><small style={{ color: 'var(--text-muted, #4f6b69)', fontSize: '.66rem' }}>Enter the date printed on this vial or sticker; expiry varies by lot.</small></label>
             <label style={modalStyles.addVaccinationLabel}><span style={modalStyles.addVaccinationLabelText}>Dose</span><input name="dose" placeholder="1 mL IM" style={modalStyles.addVaccinationInput} /></label>
             <label style={modalStyles.addVaccinationLabel}><span style={modalStyles.addVaccinationLabelText}>Date Given<span style={modalStyles.required}>*</span></span><LabDateTimePicker name="dateGiven" mode="date" required style={modalStyles.addVaccinationInput} /></label>
             <label style={modalStyles.addVaccinationLabel}><span style={modalStyles.addVaccinationLabelText}>Next Due Date</span><LabDateTimePicker name="nextDue" mode="date" style={modalStyles.addVaccinationInput} /></label>
@@ -8302,7 +8067,7 @@ function VaccinationsTab({ onVisitEnded, onAppointmentRequestHandled, openAppoin
             setActionVaccination(null);
           } },
           { label: 'Edit Vaccination', description: 'Update vaccine details, batch numbers, or next due date.', onClick: () => openVaccinationEditor(actionVaccination) },
-          { label: 'View Audit History', description: 'Review the recorded activity and changes for this vaccination.', onClick: () => setHistoryVaccination(actionVaccination) },
+          { permission: 'View Clinical Record Audit History', label: 'View Audit History', description: 'Review the recorded activity and changes for this vaccination.', onClick: () => setHistoryVaccination(actionVaccination) },
           { label: 'Verify Record', description: 'Confirm the vaccination is valid and properly logged.', disabled: actionVaccination.isScheduledAppointment || actionVaccination.clinicVerified || actionVaccination.status === 'scheduled', onClick: () => { setVerifyVaccination(actionVaccination); setActionVaccination(null); } },
           { label: !actionVaccination.isScheduledAppointment && showArchived ? 'Restore Vaccination' : 'Archive', description: !actionVaccination.isScheduledAppointment && showArchived ? 'Return this vaccination record to the active list.' : 'Move this vaccination out of the active list.', destructive: actionVaccination.isScheduledAppointment || !showArchived, onClick: () => {
             if (actionVaccination.isScheduledAppointment) archiveScheduledAppointment(actionVaccination);
@@ -8320,33 +8085,16 @@ function VaccinationsTab({ onVisitEnded, onAppointmentRequestHandled, openAppoin
         }}
       />}
       {historyVaccination && <div className="lab-audit-backdrop" onClick={() => { setHistoryVaccination(null); setActionVaccination(null); }}>
-        <div className="lab-audit-dialog vaccination-audit-dialog" role="dialog" aria-modal="true" aria-labelledby="vaccination-audit-title" onClick={event => event.stopPropagation()}>
+        <div className="lab-audit-dialog clinical-audit-template vaccination-audit-dialog" role="dialog" aria-modal="true" aria-labelledby="vaccination-audit-title" onClick={event => event.stopPropagation()}>
           <header className="lab-audit-header">
             <div><h2 id="vaccination-audit-title">Vaccination Audit History</h2><p>{historyVaccination.pet || 'Patient'} · Recorded changes to this vaccination</p></div>
             <button type="button" aria-label="Close vaccination audit history" onClick={() => { setHistoryVaccination(null); setActionVaccination(null); }}>{Icons.close}</button>
           </header>
           <div className="lab-audit-content">
-            <dl className="lab-audit-summary">
-              <div><dt>Created By</dt><dd>{historyVaccination.createdBy || '—'}</dd></div>
-              <div><dt>Date Created</dt><dd>{formatClinicDate(historyVaccination.dateCreated) || '—'}</dd></div>
-              <div><dt>Last Updated By</dt><dd>{historyVaccination.lastUpdatedBy || '—'}</dd></div>
-              <div><dt>Linked Patient</dt><dd>{historyVaccination.linkedPatient || historyVaccination.pet || '—'}</dd></div>
-            </dl>
-            <section className="lab-audit-timeline vaccination-audit-timeline">
-              <h3>Activity Timeline</h3>
-              <ol>
-              {(historyVaccination.isScheduledAppointment || historyVaccination.status === 'scheduled'
-                ? [['Appointment Scheduled', historyVaccination.dateCreated, historyVaccination.createdBy]]
-                : [
-                    ['Record Created', historyVaccination.dateCreated, historyVaccination.createdBy],
-                    ['Vaccination Administered', historyVaccination.dateGiven, historyVaccination.attendingDoctor],
-                    ...(historyVaccination.clinicVerified ? [['Clinic Verified', historyVaccination.verified_at || historyVaccination.dateCreated, historyVaccination.verified_by_name || historyVaccination.lastUpdatedBy]] : []),
-                ]).map(([event, date, actor]) => <AuditTimelineEntry key={event}
-                  date={formatClinicDate(date) || 'Date unavailable'} dateTime={date} title={event}
-                  detail={event === 'Record Created' ? 'Vaccination record created.' : event === 'Appointment Scheduled' ? 'Vaccination appointment scheduled.' : event === 'Clinic Verified' ? 'Vaccination details verified by the clinic.' : 'Vaccination administered.'}
-                  actor={actor || 'Actor not recorded'} />)}
-              </ol>
-            </section>
+            <ClinicRecordAuditEntries user={user} table={historyVaccination.isScheduledAppointment ? "appointments" : "vaccinations"}
+              recordId={historyVaccination.isScheduledAppointment ? historyVaccination.appointmentId : historyVaccination.id}
+              createdBy={historyVaccination.createdBy} createdAt={historyVaccination.dateCreated} updatedBy={historyVaccination.lastUpdatedBy}
+              subject={historyVaccination.linkedPatient || historyVaccination.pet} />
           </div>
           <footer className="lab-audit-footer vaccination-audit-footer">
             <button type="button" className="lab-audit-back-button" onClick={() => setHistoryVaccination(null)}>Back to actions</button>
@@ -8472,8 +8220,12 @@ function VaccinationsTab({ onVisitEnded, onAppointmentRequestHandled, openAppoin
             <label style={modalStyles.editVaccinationLabel}>Next Due<input value={editVaccination.nextDue || ''} onChange={event => setEditVaccination({ ...editVaccination, nextDue: event.target.value })} style={modalStyles.editVaccinationInput} /></label>
             <label style={{ ...modalStyles.editVaccinationLabel, gridColumn: '1 / -1' }}>{editVaccination.isScheduledAppointment || (editVaccination.status === 'scheduled' && !editVaccination.clinicVerified) ? 'Assigned Veterinarian' : 'Administered By'}<input readOnly={editVaccination.isScheduledAppointment || (editVaccination.status === 'scheduled' && !editVaccination.clinicVerified)} value={editVaccination.attendingDoctor || ''} onChange={event => setEditVaccination({ ...editVaccination, attendingDoctor: event.target.value })} style={modalStyles.editVaccinationInput} /></label>
           </div>
-          <div style={modalStyles.proofImage}><strong><span style={modalStyles.proofIcon}>{Icons.clipboard}</span>Sticker / Proof Image</strong>{editVaccination.isScheduledAppointment || (editVaccination.status === 'scheduled' && !editVaccination.clinicVerified) ? <div style={modalStyles.proofContent}><div style={modalStyles.proofPreview}><span style={modalStyles.proofPreviewMark}>&#9638;</span><span>No sticker</span></div><div><span style={modalStyles.proofCaption}>No sticker image uploaded</span><small style={{ display: 'block', marginTop: 5, color: '#526b64', fontSize: '.66rem' }}>Add the proof image after the veterinarian confirms administration.</small></div></div> : <><input ref={editStickerUploadRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={event => { const file = event.target.files?.[0]; if (file) setEditStickerImage(file); event.target.value = ''; }} style={{ display: 'none' }} /><div style={modalStyles.proofContent}><div style={modalStyles.proofPreview}>{editVaccination.stickerUrl ? <img src={editVaccination.stickerUrl} alt="Current vaccine sticker" style={modalStyles.stickerPreview} /> : <><span style={modalStyles.proofPreviewMark}>&#9638;</span><span>No sticker</span></>}</div><div><span style={modalStyles.proofCaption}>{editStickerImage?.name || editVaccination.stickerFilename || 'Current sticker image'}</span><div style={modalStyles.proofButtons}><button type="button" disabled={!editVaccination.stickerUrl} onClick={() => window.open(editVaccination.stickerUrl, '_blank', 'noopener,noreferrer')} style={modalStyles.smallSecondary}>&#9673; &nbsp;View Full</button><button type="button" onClick={() => editStickerUploadRef.current?.click()} style={modalStyles.smallSecondary}>&#8613; &nbsp;Replace</button></div></div></div></>}</div>
-          {editVaccination.isScheduledAppointment || editVaccination.status === 'scheduled' ? <details style={modalStyles.editAudit}><summary>Audit Log</summary><div style={modalStyles.editAuditEntries}><div>Appointment Scheduled · {formatClinicDate(editVaccination.dateCreated) || 'Date unavailable'} · {editVaccination.createdBy || 'Clinic team'}</div></div></details> : <details style={modalStyles.editAudit}><summary>Audit Log (5 entries)</summary><div style={modalStyles.editAuditEntries}><div>Sticker Uploaded · {editVaccination.createdBy || 'Clinic staff'} · {editVaccination.dateCreated || '—'}</div><div>Verified · {editVaccination.lastUpdatedBy || 'Clinic staff'} · {editVaccination.dateCreated || '—'}</div><div>Edited · {editVaccination.lastUpdatedBy || 'Clinic staff'} · {editVaccination.dateCreated || '—'}</div><div>Verified · {editVaccination.lastUpdatedBy || 'Clinic staff'} · {editVaccination.dateCreated || '—'}</div></div></details>}
+          <div style={modalStyles.proofImage}><strong><span style={modalStyles.proofIcon}>{Icons.clipboard}</span>Sticker / Proof Image</strong>{editVaccination.isScheduledAppointment || (editVaccination.status === 'scheduled' && !editVaccination.clinicVerified) ? <div style={modalStyles.proofContent}><div style={modalStyles.proofPreview}><span style={modalStyles.proofPreviewMark}>&#9638;</span><span>No sticker</span></div><div><span style={modalStyles.proofCaption}>No sticker image uploaded</span><small style={{ display: 'block', marginTop: 5, color: 'var(--text-muted, #4f6b69)', fontSize: '.66rem' }}>Add the proof image after the veterinarian confirms administration.</small></div></div> : <><input ref={editStickerUploadRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={event => { const file = event.target.files?.[0]; if (file) setEditStickerImage(file); event.target.value = ''; }} style={{ display: 'none' }} /><div style={modalStyles.proofContent}><div style={modalStyles.proofPreview}>{editVaccination.stickerUrl ? <img src={editVaccination.stickerUrl} alt="Current vaccine sticker" style={modalStyles.stickerPreview} /> : <><span style={modalStyles.proofPreviewMark}>&#9638;</span><span>No sticker</span></>}</div><div><span style={modalStyles.proofCaption}>{editStickerImage?.name || editVaccination.stickerFilename || 'Current sticker image'}</span><div style={modalStyles.proofButtons}><button type="button" disabled={!editVaccination.stickerUrl} onClick={() => window.open(editVaccination.stickerUrl, '_blank', 'noopener,noreferrer')} style={modalStyles.smallSecondary}>&#9673; &nbsp;View Full</button><button type="button" onClick={() => editStickerUploadRef.current?.click()} style={modalStyles.smallSecondary}>&#8613; &nbsp;Replace</button></div></div></div></>}</div>
+          {hasAction(user.permissions, user.role, "View Clinical Record Audit History") && <details style={modalStyles.editAudit}>
+            <summary>Audit Log</summary>
+            <ClinicRecordAuditEntries user={user} table={editVaccination.isScheduledAppointment ? "appointments" : "vaccinations"}
+              recordId={editVaccination.isScheduledAppointment ? editVaccination.appointmentId : editVaccination.id} showSummary={false} />
+          </details>}
           <div style={modalStyles.editVaccinationFooter}>
             <button type="button" style={modalStyles.cancel} onClick={() => setEditVaccination(null)}>Cancel</button>
             <button type="submit" style={{ ...T.primaryBtn, padding: '8px 12px', fontSize: '.68rem', borderRadius: 7 }}>Save Changes</button>
@@ -8656,7 +8408,7 @@ export function TreatmentsTab({ treatments, user, pets = [] }) {
         onClose={() => setActionTreatment(null)}
         error={archiveError}
         actions={[
-          { label: 'View Audit History', description: 'See the recorded activity and changes for this treatment.', onClick: () => setHistoryTreatment(actionTreatment) },
+          { permission: 'View Clinical Record Audit History', label: 'View Audit History', description: 'See the recorded activity and changes for this treatment.', onClick: () => setHistoryTreatment(actionTreatment) },
           { label: 'Edit Treatment', description: 'Update diagnosis, treatment details, medication, or cost.', onClick: () => setEditTreatment(actionTreatment) },
           { label: 'Finalize Record', description: 'Confirm the treatment is complete and properly logged.', icon: Icons.shieldCheck, disabled: actionTreatment.status === 'finalized', onClick: async () => {
               try {
@@ -8680,29 +8432,15 @@ export function TreatmentsTab({ treatments, user, pets = [] }) {
         ]}
       />}
       {historyTreatment && <div style={modalStyles.backdrop} onClick={() => setHistoryTreatment(null)}>
-        <div className="lab-audit-dialog" role="dialog" aria-modal="true" aria-labelledby="treatment-audit-title" onClick={event => event.stopPropagation()}>
+        <div className="lab-audit-dialog clinical-audit-template" role="dialog" aria-modal="true" aria-labelledby="treatment-audit-title" onClick={event => event.stopPropagation()}>
           <header className="lab-audit-header">
             <div><h2 id="treatment-audit-title">Treatment Audit History</h2><p>{historyTreatment.pet || 'Patient'} · Recorded changes to this treatment</p></div>
             <button type="button" aria-label="Close treatment audit history" onClick={() => setHistoryTreatment(null)}>{Icons.close}</button>
           </header>
           <div className="lab-audit-content">
-            <dl className="lab-audit-summary">
-              <div><dt>Created By</dt><dd>{historyTreatment.createdBy || '—'}</dd></div>
-              <div><dt>Date Created</dt><dd>{formatClinicDate(historyTreatment.dateCreated) || '—'}</dd></div>
-              <div><dt>Last Updated By</dt><dd>{historyTreatment.lastUpdatedBy || '—'}</dd></div>
-              <div><dt>Linked Patient</dt><dd>{historyTreatment.linkedPatient || historyTreatment.pet || '—'}</dd></div>
-            </dl>
-            <section className="lab-audit-timeline treatment-audit-timeline">
-              <h3>Activity Timeline</h3>
-              <ol>{[
-                ['Record Created', historyTreatment.dateCreated, historyTreatment.createdBy],
-                ['Treatment Recorded', historyTreatment.date, historyTreatment.attendingDoctor],
-                ...(historyTreatment.status === 'finalized' ? [['Record Finalized', historyTreatment.dateCreated, historyTreatment.lastUpdatedBy]] : []),
-              ].map(([event, date, actor]) => <AuditTimelineEntry key={event}
-                date={formatClinicDate(date) || 'Date unavailable'} dateTime={date} title={event}
-                detail={event === 'Record Created' ? 'Treatment record created.' : event === 'Record Finalized' ? 'Treatment record finalized.' : 'Treatment recorded for this patient.'}
-                actor={actor || 'Actor not recorded'} />)}</ol>
-            </section>
+            <ClinicRecordAuditEntries user={user} table="prescriptions" recordId={historyTreatment.id}
+              createdBy={historyTreatment.createdBy} createdAt={historyTreatment.dateCreated} updatedBy={historyTreatment.lastUpdatedBy}
+              subject={historyTreatment.linkedPatient || historyTreatment.pet} />
           </div>
           <footer className="lab-audit-footer">
             <button type="button" className="lab-audit-back-button" onClick={() => { setActionTreatment(historyTreatment); setHistoryTreatment(null); }}>Back to actions</button>
@@ -8902,7 +8640,7 @@ export default function ClinicLayout({ user, onNavigate, initialTab = 'dashboard
     plans:         <TreatmentPlansTab user={user} appointments={appointments} standalonePlanRequest={inpatientPlanRequest} onStandalonePlanClose={() => { setInpatientPlanRequest(null); setTab('inpatient'); }} />,
     treatments:    <TreatmentsTab treatments={treatments} user={user} pets={pets} />,
     'lab-results': <LabResultsTab user={user} appointments={appointments} />,
-    inpatient:     <InpatientTab user={user} appointments={appointments} onOpenTreatmentPlan={record => { setInpatientPlanRequest({ planId: record.treatment_plan_id }); setTab('plans'); }} />,
+    inpatient:     <InpatientTab user={user} onOpenTreatmentPlan={record => { setInpatientPlanRequest({ planId: record.treatment_plan_id }); setTab('plans'); }} />,
     consultation:  <BillingTab user={user} initialInvoiceId={initialInvoiceId} onNavigate={onNavigate} />,
     inventory:     <InventoryTab user={user} />,
     
@@ -8910,7 +8648,7 @@ export default function ClinicLayout({ user, onNavigate, initialTab = 'dashboard
 
   if (!canView) {
     return (
-      <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f1f6ef' }}>
+      <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--hover-row, #f4fbfa)' }}>
         <div style={{ maxWidth: 520, width: '100%', padding: 32, background: '#fff', borderRadius: 16, border: '1px solid #e2e8f0', textAlign: 'center' }}>
           <h2 style={{ margin: 0, fontSize: '1.2rem', color: '#0f172a' }}>Access denied</h2>
           <p style={{ marginTop: 12, color: '#64748b' }}>You do not have permission to view Clinical Records.</p>
@@ -8923,7 +8661,7 @@ export default function ClinicLayout({ user, onNavigate, initialTab = 'dashboard
   const dashboardDateAction = tab === 'dashboard' ? <div className="clinic-dashboard-date"><span>{Icons.calendar}</span><div><strong>{dashboardDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</strong><small>{dashboardDate.toLocaleDateString('en-US', { weekday: 'long' })} · {dashboardDate.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}</small></div></div> : null;
 
   return (
-    <div className="clinic-records-shell" style={{ flex: 1, minWidth: 0, width: '100%', overflowY: 'auto', overflowX: 'hidden', background: 'var(--page, #f1f6ef)', fontSize: '14px', color: 'var(--text, #111827)' }}>
+    <div className="clinic-records-shell" style={{ flex: 1, minWidth: 0, width: '100%', overflowY: 'auto', overflowX: 'hidden', background: 'var(--page, #f4fbfa)', fontSize: '14px', color: 'var(--text, #111827)' }}>
       <Topbar user={user} title="Local Clinic Records" subtitle="Patient records, vaccinations, treatments, consultations, and lab results" actions={dashboardDateAction} className={tab === 'dashboard' ? 'clinic-dashboard-topbar' : ''} />
       {openVisitId && <VisitWorkflowDialog user={user} appointmentId={openVisitId} onClose={() => setOpenVisitId(null)} onChanged={refreshWorkflow} onPatient={openPatient} onVaccinations={openVaccinations} onBilling={invoiceId => { setOpenVisitId(null); onNavigate?.('clinic', { tab: 'consultation', invoiceId }); setTab('consultation'); }} />}
       <TabNav items={availableTabs} active={tab} setTab={nextTab => { setOpenVaccinationRequest(null); setOpenVisitId(null); setTab(nextTab); }} />

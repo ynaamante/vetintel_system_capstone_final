@@ -246,7 +246,7 @@ export default function AuditTrailPage({ user }) {
     return (
       <div style={s.main}>
         <Topbar user={user} title="Audit Trail" subtitle="System-wide activity logs and security monitoring" />
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', flexDirection: 'column', color: '#64748b' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', flexDirection: 'column', color: 'var(--text-muted, #64748b)' }}>
           <div style={{ fontSize: '2rem', marginBottom: '1rem' }}>🔒</div>
           <div style={{ fontSize: '1.25rem', fontWeight: '600', marginBottom: '0.5rem' }}>Access Denied</div>
           <div style={{ fontSize: '0.95rem' }}>You don't have permission to view this feature</div>
@@ -331,12 +331,12 @@ export default function AuditTrailPage({ user }) {
             <table style={s.table}>
               <thead><tr>{['Date & Time','Staff Member','Activity','Pet / Patient','Module','Status',''].map((h,index)=><th key={`${h}-${index}`} style={{...s.th,width:['15%','17%','25%','15%','15%','10%','3%'][index]}}>{h}</th>)}</tr></thead>
               <tbody>
-                {visibleLogs.map((log,i)=><tr key={log.id} className="audit-log-row" tabIndex={0} role="button" aria-label={`View details for ${log.description}`} onClick={()=>setModal(log)} onKeyDown={event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();setModal(log);}}} style={{background:i%2===0?'#fff':'#fafafa'}}>
+                {visibleLogs.map((log,i)=><tr key={log.id} className="audit-log-row" tabIndex={0} role="button" aria-label={`View details for ${log.description}`} onClick={()=>setModal(log)} onKeyDown={event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();setModal(log);}}} style={{background:i%2===0?'#fff':'var(--hover-row, #fafafa)'}}>
                   <td style={{...s.td,whiteSpace:'nowrap'}}>{formatDateTimeText(log.timestamp,'en-PH')}</td>
                   <td style={s.td}><strong>{log.user}</strong><small className="audit-secondary-text">{String(log.role||'Staff role not recorded').replace(/[_-]+/g,' ').replace(/\b\w/g,letter=>letter.toUpperCase())}</small></td>
-                  <td style={{...s.td,color:'#263a34'}}><span className="audit-activity-text" title={log.description}>{log.description}</span></td>
+                  <td style={{...s.td,color:'var(--ink, #263a34)'}}><span className="audit-activity-text" title={log.description}>{log.description}</span></td>
                   <td style={s.td}>{log.pet?<><strong>{log.pet.name}</strong><small className="audit-secondary-text">{log.pet.species||'Patient'}{log.pet.id?` | ID ${log.pet.id}`:''}</small></>:'-'}</td>
-                  <td style={s.td}>{log.module}</td><td style={s.td}><span className={`audit-result-pill ${log.result==='Failed'?'is-failed':''}`}><i/>{log.result}</span></td><td style={{...s.td,textAlign:'center',fontSize:20,color:'#344a42'}}>{Icons.chevronRight}</td>
+                  <td style={s.td}>{log.module}</td><td style={s.td}><span className={`audit-result-pill ${log.result==='Failed'?'is-failed':''}`}><i/>{log.result}</span></td><td style={{...s.td,textAlign:'center',fontSize:20,color:'var(--text, #344a42)'}}>{Icons.chevronRight}</td>
                 </tr>)}
                 {filtered.length===0&&<tr><td colSpan={7} className="audit-empty-cell" style={s.emptyCell}>No logs match your filters.</td></tr>}
               </tbody>
@@ -352,22 +352,22 @@ export default function AuditTrailPage({ user }) {
 }
 
 const s = {
-  main: { flex: 1, overflowY: 'auto', background: '#f1f6ef' },
+  main: { flex: 1, overflowY: 'auto', background: 'var(--hover-row, #f1f6ef)' },
   page: { padding: '24px 22px 34px' },
   statsGrid: { display: 'grid', gridTemplateColumns: 'repeat(4,minmax(0,1fr))', gap: 0, marginBottom: 20 },
-  statDivider: { borderLeft: '1px solid #c5d8cb' },
+  statDivider: { borderLeft: '1px solid var(--border, #c5d8cb)' },
   filterBar: { display: 'flex', alignItems: 'center', gap: 9, background: 'transparent', border: 0, borderRadius: 0, padding: 0, marginBottom: 14, flexWrap: 'wrap' },
-  searchWrap: { flex: 1, minWidth: 260, display: 'flex', alignItems: 'center', gap: 8, background: '#fff', border: '1px solid #cfd8e3', borderRadius: 8, padding: '9px 12px' },
-  searchIcon: { width: 14, height: 14, display: 'flex', color: '#8aa0bd', flexShrink: 0 },
-  searchInput: { border: 'none', background: 'transparent', outline: 'none', fontSize: '.72rem', color: '#334155', width: '100%' },
-  select: { minWidth: 145, padding: '9px 11px', border: '1px solid #cfd8e3', borderRadius: 8, fontSize: '.72rem', color: '#334155', background: '#fff', outline: 'none', cursor: 'pointer' },
+  searchWrap: { flex: 1, minWidth: 260, display: 'flex', alignItems: 'center', gap: 8, background: '#fff', border: '1px solid var(--border, #cfd8e3)', borderRadius: 8, padding: '9px 12px' },
+  searchIcon: { width: 14, height: 14, display: 'flex', color: 'var(--text-muted, #8aa0bd)', flexShrink: 0 },
+  searchInput: { border: 'none', background: 'transparent', outline: 'none', fontSize: '.72rem', color: 'var(--text, #334155)', width: '100%' },
+  select: { minWidth: 145, padding: '9px 11px', border: '1px solid var(--border, #cfd8e3)', borderRadius: 8, fontSize: '.72rem', color: 'var(--text, #334155)', background: '#fff', outline: 'none', cursor: 'pointer' },
   exportWrap: { position: 'relative' },
-  exportBtn: { display: 'flex', alignItems: 'center', gap: 7, padding: '8px 13px', background: '#fff', color: '#087341', border: '1px solid #087341', borderRadius: 7, fontSize: '.72rem', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' },
-  exportMenu: { position: 'absolute', top: 'calc(100% + 6px)', right: 0, zIndex: 20, minWidth: 150, padding: 6, background: '#fff', border: '1px solid #dbe3ee', borderRadius: 8, boxShadow: '0 10px 24px rgba(15, 23, 42, .12)' },
-  exportMenuLabel: { padding: '6px 8px 5px', fontSize: '.66rem', color: '#7185a2', fontWeight: 600 },
-  exportOption: { display: 'block', width: '100%', padding: '8px', border: 0, borderRadius: 6, background: '#fff', color: '#334155', textAlign: 'left', fontSize: '.72rem', cursor: 'pointer' },
+  exportBtn: { display: 'flex', alignItems: 'center', gap: 7, padding: '8px 13px', background: '#fff', color: 'var(--primary, #087341)', border: '1px solid var(--primary, #087341)', borderRadius: 7, fontSize: '.72rem', fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' },
+  exportMenu: { position: 'absolute', top: 'calc(100% + 6px)', right: 0, zIndex: 20, minWidth: 150, padding: 6, background: '#fff', border: '1px solid var(--border, #dbe3ee)', borderRadius: 8, boxShadow: '0 10px 24px rgba(15, 23, 42, .12)' },
+  exportMenuLabel: { padding: '6px 8px 5px', fontSize: '.66rem', color: 'var(--text-muted, #7185a2)', fontWeight: 600 },
+  exportOption: { display: 'block', width: '100%', padding: '8px', border: 0, borderRadius: 6, background: '#fff', color: 'var(--text, #334155)', textAlign: 'left', fontSize: '.72rem', cursor: 'pointer' },
   table: { width: '100%', borderCollapse: 'collapse', minWidth: 950, tableLayout: 'fixed' },
-  th: { textAlign: 'left', height: 40, padding: '0 11px', fontSize: '.72rem', fontWeight: 700, color: '#172b25', background: '#f6fafb', borderBottom: '1px solid #dce5ed', whiteSpace: 'nowrap' },
-  td: { height: 52, padding: '8px 11px', fontSize: '.74rem', borderBottom: '1px solid #e1e8ef', verticalAlign: 'middle', color: '#334155', overflowWrap: 'anywhere' },
-  emptyCell: { height: 80, padding: 14, textAlign: 'center', color: '#64748b', fontSize: '.84rem', borderBottom: 0 },
+  th: { textAlign: 'left', height: 40, padding: '0 11px', fontSize: '.72rem', fontWeight: 700, color: 'var(--ink, #172b25)', background: 'var(--hover-row, #f6fafb)', borderBottom: '1px solid var(--border, #dce5ed)', whiteSpace: 'nowrap' },
+  td: { height: 52, padding: '8px 11px', fontSize: '.74rem', borderBottom: '1px solid var(--border, #e1e8ef)', verticalAlign: 'middle', color: 'var(--text, #334155)', overflowWrap: 'anywhere' },
+  emptyCell: { height: 80, padding: 14, textAlign: 'center', color: 'var(--text-muted, #64748b)', fontSize: '.84rem', borderBottom: 0 },
 };

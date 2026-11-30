@@ -22,6 +22,7 @@ function requirements(req) {
  if(p.startsWith('/audit-trail')) return one('View Audit Trail');
  if(p.startsWith('/my-role-requests')) return one('View Roles');
  if(!p.startsWith('/clinic-records/')) return null;
+ if(get&&/^\/clinic-records\/record-audit\/[^/]+\/[^/]+\/?$/.test(p)) return [];
  if(p.includes('/restock-requests'))return get?[['View Inventory','View Clinic Overview']]:one(req.method==='POST'?'Request Restock':'Restock Inventory');
  if(/\/diagnoses(?:\/|$)/.test(p)) {
    if(get)return one('View Diagnoses');
@@ -45,7 +46,7 @@ function requirements(req) {
  if(p.includes('/intake-summary'))return one('View Medical History');
  if(p.includes('/patient-queue'))return one(get?'View Patient Queue':p.endsWith('/walk-in')?'Manage Walk-ins':'Manage Patient Queue');
  if(p.includes('/appointments')) {
-   if(get&&(/\/consultation$|\/visit-workflow$/.test(p)))return one('View Medical History');
+   if(get&&(/\/(?:consultation|visit-workflow|related-records)\/?$/.test(p)))return one('View Medical History');
    if(get)return [['View Appointments','View Own Schedule','Manage Follow-ups']];
    if(p.endsWith('/reception-action'))return one(({confirm:'Approve Appointment',cancel:'Cancel Appointment',checkin:'Manage Patient Queue',noshow:'Manage No-shows'})[b.action]||'Manage Patient Queue');
    if(p.endsWith('/visit-workflow'))return one(({administer:'Manage Vaccination Records',save_vaccination_draft:'Manage Vaccination Records',record_vaccination:'Manage Vaccination Records',complete:'Complete Appointment',complete_service:'Complete Appointment',end:'Complete Appointment',start:'Create Consultation'})[b.action]||'Edit Consultation');
@@ -77,6 +78,7 @@ function requirements(req) {
  }
  if(/^\/clinic-records\/owners(?:\/|$)/.test(p))return one(get?'View Owners':p.endsWith('/archive')?'Archive Owner':req.method==='POST'?'Create Owner':'Edit Owner');
  if(p.includes('/clients'))return one(get?'View Clients':req.method==='POST'?'Create Client':'Edit Client');
+ if(get && /^\/clinic-records\/pets\/[^/]+\/summary\/?$/.test(p))return [['View Pet Records'], ['View Appointments'], ['View Vaccinations'], ['View Medical History']];
  if(p.includes('/pets'))return one(get?p.endsWith('/documents')||p.endsWith('/clinical-alerts')?'View Medical History':'View Pet Records':p.endsWith('/archive')?'Archive Pet Records':req.method==='POST'&&!p.endsWith('/photo')?'Create Pet Records':'Edit Pet Records');
  if(p.includes('/dashboard'))return one('View Clinic Dashboard');
  if(p.includes('/visits'))return one('View Visits');

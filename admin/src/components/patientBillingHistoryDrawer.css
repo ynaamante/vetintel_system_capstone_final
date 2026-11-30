@@ -1,0 +1,76 @@
+.patient-billing-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(560px, 100vw);
+  height: 100dvh;
+  max-width: 100vw;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-inline-start: 1px solid var(--border, #d4e9e6);
+  border-radius: 0;
+  background: #fff;
+  color: var(--ink, #0d4a48);
+  box-shadow: -10px 0 32px rgb(13 74 72 / 12%);
+  font-family: 'DM Sans', sans-serif;
+}
+
+.patient-billing-drawer::backdrop { background: rgb(15 38 42 / 24%); }
+.patient-billing-shell { display: flex; height: 100%; flex-direction: column; }
+.patient-billing-header {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--border, #d4e9e6);
+}
+.patient-billing-header h2 { margin: 0; font-size: 22px; line-height: 1.2; }
+.patient-billing-header p { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 5px 0 0; font-size: 13px; }
+.patient-billing-header button {
+  min-height: 34px;
+  padding-inline: 12px;
+  border: 1px solid var(--border, #d4e9e6);
+  border-radius: 8px;
+  background: var(--hover-row, #f4fbfa);
+  color: var(--primary-hover, #0f6764);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+}
+.patient-billing-header button:focus-visible { outline: 2px solid var(--primary, #137a76); outline-offset: 2px; }
+.patient-billing-content {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  align-content: start;
+  gap: 14px;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  padding: 16px 18px max(18px, env(safe-area-inset-bottom));
+  font-size: 13px;
+}
+.patient-billing-section { min-width: 0; overflow: hidden; border: 1px solid var(--border, #d4e9e6); border-radius: 9px; }
+.patient-billing-section h3 { margin: 0; padding: 6px 12px; background: var(--hover-band, #e6f5f2); font-size: 15px; }
+.patient-billing-section > p { margin: 0; padding: 11px 12px; color: var(--text-muted, #4f6b69); }
+.patient-billing-section > p[role='alert'] { color: #a62925; }
+.patient-billing-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; margin: 0; padding: 11px 12px; }
+.patient-billing-fields dt { color: var(--text-muted, #4f6b69); font-size: 12px; }
+.patient-billing-fields dd, .patient-billing-totals dd { margin: 2px 0 0; font-weight: 700; overflow-wrap: anywhere; }
+.patient-billing-table { overflow-x: auto; }
+.patient-billing-table table { width: 100%; border-collapse: collapse; text-align: left; }
+.patient-billing-table :is(th, td) { padding: 8px 12px; border-bottom: 1px solid var(--border, #d4e9e6); }
+.patient-billing-table th { background: var(--hover-row, #f4fbfa); }
+.patient-billing-table :is(th, td):last-child { text-align: right; white-space: nowrap; }
+.patient-billing-totals { margin: 0; padding: 6px 12px 10px; }
+.patient-billing-totals > div, .patient-billing-payments li { display: flex; justify-content: space-between; gap: 8px; padding-block: 4px; }
+.patient-billing-totals > div:last-child { margin-top: 3px; border-top: 1px solid var(--border, #d4e9e6); font-weight: 700; }
+.patient-billing-payments { margin: 0; padding: 4px 12px; list-style: none; }
+.patient-billing-payments li { padding-block: 8px; }
+.patient-billing-payments li + li { border-top: 1px solid var(--border, #d4e9e6); }
+.patient-billing-payments li > div { display: grid; min-width: 0; gap: 2px; overflow-wrap: anywhere; }
+.patient-billing-payments li > strong { white-space: nowrap; }
+.patient-billing-payments span { color: var(--text-muted, #4f6b69); font-size: 12px; }

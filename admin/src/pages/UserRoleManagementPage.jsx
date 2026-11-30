@@ -14,7 +14,7 @@ const apiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:3000/api').rep
 
 const ROLE_META = {
   owner: { color: 'var(--warning-text)', bg: 'var(--warning-bg)', border: '#fde68a', icon: Icons.shield },
-  doctor: { color: 'var(--ink)', bg: 'var(--primary-soft)', border: '#b7e4d7', icon: Icons.activity },
+  doctor: { color: 'var(--ink)', bg: 'var(--primary-soft)', border: 'var(--primary-soft, #b7e4d7)', icon: Icons.activity },
   assistant_doctor: { color: '#7c3aed', bg: '#faf5ff', border: '#e9d5ff', icon: Icons.activity },
   receptionist: { color: 'var(--success)', bg: 'var(--success-bg)', border: '#bbf7d0', icon: Icons.users },
 };
@@ -221,7 +221,7 @@ export default function UserRoleManagementPage({ user }) {
     return (
       <div style={s.main}>
         <Topbar user={user} title="User & Role Management" subtitle="Manage clinic staff and their roles" />
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', flexDirection: 'column', color: '#64748b' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', flexDirection: 'column', color: 'var(--text-muted, #64748b)' }}>
           <div style={{ fontSize: '2rem', marginBottom: '1rem' }}>🔒</div>
           <div style={{ fontSize: '1.25rem', fontWeight: '600', marginBottom: '0.5rem' }}>Access Denied</div>
           <div style={{ fontSize: '0.95rem' }}>You don't have permission to view this feature</div>
@@ -380,7 +380,7 @@ export default function UserRoleManagementPage({ user }) {
             { label: 'Pending Activation', value: pendingActivation, sub: 'Awaiting activation' },
             { label: 'Approved Roles', value: 3, sub: 'Available for assignment' },
           ].map((c, i) => (
-            <div key={i} className="urm-stat-card" style={{ ...s.statCard, ...(i > 0 ? { borderLeft: '1px solid #c5d8cb' } : {}) }}>
+            <div key={i} className="urm-stat-card" style={{ ...s.statCard, ...(i > 0 ? { borderLeft: '1px solid var(--border, #c5d8cb)' } : {}) }}>
               <div style={s.statLabel}>{c.label}</div>
               <div style={s.statValue}>{c.value}</div>
               <div style={s.statNote}>{c.sub}</div>
@@ -432,12 +432,12 @@ export default function UserRoleManagementPage({ user }) {
             </thead>
             <tbody>
               {filtered.map((u, i) => (
-                <tr key={u.id} className="urm-staff-row" style={{ background: i % 2 === 0 ? '#fff' : '#fafafa' }} onClick={() => { setActionError(''); setActionUserId(u.id); }}>
-                  <td style={{ ...s.td, fontWeight: 500, color: '#0f1117' }}>{u.name}</td>
-                  <td style={{ ...s.td, color: '#64748b' }}>{u.email}</td>
+                <tr key={u.id} className="urm-staff-row" style={{ background: i % 2 === 0 ? '#fff' : 'var(--hover-row, #fafafa)' }} onClick={() => { setActionError(''); setActionUserId(u.id); }}>
+                  <td style={{ ...s.td, fontWeight: 500, color: 'var(--ink, #0f1117)' }}>{u.name}</td>
+                  <td style={{ ...s.td, color: 'var(--text-muted, #64748b)' }}>{u.email}</td>
                   <td style={s.td}><RoleBadge role={u.role} /></td>
                   <td style={s.td}><StatusBadge status={u.status} /></td>
-                  <td style={{ ...s.td, color: '#64748b' }}>{u.lastLogin}</td>
+                  <td style={{ ...s.td, color: 'var(--text-muted, #64748b)' }}>{u.lastLogin}</td>
                   <td style={s.td}>
                     <button type="button" className="urm-staff-chevron" aria-label={`Open staff actions for ${u.name}`}>
                       {Icons.chevronRight}
@@ -572,7 +572,7 @@ function StaffProfileModal({ user, rolePermissions, onClose }) {
                   <span style={{ ...m.chevron, transform: isExpanded ? 'rotate(0deg)' : 'rotate(-90deg)' }}>⌄</span>
                 </button>
                 {isExpanded && <div style={m.permissionItems}>
-                  {items.map(([label, allowed]) => <div key={label} style={{ ...m.permissionItem, color: allowed ? '#334155' : '#9db0c9' }}>
+                  {items.map(([label, allowed]) => <div key={label} style={{ ...m.permissionItem, color: allowed ? 'var(--text, #334155)' : '#9db0c9' }}>
                     <span style={{ color: allowed ? 'var(--success)' : '#ef4444', fontWeight: 700 }}>{allowed ? '✓' : '×'}</span>
                     <span>{label}</span>
                   </div>)}
@@ -627,69 +627,69 @@ function StaffDetailsView({ currentUser, staff, rolePermissions, onClose }) {
 }
 
 const s = {
-  main: { flex: 1, overflowY: 'auto', background: '#f8fafc' },
+  main: { flex: 1, overflowY: 'auto', background: 'var(--hover-row, #f8fafc)' },
   page: { padding: '30px 24px', width: '100%', maxWidth: 'none' },
   statsGrid: { display: 'grid', gridTemplateColumns: 'repeat(4,minmax(0,1fr))', gap: 0, marginBottom: 20 },
   statCard: { minWidth: 0, padding: '0 24px' },
   statLabel: { fontSize: '.82rem', color: '#101914', fontWeight: 700, marginBottom: 5 },
   statValue: { fontFamily: "'DM Sans', sans-serif", fontSize: '2rem', fontWeight: 800, color: '#071c10', letterSpacing: '-.04em', lineHeight: 1.15 },
   statNote: { fontSize: '.82rem', color: '#32483d', marginTop: 7 },
-  filterBar: { display: 'flex', alignItems: 'center', gap: 10, background: '#fff', border: '1px solid #dfe4ea', borderRadius: 12, padding: '16px 20px', marginBottom: 20 },
-  searchWrap: { flex: 1, display: 'flex', alignItems: 'center', gap: 8, background: '#f1f6ef', border: '1px solid #e8ecf0', borderRadius: 8, padding: '8px 12px' },
-  searchIcon: { width: 15, height: 15, display: 'flex', color: '#64748b', flexShrink: 0, fontSize: 14 },
-  searchInput: { border: 'none', background: 'transparent', outline: 'none', fontSize: '.82rem', color: '#0f1117', width: '100%' },
-  select: { padding: '8px 12px', border: '1px solid #e8ecf0', borderRadius: 8, fontSize: '.82rem', color: '#0f1117', background: '#f1f6ef', outline: 'none', cursor: 'pointer' },
-  addBtn: { padding: '9px 18px', background: '#0f1117', color: '#fff', border: 'none', borderRadius: 8, fontSize: '.82rem', fontWeight: 500, cursor: 'pointer', whiteSpace: 'nowrap' },
-  card: { background: '#fff', border: '1px solid #dfe4ea', borderRadius: 12, padding: '0 0 8px', overflow: 'hidden' },
-  cardTitle: { fontSize: '.88rem', fontWeight: 600, color: '#0f1117' },
+  filterBar: { display: 'flex', alignItems: 'center', gap: 10, background: '#fff', border: '1px solid var(--border, #dfe4ea)', borderRadius: 12, padding: '16px 20px', marginBottom: 20 },
+  searchWrap: { flex: 1, display: 'flex', alignItems: 'center', gap: 8, background: 'var(--hover-row, #f1f6ef)', border: '1px solid var(--border, #e8ecf0)', borderRadius: 8, padding: '8px 12px' },
+  searchIcon: { width: 15, height: 15, display: 'flex', color: 'var(--text-muted, #64748b)', flexShrink: 0, fontSize: 14 },
+  searchInput: { border: 'none', background: 'transparent', outline: 'none', fontSize: '.82rem', color: 'var(--ink, #0f1117)', width: '100%' },
+  select: { padding: '8px 12px', border: '1px solid var(--border, #e8ecf0)', borderRadius: 8, fontSize: '.82rem', color: 'var(--ink, #0f1117)', background: 'var(--hover-row, #f1f6ef)', outline: 'none', cursor: 'pointer' },
+  addBtn: { padding: '9px 18px', background: 'var(--primary, #0f1117)', color: '#fff', border: 'none', borderRadius: 8, fontSize: '.82rem', fontWeight: 500, cursor: 'pointer', whiteSpace: 'nowrap' },
+  card: { background: '#fff', border: '1px solid var(--border, #dfe4ea)', borderRadius: 12, padding: '0 0 8px', overflow: 'hidden' },
+  cardTitle: { fontSize: '.88rem', fontWeight: 600, color: 'var(--ink, #0f1117)' },
   table: { width: '100%', tableLayout: 'fixed', borderCollapse: 'collapse' },
-  th: { textAlign: 'left', height: 40, padding: '0 11px', fontSize: '.75rem', fontWeight: 650, color: '#171d21', background: '#f6fafb', borderBottom: '1px solid #e6eff2', whiteSpace: 'nowrap' },
-  td: { padding: '13px 11px', fontSize: '.8rem', color: '#374151', borderBottom: '1px solid #e9f0f2', verticalAlign: 'middle', overflowWrap: 'anywhere' },
-  emptyCell: { height: 68, padding: '12px', textAlign: 'center', color: '#64748b', fontSize: '.84rem', borderBottom: '0' },
-  idText: { fontFamily: 'monospace', fontSize: '.78rem', color: '#64748b' },
-  notification: { position: 'fixed', top: 18, right: 24, zIndex: 120, display: 'flex', alignItems: 'center', gap: 9, background: '#fff', border: '1px solid #e2e8f0', borderRadius: 8, padding: '12px 16px', boxShadow: '0 8px 24px rgba(15,23,42,.12)', color: '#111827', fontSize: '.78rem' },
-  notificationIcon: { display: 'flex', alignItems: 'center', justifyContent: 'center', width: 18, height: 18, borderRadius: '50%', background: '#111827', color: '#fff', fontSize: '.7rem' },
+  th: { textAlign: 'left', height: 40, padding: '0 11px', fontSize: '.75rem', fontWeight: 650, color: '#171d21', background: 'var(--hover-row, #f6fafb)', borderBottom: '1px solid #e6eff2', whiteSpace: 'nowrap' },
+  td: { padding: '13px 11px', fontSize: '.8rem', color: 'var(--text, #374151)', borderBottom: '1px solid #e9f0f2', verticalAlign: 'middle', overflowWrap: 'anywhere' },
+  emptyCell: { height: 68, padding: '12px', textAlign: 'center', color: 'var(--text-muted, #64748b)', fontSize: '.84rem', borderBottom: '0' },
+  idText: { fontFamily: 'monospace', fontSize: '.78rem', color: 'var(--text-muted, #64748b)' },
+  notification: { position: 'fixed', top: 18, right: 24, zIndex: 120, display: 'flex', alignItems: 'center', gap: 9, background: '#fff', border: '1px solid var(--border, #e2e8f0)', borderRadius: 8, padding: '12px 16px', boxShadow: '0 8px 24px rgba(15,23,42,.12)', color: 'var(--ink, #111827)', fontSize: '.78rem' },
+  notificationIcon: { display: 'flex', alignItems: 'center', justifyContent: 'center', width: 18, height: 18, borderRadius: '50%', background: 'var(--ink, #111827)', color: '#fff', fontSize: '.7rem' },
 };
 
 const m = {
   panel: { position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%,-50%)', background: '#fff', borderRadius: 16, width: 440, maxWidth: '90vw', maxHeight: '92vh', overflowY: 'auto', zIndex: 101, boxShadow: '0 20px 60px rgba(0,0,0,.15)' },
   header: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '20px 22px 16px' },
-  headerTitle: { display: 'flex', alignItems: 'center', gap: 8, fontSize: '1rem', fontWeight: 600, color: '#0f1117' },
+  headerTitle: { display: 'flex', alignItems: 'center', gap: 8, fontSize: '1rem', fontWeight: 600, color: 'var(--ink, #0f1117)' },
   headerIcon: { width: 18, height: 18, display: 'flex', color: 'var(--ink)' },
   closeBtn: { background: 'none', border: 'none', cursor: 'pointer', padding: 4, borderRadius: 6, display: 'flex' },
-  divider: { height: 1, background: '#f1f5f9' },
+  divider: { height: 1, background: 'var(--hover-row, #f1f5f9)' },
   body: { padding: '18px 24px 8px' },
   twoColumns: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 },
   field: { marginBottom: 14 },
-  label: { display: 'block', fontSize: '.78rem', fontWeight: 600, color: '#1e293b', marginBottom: 6 },
+  label: { display: 'block', fontSize: '.78rem', fontWeight: 600, color: 'var(--text, #1e293b)', marginBottom: 6 },
   required: { color: '#ef4444' },
-  input: { width: '100%', padding: '10px 12px', border: 0, borderRadius: 8, fontSize: '.84rem', color: '#0f1117', outline: 'none', background: '#f1f1f3', boxSizing: 'border-box' },
-  help: { display: 'block', color: '#8aa0c0', fontSize: '.68rem', marginTop: 6 },
+  input: { width: '100%', padding: '10px 12px', border: 0, borderRadius: 8, fontSize: '.84rem', color: 'var(--ink, #0f1117)', outline: 'none', background: '#f1f1f3', boxSizing: 'border-box' },
+  help: { display: 'block', color: 'var(--text-muted, #8aa0c0)', fontSize: '.68rem', marginTop: 6 },
   buttonIcon: { width: 18, height: 18, display: 'flex' },
   profilePanel: { position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%,-50%)', background: '#fff', borderRadius: 12, width: 520, maxWidth: '92vw', maxHeight: '90vh', display: 'flex', flexDirection: 'column', overflow: 'hidden', zIndex: 101, boxShadow: '0 20px 60px rgba(0,0,0,.2)' },
-  profileHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0, padding: '20px 24px 14px', fontSize: '1rem', color: '#111827' },
+  profileHeader: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0, padding: '20px 24px 14px', fontSize: '1rem', color: 'var(--ink, #111827)' },
   profileBody: { padding: '0 24px 12px', overflowY: 'auto' },
   summaryGrid: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10, marginBottom: 20 },
-  summaryCard: { minHeight: 68, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 5, padding: '10px 12px', borderRadius: 10, background: '#f8fafc' },
-  summaryLabel: { color: '#64748b', fontSize: '.66rem' },
-  summaryValue: { color: '#0f2747', fontSize: '1.05rem', lineHeight: 1 },
-  summaryStatus: { color: '#0f2747', fontSize: '.78rem' },
-  profileDetails: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 30, color: '#334155', fontSize: '.78rem' },
-  profileLabel: { display: 'block', color: '#8aa0c0', fontWeight: 600, fontSize: '.68rem', margin: '0 0 5px' },
-  profileDivider: { height: 1, background: '#e2e8f0', margin: '2px 0 14px' },
-  permissionTitle: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, fontSize: '.78rem', fontWeight: 600, color: '#334155' },
-  permissionCount: { border: '1px solid #e2e8f0', borderRadius: 8, padding: '3px 9px', fontWeight: 500, fontSize: '.68rem' },
-  permissionGroup: { border: '1px solid #dbe4ee', borderRadius: 10, overflow: 'hidden', marginBottom: 6 },
-  permissionRow: { width: '100%', display: 'flex', alignItems: 'center', gap: 12, background: '#f8fafc', border: 0, padding: '10px 16px', fontSize: '.75rem', fontWeight: 600, color: '#0f2747', textAlign: 'left', cursor: 'pointer' },
+  summaryCard: { minHeight: 68, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 5, padding: '10px 12px', borderRadius: 10, background: 'var(--hover-row, #f8fafc)' },
+  summaryLabel: { color: 'var(--text-muted, #64748b)', fontSize: '.66rem' },
+  summaryValue: { color: 'var(--ink, #0f2747)', fontSize: '1.05rem', lineHeight: 1 },
+  summaryStatus: { color: 'var(--ink, #0f2747)', fontSize: '.78rem' },
+  profileDetails: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 30, color: 'var(--text, #334155)', fontSize: '.78rem' },
+  profileLabel: { display: 'block', color: 'var(--text-muted, #8aa0c0)', fontWeight: 600, fontSize: '.68rem', margin: '0 0 5px' },
+  profileDivider: { height: 1, background: 'var(--border, #e2e8f0)', margin: '2px 0 14px' },
+  permissionTitle: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, fontSize: '.78rem', fontWeight: 600, color: 'var(--text, #334155)' },
+  permissionCount: { border: '1px solid var(--border, #e2e8f0)', borderRadius: 8, padding: '3px 9px', fontWeight: 500, fontSize: '.68rem' },
+  permissionGroup: { border: '1px solid var(--border, #dbe4ee)', borderRadius: 10, overflow: 'hidden', marginBottom: 6 },
+  permissionRow: { width: '100%', display: 'flex', alignItems: 'center', gap: 12, background: 'var(--hover-row, #f8fafc)', border: 0, padding: '10px 16px', fontSize: '.75rem', fontWeight: 600, color: 'var(--ink, #0f2747)', textAlign: 'left', cursor: 'pointer' },
   permissionValue: { marginLeft: 'auto', color: 'var(--ink)', background: '#d8f4e8', borderRadius: 12, padding: '3px 9px', fontSize: '.68rem', fontWeight: 500 },
-  chevron: { color: '#94a3b8', fontSize: '1rem', lineHeight: 1, transition: 'transform .15s ease' },
+  chevron: { color: 'var(--text-muted, #94a3b8)', fontSize: '1rem', lineHeight: 1, transition: 'transform .15s ease' },
   permissionItems: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '7px 18px', padding: '10px 16px 12px', background: '#fff' },
   permissionItem: { display: 'flex', alignItems: 'center', gap: 7, fontSize: '.69rem', lineHeight: 1.2 },
-  rolePill: { display: 'inline-block', color: 'var(--ink)', background: 'var(--primary-soft)', border: '1px solid #b7e4d7', borderRadius: 7, padding: '3px 9px', marginBottom: 14 },
-  profileFooter: { display: 'flex', justifyContent: 'flex-end', gap: 8, flexShrink: 0, padding: '10px 24px 16px', borderTop: '1px solid #f1f5f9' },
-  profileSecondaryBtn: { padding: '8px 14px', background: '#fff', color: '#0f1117', border: '1px solid #dfe4ea', borderRadius: 8, fontSize: '.76rem', fontWeight: 500, cursor: 'pointer' },
-  profilePrimaryBtn: { display: 'inline-flex', alignItems: 'center', gap: 7, padding: '8px 13px', background: '#0f0b22', color: '#fff', border: 'none', borderRadius: 8, fontSize: '.76rem', fontWeight: 600, cursor: 'pointer' },
+  rolePill: { display: 'inline-block', color: 'var(--ink)', background: 'var(--primary-soft)', border: '1px solid var(--primary-soft, #b7e4d7)', borderRadius: 7, padding: '3px 9px', marginBottom: 14 },
+  profileFooter: { display: 'flex', justifyContent: 'flex-end', gap: 8, flexShrink: 0, padding: '10px 24px 16px', borderTop: '1px solid var(--hover-row, #f1f5f9)' },
+  profileSecondaryBtn: { padding: '8px 14px', background: '#fff', color: 'var(--ink, #0f1117)', border: '1px solid var(--border, #dfe4ea)', borderRadius: 8, fontSize: '.76rem', fontWeight: 500, cursor: 'pointer' },
+  profilePrimaryBtn: { display: 'inline-flex', alignItems: 'center', gap: 7, padding: '8px 13px', background: 'var(--primary, #0f0b22)', color: '#fff', border: 'none', borderRadius: 8, fontSize: '.76rem', fontWeight: 600, cursor: 'pointer' },
   footer: { display: 'flex', justifyContent: 'flex-end', gap: 10, padding: '12px 24px 22px' },
-  primaryBtn: { display: 'inline-flex', alignItems: 'center', gap: 7, padding: '10px 16px', background: '#0f0b22', color: '#fff', border: 'none', borderRadius: 9, fontSize: '.84rem', fontWeight: 600, cursor: 'pointer' },
-  secondaryBtn: { padding: '10px 16px', background: '#fff', color: '#0f1117', border: '1px solid #dfe4ea', borderRadius: 9, fontSize: '.84rem', fontWeight: 500, cursor: 'pointer' },
+  primaryBtn: { display: 'inline-flex', alignItems: 'center', gap: 7, padding: '10px 16px', background: 'var(--primary, #0f0b22)', color: '#fff', border: 'none', borderRadius: 9, fontSize: '.84rem', fontWeight: 600, cursor: 'pointer' },
+  secondaryBtn: { padding: '10px 16px', background: '#fff', color: 'var(--ink, #0f1117)', border: '1px solid var(--border, #dfe4ea)', borderRadius: 9, fontSize: '.84rem', fontWeight: 500, cursor: 'pointer' },
 };

@@ -26,8 +26,8 @@ const pesoFormatter = new Intl.NumberFormat('en-PH', {
 const TrendTooltip = ({ active, payload, label }) => {
   if (!active || !payload?.length) return null;
   return (
-    <div style={{ background: '#fff', border: '1px solid #e8ecf0', borderRadius: 8, padding: '8px 12px', fontSize: '.75rem', boxShadow: '0 2px 8px rgba(0,0,0,.08)' }}>
-      <div style={{ color: '#64748b', marginBottom: 4, fontWeight: 500 }}>{label}</div>
+    <div style={{ background: '#fff', border: '1px solid var(--border, #e8ecf0)', borderRadius: 8, padding: '8px 12px', fontSize: '.75rem', boxShadow: '0 2px 8px rgba(0,0,0,.08)' }}>
+      <div style={{ color: 'var(--text-muted, #64748b)', marginBottom: 4, fontWeight: 500 }}>{label}</div>
       {payload.map((p, i) => (
         <div key={i} style={{ color: p.color, marginBottom: 2 }}>
           {p.name}: {pesoFormatter.format(p.value)}
@@ -40,9 +40,9 @@ const TrendTooltip = ({ active, payload, label }) => {
 const ServiceTooltip = ({ active, payload, label }) => {
   if (!active || !payload?.length) return null;
   return (
-    <div style={{ background: '#fff', border: '1px solid #e8ecf0', borderRadius: 8, padding: '8px 12px', fontSize: '.75rem', boxShadow: '0 2px 8px rgba(0,0,0,.08)' }}>
-      <div style={{ color: '#64748b', marginBottom: 3 }}>{label}</div>
-      <div style={{ fontWeight: 600, color: '#0f1117' }}>{pesoFormatter.format(payload[0].value)}</div>
+    <div style={{ background: '#fff', border: '1px solid var(--border, #e8ecf0)', borderRadius: 8, padding: '8px 12px', fontSize: '.75rem', boxShadow: '0 2px 8px rgba(0,0,0,.08)' }}>
+      <div style={{ color: 'var(--text-muted, #64748b)', marginBottom: 3 }}>{label}</div>
+      <div style={{ fontWeight: 600, color: 'var(--ink, #0f1117)' }}>{pesoFormatter.format(payload[0].value)}</div>
     </div>
   );
 };
@@ -102,7 +102,7 @@ export default function FinancialMonitoringPage({ user, onNavigate }) {
     return (
       <div style={s.main}>
         <Topbar user={user} title="Financial Monitoring" subtitle="Track income, expenses, and revenue analytics" />
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', flexDirection: 'column', color: '#64748b' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', flexDirection: 'column', color: 'var(--text-muted, #64748b)' }}>
           <div style={{ fontSize: '2rem', marginBottom: '1rem' }}>🔒</div>
           <div style={{ fontSize: '1.25rem', fontWeight: '600', marginBottom: '0.5rem' }}>Access Denied</div>
           <div style={{ fontSize: '0.95rem' }}>You don't have permission to view this feature</div>
@@ -171,7 +171,7 @@ export default function FinancialMonitoringPage({ user, onNavigate }) {
 
         {/* REVENUE TREND CHART */}
         <div className="financial-dashboard-charts" style={s.chartGrid}>
-          <div className="financial-dashboard-chart-card" style={{ ...s.card, marginBottom: 0, padding: '12px 16px 10px', borderColor: '#d7e5dd', borderRadius: 11, background: 'linear-gradient(120deg, #fff 40%, #fbfdfb)' }}>
+          <div className="financial-dashboard-chart-card" style={{ ...s.card, marginBottom: 0, padding: '12px 16px 10px', borderColor: 'var(--border, #d7e5dd)', borderRadius: 11, background: 'linear-gradient(120deg, #fff 40%, var(--hover-row, #fbfdfb))' }}>
             <div style={s.cardHeader}>
               <div>
                 <div className="financial-dashboard-chart-title" style={s.cardTitle}>Recorded Payment Trend</div>
@@ -181,16 +181,16 @@ export default function FinancialMonitoringPage({ user, onNavigate }) {
             </div>
             <div className="financial-dashboard-chart"><ResponsiveContainer width="100%" height="100%">
               <LineChart data={TREND_DATA} margin={{ top: 15, right: 18, left: -15, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="2 2" stroke="#e8eee9" />
-                <XAxis dataKey="month" tick={{ fontSize: 11, fill: '#29483c' }} axisLine={{ stroke: '#bcc9c0' }} tickLine={false} />
-                <YAxis tick={{ fontSize: 11, fill: '#40564b' }} axisLine={{ stroke: '#bcc9c0' }} tickLine={false} />
+                <CartesianGrid strokeDasharray="2 2" stroke="var(--border, #e8eee9)" />
+                <XAxis dataKey="month" tick={{ fontSize: 11, fill: 'var(--ink, #29483c)' }} axisLine={{ stroke: 'var(--input-border, #bcc9c0)' }} tickLine={false} />
+                <YAxis tick={{ fontSize: 11, fill: 'var(--text-muted, #40564b)' }} axisLine={{ stroke: 'var(--input-border, #bcc9c0)' }} tickLine={false} />
                 <Tooltip content={<TrendTooltip />} />
-                <Legend iconType="circle" iconSize={8} formatter={v => <span style={{ fontSize: '.72rem', color: '#64748b' }}>{v.charAt(0).toUpperCase() + v.slice(1)}</span>} />
-                <Line type="linear" dataKey="revenue" stroke="#00731c" strokeWidth={2.4} dot={{ r: 3, fill: '#fff', stroke: '#00731c', strokeWidth: 2 }} activeDot={{ r: 5 }} name="revenue" />
+                <Legend iconType="circle" iconSize={8} formatter={v => <span style={{ fontSize: '.72rem', color: 'var(--text-muted, #64748b)' }}>{v.charAt(0).toUpperCase() + v.slice(1)}</span>} />
+                <Line type="linear" dataKey="revenue" stroke="var(--chart-1, #00731c)" strokeWidth={2.4} dot={{ r: 3, fill: '#fff', stroke: 'var(--chart-1, #00731c)', strokeWidth: 2 }} activeDot={{ r: 5 }} name="revenue" />
               </LineChart>
             </ResponsiveContainer></div>
           </div>
-          <div className="financial-dashboard-chart-card" style={{ ...s.card, marginBottom: 0, padding: '12px 16px 10px', borderColor: '#d7e5dd', borderRadius: 11, background: 'linear-gradient(120deg, #fff 40%, #fbfdfb)' }}>
+          <div className="financial-dashboard-chart-card" style={{ ...s.card, marginBottom: 0, padding: '12px 16px 10px', borderColor: 'var(--border, #d7e5dd)', borderRadius: 11, background: 'linear-gradient(120deg, #fff 40%, var(--hover-row, #fbfdfb))' }}>
             <div style={s.cardHeader}>
               <div>
                 <div className="financial-dashboard-chart-title" style={s.cardTitle}>Revenue by Service Type</div>
@@ -199,11 +199,11 @@ export default function FinancialMonitoringPage({ user, onNavigate }) {
             </div>
             <div className="financial-dashboard-chart"><ResponsiveContainer width="100%" height="100%">
               <BarChart data={SERVICE_DATA} barSize={36} margin={{ top: 15, right: 18, left: -15, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="2 2" stroke="#e8eee9" />
-                <XAxis dataKey="service" tick={{ fontSize: 11, fill: '#29483c' }} axisLine={{ stroke: '#bcc9c0' }} tickLine={false} />
-                <YAxis tick={{ fontSize: 11, fill: '#40564b' }} axisLine={{ stroke: '#bcc9c0' }} tickLine={false} />
+                <CartesianGrid strokeDasharray="2 2" stroke="var(--border, #e8eee9)" />
+                <XAxis dataKey="service" tick={{ fontSize: 11, fill: 'var(--ink, #29483c)' }} axisLine={{ stroke: 'var(--input-border, #bcc9c0)' }} tickLine={false} />
+                <YAxis tick={{ fontSize: 11, fill: 'var(--text-muted, #40564b)' }} axisLine={{ stroke: 'var(--input-border, #bcc9c0)' }} tickLine={false} />
                 <Tooltip content={<ServiceTooltip />} />
-                <Bar dataKey="revenue" fill="#00731c" radius={[7, 7, 0, 0]} />
+                <Bar dataKey="revenue" fill="var(--chart-1, #00731c)" radius={[7, 7, 0, 0]} />
               </BarChart>
             </ResponsiveContainer></div>
           </div>
@@ -229,10 +229,10 @@ export default function FinancialMonitoringPage({ user, onNavigate }) {
             <tbody>
               {!loading && !TRANSACTIONS.length && <tr><td colSpan="5" style={s.td}>No payments recorded for this period.</td></tr>}
               {TRANSACTIONS.map((t, i) => (
-                <tr key={t.id} style={{ background: i % 2 === 0 ? '#fff' : '#fafafa' }}>
-                  <td style={{ ...s.td, fontFamily: 'monospace', color: '#64748b', fontSize: '.78rem' }}>{t.id}</td>
-                  <td style={{ ...s.td, color: '#64748b' }}>{formatDateText(t.date)}</td>
-                  <td style={{ ...s.td, color: '#0f1117', fontWeight: 500 }}>{t.service}</td>
+                <tr key={t.id} style={{ background: i % 2 === 0 ? '#fff' : 'var(--hover-row, #fafafa)' }}>
+                  <td style={{ ...s.td, fontFamily: 'monospace', color: 'var(--text-muted, #64748b)', fontSize: '.78rem' }}>{t.id}</td>
+                  <td style={{ ...s.td, color: 'var(--text-muted, #64748b)' }}>{formatDateText(t.date)}</td>
+                  <td style={{ ...s.td, color: 'var(--ink, #0f1117)', fontWeight: 500 }}>{t.service}</td>
                   <td style={{ ...s.td, color: 'var(--success)', fontWeight: 600 }}>{pesoFormatter.format(t.amount)}</td>
                   <td style={s.td}><StatusIndicator status={t.status} /></td>
                 </tr>
@@ -247,25 +247,25 @@ export default function FinancialMonitoringPage({ user, onNavigate }) {
 }
 
 const s = {
-  main: { minWidth: 0, flex: 1, overflowY: 'auto', background: '#f8fafc' },
+  main: { minWidth: 0, flex: 1, overflowY: 'auto', background: 'var(--hover-row, #f8fafc)' },
   page: { padding: '24px 34px 48px', maxWidth: 1500, margin: '0 auto' },
   statsGrid: { display: 'grid', gridTemplateColumns: 'repeat(4,minmax(0,1fr))', gap: 0, marginBottom: 20 },
-  statDivider: { borderLeft: '1px solid #c5d8cb' },
-  toolbar: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: '14px 18px', marginBottom: 16 },
-  toolbarTitle: { color: '#0f172a', fontSize: '.95rem', fontWeight: 600 },
-  toolbarSubtitle: { color: '#64748b', fontSize: '.74rem', marginTop: 3 },
-  select: { padding: '8px 12px', border: '1px solid #dbe3ee', borderRadius: 8, fontSize: '.78rem', color: '#0f1117', background: '#f8fafc', outline: 'none', cursor: 'pointer' },
+  statDivider: { borderLeft: '1px solid var(--border, #c5d8cb)' },
+  toolbar: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, background: '#fff', border: '1px solid var(--border, #e2e8f0)', borderRadius: 12, padding: '14px 18px', marginBottom: 16 },
+  toolbarTitle: { color: 'var(--ink, #0f172a)', fontSize: '.95rem', fontWeight: 600 },
+  toolbarSubtitle: { color: 'var(--text-muted, #64748b)', fontSize: '.74rem', marginTop: 3 },
+  select: { padding: '8px 12px', border: '1px solid var(--border, #dbe3ee)', borderRadius: 8, fontSize: '.78rem', color: 'var(--ink, #0f1117)', background: 'var(--hover-row, #f8fafc)', outline: 'none', cursor: 'pointer' },
   exportGroup: { display: 'flex', alignItems: 'stretch', gap: 6 },
-  exportSelect: { padding: '0 8px', border: '1px solid #dbe3ee', borderRadius: 8, fontSize: '.78rem', color: 'var(--ink)', background: 'var(--primary-soft)', outline: 'none', cursor: 'pointer', fontWeight: 600 },
-  exportBtn: { display: 'flex', alignItems: 'center', gap: 7, padding: '9px 15px', background: '#087341', color: '#fff', border: 'none', borderRadius: 8, fontSize: '.78rem', fontWeight: 600, cursor: 'pointer' },
+  exportSelect: { padding: '0 8px', border: '1px solid var(--border, #dbe3ee)', borderRadius: 8, fontSize: '.78rem', color: 'var(--ink)', background: 'var(--primary-soft)', outline: 'none', cursor: 'pointer', fontWeight: 600 },
+  exportBtn: { display: 'flex', alignItems: 'center', gap: 7, padding: '9px 15px', background: 'var(--primary, #087341)', color: '#fff', border: 'none', borderRadius: 8, fontSize: '.78rem', fontWeight: 600, cursor: 'pointer' },
   chartGrid: { display: 'grid', gridTemplateColumns: 'minmax(0, 1.03fr) minmax(0, 1fr)', gap: 10, marginBottom: 10 },
-  card: { background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: '20px 22px', marginBottom: 20 },
+  card: { background: '#fff', border: '1px solid var(--border, #e2e8f0)', borderRadius: 12, padding: '20px 22px', marginBottom: 20 },
   cardHeader: { display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12, marginBottom: 14 },
-  cardTitle: { fontSize: '.88rem', fontWeight: 600, color: '#0f1117', letterSpacing: '-.01em' },
-  cardDescription: { fontSize: '.72rem', color: '#94a3b8', marginTop: 4 },
+  cardTitle: { fontSize: '.88rem', fontWeight: 600, color: 'var(--ink, #0f1117)', letterSpacing: '-.01em' },
+  cardDescription: { fontSize: '.72rem', color: 'var(--text-muted, #94a3b8)', marginTop: 4 },
   periodBadge: { padding: '4px 9px', borderRadius: 6, background: 'var(--primary-soft)', color: 'var(--ink)', fontSize: '.68rem', fontWeight: 600 },
-  transactionCount: { color: '#64748b', fontSize: '.72rem', paddingTop: 2 },
+  transactionCount: { color: 'var(--text-muted, #64748b)', fontSize: '.72rem', paddingTop: 2 },
   table: { width: '100%', borderCollapse: 'collapse' },
-  th: { textAlign: 'left', padding: '10px 12px', fontSize: '.7rem', fontWeight: 600, color: '#64748b', borderBottom: '1px solid #e2e8f0' },
-  td: { padding: '12px', fontSize: '.78rem', borderBottom: '1px solid #f1f5f9', verticalAlign: 'middle' },
+  th: { textAlign: 'left', padding: '10px 12px', fontSize: '.7rem', fontWeight: 600, color: 'var(--text-muted, #64748b)', borderBottom: '1px solid var(--border, #e2e8f0)' },
+  td: { padding: '12px', fontSize: '.78rem', borderBottom: '1px solid var(--hover-row, #f1f5f9)', verticalAlign: 'middle' },
 };

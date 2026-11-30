@@ -166,7 +166,8 @@
     [
       "Audit",
       [
-        "View Audit Trail"
+        "View Audit Trail",
+        "View Clinical Record Audit History"
       ]
     ]
   ],
@@ -527,6 +528,7 @@
     "Review Disease Alerts"
   ],
   "ownerDoctorOnly": [
+    "View Clinical Record Audit History",
     "View Community Analytics",
     "Export Reports",
     "View Data Sync Status",
@@ -536,6 +538,19 @@
     "Review Disease Alerts"
   ],
   "legacyActions": {
+    "View Clinical Record Audit History": [
+      "View Owners",
+      "View Pet Records",
+      "View Medical History",
+      "View Appointments",
+      "View Own Schedule",
+      "Manage Follow-ups",
+      "View Visits",
+      "View Inpatient Care",
+      "View Treatment Plans",
+      "View Laboratory Results",
+      "View Vaccinations"
+    ],
     "View Clinic Records": [
       "View Pet Records"
     ],
@@ -705,6 +720,7 @@
         "label": "Patient Records",
         "actions": [
           "View Medical History",
+          "View Clinical Record Audit History",
           "Edit Pet Records"
         ],
         "children": [

@@ -1,5 +1,17 @@
 const db = require('../config/db');
 const { requirements: permissionsForRequest } = require('../middleware/clinicRbac');
+const { has, profile } = require('../utils/rolePermissions');
+
+const recordHistoryPermissions = new Map([
+  ['clients', ['View Owners']],
+  ['pets', ['View Pet Records']],
+  ['lab_results', ['View Laboratory Results']],
+  ['vaccinations', ['View Vaccinations']],
+  ['prescriptions', ['View Treatment Plans']],
+  ['appointments', ['View Appointments', 'View Visits', 'View Own Schedule', 'Manage Follow-ups']],
+  ['clinic_inpatient_stays', ['View Inpatient Care']],
+  ['treatment_plans', ['View Treatment Plans']],
+]);
 
 const MEDICAL_TABLE = /diagnos|medical|treatment|consultation|laboratory|lab_result|lab_test|vaccin|prescription|inpatient|patient_record/i;
 const MEDICAL_FIELDS = new Set(['diagnosis','case_classification','clinical_status','record_status','recorded_at','medication','dosage','frequency','duration','status','result','test_name','vaccine_name','vaccine_date','next_due_date']);
@@ -96,6 +108,39 @@ const AUDIT_SELECT = `SELECT a.id,a.user_id,a.action,a.table_name,a.record_id,a.
   LEFT JOIN appointments ap ON a.table_name='appointments' AND ap.id::text=a.record_id::text
   LEFT JOIN pets p ON p.id=CASE WHEN COALESCE(a.new_data->>'pet_id',a.old_data->>'pet_id',a.new_data->>'patient_id',a.old_data->>'patient_id') ~ '^[0-9]+$' THEN COALESCE(a.new_data->>'pet_id',a.old_data->>'pet_id',a.new_data->>'patient_id',a.old_data->>'patient_id')::int WHEN a.table_name='pets' AND a.record_id::text ~ '^[0-9]+$' THEN a.record_id::int ELSE ap.pet_id END
     AND p.clinic_id::text=COALESCE(a.new_data->>'clinic_id',a.old_data->>'clinic_id',u.clinic_id::text,ap.clinic_id::text)`;
+
+exports.recordHistory = async (req, res, next) => {
+  try {
+    const { table, id } = req.params;
+    const permissions = recordHistoryPermissions.get(table);
+    if (!permissions) return res.status(404).json({ error: 'Record history type not found.' });
+    const clinicId = req.user?.clinic_id;
+    const role = profile(req.user?.role);
+    if (!Number.isInteger(Number(clinicId)) || Number(clinicId) < 1 ||
+        !['owner', 'doctor'].includes(role) || !has(req.user, 'View Clinical Record Audit History') ||
+        !permissions.some(permission => has(req.user, permission))) {
+      return res.status(403).json({ error: 'Your clinic role does not permit this action.' });
+    }
+    if (!/^[1-9]\d*$/.test(id)) return res.status(422).json({ error: 'Invalid record ID.' });
+
+    // The table name comes from the allowlist above. Verify the record and each
+    // audit entry belong to the authenticated clinic before returning history.
+    const result = await db.query(
+      `${AUDIT_SELECT}
+       WHERE COALESCE(a.archived, false) = false
+         AND a.table_name = $1
+         AND a.record_id::text = $2
+         AND EXISTS (SELECT 1 FROM ${table} target WHERE target.id::text = $2 AND target.clinic_id = $3::integer)
+         AND COALESCE(a.new_data->>'clinic_id', a.old_data->>'clinic_id', u.clinic_id::text, ($3::integer)::text) = ($3::integer)::text
+       ORDER BY a.created_at DESC, a.id DESC
+       LIMIT 500`,
+      [table, id, String(clinicId)]
+    );
+    res.json(result.rows.map(auditSummary));
+  } catch (error) {
+    next(error);
+  }
+};
 
 exports.list = async (req, res, next) => {
   if (req.user?.role !== 'super_admin') return exports.getByFilter(req, res, next);
