@@ -16,15 +16,18 @@ const twoFactor = require('../controllers/twoFactorController');
 const profile = require('../controllers/profileController');
 const adminSurfaces = require('../controllers/adminSurfaceController');
 const auth = require('../middleware/auth');
+const passwordReset = require('../controllers/ownerPasswordResetController');
 const clinicRbac = require('../middleware/clinicRbac');
 router.use((req,res,next)=>clinicRbac.protectedPath(req.path)
   ? auth.required(req,res,()=>clinicRbac.guard(req,res,next)) : next());
 
 // Auth endpoints
 router.post('/login', users.login);
-router.post('/password/forgot', require('../controllers/ownerPasswordResetController').request);
-router.post('/password/verify', require('../controllers/ownerPasswordResetController').verify);
-router.post('/password/reset', require('../controllers/ownerPasswordResetController').reset);
+router.post('/password/forgot', passwordReset.request);
+router.post('/password/verify', passwordReset.verify);
+router.post('/password/reset', passwordReset.reset);
+router.post('/password/clinic/forgot', passwordReset.requestClinic);
+router.post('/password/clinic/reset', passwordReset.resetClinic);
 router.post('/register', users.register);
 router.post('/verify-email', require('../controllers/petOwnerAccountController').verify);
 router.post('/resend-verification', require('../controllers/petOwnerAccountController').resend);

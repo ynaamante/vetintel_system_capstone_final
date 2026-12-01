@@ -1,25 +1,217 @@
-﻿.pet-share-backdrop { position: fixed; inset: 0; z-index: 1500; background: #10231bcc; display: grid; place-items: center; padding: 20px; }
-.pet-share-dialog { width: min(760px,100%); max-height: 90dvh; overflow-y: auto; background: #fafbf8; color: #14211c; border-radius: 18px; padding: 24px; box-shadow: 0 20px 70px #0004; }
-.pet-share-dialog header { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin: -24px -24px 20px; padding: 30px 24px 22px; border-radius: 18px 18px 0 0; background: #fafbf8; color: #013826; }
-.pet-share-dialog header::before { position: absolute; z-index: -1; top: -118px; right: -5%; width: 62%; height: 235px; border-radius: 0 0 52% 48% / 0 0 55% 45%; background: #cfeee4; content: ''; transform: rotate(7deg); }
-.pet-share-dialog h2 { font-size: 26px; margin: 0 0 8px; color: #013826; }
-.pet-share-dialog header p { margin: 0; color: #526e64; font-size: 16px; }
-.pet-share-dialog h3 { font-size: 17px; margin: 0 0 10px; }
-.pet-share-dialog p { font-size: 14px; line-height: 1.6; margin: 6px 0 14px; }
-.pet-share-dialog button,.pet-share-upload { background: #086b50; color: #fff; padding: 11px 16px; border: 0; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
-.pet-share-dialog header button { background: transparent; color: #013826; font-size: 26px; padding: 0 8px; }
+.pet-share-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  display: grid;
+  place-items: center;
+  padding: clamp(12px, 2vw, 24px);
+  background: var(--overlay, rgba(13, 74, 72, .45));
+}
+
+.pet-share-dialog {
+  --qr-gutter: clamp(14px, 2vw, 20px);
+  box-sizing: border-box;
+  width: min(100%, 580px);
+  max-height: min(640px, calc(100dvh - 2 * clamp(12px, 2vw, 24px)));
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--qr-gutter) var(--qr-gutter);
+  border: 1px solid var(--border, #d4e9e6);
+  border-radius: 14px;
+  background: var(--surface, #fff);
+  color: var(--text, #1f3b3a);
+  box-shadow: 0 14px 38px rgba(13, 74, 72, .2);
+}
+
+.pet-share-dialog > header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 calc(-1 * var(--qr-gutter)) 14px;
+  padding: 14px var(--qr-gutter);
+  border-bottom: 1px solid var(--header-border, #c3e4e0);
+  background: var(--header-gradient, #dcf3f0);
+}
+
+.pet-share-dialog h2,
+.pet-share-dialog h3 {
+  margin: 0 0 4px;
+  color: var(--ink, #0d4a48);
+  line-height: 1.25;
+}
+
+.pet-share-dialog h2 { font-size: clamp(19px, 2vw, 22px); }
+.pet-share-dialog h3 { font-size: 16px; }
+.pet-share-dialog p { margin: 6px 0 0; font-size: 14px; line-height: 1.45; }
+.pet-share-dialog > header p { margin: 0; color: var(--text, #1f3b3a); }
+
+.pet-share-dialog button,
+.pet-share-upload::file-selector-button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--primary, #137a76);
+  color: #fff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.pet-share-dialog button:not(:disabled):hover {
+  background: var(--primary-hover, #0f6764);
+}
+
+.pet-share-dialog > header button {
+  flex: 0 0 44px;
+  padding: 0;
+  background: transparent;
+  color: var(--ink, #0d4a48);
+  font-size: 24px;
+}
+
+.pet-share-dialog > header button:hover:not(:disabled) { background: var(--hover-menu, #eaf7f5); }
 .pet-share-dialog button:disabled { opacity: .55; cursor: default; }
-.pet-share-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0 20px; }
-.pet-share-upload input { display: block; width: 210px; font-size: 12px; margin-top: 7px; }
-.pet-share-code { display: block; font-size: 14px; margin-bottom: 12px; }
-.pet-share-code textarea { display: block; width: 100%; min-height: 80px; border: 1px solid #d5d9d6; border-radius: 10px; background: #fff; color: #14211c; padding: 12px; font: inherit; margin-top: 8px; }
-.pet-share-camera { width: 100%; max-height: 300px; border-radius: 12px; background: #111; }
+
+.pet-share-dialog :is(button, input, textarea):focus-visible {
+  outline: 2px solid var(--primary, #137a76);
+  outline-offset: 2px;
+}
+
+.pet-share-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.pet-share-label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--ink, #0d4a48);
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.pet-share-upload {
+  display: block;
+  flex: 1 1 200px;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--ink, #0d4a48);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.pet-share-upload::file-selector-button,
+.pet-share-footer .pet-share-secondary {
+  border-color: var(--header-border, #c3e4e0);
+  background: var(--primary-soft, #d8f6f2);
+  color: var(--ink, #0d4a48);
+}
+
+.pet-share-upload::file-selector-button { margin-right: 8px; }
+.pet-share-upload:disabled::file-selector-button { opacity: .55; cursor: default; }
+
+.pet-share-dialog .pet-share-secondary:hover:not(:disabled),
+.pet-share-upload:hover:not(:disabled)::file-selector-button {
+  background: var(--hover-menu, #eaf7f5);
+}
+
+.pet-share-divider {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0;
+  color: var(--ink, #0d4a48);
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.pet-share-divider::before,
+.pet-share-divider::after {
+  flex: 1;
+  height: 1px;
+  background: var(--border, #d4e9e6);
+  content: '';
+}
+
+.pet-share-divider span {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--primary-soft, #d8f6f2);
+}
+
+.pet-share-code { margin-bottom: 0; }
+
+.pet-share-code textarea {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 5px;
+  padding: 8px 10px;
+  resize: vertical;
+  border: 1px solid var(--input-border, #6e9995);
+  border-radius: 8px;
+  background: var(--surface, #fff);
+  color: var(--text, #1f3b3a);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.pet-share-footer {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.pet-share-camera {
+  display: block;
+  width: 100%;
+  max-height: min(200px, 28dvh);
+  margin-bottom: 12px;
+  border-radius: 8px;
+  background: var(--ink, #0d4a48);
+  object-fit: contain;
+}
+
 .pet-share-camera[hidden] { display: none; }
-.pet-share-error { color: #a72a24; background: #fcebea; padding: 12px; border-radius: 10px; }
-.pet-share-status { padding: 16px; border: 1px solid #bed6c5; border-radius: 12px; background: #e7f4ec; margin: 14px 0; }
-.pet-share-history-section { background: #fff; border: 1px solid #e0e2e1; border-radius: 12px; padding: 16px; margin: 14px 0; }
-.pet-share-history-section dl { padding: 12px 0; margin: 0; border-top: 1px solid #e0e2e1; }
-.pet-share-history-section dl div { display: grid; grid-template-columns: minmax(110px,1fr) 2fr; gap: 14px; padding: 4px 0; }
-.pet-share-history-section dt { font-weight: 700; font-size: 13px; }
-.pet-share-history-section dd { font-size: 14px; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-@media(max-width:600px) { .pet-share-backdrop { padding: 8px; }.pet-share-dialog { padding: 16px; max-height: 95dvh; }.pet-share-dialog header { margin: -16px -16px 16px; padding: 22px 16px 16px; }.pet-share-dialog header::before { top: -126px; right: -12%; width: 70%; }.pet-share-dialog h2 { font-size: 22px; }.pet-share-dialog header p { font-size: 14px; }.pet-share-history-section dl div { grid-template-columns: 1fr; gap: 4px; } }
+
+.pet-share-dialog .pet-share-error {
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--danger-bg, #fbe6e5);
+  color: var(--danger-text, #a63a36);
+}
+
+.pet-share-status,
+.pet-share-history-section {
+  margin: 10px 0;
+  padding: 12px;
+  border: 1px solid var(--border, #d4e9e6);
+  border-radius: 8px;
+}
+
+.pet-share-status { background: var(--primary-soft, #d8f6f2); }
+.pet-share-history-section { background: var(--surface, #fff); }
+.pet-share-record-history { padding: 12px 16px; }
+.pet-share-record-panel { margin-bottom: 12px; }
+.pet-share-history-section dl { margin: 0; padding: 8px 0; border-top: 1px solid var(--border, #d4e9e6); }
+.pet-share-history-section dl div { display: grid; grid-template-columns: minmax(100px, 1fr) minmax(0, 2fr); gap: 10px; padding: 4px 0; }
+.pet-share-history-section dt { font-size: 13px; font-weight: 700; overflow-wrap: anywhere; }
+.pet-share-history-section dd { margin: 0; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+@media (max-width: 460px) {
+  .pet-share-history-section dl div { grid-template-columns: 1fr; gap: 4px; }
+}

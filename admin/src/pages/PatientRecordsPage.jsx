@@ -9,7 +9,7 @@ import { hasAction } from '../utils/permissionUtils';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { jsPDF } from 'jspdf';
 import Topbar from '../components/Topbar';
-import PetHistoryQr from '../components/PetHistoryQr';
+import PetHistoryQr, { PetWatchHistory } from '../components/PetHistoryQr';
 import StatusIndicator from '../components/StatusIndicator';
 import ClinicAttachmentImage from '../components/ClinicAttachmentImage';
 import VaccinationRecordDrawer, { VaccinationVerificationDialog } from '../components/VaccinationRecordDrawer';
@@ -714,32 +714,31 @@ const styles = `
   .patient-records-page .patient-edit-footer { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 18px; border-top: 1px solid #e6eef1; }
   .patient-records-page .patient-edit-footer button { min-height: 34px; padding: 0 14px; border: 1px solid #d2e0e5; border-radius: 6px; background: #fff; color: #365663; font: inherit; font-size: 12px; font-weight: 650; cursor: pointer; }
   .patient-records-page .patient-edit-footer button[type="submit"] { border-color: var(--primary, #137a76); background: var(--primary-hover, #0f6764); color: #fff; }
-  .patient-records-page .patient-edit-pet-dialog { width: min(670px,100%); max-height: min(87dvh,830px); border: 0; border-radius: 16px; color: var(--ink, #0d4a48); }
-  .patient-records-page .patient-edit-pet-header { position: relative; isolation: isolate; min-height: 84px; align-items: center; overflow: hidden; padding: 15px 24px; border: 0; background: linear-gradient(110deg,var(--primary-hover, #0f6764),var(--primary-hover, #0f6764)); }
-  .patient-records-page .patient-edit-pet-header::after { position: absolute; z-index: -1; top: -120px; right: 4%; width: 45%; height: 215px; border-radius: 0 0 50% 50%; background: var(--primary-hover, #0f6764); content: ''; transform: rotate(9deg); opacity: .55; }
-  .patient-records-page .patient-edit-pet-header h2 { color: #fff; font-size: 26px; line-height: 1.15; font-weight: 800; }
-  .patient-records-page .patient-edit-pet-header p { margin-top: 5px; color: var(--text-muted, #4f6b69); font-size: 15px; line-height: 1.4; }
+  .patient-records-page .patient-edit-pet-dialog { width: min(580px, 100%); max-height: min(680px, calc(100dvh - 40px)); border: 0; border-radius: 16px; color: var(--ink, #0d4a48); }
+  .patient-records-page .patient-edit-pet-header { flex: 0 0 auto; align-items: center; padding: 12px 16px; border: 0; background: var(--primary-hover, #0f6764); }
+  .patient-records-page .patient-edit-pet-header h2 { color: #fff; font-size: 21px; line-height: 1.15; font-weight: 800; }
+  .patient-records-page .patient-edit-pet-header p { margin-top: 4px; color: #fff; font-size: 13px; line-height: 1.4; }
   .patient-records-page .patient-edit-pet-header .patient-edit-close { width: 42px; height: 42px; border-radius: 10px; background: #fff; color: var(--ink, #0d4a48); }
   .patient-records-page .patient-edit-pet-header .patient-edit-close svg { width: 20px; height: 20px; }
-  .patient-records-page .patient-edit-pet-body { display: grid; grid-auto-rows: max-content; flex: 1 1 auto; min-height: 0; align-content: start; gap: 12px; overflow-y: auto; padding: 17px 22px 18px; }
+  .patient-records-page .patient-edit-pet-body { display: grid; grid-auto-rows: max-content; flex: 1 1 auto; min-height: 0; align-content: start; gap: 10px; overflow-y: auto; overscroll-behavior: contain; padding: 12px 16px; }
   .patient-records-page .patient-edit-pet-body > * { min-height: max-content; }
-  .patient-records-page .patient-edit-pet-summary { display: flex; align-items: center; gap: 16px; min-height: 96px; margin: 0; padding: 11px 15px; border: 1px solid var(--border, #d4e9e6); border-radius: 13px; background: linear-gradient(110deg,#eff7f2,var(--hover-band, #e6f5f2)); }
-  .patient-records-page .patient-edit-pet-photo, .patient-records-page .patient-edit-pet-placeholder { display: grid; width: 78px; height: 78px; flex: 0 0 78px; place-items: center; overflow: hidden; border-radius: 13px; object-fit: cover; background: var(--hover-band, #e6f5f2); color: var(--ink, #0d4a48); font-size: 28px; font-weight: 800; }
-  .patient-records-page .patient-edit-pet-summary .patient-edit-summary-name { color: var(--ink, #0d4a48); font-size: 27px; font-weight: 800; }
-  .patient-records-page .patient-edit-pet-summary .patient-edit-summary-meta { margin-top: 5px; color: var(--primary-hover, #0f6764); font-size: 15px; }
+  .patient-records-page .patient-edit-pet-summary { gap: 10px; margin: 0; padding: 8px 10px; border-color: var(--border, #d4e9e6); background: var(--hover-row, #f4fbfa); }
+  .patient-records-page .patient-edit-pet-summary .patient-edit-pet-photo, .patient-records-page .patient-edit-pet-placeholder { display: grid; width: 52px; height: 52px; flex: 0 0 52px; place-items: center; overflow: hidden; border-radius: 9px; object-fit: cover; background: var(--hover-band, #e6f5f2); color: var(--ink, #0d4a48); font-size: 22px; font-weight: 800; }
+  .patient-records-page .patient-edit-pet-summary .patient-edit-summary-name { color: var(--ink, #0d4a48); font-size: 20px; font-weight: 800; }
+  .patient-records-page .patient-edit-pet-summary .patient-edit-summary-meta { margin-top: 3px; color: var(--primary-hover, #0f6764); font-size: 13px; }
   .patient-records-page .patient-edit-section { min-height: max-content; overflow: hidden; border: 1px solid var(--border, #d4e9e6); border-radius: 15px; background: linear-gradient(180deg,#fff,#fcfdfc); }
-  .patient-records-page .patient-edit-section > h3 { margin: 0; padding: 10px 16px; background: linear-gradient(100deg,var(--hover-row, #f4fbfa),var(--hover-band, #e6f5f2)); color: var(--ink, #0d4a48); font-size: 19px; font-weight: 800; }
-  .patient-records-page .patient-edit-section > .patient-edit-grid { padding: 11px 15px 14px; gap: 9px 16px; }
+  .patient-records-page .patient-edit-section > h3 { margin: 0; padding: 8px 12px; background: linear-gradient(100deg,var(--hover-row, #f4fbfa),var(--hover-band, #e6f5f2)); color: var(--ink, #0d4a48); font-size: 15px; font-weight: 800; }
+  .patient-records-page .patient-edit-section > .patient-edit-grid { padding: 8px 12px 10px; gap: 8px 12px; }
   .patient-records-page .patient-edit-pet-dialog .patient-edit-field { gap: 5px; color: var(--ink, #0d4a48); font-size: 14px; font-weight: 750; }
   .patient-records-page .patient-edit-pet-dialog .patient-edit-field input, .patient-records-page .patient-edit-pet-dialog .patient-edit-field select, .patient-records-page .patient-edit-pet-dialog .patient-edit-field textarea { min-height: 44px; padding: 9px 12px; border-color: #cbd4dd; border-radius: 8px; color: #273548; font-size: 15px; }
-  .patient-records-page .patient-edit-pet-dialog .patient-edit-field textarea { min-height: 90px; }
+  .patient-records-page .patient-edit-pet-dialog .patient-edit-field textarea { min-height: 68px; }
   .patient-records-page .patient-edit-pet-dialog .patient-edit-field input:disabled { background: #eef2f3; color: #718096; }
   .patient-records-page .patient-edit-status-control { position: relative; display: block; }
   .patient-records-page .patient-edit-status-control select { color: transparent !important; }
   .patient-records-page .patient-edit-status-control select option { color: #273548; }
   .patient-records-page .patient-edit-status-pill { position: absolute; z-index: 1; top: 50%; left: 12px; padding: 4px 11px; transform: translateY(-50%); border-radius: 999px; background: #eef1f0; color: var(--text-muted, #4f6b69); font-size: 13px; font-weight: 750; line-height: 1.2; pointer-events: none; }
   .patient-records-page .patient-edit-status-pill.is-active { background: var(--hover-band, #e6f5f2); color: var(--primary-hover, #0f6764); }
-  .patient-records-page .patient-edit-pet-dialog .patient-edit-footer { gap: 10px; padding: 14px 26px; border-color: #e1e9e5; }
+  .patient-records-page .patient-edit-pet-dialog .patient-edit-footer { flex: 0 0 auto; gap: 8px; padding: 8px 16px; border-color: #e1e9e5; }
   .patient-records-page .patient-edit-pet-dialog .patient-edit-footer button { min-height: 44px; padding: 0 20px; border-color: var(--border, #d4e9e6); border-radius: 9px; color: var(--ink, #0d4a48); font-size: 14px; }
   .patient-records-page .patient-edit-pet-dialog .patient-edit-footer button[type="submit"] { border-color: var(--primary, #137a76); background: linear-gradient(110deg,var(--primary-hover, #0f6764),var(--primary-hover, #0f6764)); color: #fff; }
   .patient-records-page .owner-edit-dialog { width: min(680px,100%); }
@@ -786,37 +785,36 @@ const styles = `
   .patient-records-page .owner-profile-pet > div span { color: #647980; font-size: 12px; }
   .patient-records-page .owner-profile-footer { padding: 12px 18px; }
   .patient-records-page .owner-profile-footer button:last-child { border-color: var(--primary, #137a76); background: var(--primary-hover, #0f6764); color: #fff; }
-  .patient-records-page .import-supporting-document-dialog { width: min(700px,100%); max-height: min(90dvh,900px); border: 0; border-radius: 16px; }
-  .patient-records-page .import-document-header { position: relative; isolation: isolate; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; overflow: hidden; padding: 18px 24px 16px; border: 0; background: linear-gradient(110deg,var(--primary-hover, #0f6764),var(--primary-hover, #0f6764)); }
-  .patient-records-page .import-document-header::after { position: absolute; z-index: -1; top: -125px; right: 3%; width: 46%; height: 230px; border-radius: 0 0 50% 50%; background: var(--primary-hover, #0f6764); content: ''; transform: rotate(9deg); opacity: .55; }
-  .patient-records-page .import-document-header h2 { margin: 0; color: #fff; font-size: 26px; line-height: 1.15; font-weight: 800; }
-  .patient-records-page .import-document-header p { max-width: 560px; margin: 6px 0 0; color: var(--text-muted, #4f6b69); font-size: 14px; line-height: 1.45; }
+  .patient-records-page .import-supporting-document-dialog { width: min(580px, 100%); max-height: min(680px, calc(100dvh - 40px)); border: 0; border-radius: 16px; }
+  .patient-records-page .import-document-header { display: flex; flex: 0 0 auto; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 12px 16px; background: var(--primary-hover, #0f6764); color: #fff; }
+  .patient-records-page .import-document-header h2 { margin: 0; color: #fff; font-size: 21px; line-height: 1.15; font-weight: 800; }
+  .patient-records-page .import-document-header p { margin: 4px 0 0; color: #fff; font-size: 13px; line-height: 1.45; }
   .patient-records-page .import-document-close { display: grid; width: 40px; height: 40px; flex: 0 0 40px; place-items: center; border: 0; border-radius: 10px; background: #fff; color: var(--ink, #0d4a48); cursor: pointer; }
   .patient-records-page .import-document-close span, .patient-records-page .import-document-close svg { display: grid; width: 22px; height: 22px; place-items: center; }
-  .patient-records-page .import-document-body { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 24px 18px; }
-  .patient-records-page .import-document-dropzone { display: grid; min-height: 205px; align-content: center; justify-items: center; gap: 8px; padding: 16px; border: 2px dashed var(--primary, #137a76); border-radius: 14px; background: linear-gradient(120deg,#f4faf6,var(--hover-row, #f4fbfa)); text-align: center; }
-  .patient-records-page .import-document-dropzone > svg { width: 36px; height: 36px; color: var(--ink, #0d4a48); }
-  .patient-records-page .import-document-dropzone > strong { max-width: 100%; margin-top: 2px; overflow: hidden; color: var(--ink, #0d4a48); font-size: 18px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+  .patient-records-page .import-document-body { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 16px; overscroll-behavior: contain; }
+  .patient-records-page .import-document-dropzone { display: grid; align-content: center; justify-items: center; gap: 4px; padding: 10px; border: 2px dashed var(--primary, #137a76); border-radius: 14px; background: linear-gradient(120deg,#f4faf6,var(--hover-row, #f4fbfa)); text-align: center; }
+  .patient-records-page .import-document-dropzone > svg { width: 26px; height: 26px; color: var(--ink, #0d4a48); }
+  .patient-records-page .import-document-dropzone > strong { max-width: 100%; margin-top: 2px; overflow: hidden; color: var(--ink, #0d4a48); font-size: 16px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
   .patient-records-page .import-document-dropzone > span { color: var(--text-muted, #4f6b69); font-size: 13px; }
-  .patient-records-page .import-document-dropzone > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 11px; margin-top: 9px; }
-  .patient-records-page .import-document-primary, .patient-records-page .import-document-secondary { min-height: 46px; padding: 0 18px; border: 1px solid var(--primary, #137a76); border-radius: 10px; background: linear-gradient(110deg,var(--primary-hover, #0f6764),var(--primary-hover, #0f6764)); color: #fff; font: inherit; font-size: 14px; font-weight: 750; cursor: pointer; }
+  .patient-records-page .import-document-dropzone > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 4px; }
+  .patient-records-page .import-document-primary, .patient-records-page .import-document-secondary { min-height: 44px; padding: 0 14px; border: 1px solid var(--primary, #137a76); border-radius: 10px; background: linear-gradient(110deg,var(--primary-hover, #0f6764),var(--primary-hover, #0f6764)); color: #fff; font: inherit; font-size: 14px; font-weight: 750; cursor: pointer; }
   .patient-records-page .import-document-secondary { border-color: var(--primary, #137a76); background: #fff; color: var(--ink, #0d4a48); }
   .patient-records-page .import-image-fields > label, .patient-records-page .import-document-description { display: grid; align-content: start; gap: 7px; min-width: 0; color: var(--ink, #0d4a48); font-size: 14px; font-weight: 750; }
   .patient-records-page .import-image-fields select { width: 100%; min-width: 0; height: 46px; padding: 0 13px; border: 1px solid #c9d5df; border-radius: 9px; background: #fff; color: #273548; font: inherit; font-size: 14px; }
-  .patient-records-page .import-image-fields small { color: var(--text-muted, #4f6b69); font-size: 12px; line-height: 1.45; }
+  .patient-records-page .import-image-fields small { grid-column: 1 / -1; color: var(--text-muted, #4f6b69); font-size: 12px; line-height: 1.45; }
   .patient-records-page .import-document-required { color: #c92d2d; }
-  .patient-records-page .import-document-description { margin-top: 16px; }
-  .patient-records-page .import-document-description textarea { width: 100%; min-height: 100px; box-sizing: border-box; padding: 12px 14px; border: 1px solid #c9d5df; border-radius: 10px; color: #273548; font: inherit; font-size: 14px; line-height: 1.45; resize: vertical; }
-  .patient-records-page .import-document-share { display: flex; align-items: center; gap: 12px; margin-top: 13px; padding: 12px 15px; border: 1px solid var(--border, #d4e9e6); border-radius: 10px; background: var(--hover-row, #f4fbfa); color: var(--ink, #0d4a48); cursor: pointer; }
+  .patient-records-page .import-document-description { margin-top: 10px; }
+  .patient-records-page .import-document-description textarea { width: 100%; min-height: 65px; box-sizing: border-box; padding: 8px 10px; border: 1px solid #c9d5df; border-radius: 10px; color: #273548; font: inherit; font-size: 14px; line-height: 1.45; resize: vertical; }
+  .patient-records-page .import-document-share { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 8px 10px; border: 1px solid var(--border, #d4e9e6); border-radius: 10px; background: var(--hover-row, #f4fbfa); color: var(--ink, #0d4a48); cursor: pointer; }
   .patient-records-page .import-document-share > input { width: 24px; height: 24px; flex: 0 0 24px; accent-color: var(--primary, #137a76); }
   .patient-records-page .import-document-share > span { display: grid; gap: 4px; }
   .patient-records-page .import-document-share strong { font-size: 14px; font-weight: 750; }
   .patient-records-page .import-document-share small { color: var(--text-muted, #4f6b69); font-size: 12px; }
   .patient-records-page .import-document-error { margin-top: 14px; color: #b42318; font-size: 14px; }
-  .patient-records-page .import-document-footer { display: flex; flex: 0 0 auto; justify-content: flex-end; gap: 10px; padding: 13px 24px; border-top: 1px solid #e0e8e6; background: #fff; }
+  .patient-records-page .import-document-footer { display: flex; flex: 0 0 auto; justify-content: flex-end; gap: 10px; padding: 8px 16px; border-top: 1px solid #e0e8e6; background: #fff; }
   .patient-records-page .import-document-footer button { min-height: 44px; padding: 0 18px; border: 1px solid var(--border, #d4e9e6); border-radius: 10px; background: #fff; color: var(--ink, #0d4a48); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
   .patient-records-page .import-document-footer .import-document-primary { border-color: var(--primary, #137a76); background: linear-gradient(110deg,var(--primary-hover, #0f6764),var(--primary-hover, #0f6764)); color: #fff; }
-  .patient-records-page .import-image-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
+  .patient-records-page .import-image-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 10px; }
   .patient-records-page .export-report-dialog { width: min(760px, 100%); max-height: calc(100vh - 24px); border-radius: 16px; }
   .patient-records-page .export-report-body { display: grid; gap: 14px; overflow-y: auto; padding: 16px 20px; }
   .patient-records-page .export-report-section { overflow: hidden; border: 1px solid #e0e9e6; border-radius: 11px; }
@@ -910,39 +908,9 @@ const styles = `
     .patient-records-page .patient-edit-backdrop { padding: 10px; }
     .patient-records-page .patient-edit-grid { grid-template-columns: 1fr; }
     .patient-records-page .patient-edit-field.wide { grid-column: auto; }
-    .patient-records-page .patient-edit-pet-dialog { max-height: calc(100dvh - 20px); border-radius: 14px; }
-    .patient-records-page .patient-edit-pet-header { min-height: 78px; gap: 10px; padding: 14px 16px; }
-    .patient-records-page .patient-edit-pet-header h2 { font-size: 22px; }
-    .patient-records-page .patient-edit-pet-header p { font-size: 12px; }
-    .patient-records-page .patient-edit-pet-body { gap: 11px; padding: 13px; }
-    .patient-records-page .patient-edit-pet-summary { min-height: 82px; gap: 12px; padding: 10px 12px; }
-    .patient-records-page .patient-edit-pet-photo, .patient-records-page .patient-edit-pet-placeholder { width: 62px; height: 62px; flex-basis: 62px; border-radius: 10px; }
-    .patient-records-page .patient-edit-pet-summary .patient-edit-summary-name { font-size: 20px; }
-    .patient-records-page .patient-edit-pet-summary .patient-edit-summary-meta { font-size: 12px; }
-    .patient-records-page .patient-edit-section > h3 { padding: 8px 12px; font-size: 15px; }
-    .patient-records-page .patient-edit-section > .patient-edit-grid { padding: 11px 12px 13px; gap: 10px; }
-    .patient-records-page .patient-edit-pet-dialog .patient-edit-footer { padding: 11px 13px; }
-    .patient-records-page .import-supporting-document-dialog { width: 100%; max-height: calc(100dvh - 12px); border-radius: 14px; }
-    .patient-records-page .import-document-header { padding: 17px 16px 15px; }
-    .patient-records-page .import-document-header h2 { font-size: 23px; }
-    .patient-records-page .import-document-header p { font-size: 13px; }
-    .patient-records-page .import-document-close { width: 38px; height: 38px; flex-basis: 38px; }
-    .patient-records-page .import-document-body { padding: 16px; }
-    .patient-records-page .import-document-dropzone { min-height: 220px; padding: 18px 12px; }
-    .patient-records-page .import-document-dropzone > strong { font-size: 19px; }
-    .patient-records-page .import-document-dropzone > span { font-size: 14px; }
-    .patient-records-page .import-document-dropzone > div { gap: 9px; margin-top: 8px; }
-    .patient-records-page .import-document-primary, .patient-records-page .import-document-secondary { min-height: 46px; padding: 0 16px; font-size: 14px; }
-    .patient-records-page .import-image-fields { grid-template-columns: 1fr; gap: 12px; margin-top: 18px; }
-    .patient-records-page .import-image-fields > label, .patient-records-page .import-document-description { font-size: 14px; }
-    .patient-records-page .import-image-fields select { height: 48px; font-size: 14px; }
-    .patient-records-page .import-document-description { margin-top: 18px; }
-    .patient-records-page .import-document-description textarea { min-height: 100px; font-size: 14px; }
-    .patient-records-page .import-document-share { gap: 11px; padding: 13px; }
-    .patient-records-page .import-document-share strong { font-size: 14px; }
-    .patient-records-page .import-document-share small { font-size: 12px; }
-    .patient-records-page .import-document-footer { padding: 12px 16px; }
-    .patient-records-page .import-document-footer button { min-height: 44px; padding: 0 15px; font-size: 14px; }
+    .patient-records-page .patient-edit-pet-dialog { max-height: min(680px, calc(100dvh - 24px)); border-radius: 14px; }
+    .patient-records-page .import-supporting-document-dialog { max-height: min(680px, calc(100dvh - 24px)); }
+    .patient-records-page .import-image-fields { grid-template-columns: 1fr; gap: 10px; }
     .patient-records-page .export-report-check-grid, .patient-records-page .export-report-options-grid { grid-template-columns: 1fr; }
     .patient-records-page .export-report-body { padding: 12px; }
     .patient-records-page .export-report-footer { padding: 10px 12px; }
@@ -1250,6 +1218,7 @@ export default function PatientRecordsPage({ user, onNavigate, initialPatient })
   const [viewMode, setViewMode] = useState('list');
   const [selectedRecordId, setSelectedRecordId] = useState(initialPatient?.pet_id != null ? String(initialPatient.pet_id) : initialRecord?.id != null ? String(initialRecord.id) : null);
   const [activeDetailTab, setActiveDetailTab] = useState('Overview');
+  const [petWatchGrant, setPetWatchGrant] = useState(null);
   const [recordOverrides, setRecordOverrides] = usePageState(user, "pages/PatientRecordsPage.jsx:recordOverrides", {});
   const [patientRecords, setPatientRecords] = usePageState(user, "pages/PatientRecordsPage.jsx:patientRecords", []);
   const [patientRecordsLoading, setPatientRecordsLoading] = usePageState(user, "pages/PatientRecordsPage.jsx:patientRecordsLoading", true, "loading");
@@ -1433,6 +1402,14 @@ export default function PatientRecordsPage({ user, onNavigate, initialPatient })
     setActiveDetailTab('Overview');
   }
 
+  function openPetWatchRecord(grant) {
+    const patient = patientRecords.find(record => String(record.databasePetId) === String(grant.patientRecordId));
+    if (!patient) return;
+    setPetWatchGrant(grant);
+    setSelectedRecordId(String(patient.id));
+    setActiveDetailTab('Files & Documents');
+  }
+
   const selectedRecord = patientRecords.find(record => String(record.id) === String(selectedRecordId))
     || (initialRecord && String(initialRecord.id) === String(selectedRecordId) ? initialRecord : null);
   const currentSelectedRecord = selectedRecord ? { ...selectedRecord, ...recordOverrides[selectedRecord.id] } : null;
@@ -1462,6 +1439,7 @@ export default function PatientRecordsPage({ user, onNavigate, initialPatient })
           record={currentSelectedRecord}
           user={user}
           activeTab={activeDetailTab}
+          petWatchGrant={String(currentSelectedRecord.databasePetId) === String(petWatchGrant?.patientRecordId) ? petWatchGrant : null}
           setActiveTab={setActiveDetailTab}
           onNavigate={onNavigate}
           onBack={() => setSelectedRecordId(null)}
@@ -1532,7 +1510,7 @@ export default function PatientRecordsPage({ user, onNavigate, initialPatient })
           <button type="button" className={archiveView === 'archived' ? 'active' : ''} aria-pressed={archiveView === 'archived'} onClick={() => { setArchiveView('archived'); setStatusFilter('All'); }}>
             Archived Patients <span>{archivedPatientCount}</span>
           </button>
-          <div className="patient-records-actions"><PetHistoryQr user={user} /></div>
+          <div className="patient-records-actions"><PetHistoryQr user={user} onApproved={openPetWatchRecord} /></div>
         </nav>
         <section className="records-toolbar" aria-label="Search and filter patients">
           <label className="records-search">
@@ -1626,7 +1604,7 @@ export default function PatientRecordsPage({ user, onNavigate, initialPatient })
 
 
 // Keep a stable React component identity when switching patient detail tabs.
-function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTab, onNavigate, onBack, onSave, onArchive }) {
+function PatientRecordDetail({ record, user: currentUser, activeTab, petWatchGrant, setActiveTab, onNavigate, onBack, onSave, onArchive }) {
     const [patientRecordRefreshKey, setPatientRecordRefreshKey] = useState(0);
     const [patientSummary, setPatientSummary] = useState(null);
     const [summaryRefreshKey, setSummaryRefreshKey] = useState(0);
@@ -3319,6 +3297,9 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
             <div className={`detail-panel-heading${activeTab === 'Vaccinations' ? ' patient-vaccination-heading' : ''}`}>
               <span>{activeTab}</span>
             </div>
+            {activeTab === 'Files & Documents' && petWatchGrant && (
+              <PetWatchHistory key={petWatchGrant.id} grant={petWatchGrant} patientId={record.databasePetId} token={currentUser.token} />
+            )}
             {activeTab === 'Visits & Check-ups' && <div className="patient-visit-filter-bar">
               <label className="medication-search patient-visit-search">
                 {Icons.search}
@@ -3875,8 +3856,8 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
                 </div>
                 <div className="import-image-fields">
                   <label>
-                    Document Type <span className="import-document-required">*</span>
-                    <select value={importType} onChange={event => {
+                    <span>Document Type <span className="import-document-required">*</span></span>
+                    <select aria-describedby="import-document-link-hint" value={importType} onChange={event => {
                       const type = event.target.value;
                       setImportType(type);
                       if (type === 'Lab report attachment' || type === 'Diagnostic image') setImportLink('Lab Results');
@@ -3884,18 +3865,18 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, setActiveTa
                     }}>
                       {['External veterinary clinic record', 'Referral letter', 'Owner consent form', 'Discharge document', 'Medical certificate', 'General clinical attachment', 'Insurance document', 'Lab report attachment', 'Diagnostic image', 'Other supporting document'].map(type => <option key={type}>{type}</option>)}
                     </select>
-                    <small>Lab reports and diagnostic images should be linked to their Lab Results record; the file is stored once and can be surfaced here.</small>
                   </label>
                   <label>
-                    Link To <span className="import-document-required">*</span>
+                    <span>Link To <span className="import-document-required">*</span></span>
                     <select value={importLink} onChange={event => setImportLink(event.target.value)}>
                       {['Patient record', 'Visits & Check-ups', 'Vaccinations', 'Admission History', 'Lab Results', 'Medications', 'Medical History', 'Treatment Records'].map(target => <option key={target}>{target}</option>)}
                     </select>
                   </label>
+                  <small id="import-document-link-hint">Link lab reports and diagnostic images to their Lab Results record. The file is stored once and can be viewed here.</small>
                 </div>
                 <label className="import-document-description">
                   Description (Optional)
-                  <textarea value={importDescription} onChange={event => setImportDescription(event.target.value)} placeholder="e.g. Annual vaccination card" rows={3} />
+                  <textarea value={importDescription} onChange={event => setImportDescription(event.target.value)} placeholder="e.g. Annual vaccination card" rows={2} />
                 </label>
                 <label className="import-document-share">
                   <input type="checkbox" checked={shareImportedFile} onChange={event => setShareImportedFile(event.target.checked)} />

@@ -110,6 +110,7 @@ exports.view = async(req,res,next) => {
     const active=(await db.query(`SELECT id FROM pet_sharing_requests WHERE id=$1 AND status='approved' AND access_expires_at>now()`,[row.id])).rows.length;
     if(!active)return res.status(403).json({error:'Owner access has expired or was revoked.'});
     await audit(db,req,row.id,'view_pet_history');
-    res.json({...mapRequest(row),history:{pet,consultations,vaccinations,diagnoses,treatments,medications}});
+    const patientRecordId = Number(row.source_clinic_id) === Number(row.doctor_clinic_id) ? row.pet_id : null;
+    res.json({...mapRequest(row),patientRecordId,history:{pet,consultations,vaccinations,diagnoses,treatments,medications}});
   }catch(error){next(error);}
 };

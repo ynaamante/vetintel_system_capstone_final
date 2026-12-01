@@ -147,12 +147,20 @@ export default function App() {
   const permissionToken=user?.token;
   useEffect(()=>{
     if(!permissionToken)return undefined;
+    const storage = sessionStorage.getItem('vetintel_token') === permissionToken ? sessionStorage : localStorage;
     const controller=new AbortController();
     const refresh=async()=>{
       if(document.hidden)return;
       try{
         const response=await fetch(`${API_URL}/me`,{headers:{Authorization:`Bearer ${permissionToken}`},signal:controller.signal,cache:'no-store'});
-        if(!response.ok){if(response.status===401){setUser(null);localStorage.removeItem('vetintel_token');}return;}
+        if (!response.ok) {
+          if (response.status === 401 && storage.getItem('vetintel_token') === permissionToken) {
+            storage.removeItem('vetintel_token');
+            storage.removeItem('vetintel_user');
+            setUser(current => current?.token === permissionToken ? null : current);
+          }
+          return;
+        }
         const me=await response.json();
         if(controller.signal.aborted)return;
         setUser(current=>{
@@ -160,7 +168,7 @@ export default function App() {
           if(JSON.stringify(current.permissions)===JSON.stringify(me.permissions)&&current.role===me.role)return current;
           clearApiCache();
           clearPageState();
-          const next={...current,...me};localStorage.setItem('vetintel_user',JSON.stringify(next));return next;
+          const next={...current,...me};storage.setItem('vetintel_user',JSON.stringify(next));return next;
         });
         setPage(current=>canAccessPage(current,me.permissions,me.role)?current:getFirstAllowedPage(me.permissions,me.role));
       }catch{/* Retry on the next refresh. */}
@@ -195,20 +203,21 @@ export default function App() {
   }, [page]);
 
   useEffect(() => {
-    const token = localStorage.getItem('vetintel_token');
+    const storage = sessionStorage.getItem('vetintel_token') ? sessionStorage : localStorage;
+    const token = storage.getItem('vetintel_token');
 
     if (!token) {
       return;
     }
 
-    const storedUser = localStorage.getItem('vetintel_user');
+    const storedUser = storage.getItem('vetintel_user');
 
     if (storedUser) {
       try {
         JSON.parse(storedUser);
       } catch {
-        localStorage.removeItem('vetintel_user');
-        localStorage.removeItem('vetintel_token');
+        storage.removeItem('vetintel_user');
+        storage.removeItem('vetintel_token');
         return;
       }
     }
@@ -235,7 +244,7 @@ export default function App() {
                 const updated = { ...userWithToken, permissions };
 
                 setUser(updated);
-                localStorage.setItem('vetintel_user', JSON.stringify(updated));
+                storage.setItem('vetintel_user', JSON.stringify(updated));
                 setPage(getFirstAllowedPage(permissions, me.role));
               }
 
@@ -246,18 +255,18 @@ export default function App() {
             });
         } else {
           setPermissionsLoaded(true);
-          localStorage.setItem('vetintel_user', JSON.stringify(me));
+          storage.setItem('vetintel_user', JSON.stringify(me));
         }
       })
       .catch(() => {
-        localStorage.removeItem('vetintel_user');
-        localStorage.removeItem('vetintel_token');
+        storage.removeItem('vetintel_user');
+        storage.removeItem('vetintel_token');
         setUser(null);
         setPermissionsLoaded(true);
       });
   }, []);
 
-  function handleLogin(userData) {
+  function handleLogin(userData, rememberMe) {
     clearApiCache();
     clearPageState();
     setMonitoringFilters({});
@@ -265,8 +274,12 @@ export default function App() {
     const { token, ...rest } = userData;
     const userWithToken = { ...rest, token };
 
-    localStorage.setItem('vetintel_token', token);
-    localStorage.setItem('vetintel_user', JSON.stringify(rest));
+    const storage = rememberMe ? localStorage : sessionStorage;
+    const otherStorage = rememberMe ? sessionStorage : localStorage;
+    otherStorage.removeItem('vetintel_token');
+    otherStorage.removeItem('vetintel_user');
+    storage.setItem('vetintel_token', token);
+    storage.setItem('vetintel_user', JSON.stringify(rest));
 
     setUser(userWithToken);
     setPermissionsLoaded(false);
@@ -279,7 +292,7 @@ export default function App() {
             const updated = { ...userWithToken, permissions };
 
             setUser(updated);
-            localStorage.setItem('vetintel_user', JSON.stringify(updated));
+            storage.setItem('vetintel_user', JSON.stringify(updated));
             setPage(getFirstAllowedPage(permissions, rest.role));
           }
 
