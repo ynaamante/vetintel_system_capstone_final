@@ -2,14 +2,13 @@ import { createBrowserRouter, Navigate } from "react-router-dom";
 import { DashboardLayout } from "./components/DashboardLayout";
 import { Dashboard } from "./components/pages/Dashboard";
 import { ClinicManagement } from "./components/pages/ClinicManagement";
-import { UserManagement } from "./components/pages/UserManagement";
 import { RolesPermissions } from "./components/pages/RolesPermissions";
 import { AuditTrail } from "./components/pages/AuditTrail";
 import { Settings } from "./components/pages/Settings";
 import { ClinicDetails } from "./components/pages/ClinicDetails";
 import { Login } from "./components/pages/Login";
 import { SystemAnnouncements } from "./components/pages/SystemAnnouncements";
-import { ActiveClinics, DemoRequests, Inbox, PlanSubscribers, RoleRequests, SubscriptionPlans } from "./components/pages/ReferenceScreens";
+import { ActiveClinics, DemoRequests, Inbox } from "./components/pages/ReferenceScreens";
 import { isSystemAdmin } from "../utils/permissionUtils";
 
 // Protected Route Component
@@ -58,11 +57,7 @@ export const router = createBrowserRouter([
       { path: "clinics", Component: ClinicManagement },
       { path: "active-clinics", Component: ActiveClinics },
       { path: "clinics/:id", Component: ClinicDetails },
-      { path: "users", Component: UserManagement },
         { path: "announcements", Component: SystemAnnouncements },
-      { path: "role-requests", Component: RoleRequests },
-      { path: "subscription-plans", Component: SubscriptionPlans },
-      { path: "subscription-plans/:planId/subscribers", Component: PlanSubscribers },
       { path: "demo-requests", Component: DemoRequests },
       { path: "reports", element: <Navigate to="/" replace /> },
       { path: "inbox", Component: Inbox },

@@ -13,7 +13,6 @@ const ALL_NAV_ITEMS = [
   { id: 'reports',   label: 'Reports',                icon: 'file',     section: 'Disease Monitoring' },
   // Clinic Management
   { id: 'clinics',   label: 'Clinic Overview',         icon: 'building', section: 'Clinic Management' },
-  { id: 'users',     label: 'User Management',         icon: 'users',   section: 'Clinic Management', checkPermission: 'User & Role Management' },
   { id: 'roles',     label: 'Roles & Permissions',     icon: 'lock',    section: 'Clinic Management', checkPermission: 'Roles & Permissions' },
   { id: 'financial', label: 'Financial Monitoring',   icon: 'dollar',  section: 'Clinic Management' },
   { id: 'services',  label: 'Services Management',    icon: 'settings', section: 'Clinic Management', ownerOnly: true },

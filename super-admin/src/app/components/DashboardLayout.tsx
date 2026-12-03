@@ -7,13 +7,10 @@ import {
   Shield,
   FileText,
   Settings,
-  UserCog,
-  ClipboardList,
-  CreditCard,
   Video,
   Inbox,
   Bell,
-  Menu,
+  ChevronLeft,
   X,
   LogOut,
   CheckCheck,
@@ -24,6 +21,8 @@ import {
   Info,
 } from 'lucide-react';
 import { isSystemAdmin } from '../../utils/permissionUtils';
+import sidebarLogo from '../../../../admin/public/images/vetintel-sidebar-logo.png';
+import './DashboardSidebar.css';
 
 type Notification = {
   id: number;
@@ -48,24 +47,35 @@ const navigation = [
   { name: 'Dashboard', path: '/', icon: LayoutDashboard },
   { name: 'Clinic Applications', path: '/clinics', icon: Building2 },
   { name: 'Active Clinics', path: '/active-clinics', icon: Building2 },
-  { name: 'User Role Management', path: '/users', icon: UserCog },
-  { name: 'Role Requests', path: '/role-requests', icon: ClipboardList },
-  { name: 'Subscription Plans', path: '/subscription-plans', icon: CreditCard },
   { name: 'Demo Requests', path: '/demo-requests', icon: Video },
   { name: 'Audit Trail', path: '/audit', icon: FileText },
-  { name: 'Inbox', path: '/inbox', icon: Inbox },
 ];
+const mobileSidebarQuery = '(max-width: 900px)';
 
 export function DashboardLayout() {
   const location = useLocation();
   const navigate = useNavigate();
   const isSettingsActive = location.pathname.startsWith('/settings');
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const isInboxActive = location.pathname.startsWith('/inbox');
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => (
+    typeof window !== 'undefined' && window.matchMedia(mobileSidebarQuery).matches
+  ));
   const [showNotifications, setShowNotifications] = useState(false);
   const [notifications, setNotifications] = useState<Notification[]>(initialNotifications);
   const [activeFilter, setActiveFilter] = useState<'all' | 'unread'>('all');
   const [user, setUser] = useState<{ name: string; email: string; role: string; avatar?: string } | null>(null);
   const notifRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const media = window.matchMedia(mobileSidebarQuery);
+    const updateSidebar = () => setSidebarCollapsed(media.matches);
+    media.addEventListener('change', updateSidebar);
+    return () => media.removeEventListener('change', updateSidebar);
+  }, []);
+
+  const closeMobileSidebar = () => {
+    if (window.matchMedia(mobileSidebarQuery).matches) setSidebarCollapsed(true);
+  };
 
   useEffect(() => {
     const token = localStorage.getItem('vetintel_token');
@@ -165,43 +175,38 @@ export function DashboardLayout() {
   const activeNavigation = navigation.find(item =>
     item.path === '/' ? location.pathname === '/' : location.pathname.startsWith(item.path),
   );
-  const pageTitle = location.pathname === '/' ? 'Dashboard Overview' : activeNavigation?.name || 'Super Admin Portal';
+  const pageTitle = location.pathname === '/' ? 'Dashboard Overview'
+    : isInboxActive ? 'Inbox'
+    : isSettingsActive ? 'Settings'
+    : activeNavigation?.name || 'Super Admin Portal';
 
   return (
     <div className="flex h-screen bg-[#f7fbfa] text-[#174b4c]">
-      {/* Mobile sidebar overlay */}
-      {sidebarOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-[#081b3d]/55 lg:hidden"
-          onClick={() => setSidebarOpen(false)}
-        />
+      {!sidebarCollapsed && (
+        <div className="super-admin-sidebar-backdrop" onClick={closeMobileSidebar} aria-hidden="true" />
       )}
 
-      {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-52 bg-[#e2f3f0] border-r border-[#c3e3df] transform transition-transform duration-200 ease-in-out lg:translate-x-0 lg:static lg:z-auto flex flex-col ${
-          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
+        className={`super-admin-sidebar${sidebarCollapsed ? ' is-collapsed' : ''}`}
+        aria-label="Super Admin sidebar"
+        onKeyDown={event => { if (event.key === 'Escape') closeMobileSidebar(); }}
       >
-        <div className="flex h-14 items-center justify-between px-4 border-b border-[#c3e3df]">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-[#16837d] rounded-lg flex items-center justify-center">
-              <Building2 className="w-4 h-4 text-white" />
-            </div>
-            <div>
-              <div className="font-semibold text-[#174b4c] text-sm">VetIntel</div>
-              <div className="text-[11px] text-[#527b79]">Super Admin</div>
-            </div>
-          </div>
+        <div className="super-admin-sidebar-brand">
+          {!sidebarCollapsed && <img src={sidebarLogo} alt="VetIntel" />}
           <button
-            onClick={() => setSidebarOpen(false)}
-            className="lg:hidden text-gray-400 hover:text-gray-600"
+            type="button"
+            className="super-admin-sidebar-toggle"
+            onClick={() => setSidebarCollapsed(current => !current)}
+            aria-label={sidebarCollapsed ? 'Expand navigation menu' : 'Collapse navigation menu'}
+            title={sidebarCollapsed ? 'Expand navigation menu' : 'Collapse navigation menu'}
+            aria-expanded={!sidebarCollapsed}
           >
-            <X className="w-5 h-5" />
+            {sidebarCollapsed ? <span aria-hidden="true">V</span> : <ChevronLeft aria-hidden="true" />}
           </button>
         </div>
 
-        <nav className="flex-1 px-2 py-4 space-y-1 overflow-y-auto">
+        <nav className="super-admin-sidebar-nav" aria-label="Super Admin navigation">
+          {!sidebarCollapsed && <div className="super-admin-sidebar-context">Super Admin</div>}
           {navigation.map((item) => {
             const isActive =
               item.path === '/'
@@ -211,60 +216,61 @@ export function DashboardLayout() {
               <Link
                 key={item.path}
                 to={item.path}
-                onClick={() => setSidebarOpen(false)}
-                className={`flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all ${
-                  isActive
-                    ? 'bg-[#16837d] text-white'
-                    : 'text-[#426e6d] hover:bg-[#d1eae6] hover:text-[#155b59]'
-                }`}
+                onClick={closeMobileSidebar}
+                className="super-admin-sidebar-link"
+                aria-current={isActive ? 'page' : undefined}
+                aria-label={sidebarCollapsed ? item.name : undefined}
+                title={sidebarCollapsed ? item.name : undefined}
               >
-                <item.icon className="w-5 h-5" />
-                {item.name}
+                <item.icon aria-hidden="true" />
+                {!sidebarCollapsed && item.name}
               </Link>
             );
           })}
         </nav>
 
-        <div className="border-t border-[#c3e3df] px-2 py-3">
-          <div className="mb-3 flex items-center gap-3 px-3 py-2 shadow-none">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#16837d]">
-              {user.avatar ? <img src={user.avatar} alt="" className="h-full w-full object-cover" /> : <span className="text-xs text-white">{initials}</span>}
-            </div>
-            <div className="min-w-0">
-              <p className="truncate text-xs font-semibold text-[#174b4c]">{user.name || 'Super Admin'}</p>
-              <p className="truncate text-[10px] text-[#527b79]">{user.email}</p>
-            </div>
-          </div>
+        <div className="super-admin-sidebar-footer">
           <Link
-            to="/settings"
-            onClick={() => setSidebarOpen(false)}
-            className={`flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all ${isSettingsActive ? 'bg-[#16837d] text-white' : 'text-[#426e6d] hover:bg-[#d1eae6] hover:text-[#155b59]'}`}
-            aria-current={isSettingsActive ? 'page' : undefined}
+            to="/inbox"
+            onClick={closeMobileSidebar}
+            className="super-admin-sidebar-link"
+            aria-current={isInboxActive ? 'page' : undefined}
+            aria-label={sidebarCollapsed ? 'Inbox' : undefined}
+            title={sidebarCollapsed ? 'Inbox' : undefined}
           >
-            <Settings className="w-4 h-4" />
-            Settings
+            <Inbox aria-hidden="true" />
+            {!sidebarCollapsed && 'Inbox'}
           </Link>
-          <button
-            onClick={handleLogout}
-            className="mt-2 w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium text-[#426e6d] hover:bg-[#d1eae6] hover:text-[#155b59]"
-          >
-            <LogOut className="w-4 h-4 text-[#426e6d]" />
-            Sign Out
-          </button>
+          <div className="super-admin-sidebar-settings">
+            <Link to="/settings" onClick={closeMobileSidebar} className="super-admin-sidebar-link"
+              aria-current={isSettingsActive ? 'page' : undefined}
+              aria-label={sidebarCollapsed ? 'Settings' : undefined}
+              title={sidebarCollapsed ? 'Settings' : undefined}>
+              <Settings aria-hidden="true" />
+              {!sidebarCollapsed && 'Settings'}
+            </Link>
+          </div>
+          <div className="super-admin-sidebar-account">
+            {!sidebarCollapsed && <>
+              <div className="super-admin-sidebar-avatar" aria-hidden="true">
+                {user.avatar ? <img src={user.avatar} alt="" /> : initials}
+              </div>
+              <div className="super-admin-sidebar-identity">
+                <p title={user.name}>{user.name || 'Super Admin'}</p>
+                <p>Super Admin</p>
+              </div>
+            </>}
+            <button type="button" onClick={handleLogout} className="super-admin-sidebar-signout" aria-label="Sign out" title="Sign out">
+              <LogOut aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </aside>
 
       {/* Main content */}
-      <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="min-w-0 flex-1 flex flex-col overflow-hidden">
         {/* Top navigation */}
         <header className="h-14 bg-[#d8efec] border-b border-[#bfe1dc] flex items-center justify-between px-5">
-          <button
-            onClick={() => setSidebarOpen(true)}
-            className="lg:hidden text-gray-600 hover:text-gray-900"
-          >
-            <Menu className="w-6 h-6" />
-          </button>
-
           <div className="text-sm font-semibold text-[#172b24]">{pageTitle}</div>
 
           {/* Right side actions */}
@@ -372,11 +378,6 @@ export function DashboardLayout() {
               )}
             </div>
 
-            <div className="relative hidden items-center border-l border-[#bfe1dc] pl-4 md:flex">
-              <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-[#8ebfb4] bg-[#e5f4f1] text-xs font-semibold text-[#105f5a]" aria-label="Profile">
-                {user.avatar ? <img src={user.avatar} alt="Profile" className="h-full w-full object-cover" /> : initials}
-              </div>
-            </div>
           </div>
         </header>
 

@@ -142,22 +142,58 @@ exports.recordHistory = async (req, res, next) => {
   }
 };
 
-exports.list = async (req, res, next) => {
-  if (req.user?.role !== 'super_admin') return exports.getByFilter(req, res, next);
+const superAdminDescriptions = {
+  login_success: 'Signed in to Super Admin.',
+  login_failed: 'Failed Super Admin sign-in attempt.',
+  logout_success: 'Signed out of Super Admin.',
+  'Suspended clinic': 'Clinic staff access suspended.',
+  'Reactivated clinic': 'Clinic staff access restored.',
+};
+
+exports.listSuperAdmin = async (_req, res, next) => {
   try {
-    // Join users to include a friendly user display name for the frontend
+    // Prefer the actor's role when the action was recorded over their current role.
     const result = await db.query(`
-      ${AUDIT_SELECT}
+      SELECT a.id, a.action, a.table_name, a.record_id, a.created_at,
+        COALESCE(u.name, u.email, 'Super Admin') AS actor,
+        COALESCE(a.new_data->>'clinic_name', a.old_data->>'clinic_name', c.name) AS clinic_name,
+        a.old_data->>'status' AS previous_status, a.new_data->>'status' AS new_status,
+        a.new_data->'_audit'->>'reason' AS reason
+      FROM audit_trail a
+      LEFT JOIN users u ON u.id = a.user_id
+      LEFT JOIN roles r ON r.id = u.role_id
+      LEFT JOIN clinics c ON a.table_name = 'clinics' AND c.id = a.record_id
       WHERE COALESCE(a.archived, false) = false
-      ORDER BY a.created_at DESC
+        AND regexp_replace(lower(trim(COALESCE(NULLIF(trim(a.new_data->'_audit'->>'role'), ''),
+          CASE WHEN COALESCE(u.clinic_id::text, a.new_data->>'clinic_id', a.old_data->>'clinic_id') IS NULL THEN r.name END, ''))),
+          '[[:space:]-]+', '_', 'g') = 'super_admin'
+      ORDER BY a.created_at DESC, a.id DESC
       LIMIT 100
     `);
 
-    res.json(result.rows.map(auditSummary));
+    res.setHeader('Cache-Control', 'no-store');
+    res.json(result.rows.map(row => ({
+      id: row.id,
+      timestamp: row.created_at,
+      user: row.actor,
+      action: row.action.replace(/_/g, ' '),
+      category: row.table_name,
+      record_id: row.record_id,
+      clinic_name: row.clinic_name,
+      description: Object.hasOwn(superAdminDescriptions, row.action) ? superAdminDescriptions[row.action]
+        : row.previous_status && row.new_status && row.previous_status !== row.new_status
+          ? `Status changed from ${row.previous_status.replace(/_/g, ' ')} to ${row.new_status.replace(/_/g, ' ')}.`
+          : row.action.replace(/_/g, ' '),
+      reason: row.reason,
+    })));
   } catch (e) {
     next(e);
   }
 };
+
+exports.list = (req, res, next) => req.user?.role === 'super_admin'
+  ? exports.listSuperAdmin(req, res, next)
+  : exports.getByFilter(req, res, next);
 
 exports.getByFilter = async (req, res, next) => {
   try {

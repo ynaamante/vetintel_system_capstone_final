@@ -73,13 +73,14 @@ exports.getRecentClinicApplications = async (req, res, next) => {
       SELECT
         c.id,
         c.name,
-        c.owner,
+        COALESCE(c.metadata->'application'->>'ownerName', c.owner) AS owner,
         c.created_at,
-        COALESCE(c.metadata->'application'->>'staffCount', '0') AS staff_count,
-        COALESCE(c.metadata->'application'->>'plan', 'Starter') AS plan,
-        COALESCE(c.metadata->>'status', 'active') AS status
+        c.metadata->'application'->>'staffCount' AS staff_count,
+        c.metadata->'application'->>'plan' AS plan,
+        COALESCE(c.metadata->'application'->>'status', c.metadata->>'status', 'pending') AS status
       FROM clinics c
       WHERE COALESCE(c.archived, false) = false
+        AND (c.metadata->'application' IS NOT NULL OR c.metadata->>'status' IN ('pending', 'under_review', 'needs_information', 'rejected', 'approved'))
       ORDER BY c.created_at DESC
       LIMIT 5
     `);

@@ -40,8 +40,17 @@ app.use((req, res, next) => {
     const isLabReportUpload = /^\/api\/clinic-records\/lab-tests\/[^/]+\/report(?:\?|$)/.test(req.originalUrl);
     const isClinicalConsultation = /^\/api\/clinic-records\/appointments\/\d+\/consultation(?:\?|$)/.test(req.originalUrl);
     const isPatientRegistration = req.originalUrl.includes('/clinic-records/registration-intakes');
+    const isDemoRequest = /^\/api\/demo-requests(?:\/|\?|$)/.test(req.originalUrl);
+    const isClinicApplication = /^\/api\/clinic-applications(?:\/|\?|$)/.test(req.originalUrl);
+    const isClinicAccess = /^\/api\/clinics\/[^/]+\/access(?:\?|$)/.test(req.originalUrl);
     const bodyPreview = ['POST', 'PUT', 'PATCH'].includes(req.method) && req.body && Object.keys(req.body).length
-      ? isOwnerRecordShare || isPetPhotoUpload || isLabReportUpload || isClinicalConsultation || isPatientRegistration
+      ? isClinicApplication
+        ? ' body=[clinic application data omitted]'
+        : isClinicAccess
+        ? ' body=[clinic access data omitted]'
+        : isDemoRequest
+        ? ' body=[demo request data omitted]'
+        : isOwnerRecordShare || isPetPhotoUpload || isLabReportUpload || isClinicalConsultation || isPatientRegistration
         ? ` body=[${isPetPhotoUpload ? 'pet photo' : isLabReportUpload ? 'lab report file' : isClinicalConsultation ? 'clinical consultation data' : isPatientRegistration ? 'patient registration data' : 'owner record-sharing content'} omitted]`
         : ` body=${JSON.stringify(req.body)}`
       : '';
@@ -659,10 +668,7 @@ async function ensureAdminSurfaceSchema() {
         ('Enterprise', 'For large institutions', '₱2,499.00', '₱24,999.00', 0,
           '["Core Records & Scheduling","Basic Reporting","Email Support","Inventory & Billing","Disease Intelligence","Priority Support","Custom Integrations","Dedicated Account Manager","24/7 Support"]')
       ) AS seed(name, description, price, annual_price, staff_limit, features)
-      WHERE NOT EXISTS (
-        SELECT 1 FROM subscription_plans existing
-        WHERE LOWER(BTRIM(existing.name)) = LOWER(BTRIM(seed.name))
-      );
+      WHERE NOT EXISTS (SELECT 1 FROM subscription_plans);
       CREATE TABLE IF NOT EXISTS demo_requests (
         id SERIAL PRIMARY KEY,
         clinic_id INTEGER,
@@ -682,6 +688,32 @@ async function ensureAdminSurfaceSchema() {
         created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
         updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
       );
+      ALTER TABLE demo_requests
+        ADD COLUMN IF NOT EXISTS plan_interest TEXT,
+        ADD COLUMN IF NOT EXISTS privacy_acknowledged BOOLEAN,
+        ADD COLUMN IF NOT EXISTS demo_schedule JSONB;
+      ALTER TABLE clinic_notifications
+        ADD COLUMN IF NOT EXISTS demo_request_id INTEGER REFERENCES demo_requests(id) ON DELETE CASCADE;
+      CREATE TABLE IF NOT EXISTS demo_request_contacts (
+        id SERIAL PRIMARY KEY,
+        request_id INTEGER NOT NULL REFERENCES demo_requests(id) ON DELETE CASCADE,
+        method TEXT NOT NULL,
+        outcome TEXT NOT NULL,
+        follow_up_date DATE,
+        notes TEXT,
+        recorded_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      );
+      CREATE INDEX IF NOT EXISTS demo_request_contacts_history_idx ON demo_request_contacts(request_id, id DESC);
+      UPDATE demo_requests
+      SET plan_interest = split_part(split_part(notes, chr(10), 1), ': ', 2),
+          notes = NULLIF(substring(notes FROM length(split_part(notes, chr(10), 1)) + 3), '')
+      WHERE plan_interest IS NULL
+        AND split_part(notes, chr(10), 1) IN (
+          'Plan of interest: Starter', 'Plan of interest: Professional', 'Plan of interest: Enterprise'
+        )
+        AND (notes = split_part(notes, chr(10), 1)
+          OR strpos(notes, chr(10) || chr(10)) = length(split_part(notes, chr(10), 1)) + 1);
       CREATE TABLE IF NOT EXISTS messages (
         id SERIAL PRIMARY KEY,
         sender_id INTEGER,
@@ -702,6 +734,9 @@ async function ensureAdminSurfaceSchema() {
         body TEXT NOT NULL,
         created_at TIMESTAMPTZ NOT NULL DEFAULT now()
       );
+      ALTER TABLE messages ADD COLUMN IF NOT EXISTS guest_thread_digest TEXT;
+      CREATE INDEX IF NOT EXISTS messages_guest_thread_idx ON messages(guest_thread_digest, id DESC)
+        WHERE guest_thread_digest IS NOT NULL;
       CREATE INDEX IF NOT EXISTS role_requests_status_idx ON role_requests(status);
       CREATE INDEX IF NOT EXISTS demo_requests_status_idx ON demo_requests(status);
       CREATE INDEX IF NOT EXISTS messages_read_idx ON messages(is_read);

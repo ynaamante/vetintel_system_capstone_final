@@ -51,6 +51,7 @@ module.exports = {
               u.clinic_id,
               u.role_id,
               c.name AS clinic_name,
+              c.metadata->>'status' AS clinic_status,
               r.name AS role_name
        FROM users u
        LEFT JOIN clinics c ON u.clinic_id = c.id

@@ -80,7 +80,7 @@ function verificationEmailHtml({ code, purpose = 'verification' }) {
 function verificationLogoAttachment() {
   return require('fs').readFileSync(require('path').join(__dirname, '../assets/email/vetintel-logo.png'));
 }
-async function sendOwnerCredentials({ email, ownerName, clinicName, temporaryPassword }) {
+async function sendOwnerCredentials({ email, ownerName, clinicName, temporaryPassword, pendingActivation = false }) {
   const transport = getTransport();
   if (!transport) {
     return { sent: false, reason: 'SMTP is not configured' };
@@ -98,6 +98,7 @@ async function sendOwnerCredentials({ email, ownerName, clinicName, temporaryPas
       `Temporary password: ${temporaryPassword}`,
       '',
       'Sign in through your clinic portal and change this password immediately.',
+      ...(pendingActivation ? ['Completing your password setup does not activate the clinic. The clinic will open after VetIntel confirms your subscription and completes activation.'] : []),
       'If you did not request this account, contact VetIntel support.',
     ].join('\n'),
   });
@@ -183,7 +184,22 @@ function reminderEmailConfigured() {
   return Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASSWORD);
 }
 async function sendClinicReminder({ email, clinicName, message, html }) {
-  const subject = `${clinicName}: pet care reminder`;
+  return sendClinicEmail({ email, senderName: clinicName, subject: `${clinicName}: pet care reminder`, message, html });
+}
+
+async function sendDemoSchedule({ email, date, time, representative, mode, meetingLink, address }) {
+  const message = [
+    'Your VetIntel demonstration is scheduled.',
+    '',
+    'Date: ' + date,
+    'Time: ' + time + ' Philippine time (UTC+8)',
+    'VetIntel representative: ' + representative,
+    mode === 'online' ? 'Join the video call: ' + meetingLink : 'Location: ' + (address || 'Your clinic'),
+  ].join('\n');
+  return sendClinicEmail({ email, senderName: 'VetIntel', subject: 'Your VetIntel demo is scheduled', message });
+}
+
+async function sendClinicEmail({ email, senderName, subject, message, html }) {
   if (process.env.BREVO_API_KEY) {
     const senderEmail = process.env.BREVO_SENDER_EMAIL || process.env.SENDER_EMAIL;
     if (!senderEmail) return { sent: false, reason: 'Brevo sender email is not configured.' };
@@ -191,7 +207,7 @@ async function sendClinicReminder({ email, clinicName, message, html }) {
       const response = await fetch('https://api.brevo.com/v3/smtp/email', {
         method: 'POST',
         headers: { 'api-key': process.env.BREVO_API_KEY, accept: 'application/json', 'content-type': 'application/json' },
-        body: JSON.stringify({ sender: { email: senderEmail, name: process.env.BREVO_SENDER_NAME || clinicName },
+        body: JSON.stringify({ sender: { email: senderEmail, name: process.env.BREVO_SENDER_NAME || senderName },
           to: [{ email }], subject, textContent: message, htmlContent: html }),
         signal: AbortSignal.timeout(15000),
       });
@@ -200,7 +216,7 @@ async function sendClinicReminder({ email, clinicName, message, html }) {
         ? 'Brevo denied access. Check that this API key has permission to send transactional emails and that Brevo permits this server IP.'
         : response.status === 401 ? 'Brevo rejected the API key. Update BREVO_API_KEY in the backend .env.'
         : response.status === 429 ? 'Brevo is rate limiting requests. Please try again later.'
-        : 'Brevo did not accept the reminder. Check the verified sender and account sending limits.' };
+        : 'Brevo did not accept the email. Check the verified sender and account sending limits.' };
       return { sent: Boolean(payload.messageId), messageId: payload.messageId || null };
     } catch {
       return { sent: false, reason: 'Could not reach Brevo. Please try again.' };
@@ -252,12 +268,26 @@ async function sendVerificationCode({ email, code, purpose = 'verification' }) {
   } catch { return { sent: false, reason: 'Could not reach the verification email server.', errorCode: 'email_provider_unreachable' }; }
 }
 const sendPasswordResetCode = data => sendVerificationCode({ ...data, purpose: 'password_reset' });
+async function sendApplicationRevision({ email, clinicName, reason, url }) {
+  const transport = getTransport();
+  if (!transport) return { sent: false };
+  await transport.sendMail({
+    from: process.env.SMTP_FROM || process.env.SMTP_USER,
+    to: email,
+    subject: 'More information is needed for your VetIntel clinic application',
+    text: ['Application for ' + clinicName, '', reason, '', 'Review and revise your application:', url, '', 'This link expires in seven days.'].join('\n'),
+  });
+  return { sent: true };
+}
+
 module.exports = {
+  sendApplicationRevision,
   sendOwnerCredentials,
   sendMessageNotification,
   sendPurchaseOrder,
   reminderEmailConfigured,
   sendClinicReminder,
+  sendDemoSchedule,
   sendTwoFactorCode,
   sendTwoFactorSms,
   sendVerificationCode,

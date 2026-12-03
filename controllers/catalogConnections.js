@@ -1,16 +1,27 @@
 const db=require('../config/db');
 const {publish}=require('../utils/clinicEvents');
 const normalize=role=>String(role||'').toLowerCase().replace(/[\s-]+/g,'_');
-exports.categoriesFor=item=>{
-  if(item.catalog_kind==='product')return [];
-  const category=item.category;
-  if(category==='Consultation'||item.item_type==='consultation'){
-    if(/follow[- ]?up/i.test(item.name))return ['Follow-up'];
-    if(/general consultation|emergency consultation|medical certificate/i.test(item.name))return ['General'];
+const appointmentCategoryFor = new Map([
+  ['vaccination', 'Vaccination'], ['vaccinations', 'Vaccination'], ['vaccine', 'Vaccination'],
+  ['treatment', 'Treatment'], ['laboratory', 'Laboratory'], ['lab test', 'Laboratory'], ['lab', 'Laboratory'],
+  ['surgery', 'Surgery'], ['surgical', 'Surgery'], ['dental', 'Dental'], ['dentistry', 'Dental'],
+  ['check up', 'Check-up'], ['checkup', 'Check-up'], ['follow up', 'Follow-up'], ['followup', 'Follow-up'],
+  ['confinement', 'Confinement'], ['inpatient', 'Confinement'], ['hospitalization', 'Confinement'],
+  ['grooming', 'Grooming'], ['general', 'General'],
+]);
+const categoryKey = value => String(value || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+exports.categoriesFor = item => {
+  if (item.catalog_kind === 'product') return [];
+  const category = categoryKey(item.category);
+  const explicit = appointmentCategoryFor.get(category);
+  if (explicit) return [explicit];
+  if (category === 'consultation' || item.item_type === 'consultation') {
+    if (/follow[ -]?up|recheck|progress check|post[ -]operative assessment|result consultation/i.test(item.name)) return ['Follow-up'];
+    if (/general consultation|emergency consultation|medical certificate/i.test(item.name)) return ['General'];
     return ['Check-up'];
   }
-  if(['Vaccination','Treatment','Laboratory','Surgery','Dental','Confinement','Grooming','General','Check-up','Follow-up'].includes(category))return [category];
-  return [{vaccination:'Vaccination',lab_test:'Laboratory',inpatient:'Confinement',treatment:'Treatment'}[item.item_type]||'General'];
+  return [appointmentCategoryFor.get(categoryKey(item.item_type)) || 'General'];
 };
 const durationDefaults=require('../data/appointmentDurationDefaults.json');
 exports.defaultDuration=item=>String(durationDefaults[exports.categoriesFor(item)[0]]||30)+' minutes';

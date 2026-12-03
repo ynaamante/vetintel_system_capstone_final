@@ -445,8 +445,18 @@ exports.login = async (req, res, next) => {
         ? 'super_admin'
         : 'user');
 
+    if (user.clinic_status === 'suspended' && !['super_admin', 'pet_owner'].includes(resolvedRole)) {
+      await recordSecurityAudit(req, user, 'login_blocked_clinic_suspended', 'Failed');
+      return res.status(403).json({ error: 'Your clinic access is suspended.' });
+    }
+    const activationPending = user.clinic_status === 'pending_activation';
+    if (activationPending && !user.must_change_password && resolvedRole !== 'super_admin') {
+      return res.status(403).json({ error: 'Account setup is complete. Your clinic is awaiting subscription confirmation and activation.' });
+    }
+    const setupOnly = activationPending && resolvedRole !== 'super_admin';
     const token = auth.signUserToken({
       id: user.id,
+      setup_only: setupOnly,
       name: user.name,
       email: user.email,
       role: resolvedRole,
@@ -458,7 +468,7 @@ exports.login = async (req, res, next) => {
       iat: Date.now(),
     });
 
-    await recordSecurityAudit(req, user, 'login_success', 'Successful');
+    await recordSecurityAudit(req, user, 'login_success', 'Successful', resolvedRole);
 
     res.json({
       id: user.id,
@@ -468,6 +478,7 @@ exports.login = async (req, res, next) => {
       clinic_id: user.clinic_id,
       clinic_name: user.clinic_name,
       must_change_password: user.must_change_password === true,
+      activation_pending: setupOnly,
       token,
     });
   } catch (e) {
@@ -475,15 +486,15 @@ exports.login = async (req, res, next) => {
   }
 };
 
-async function recordSecurityAudit(req, user, action, result) {
+async function recordSecurityAudit(req, user, action, result, role = user?.role_name || user?.role || null) {
   try {
     await audit.logAudit({
       user_id: user?.id || null,
-      role: user?.role_name || user?.role || null,
+      role,
       action,
       table_name: 'security_events',
       record_id: user?.id || null,
-      new_data: { ...(user?.clinic_id ? { clinic_id: user.clinic_id } : {}), result, source: 'Clinic Web Dashboard', device: String(req.get('user-agent')||'').slice(0,240)||null },
+      new_data: { ...(user?.clinic_id ? { clinic_id: user.clinic_id } : {}), result, source: role === 'super_admin' ? 'Super Admin' : 'Clinic Web Dashboard', device: String(req.get('user-agent')||'').slice(0,240)||null },
       ip_address: req.ip || req.connection?.remoteAddress || null,
     });
   } catch (error) {

@@ -1,6 +1,9 @@
 const db = require('../config/db');
+const { createHash, randomBytes } = require('node:crypto');
 const audit = require('../utils/audit');
 const { sendMessageNotification, sendPurchaseOrder } = require('../utils/mailer');
+const { validDay } = require('../utils/dateFilters');
+const { listActivePlans, findActivePlan } = require('../services/subscriptionCatalog');
 
 const idOf = (value) => {
   const id = Number.parseInt(value, 10);
@@ -10,6 +13,7 @@ const idOf = (value) => {
 function writeAudit(req, action, table, id, oldData, newData) {
   audit.logAudit({
     user_id: req.user && req.user.id ? Number.parseInt(req.user.id, 10) : null,
+    role: req.user?.role,
     action,
     table_name: table,
     record_id: id,
@@ -246,6 +250,19 @@ exports.roleRequests = {
 };
 
 exports.plans = {
+  publicList: async (_req, res, next) => {
+    try {
+      const plans = await listActivePlans();
+      res.setHeader('Cache-Control', 'no-store');
+      res.json(plans.map(plan => ({
+        id: plan.id, name: plan.name, description: plan.description, staff_limit: plan.staff_limit,
+        features: (Array.isArray(plan.features) ? plan.features : [])
+          .filter(feature => feature?.type !== 'addon')
+          .map(feature => typeof feature === 'string' ? feature : feature?.name)
+          .filter(feature => typeof feature === 'string' && feature.trim()),
+      })));
+    } catch (error) { next(error); }
+  },
   list: async (req, res, next) => {
     try {
       const result = await db.query(`
@@ -254,10 +271,10 @@ exports.plans = {
                  SELECT COUNT(*)::int
                  FROM clinics c
                  WHERE COALESCE(c.archived, false) = false
-                   AND LOWER(BTRIM(COALESCE(
-                     NULLIF(c.metadata->'application'->>'plan', ''),
-                     NULLIF(c.metadata->>'plan', '')
-                   ))) = LOWER(BTRIM(sp.name))
+                   AND COALESCE(
+                     COALESCE(c.metadata#>>'{subscription,planId}', c.metadata#>>'{application,planId}') = sp.id::text,
+                     LOWER(BTRIM(COALESCE(NULLIF(c.metadata#>>'{application,plan}', ''), c.metadata->>'plan'))) = LOWER(BTRIM(sp.name))
+                   )
                ) AS subscribed_clinics
         FROM subscription_plans sp
         ORDER BY sp.created_at DESC
@@ -315,27 +332,71 @@ exports.plans = {
 exports.demoRequests = {
   create: async (req, res, next) => {
     try {
-      const b = req.body;
+      const b = req.body || {};
       if (![b.clinic_name, b.contact_name, b.email].every(value => typeof value === 'string' && value.trim())) {
         return res.status(400).json({ error: 'Clinic name, contact person, and email are required' });
       }
-      if (b.plan_interest && !['Starter', 'Professional', 'Enterprise'].includes(b.plan_interest)) {
-        return res.status(400).json({ error: 'Choose a valid plan of interest' });
+      let planInterest = b.plan_interest || null;
+      const date = b.preferred_date ?? '';
+      const time = b.preferred_time ?? '';
+      if (typeof date !== 'string' || typeof time !== 'string' || Boolean(date) !== Boolean(time)) {
+        return res.status(400).json({ error: 'Select both a preferred date and time, or leave both blank.' });
       }
-      const notes = b.plan_interest
-        ? [`Plan of interest: ${b.plan_interest}`, b.notes].filter(Boolean).join('\n\n')
-        : b.notes || null;
+      if (date && (!validDay(date) || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(time))) {
+        return res.status(400).json({ error: 'Enter a valid preferred date and time.' });
+      }
+      if (b.plan_interest_id != null || (planInterest && planInterest !== 'Not Sure Yet')) {
+        const plan = await findActivePlan(db, { id: b.plan_interest_id, name: planInterest });
+        if (!plan) return res.status(400).json({ error: 'Choose an available plan of interest or select Not Sure Yet.' });
+        planInterest = plan.name;
+      }
       const result = await db.query(
         `INSERT INTO demo_requests
-          (clinic_name, contact_name, phone, email, staff_count, preferred_date, preferred_time, notes)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *`,
-        [b.clinic_name.trim(), b.contact_name.trim(), b.phone || null, b.email.trim(), b.staff_count || null, b.preferred_date || null, b.preferred_time || null, notes],
+          (clinic_name, contact_name, phone, email, staff_count, preferred_date, preferred_time, notes, plan_interest, privacy_acknowledged)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING *`,
+        [b.clinic_name.trim(), b.contact_name.trim(), b.phone || null, b.email.trim(), b.staff_count || null,
+          date || null, time || null, b.notes || null, planInterest,
+          typeof b.privacy_acknowledged === 'boolean' ? b.privacy_acknowledged : null],
       );
       res.status(201).json(result.rows[0]);
     } catch (error) { next(error); }
   },
   list: list('demo_requests'),
-  detail: detail('demo_requests'),
+  dashboard: async (req, res, next) => {
+    try {
+      const { rows: [summary] } = await db.query(`
+        SELECT count(*)::int AS total,
+          (count(*) FILTER (WHERE lower(status) = 'new'))::int AS uncontacted,
+          (SELECT COALESCE(json_agg(recent ORDER BY recent.created_at DESC, recent.id DESC), '[]'::json)
+           FROM (
+             SELECT id, clinic_name, plan_interest, status, created_at
+             FROM demo_requests
+             ORDER BY created_at DESC, id DESC
+             LIMIT 3
+           ) recent) AS recent
+        FROM demo_requests
+      `);
+      res.json(summary);
+    } catch (error) { next(error); }
+  },
+  detail: async (req, res, next) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id < 1 || id > 2147483647 || String(id) !== req.params.id) {
+      return res.status(400).json({ error: 'Invalid demo request ID' });
+    }
+    try {
+      // Keep the preferred date a calendar date when sending it to another timezone.
+      const { rows } = await db.query(`
+        SELECT to_jsonb(d) || jsonb_build_object('contacts', COALESCE((
+          SELECT jsonb_agg(to_jsonb(c) ORDER BY c.id DESC)
+          FROM demo_request_contacts c WHERE c.request_id = d.id
+        ), '[]'::jsonb)) AS request
+        FROM demo_requests d WHERE d.id = $1
+      `, [id]);
+      if (!rows.length) return res.status(404).json({ error: 'Demo request not found' });
+      res.json(rows[0].request);
+    } catch (error) { next(error); }
+  },
   update: async (req, res, next) => {
     const id = idOf(req.params.id);
     if (!id) return res.status(400).json({ error: 'invalid id' });
@@ -347,10 +408,12 @@ exports.demoRequests = {
         `UPDATE demo_requests SET clinic_name=COALESCE($1,clinic_name), contact_name=COALESCE($2,contact_name),
           phone=COALESCE($3,phone), email=COALESCE($4,email), staff_count=COALESCE($5,staff_count),
           preferred_date=COALESCE($6,preferred_date), preferred_time=COALESCE($7,preferred_time),
-          address=COALESCE($8,address), notes=COALESCE($9,notes), status=COALESCE($10,status), updated_at=now()
-         WHERE id=$11 RETURNING *`,
+          address=COALESCE($8,address), notes=COALESCE($9,notes), status=COALESCE($10,status),
+          plan_interest=CASE WHEN $11 THEN $12 ELSE plan_interest END, updated_at=now()
+         WHERE id=$13 RETURNING *`,
         [b.clinic_name || b.clinic, b.contact_name || b.contact, b.phone, b.email, b.staff_count || b.staff,
-          b.preferred_date || b.preferredDate, b.preferred_time || b.preferredTime, b.address, b.notes, b.status, id],
+          b.preferred_date || b.preferredDate, b.preferred_time || b.preferredTime, b.address, b.notes, b.status,
+          Object.hasOwn(b, 'plan_interest'), b.plan_interest || null, id],
       );
       writeAudit(req, 'Updated demo request', 'demo_requests', id, before.rows[0], result.rows[0]);
       res.json(result.rows[0]);
@@ -359,7 +422,65 @@ exports.demoRequests = {
   status: (req, res, next) => updateStatus(req, res, next, 'demo_requests'),
 };
 
+const guestTokenPattern = /^[A-Za-z0-9_-]{43}$/;
+const guestDigest = token => createHash('sha256').update(token).digest('hex');
+const guestAuthorization = req => (req.get('authorization') || '').replace(/^Bearer /i, '');
+const guestSendWindow = 10 * 60 * 1000;
+const guestSends = new Map();
+let guestSendReset = 0;
+
+function allowGuestSend(ip) {
+  if (Date.now() >= guestSendReset) {
+    guestSends.clear();
+    guestSendReset = Date.now() + guestSendWindow;
+  }
+  const count = guestSends.get(ip) || 0;
+  if (count >= 30 || (!count && guestSends.size >= 5000)) return false;
+  guestSends.set(ip, count + 1);
+  return true;
+}
+
 exports.messages = {
+  guestHistory: async (req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const token = guestAuthorization(req);
+    if (!guestTokenPattern.test(token)) return res.status(401).json({ error: 'A guest conversation key is required.' });
+    try {
+      const { rows } = await db.query(
+        `SELECT m.id, m.body, m.created_at, COALESCE(json_agg(json_build_object(
+            'body', r.body, 'created_at', r.created_at
+          ) ORDER BY r.id) FILTER (WHERE r.id IS NOT NULL), '[]') AS replies
+         FROM (SELECT id, body, created_at FROM messages WHERE guest_thread_digest = $1 ORDER BY id DESC LIMIT 50) m
+         LEFT JOIN message_replies r ON r.message_id = m.id
+         GROUP BY m.id, m.body, m.created_at ORDER BY m.id DESC`,
+        [guestDigest(token)],
+      );
+      res.json(rows);
+    } catch (error) { next(error); }
+  },
+  guestSend: async (req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const body = typeof req.body?.body === 'string' ? req.body.body.trim() : '';
+    if (!body || body.length > 2000) return res.status(422).json({ error: 'Enter a message of 1 to 2,000 characters.' });
+    const existingToken = guestAuthorization(req);
+    if (req.get('authorization') && !guestTokenPattern.test(existingToken)) {
+      return res.status(401).json({ error: 'The guest conversation key is invalid.' });
+    }
+    if (!allowGuestSend(req.ip || req.socket?.remoteAddress || 'unknown')) {
+      res.setHeader('Retry-After', String(Math.max(1, Math.ceil((guestSendReset - Date.now()) / 1000))));
+      return res.status(429).json({ error: 'Too many messages. Please try again shortly.' });
+    }
+    const token = existingToken || randomBytes(32).toString('base64url');
+    try {
+      const { rows: [message] } = await db.query(
+        `INSERT INTO messages (sender_name, audience, subject, body, guest_thread_digest)
+         VALUES ('Landing page visitor', 'Landing Page Visitor', 'Landing page help', $1, $2)
+         RETURNING id, body, created_at`,
+        [body, guestDigest(token)],
+      );
+      res.status(201).json({ message, conversationToken: token });
+    } catch (error) { next(error); }
+  },
   create: async (req, res, next) => {
     try {
       const b = req.body;
@@ -421,7 +542,7 @@ exports.messages = {
       );
       await db.query('UPDATE messages SET is_read=true, read_at=COALESCE(read_at,now()), updated_at=now() WHERE id=$1', [messageId]);
       const message = await db.query('SELECT sender_email, sender_name, subject FROM messages WHERE id=$1', [messageId]);
-      if (message.rows[0]) {
+      if (message.rows[0]?.sender_email) {
         const notification = await sendMessageNotification({
           email: message.rows[0].sender_email,
           senderName: message.rows[0].sender_name,

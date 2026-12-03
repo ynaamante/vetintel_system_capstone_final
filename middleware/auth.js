@@ -61,7 +61,7 @@ module.exports = {
     }
 
     const payload = verifyToken(token);
-    if (!payload) return next();
+    if (!payload || payload.setup_only) return next();
 
     req.user = {
       id: payload.id,
@@ -89,9 +89,18 @@ module.exports = {
     }
     const payload=verifyToken(token);
     if(!payload)return res.status(401).json({error:'Your session has expired or is no longer valid. Please sign in again.',code:'SESSION_INVALID'});
+    if (payload.setup_only && !(req.method === 'POST' && req.path === '/password/change')) {
+      return res.status(403).json({ error: 'This sign-in is limited to clinic account setup.' });
+    }
     try {
       const current=await require('../services/clinicPermissions').loadPrincipal(payload.id);
       if(!current) return res.status(401).json({error:'Your account is inactive or no longer exists.'});
+      if (current.clinic_status === 'suspended' && !['super_admin', 'pet_owner'].includes(current.role)) {
+        return res.status(403).json({ error: 'Your clinic access is suspended.' });
+      }
+      if (current.clinic_status === 'pending_activation' && current.role !== 'super_admin' && !payload.setup_only) {
+        return res.status(403).json({ error: 'Your clinic is awaiting activation.' });
+      }
       if(current.password_reset_at && new Date(payload.password_reset_at || 0).getTime()!==new Date(current.password_reset_at).getTime()) return res.status(401).json({error:'Your password was reset. Please sign in again.',code:'SESSION_INVALID'});
       req.user=current; req.currentPrincipalLoaded=true;
       return next();

@@ -7,7 +7,7 @@ import PatientDiagnosisPanel from '../components/PatientDiagnosisPanel';
 import { dateFilterValue } from '../utils/dateFilters';
 import { hasAction } from '../utils/permissionUtils';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { jsPDF } from 'jspdf';
+import PatientReportDialog from '../components/PatientReportDialog';
 import Topbar from '../components/Topbar';
 import PetHistoryQr, { PetWatchHistory } from '../components/PetHistoryQr';
 import StatusIndicator from '../components/StatusIndicator';
@@ -18,7 +18,7 @@ import { invoiceNumber, invoiceType } from '../utils/billingView';
 import FilterSelect from '../components/FilterSelect';
 import LabDateTimePicker from '../components/LabDateTimePicker';
 import DateRangePopoverFields from '../components/DateRangePopoverFields';
-import { LabResultsTab, TreatmentPlansTab } from './clinic/ClinicLayout';
+import { AddVaccinationDialog, InpatientTab, LabResultsTab, TreatmentPlansTab } from './clinic/ClinicLayout';
 import { PatientMedicationsPanel, PatientTreatmentRecordsPanel } from './clinic/TreatmentsAndPlans';
 import { Icons } from '../icons';
 import { notifySuccess } from '../utils/notifications';
@@ -815,28 +815,6 @@ const styles = `
   .patient-records-page .import-document-footer button { min-height: 44px; padding: 0 18px; border: 1px solid var(--border, #d4e9e6); border-radius: 10px; background: #fff; color: var(--ink, #0d4a48); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
   .patient-records-page .import-document-footer .import-document-primary { border-color: var(--primary, #137a76); background: linear-gradient(110deg,var(--primary-hover, #0f6764),var(--primary-hover, #0f6764)); color: #fff; }
   .patient-records-page .import-image-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 10px; }
-  .patient-records-page .export-report-dialog { width: min(760px, 100%); max-height: calc(100vh - 24px); border-radius: 16px; }
-  .patient-records-page .export-report-body { display: grid; gap: 14px; overflow-y: auto; padding: 16px 20px; }
-  .patient-records-page .export-report-section { overflow: hidden; border: 1px solid #e0e9e6; border-radius: 11px; }
-  .patient-records-page .export-report-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 14px; background: #edf6f3; }
-  .patient-records-page .export-report-section-heading h3 { margin: 0; color: var(--ink, #0d4a48); font-size: 15px; }
-  .patient-records-page .export-report-section-heading p { margin: 3px 0 0; color: #607873; font-size: 12px; }
-  .patient-records-page .export-report-check-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; padding: 10px; }
-  .patient-records-page .export-report-check { display: flex; min-height: 44px; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid #dfe8e5; border-radius: 9px; color: var(--ink, #0d4a48); font-size: 13px; cursor: pointer; }
-  .patient-records-page .export-report-check input, .patient-records-page .export-report-select-all input, .patient-records-page .export-report-notes input { width: 20px; height: 20px; flex: 0 0 20px; accent-color: var(--primary, #137a76); }
-  .patient-records-page .export-report-options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 12px; }
-  .patient-records-page .export-report-option-label { display: grid; gap: 7px; color: var(--ink, #0d4a48); font-size: 13px; font-weight: 650; }
-  .patient-records-page .export-report-option-label select { width: 100%; min-width: 0; min-height: 46px; padding: 0 12px; border: 1px solid #d6e3df; border-radius: 9px; background: #fff; color: var(--ink, #0d4a48); font: inherit; font-size: 14px; }
-  .patient-records-page .export-report-format-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .patient-records-page .export-report-format-buttons button { min-height: 46px; border: 1px solid #d6e3df; border-radius: 9px; background: #fff; color: var(--primary-hover, #0f6764); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
-  .patient-records-page .export-report-format-buttons button[aria-pressed="true"] { border-color: var(--primary, #137a76); background: #e7f4f0; color: var(--primary-hover, #0f6764); box-shadow: inset 0 0 0 1px var(--primary, #137a76); }
-  .patient-records-page .export-report-notes { display: flex; min-height: 48px; align-items: center; gap: 11px; padding: 9px 12px; border: 1px solid #dfe8e5; border-radius: 9px; background: #f5f9f7; color: var(--ink, #0d4a48); cursor: pointer; }
-  .patient-records-page .export-report-notes span { display: grid; gap: 3px; }
-  .patient-records-page .export-report-notes strong { font-size: 13px; font-weight: 550; }
-  .patient-records-page .export-report-notes small { color: #607873; font-size: 12px; line-height: 1.35; }
-  .patient-records-page .export-report-footer { display: flex; justify-content: flex-end; gap: 10px; padding: 12px 20px; border-top: 1px solid #e0e8e6; }
-  .patient-records-page .export-report-footer button { min-height: 46px; padding: 0 17px; border: 1px solid #d6e3df; border-radius: 9px; background: #fff; color: var(--ink, #0d4a48); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
-  .patient-records-page .export-report-footer button[type="submit"] { border-color: var(--primary, #137a76); background: var(--primary-hover, #0f6764); color: #fff; }
   .patient-records-page .share-owner-dialog { width: min(620px, 100%); max-height: calc(100vh - 32px); border-radius: 14px; }
   .patient-records-page .share-owner-body { display: grid; gap: 9px; overflow-y: auto; padding: 11px 14px; }
   .patient-records-page .share-owner-link-status { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--border, #d4e9e6); border-radius: 10px; background: #eef7f4; color: var(--primary-hover, #0f6764); }
@@ -911,7 +889,6 @@ const styles = `
     .patient-records-page .patient-edit-pet-dialog { max-height: min(680px, calc(100dvh - 24px)); border-radius: 14px; }
     .patient-records-page .import-supporting-document-dialog { max-height: min(680px, calc(100dvh - 24px)); }
     .patient-records-page .import-image-fields { grid-template-columns: 1fr; gap: 10px; }
-    .patient-records-page .export-report-check-grid, .patient-records-page .export-report-options-grid { grid-template-columns: 1fr; }
     .patient-records-page .export-report-body { padding: 12px; }
     .patient-records-page .export-report-footer { padding: 10px 12px; }
     .patient-records-page .share-owner-body { padding: 11px; }
@@ -1718,8 +1695,7 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, petWatchGra
     const [vaccinationFilter, setVaccinationFilter] = useState('All');
     const [vaccinationSearch, setVaccinationSearch] = useState('');
     const [addVaccinationOpen, setAddVaccinationOpen] = useState(false);
-    const [addVaccinationSaving, setAddVaccinationSaving] = useState(false);
-    const [addVaccinationError, setAddVaccinationError] = useState('');
+    const [addAdmissionOpen, setAddAdmissionOpen] = useState(false);
     const [selectedVaccinationId, setSelectedVaccinationId] = useState(null);
     const [verifyVaccinationId, setVerifyVaccinationId] = useState(null);
     const [shareTargetId, setShareTargetId] = useState(null);
@@ -1754,18 +1730,6 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, petWatchGra
     const [ownerShareNotify, setOwnerShareNotify] = useState(true);
     const [addDoctorUpdateOpen, setAddDoctorUpdateOpen] = useState(false);
     const [doctorShareUpdateForm, setDoctorShareUpdateForm] = useState({ category: 'Visit update', title: '', detail: '' });
-    const [reportSections, setReportSections] = useState({
-      'Patient and owner information': true,
-      'Medical history': true,
-      'Visits and check-ups': true,
-      'Lab results': true,
-      Vaccinations: true,
-      'Treatment plans': true,
-      Medications: true,
-    });
-    const [reportDateRange, setReportDateRange] = useState('All records');
-    const [reportFormat, setReportFormat] = useState('PDF');
-    const [includeInternalNotes, setIncludeInternalNotes] = useState(false);
     const filePickerRef = useRef(null);
     const cameraPickerRef = useRef(null);
     useEffect(() => {
@@ -2490,58 +2454,6 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, petWatchGra
       || (vaccinationFilter === 'Due soon' && isVaccinationDueSoon(item))
       || (vaccinationFilter === 'Completed' && Boolean(getVaccinationDueDate(item.date || item.date_given)))
     ));
-    const submitPatientVaccination = async event => {
-      event.preventDefault();
-      if (!record.databasePetId || !currentUser?.clinic_id || !currentUser?.token) {
-        setAddVaccinationError('A saved clinic patient and signed-in clinic account are required.');
-        return;
-      }
-      const form = new FormData(event.currentTarget);
-      setAddVaccinationSaving(true);
-      setAddVaccinationError('');
-      try {
-        const apiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:3000/api').replace(/\/+$/, '');
-        const response = await fetch(`${apiUrl}/clinic-records/vaccinations?clinic_id=${encodeURIComponent(currentUser.clinic_id)}`, {
-          method: 'POST',
-          headers: { Authorization: `Bearer ${currentUser.token}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            pet_id: record.databasePetId,
-            vaccine_name: String(form.get('vaccine_name') || '').trim(),
-            date_given: form.get('date_given'),
-            next_due: form.get('next_due') || null,
-            batch_number: String(form.get('batch_number') || '').trim(),
-            manufacturer: String(form.get('manufacturer') || '').trim(),
-            dose: String(form.get('dose') || '').trim(),
-            administered_by: currentUser.id,
-          }),
-        });
-        const payload = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(payload.error || Object.values(payload.fields || {})[0] || 'Unable to save the vaccination.');
-        const saved = {
-          ...payload,
-          title: payload.vaccine_name || 'Vaccination',
-          date: payload.date_given || '',
-          nextDue: payload.next_due || 'Not recorded',
-          lotNumber: payload.batch_number || 'Not recorded',
-          administeredBy: payload.administered_by_name || currentUser.name || 'Clinic team',
-          attendingDoctor: payload.administered_by_name || currentUser.name || 'Clinic team',
-          clinicVerified: payload.verified === true,
-          stickerUrl: payload.sticker_url || '',
-          stickerFilename: payload.sticker_filename || '',
-          shared: payload.shared === true,
-          auditLog: [{ event: 'Vaccination recorded', actor: payload.administered_by_name || currentUser.name || 'Clinic staff', date: payload.created_at }],
-        };
-        setVaccinationRecords(previous => [saved, ...previous]);
-        setSummaryRefreshKey(key => key + 1);
-        setVaccinationFilter('All');
-        setAddVaccinationOpen(false);
-        notifySuccess('Vaccination added', `${saved.title} was added to ${record.name}'s patient record.`);
-      } catch (error) {
-        setAddVaccinationError(error.message || 'Unable to save the vaccination.');
-      } finally {
-        setAddVaccinationSaving(false);
-      }
-    };
     const applyVerifiedVaccination = payload => {
       if (!verificationVaccination) return;
       setVaccinationRecords(previous => previous.map(item => Number(item.id) === Number(payload.id) ? {
@@ -2690,133 +2602,9 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, petWatchGra
         : selectedVisitAttachments.length ? `${selectedVisitAttachments.length} file${selectedVisitAttachments.length === 1 ? '' : 's'} linked to this visit.`
           : 'No attachments linked to this visit.';
     const detailAction = label => notifySuccess(label, `${label} for ${record.name} is not connected yet.`);
-    const exportSectionNames = Object.keys(reportSections);
-    const selectedReportSections = exportSectionNames.filter(section => reportSections[section]);
-    const allReportSectionsSelected = selectedReportSections.length === exportSectionNames.length;
-    const openExportReport = () => {
-      setReportSections(Object.fromEntries(exportSectionNames.map(section => [section, true])));
-      setReportDateRange('All records');
-      setReportFormat('PDF');
-      setIncludeInternalNotes(false);
-      setExportReportOpen(true);
-    };
-    const reportData = () => {
-      const inDateRange = entry => {
-        if (reportDateRange === 'All records') return true;
-        const parsed = new Date(entry.date || '');
-        if (Number.isNaN(parsed.getTime())) return true;
-        const rangeStart = new Date();
-        rangeStart.setHours(0, 0, 0, 0);
-        rangeStart.setDate(rangeStart.getDate() - (reportDateRange === 'Past 30 days' ? 30 : 365));
-        return parsed >= rangeStart;
-      };
-      const filteredRows = rows => (rows || []).filter(inDateRange);
-      const sections = {
-        'Patient and owner information': [
-          ['Patient', record.name],
-          ['Patient ID', record.id],
-          ['Species / breed', `${record.species} · ${record.breed}`],
-          ['Age / date of birth', `${record.age || 'Not recorded'}${record.birthDate ? ` · ${formatDateText(record.birthDate)}` : ''}`],
-          ['Weight', record.weight || 'Not recorded'],
-          ['Owner', record.owner || 'Not recorded'],
-          ['Phone', record.phone || 'Not recorded'],
-          ['Email', record.email || 'Not recorded'],
-          ['Address', record.address || 'Not recorded'],
-          ['Status', record.status || 'Not recorded'],
-          ...(alerts.length ? [['Medical alerts', alerts.join(', ')]] : []),
-        ],
-        'Medical history': filteredRows(record.medicalHistory || (alerts.length
-          ? alerts.map(alert => ({ date: 'On file', title: alert, doctor: 'Medical alert', status: 'Active' }))
-          : [])),
-        'Visits and check-ups': filteredRows(visits),
-        'Lab results': filteredRows(record.labResults || []),
-        Vaccinations: filteredRows(record.vaccinations || []),
-        'Treatment records': filteredRows(record.treatmentRecords || []),
-        Medications: filteredRows(record.medications || []),
-      };
-      if (includeInternalNotes && record.notes) {
-        sections['Internal notes'] = [[record.notes]];
-      }
-      return selectedReportSections
-        .filter(section => sections[section])
-        .map(section => ({ title: section, entries: sections[section] }))
-        .concat(includeInternalNotes && record.notes ? [{ title: 'Internal notes', entries: [[record.notes]] }] : []);
-    };
-    const generatePatientReport = event => {
-      event.preventDefault();
-      if (!selectedReportSections.length) return;
-      const sections = reportData();
-      if (reportFormat === 'Print') {
-        const printWindow = window.open('', '_blank');
-        if (!printWindow) {
-          notifySuccess('Allow pop-ups to print', 'Enable pop-ups for this site, then try printing the report again.');
-          return;
-        }
-        const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, character => ({
-          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-        })[character]);
-        const printableSections = sections.map(section => {
-          const rows = section.entries.map(entry => Array.isArray(entry)
-            ? `<tr>${entry.map(value => `<td>${escapeHtml(value)}</td>`).join('')}</tr>`
-            : `<tr><td>${escapeHtml(entry.date || '—')}</td><td>${escapeHtml(entry.title || '—')}</td><td>${escapeHtml(entry.doctor || '—')}</td><td>${escapeHtml(entry.status || '—')}</td></tr>`).join('');
-          const headings = Array.isArray(section.entries[0])
-            ? ''
-            : '<thead><tr><th>Date</th><th>Details</th><th>Recorded by</th><th>Status</th></tr></thead>';
-          return `<section><h2>${escapeHtml(section.title)}</h2><table>${headings}<tbody>${rows || `<tr><td colspan="4">No records available for this date range.</td></tr>`}</tbody></table></section>`;
-        }).join('');
-        printWindow.document.write(`<!doctype html><html><head><title>${escapeHtml(record.name)} - Patient report</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:14px Arial,sans-serif;color:#183b35;margin:28px}h1{font-size:24px;margin:0 0 4px}p{color:#526b64;margin:0 0 22px}h2{font-size:17px;margin:22px 0 8px}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{text-align:left;vertical-align:top;border:1px solid #d8e4df;padding:8px;overflow-wrap:anywhere}th{background:#edf6f3}@media print{body{margin:14mm}}</style></head><body><h1>${escapeHtml(record.name)} · Patient report</h1><p>Generated ${escapeHtml(formatDateText(new Date()))} · Date range: ${escapeHtml(reportDateRange)}</p>${printableSections}<script>window.onload=()=>window.print()</script></body></html>`);
-        printWindow.document.close();
-        setExportReportOpen(false);
-        return;
-      }
-      const pdf = new jsPDF({ unit: 'mm', format: 'a4' });
-      const pageWidth = pdf.internal.pageSize.getWidth();
-      const pageHeight = pdf.internal.pageSize.getHeight();
-      const margin = 15;
-      let y = 18;
-      pdf.setTextColor(23, 61, 55);
-      pdf.setFontSize(19);
-      pdf.text(`${record.name} · Patient report`, margin, y);
-      y += 7;
-      pdf.setFontSize(9);
-      pdf.setTextColor(82, 107, 100);
-      pdf.text(`Generated ${formatDateText(new Date())} · Date range: ${reportDateRange}`, margin, y);
-      y += 8;
-      sections.forEach(section => {
-        if (y > pageHeight - 25) {
-          pdf.addPage();
-          y = 18;
-        }
-        pdf.setFontSize(13);
-        pdf.setTextColor(8, 102, 87);
-        pdf.text(section.title, margin, y);
-        y += 6;
-        pdf.setFontSize(9);
-        pdf.setTextColor(32, 47, 43);
-        if (!section.entries.length) {
-          pdf.text('No records available for this date range.', margin, y);
-          y += 6;
-        }
-        section.entries.forEach(entry => {
-          const values = Array.isArray(entry)
-            ? entry
-            : [entry.date || '—', entry.title || '—', entry.doctor || '—', entry.status || '—'];
-          const line = values.map(value => String(value ?? '')).join(' · ');
-          const wrapped = pdf.splitTextToSize(line, pageWidth - margin * 2);
-          const blockHeight = wrapped.length * 4.5 + 2;
-          if (y + blockHeight > pageHeight - 14) {
-            pdf.addPage();
-            y = 18;
-          }
-          pdf.text(wrapped, margin, y);
-          y += blockHeight;
-        });
-        y += 4;
-      });
-      pdf.save(`${record.name.replace(/[^a-z0-9-_]/gi, '-')}-patient-report.pdf`);
-      setExportReportOpen(false);
-      notifySuccess('Report generated', `${record.name}'s patient report has been downloaded.`);
-    };
+    const canExportReport = Boolean(record.databasePetId && currentUser?.token && currentUser?.clinic_id
+      && hasAction(currentUser.permissions, currentUser.role, 'View Pet Records')
+      && hasAction(currentUser.permissions, currentUser.role, 'Export Reports'));
     const contactOwner = () => {
       if (onNavigate) {
         onNavigate('inbox', {
@@ -3130,7 +2918,7 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, petWatchGra
             <button type="button" className="detail-action" onClick={openPatientEdit}>{Icons.edit} Edit</button>
             <button type="button" className="detail-action" onClick={openImportImage}>{Icons.download} Add supporting document</button>
             <button type="button" className="detail-action primary" onClick={openShareOwner}>{Icons.send} Share with owner</button>
-            <button type="button" className="detail-action" onClick={openExportReport}>{Icons.file} Export report</button>
+            {canExportReport && <button type="button" className="detail-action" onClick={() => setExportReportOpen(true)}>{Icons.file} Export report</button>}
             <button type="button" className={`detail-action${record.status === 'Archived' ? ' primary' : ' archive'}`} disabled={archiveSaving} onClick={togglePatientArchive}>
               {record.status === 'Archived' ? <>{Icons.refresh} {archiveSaving ? 'Restoring…' : 'Restore patient'}</> : <>{Icons.archive} {archiveSaving ? 'Archiving…' : 'Archive patient'}</>}
             </button>
@@ -3296,6 +3084,7 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, petWatchGra
           <section className="detail-panel">
             <div className={`detail-panel-heading${activeTab === 'Vaccinations' ? ' patient-vaccination-heading' : ''}`}>
               <span>{activeTab}</span>
+              {activeTab === 'Admission History' && <button type="button" className="detail-edit patient-primary-add" disabled={!record.databasePetId || !hasAction(currentUser?.permissions, currentUser?.role, 'Manage Inpatient Care')} onClick={() => setAddAdmissionOpen(true)}>{Icons.plus} Add Admission</button>}
             </div>
             {activeTab === 'Files & Documents' && petWatchGrant && (
               <PetWatchHistory key={petWatchGrant.id} grant={petWatchGrant} patientId={record.databasePetId} token={currentUser.token} />
@@ -3341,7 +3130,7 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, petWatchGra
                     </button>
                   ))}
                 </div>
-                <button type="button" className="detail-edit patient-primary-add" disabled={!record.databasePetId} onClick={() => { setAddVaccinationError(''); setAddVaccinationOpen(true); }}>{Icons.plus} Add Vaccination</button>
+                <button type="button" className="detail-edit patient-primary-add" disabled={!record.databasePetId || !hasAction(currentUser?.permissions, currentUser?.role, 'Manage Vaccination Records')} onClick={() => setAddVaccinationOpen(true)}>{Icons.plus} Add Vaccination</button>
               </div>
               <div className="patient-vaccination-search-row">
                 <label className="medication-search patient-vaccination-search">
@@ -3660,29 +3449,25 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, petWatchGra
             verifiedAt: '',
           } : item))}
         />}
-        {addVaccinationOpen && <div className="patient-edit-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setAddVaccinationOpen(false); }}>
-          <form className="patient-edit-dialog" role="dialog" aria-modal="true" aria-labelledby="add-vaccination-title" onSubmit={submitPatientVaccination}>
-            <header className="patient-edit-header">
-              <div><h2 id="add-vaccination-title">Add vaccination</h2><p>Record a vaccination for {record.name}.</p></div>
-              <button type="button" className="patient-edit-close" aria-label="Close" onClick={() => setAddVaccinationOpen(false)}>×</button>
-            </header>
-            <div className="patient-edit-body">
-              <div className="patient-edit-grid">
-                <label className="patient-edit-field wide">Vaccine / product <span className="patient-edit-required">*</span><input name="vaccine_name" required maxLength={160} /></label>
-                <label className="patient-edit-field">Date given <span className="patient-edit-required">*</span><LabDateTimePicker name="date_given" mode="date" required /></label>
-                <label className="patient-edit-field">Next due<LabDateTimePicker name="next_due" mode="date" /></label>
-                <label className="patient-edit-field">Dose<input name="dose" maxLength={80} /></label>
-                <label className="patient-edit-field">Manufacturer<input name="manufacturer" maxLength={120} /></label>
-                <label className="patient-edit-field wide">Batch / lot number<input name="batch_number" maxLength={120} /></label>
-                {addVaccinationError && <div className="patient-edit-error" role="alert">{addVaccinationError}</div>}
-              </div>
-            </div>
-            <footer className="patient-edit-footer">
-              <button type="button" onClick={() => setAddVaccinationOpen(false)} disabled={addVaccinationSaving}>Cancel</button>
-              <button type="submit" disabled={addVaccinationSaving}>{addVaccinationSaving ? 'Saving…' : 'Save vaccination'}</button>
-            </footer>
-          </form>
-        </div>}
+        {addVaccinationOpen && <AddVaccinationDialog
+          user={currentUser}
+          patient={{ id: record.databasePetId, name: record.name }}
+          onClose={() => setAddVaccinationOpen(false)}
+          onSaved={() => {
+            setAddVaccinationOpen(false);
+            setVaccinationFilter('All');
+            setPatientRecordRefreshKey(key => key + 1);
+          }}
+        />}
+        {addAdmissionOpen && <InpatientTab
+          user={currentUser}
+          admissionPatient={record}
+          onExternalAdmissionClose={() => setAddAdmissionOpen(false)}
+          onExternalAdmissionSave={() => {
+            setAddAdmissionOpen(false);
+            setPatientRecordRefreshKey(key => key + 1);
+          }}
+        />}
         {shareOwnerOpen && (
           <div className="patient-edit-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setShareOwnerOpen(false); }}>
             <form className="patient-edit-dialog share-owner-dialog" role="dialog" aria-modal="true" aria-labelledby="share-owner-title" onSubmit={saveOwnerShareSelection}>
@@ -3761,69 +3546,7 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, petWatchGra
             </form>
           </div>
         )}
-        {exportReportOpen && (
-          <div className="patient-edit-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setExportReportOpen(false); }}>
-            <form className="patient-edit-dialog export-report-dialog" role="dialog" aria-modal="true" aria-labelledby="export-report-title" onSubmit={generatePatientReport}>
-              <header style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, padding: '17px 18px 13px', borderBottom: '1px solid #e0e8e6' }}>
-                <div>
-                  <h2 id="export-report-title" style={{ margin: 0, color: '#173d37', fontSize: 21, lineHeight: 1.25 }}>Export report</h2>
-                  <p style={{ margin: '5px 0 0', color: '#607873', fontSize: 14 }}>Create a printable record for {record.name}.</p>
-                </div>
-                <button type="button" aria-label="Close export report" onClick={() => setExportReportOpen(false)} style={{ display: 'grid', flex: '0 0 40px', width: 40, height: 40, placeItems: 'center', border: 0, borderRadius: 10, background: '#f0f5f3', color: '#173d37', cursor: 'pointer' }}>
-                  <span style={{ display: 'grid', width: 18, height: 18, placeItems: 'center' }}>{Icons.close}</span>
-                </button>
-              </header>
-              <div className="export-report-body">
-                <section className="export-report-section">
-                  <div className="export-report-section-heading">
-                    <div><h3>What to include</h3><p>Select the sections you want to include in the report.</p></div>
-                    <label className="export-report-select-all" style={{ display: 'flex', alignItems: 'center', gap: 7, color: '#173d37', fontSize: 12, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}>
-                      <input type="checkbox" checked={allReportSectionsSelected} onChange={event => setReportSections(Object.fromEntries(exportSectionNames.map(section => [section, event.target.checked])))} />
-                      Select all
-                    </label>
-                  </div>
-                  <div className="export-report-check-grid">
-                    {exportSectionNames.map(section => (
-                      <label key={section} className="export-report-check">
-                        <input type="checkbox" checked={reportSections[section]} onChange={event => setReportSections(previous => ({ ...previous, [section]: event.target.checked }))} />
-                        {section}
-                      </label>
-                    ))}
-                  </div>
-                </section>
-                <section className="export-report-section">
-                  <div className="export-report-section-heading">
-                    <div><h3>Report options</h3><p>Customize the details of your report.</p></div>
-                  </div>
-                  <div className="export-report-options-grid">
-                    <label className="export-report-option-label">
-                      Date range
-                      <select value={reportDateRange} onChange={event => setReportDateRange(event.target.value)}>
-                        <option>All records</option>
-                        <option>Past 30 days</option>
-                        <option>Past year</option>
-                      </select>
-                    </label>
-                    <div className="export-report-option-label">
-                      Output format
-                      <div className="export-report-format-buttons">
-                        {['PDF', 'Print'].map(format => <button key={format} type="button" aria-pressed={reportFormat === format} onClick={() => setReportFormat(format)}>{format}</button>)}
-                      </div>
-                    </div>
-                  </div>
-                  <label className="export-report-notes" style={{ margin: '0 12px 12px' }}>
-                    <input type="checkbox" checked={includeInternalNotes} onChange={event => setIncludeInternalNotes(event.target.checked)} />
-                    <span><strong>Include internal notes</strong><small>Internal notes may contain sensitive information. Not recommended for owner-facing reports.</small></span>
-                  </label>
-                </section>
-              </div>
-              <footer className="export-report-footer">
-                <button type="button" onClick={() => setExportReportOpen(false)}>Cancel</button>
-                <button type="submit" disabled={!selectedReportSections.length}>{reportFormat === 'Print' ? 'Print report' : 'Generate PDF'}</button>
-              </footer>
-            </form>
-          </div>
-        )}
+        {canExportReport && exportReportOpen && <PatientReportDialog record={record} user={currentUser} onClose={() => setExportReportOpen(false)} />}
         {importImageOpen && (
           <div className="patient-edit-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setImportImageOpen(false); }}>
             <form

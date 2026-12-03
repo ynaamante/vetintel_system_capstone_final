@@ -6,15 +6,12 @@ import { createPortal } from 'react-dom';
 import PropTypes from 'prop-types';
 import { formatDateText, formatDateTimeText } from '../../utils/dateFormatting';
 import FilterSelect from '../../components/FilterSelect';
-import LabDateTimePicker from '../../components/LabDateTimePicker';
 import DateRangePopoverFields from '../../components/DateRangePopoverFields';
 import { Icons } from '../../icons';
-import { TreatmentPlansTab } from './ClinicLayout';
+import { AddMedicationDialog, TreatmentPlansTab } from './ClinicLayout';
+import { notifySuccess } from '../../utils/notifications';
 
 const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:3000/api').replace(/\/+$/, '');
-const inputStyle = { width: '100%', boxSizing: 'border-box', padding: '9px 10px', border: '1px solid #d1d5db', borderRadius: 8, font: 'inherit', color: '#111827' };
-const labelStyle = { display: 'grid', gap: 5, color: '#1f2937', fontSize: 15, fontWeight: 600 };
-const buttonStyle = { padding: '9px 13px', border: 0, borderRadius: 8, background: 'var(--primary)', color: '#fff', fontWeight: 700, cursor: 'pointer' };
 
 async function request(user, path, options = {}) {
   if (!user?.token || !user?.clinic_id) throw new Error('Clinic session is unavailable. Sign in again and retry.');
@@ -30,42 +27,6 @@ async function request(user, path, options = {}) {
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(payload.error || `Request failed (HTTP ${response.status}).`);
   return payload;
-}
-
-function PrescriptionForm({ user, patientId, plans, defaultPlanId, onSaved, onCancel }) {
-  const [error, setError] = useState('');
-  const [saving, setSaving] = useState(false);
-  const save = async event => {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const treatmentPlanId = String(form.get('treatment_plan_id') || '');
-    const payload = Object.fromEntries(['medication', 'dosage', 'route', 'frequency', 'start_date', 'end_date', 'instructions'].map(key => [key, String(form.get(key) || '').trim()]));
-    payload.pet_id = Number(patientId);
-    if (treatmentPlanId) payload.treatment_plan_id = Number(treatmentPlanId);
-    setSaving(true);
-    setError('');
-    try {
-      await request(user, '/clinic-records/treatments', { method: 'POST', body: JSON.stringify(payload) });
-      onSaved();
-    } catch (saveError) {
-      setError(saveError.message);
-    } finally {
-      setSaving(false);
-    }
-  };
-  return <form onSubmit={save} style={{ display: 'grid', gap: 11, padding: 16, margin: '14px 0', border: '1px solid #dce7e3', borderRadius: 12, background: '#fff' }}>
-    <strong>Prescribe medication</strong>
-    <label style={labelStyle}>Medication<input name="medication" required style={inputStyle} /></label>
-    <label style={labelStyle}>Dosage<input name="dosage" required style={inputStyle} /></label>
-    <label style={labelStyle}>Route<input name="route" style={inputStyle} /></label>
-    <label style={labelStyle}>Frequency<input name="frequency" style={inputStyle} /></label>
-    <label style={labelStyle}>Start date<LabDateTimePicker name="start_date" mode="date" style={inputStyle} /></label>
-    <label style={labelStyle}>End date<LabDateTimePicker name="end_date" mode="date" style={inputStyle} /></label>
-    <label style={labelStyle}>Treatment plan (optional)<select name="treatment_plan_id" defaultValue={defaultPlanId || ''} style={inputStyle}><option value="">No linked plan</option>{plans.map(plan => <option key={plan.id} value={plan.id}>{plan.title}</option>)}</select></label>
-    <label style={labelStyle}>Instructions<textarea name="instructions" rows="2" style={inputStyle} /></label>
-    {error && <div role="alert" style={{ color: '#b42318', fontSize: 13 }}>{error}</div>}
-    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}><button type="button" onClick={onCancel} style={{ ...buttonStyle, background: '#e5e7eb', color: '#334155' }}>Cancel</button><button disabled={saving} style={buttonStyle}>{saving ? 'Saving…' : 'Save prescription'}</button></div>
-  </form>;
 }
 
 export function PatientMedicationsPanel({ user, patientId, patientName, onCountChange }) {
@@ -239,13 +200,13 @@ export function PatientMedicationsPanel({ user, patientId, patientName, onCountC
       <span>Medications</span>
     </div>
     {!patientId && <div className="detail-summary-note" role="alert">This patient is not connected to a saved clinic record, so prescriptions cannot be saved.</div>}
-    {open && <PrescriptionForm user={user} patientId={patientId} plans={plans} onCancel={() => setOpen(false)} onSaved={() => { setOpen(false); load(); }} />}
+    {open && <AddMedicationDialog user={user} patientId={patientId} patientName={patientName} treatmentPlans={plans} onClose={() => setOpen(false)} onSaved={() => { setOpen(false); load(); }} />}
     {error && <div className="detail-summary-note" role="alert">{error}</div>}
     <div className="lab-status-row patient-record-status-row">
       <div className="lab-status-filters" role="tablist" aria-label="Medication status">
         {medicationStatusOptions.map(([value, label, count]) => <button key={value} type="button" role="tab" aria-selected={statusFilter === value} className={statusFilter === value ? 'active' : ''} onClick={() => setStatusFilter(value)}>{value === 'all' ? 'All' : label}<span>{count}</span></button>)}
       </div>
-      <button type="button" className="detail-edit patient-primary-add" disabled={!patientId} onClick={() => setOpen(!open)}>{Icons.plus} Add medication</button>
+      <button type="button" className="detail-edit patient-primary-add" disabled={!patientId} onClick={() => setOpen(true)}>{Icons.plus} Add medication</button>
     </div>
     <div className="medication-filter-bar patient-record-filter-controls" role="search" aria-label="Search and filter medications">
       <label className="medication-search">
@@ -406,8 +367,6 @@ export function PatientTreatmentRecordsPanel({ user, patientId, patientName, onC
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [createOpen, setCreateOpen] = useState(false);
-  const [createError, setCreateError] = useState('');
-  const [savingPlan, setSavingPlan] = useState(false);
   const load = useCallback(async () => {
     if (!patientId) { setTreatmentRecords([]); setTreatmentPlans([]); onCountChange?.(0); setLoading(false); return; }
     setTreatmentRecords([]);
@@ -442,36 +401,6 @@ export function PatientTreatmentRecordsPanel({ user, patientId, patientName, onC
       || (statusFilter === 'active' ? ['active', 'paused'].includes(normalizedStatus) : normalizedStatus === statusFilter);
     return matchesSearch && matchesStatus;
   }).sort((a, b) => (Date.parse(b.date || '') || 0) - (Date.parse(a.date || '') || 0));
-  const createPlan = async event => {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const title = String(form.get('title') || '').trim();
-    const diagnosis = String(form.get('diagnosis') || '').trim();
-    const step = String(form.get('step') || '').trim();
-    if (!title || !diagnosis || !step) {
-      setCreateError('Enter a plan title, diagnosis, and at least one treatment step.');
-      return;
-    }
-    setSavingPlan(true);
-    setCreateError('');
-    try {
-      await request(user, '/clinic-records/treatment-plans', {
-        method: 'POST',
-        body: JSON.stringify({
-          pet_id: Number(patientId),
-          title,
-          diagnosis,
-          steps: [{ title: step, done: false }],
-        }),
-      });
-      setCreateOpen(false);
-      await load();
-    } catch (createPlanError) {
-      setCreateError(createPlanError.message || 'Unable to create the care plan.');
-    } finally {
-      setSavingPlan(false);
-    }
-  };
   return <section className="detail-panel">
     {!patientId && <p role="alert" style={{ color: '#9a6700', fontSize: 13 }}>This patient is not connected to a saved clinic record, so treatments and plans cannot be saved yet.</p>}
     {error && <p role="alert" style={{ color: '#b42318', fontSize: 13 }}>{error}</p>}
@@ -484,7 +413,7 @@ export function PatientTreatmentRecordsPanel({ user, patientId, patientName, onC
             ['completed', 'Completed', treatmentPlans.filter(plan => !plan.archived && ['completed', 'finalized'].includes(String(plan.status || '').toLowerCase())).length],
           ].map(([value, label, count]) => <button key={value} type="button" role="tab" aria-selected={statusFilter === value} className={statusFilter === value ? 'active' : ''} onClick={() => setStatusFilter(value)}>{label}<span>{count}</span></button>)}
         </div>
-        <button type="button" className="detail-edit patient-primary-add" disabled={!patientId} onClick={() => { setCreateError(''); setCreateOpen(value => !value); }}>{createOpen ? 'Cancel' : 'New care plan'}</button>
+        <button type="button" className="detail-edit patient-primary-add" disabled={!patientId} onClick={() => setCreateOpen(true)}>{Icons.plus} New care plan</button>
       </div>
       <div style={{ marginBottom: 13 }}>
         <label className="medication-search">
@@ -492,13 +421,20 @@ export function PatientTreatmentRecordsPanel({ user, patientId, patientName, onC
           <input type="search" aria-label="Search treatment records" value={search} onChange={event => setSearch(event.target.value)} placeholder="Search care plans, procedures, or medications..." />
         </label>
       </div>
-      {createOpen && <form onSubmit={createPlan} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10, marginBottom: 14, padding: 13, border: '1px solid #dce7e3', borderRadius: 9, background: 'var(--page)' }}>
-        <label style={labelStyle}>Plan title<input name="title" required style={inputStyle} /></label>
-        <label style={labelStyle}>Diagnosis<input name="diagnosis" required style={inputStyle} /></label>
-        <label style={labelStyle}>Treatment step<input name="step" required style={inputStyle} /></label>
-        {createError && <p role="alert" style={{ gridColumn: '1 / -1', margin: 0, color: '#b42318', fontSize: 13 }}>{createError}</p>}
-        <div style={{ gridColumn: '1 / -1', display: 'flex', justifyContent: 'flex-end' }}><button type="submit" disabled={savingPlan} style={buttonStyle}>{savingPlan ? 'Saving…' : 'Save care plan'}</button></div>
-      </form>}
+      {createOpen && <TreatmentPlansTab
+        user={user}
+        patientName={patientName}
+        createOnly
+        initialPlan={{ petId: patientId }}
+        onCreateClose={() => setCreateOpen(false)}
+        onCreated={plan => {
+          setCreateOpen(false);
+          setStatusFilter('all');
+          setSearch('');
+          load();
+          notifySuccess('Treatment plan created', plan.title + ' was saved for ' + patientName + '.');
+        }}
+      />}
       <div style={{ overflowX: 'auto', border: '1px solid #e2e8f0', borderRadius: 9 }}>
         <table style={{ width: '100%', minWidth: 850, borderCollapse: 'collapse', tableLayout: 'fixed' }}>
           <thead><tr>{[['Care plan / Procedure', '30%'], ['Date created', '15%'], ['Progress', '17%'], ['Medication', '14%'], ['Status', '14%'], ['Actions', '10%']].map(([label, width]) => <th key={label} style={{ width, padding: '10px 9px', borderBottom: '1px solid #cbd5e1', background: '#f8fafc', color: '#1f2937', fontSize: 12, fontWeight: 700, textAlign: 'left' }}>{label}</th>)}</tr></thead>
@@ -556,29 +492,6 @@ const clinicUserPropType = PropTypes.shape({
   clinic_id: PropTypes.oneOfType([PropTypes.number, PropTypes.string]).isRequired,
   token: PropTypes.string.isRequired,
 });
-const planShape = PropTypes.shape({
-  id: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
-  pet_id: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
-  pet: PropTypes.string,
-  title: PropTypes.string,
-  diagnosis: PropTypes.string,
-  status: PropTypes.string,
-  severity: PropTypes.string,
-  follow_up: PropTypes.string,
-  veterinarian: PropTypes.string,
-  steps: PropTypes.array,
-  prescriptions: PropTypes.array,
-});
-const planListPropType = PropTypes.arrayOf(planShape);
-
-PrescriptionForm.propTypes = {
-  user: clinicUserPropType.isRequired,
-  patientId: PropTypes.oneOfType([PropTypes.number, PropTypes.string]).isRequired,
-  plans: planListPropType.isRequired,
-  defaultPlanId: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),
-  onSaved: PropTypes.func.isRequired,
-  onCancel: PropTypes.func.isRequired,
-};
 PatientMedicationsPanel.propTypes = {
   user: clinicUserPropType.isRequired,
   patientId: PropTypes.oneOfType([PropTypes.number, PropTypes.string]),

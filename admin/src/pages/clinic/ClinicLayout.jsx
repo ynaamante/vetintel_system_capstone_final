@@ -175,23 +175,97 @@ function PlanMedicationFields({ form, setForm, treatmentPlans, fixedTreatmentPla
   const inputStyle = { border: '1px solid #d1d5db', borderRadius: 7, padding: '10px 11px', color: '#111827', fontSize: '.78rem' };
   const selectStyle = { ...inputStyle, background: '#fff' };
   return <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '12px 10px', marginTop: 16 }}>
-    <label style={{ ...labelStyle, gridColumn: '1 / -1' }}>Medication name <span className="system-required-star">*</span><input required value={form.name} onChange={event => updateField('name', event.target.value)} placeholder="Search or enter medication name" style={inputStyle} /></label>
-    <label style={labelStyle}>Dose <span className="system-required-star">*</span><input required value={form.dose} onChange={event => updateField('dose', event.target.value)} placeholder="e.g. 250" style={inputStyle} /></label>
-    <label style={labelStyle}>Unit <span className="system-required-star">*</span><input required value={form.unit} onChange={event => updateField('unit', event.target.value)} placeholder="mg" style={inputStyle} /></label>
-    <label style={labelStyle}>Route <span className="system-required-star">*</span><select required value={form.route} onChange={event => setForm(previous => ({ ...previous, route: event.target.value, routeOther: '' }))} style={selectStyle}><option value="">Select route</option>{['Oral', 'Intravenous (IV)', 'Intramuscular (IM)', 'Subcutaneous (SC)', 'Topical', 'Ophthalmic', 'Otic', 'Inhaled', 'Other'].map(route => <option key={route}>{route}</option>)}</select></label>
-    <label style={labelStyle}>Frequency <span className="system-required-star">*</span><select required value={form.frequency} onChange={event => setForm(previous => ({ ...previous, frequency: event.target.value, frequencyOther: '' }))} style={selectStyle}><option value="">Select frequency</option>{['Once daily (q24h)', 'Twice daily (q12h)', 'Three times daily (q8h)', 'Four times daily (q6h)', 'Every 4 hours (q4h)', 'Every 6 hours (q6h)', 'Every 8 hours (q8h)', 'Every 12 hours (q12h)', 'As needed (PRN)', 'Other'].map(frequency => <option key={frequency}>{frequency}</option>)}</select></label>
-    {form.route === 'Other' && <label style={labelStyle}>Specify route <span className="system-required-star">*</span><input required value={form.routeOther} onChange={event => updateField('routeOther', event.target.value)} placeholder="Enter route" style={inputStyle} /></label>}
-    {form.frequency === 'Other' && <label style={labelStyle}>Specify frequency <span className="system-required-star">*</span><input required value={form.frequencyOther} onChange={event => updateField('frequencyOther', event.target.value)} placeholder="Enter frequency" style={inputStyle} /></label>}
-    <label style={labelStyle}>Duration <span className="system-required-star">*</span><input required value={form.duration} onChange={event => updateField('duration', event.target.value)} placeholder="e.g. 7 days" style={inputStyle} /></label>
+    <label style={{ ...labelStyle, gridColumn: '1 / -1' }}><span>Medication name <span className="system-required-star">*</span></span><input required value={form.name} onChange={event => updateField('name', event.target.value)} placeholder="Search or enter medication name" style={inputStyle} /></label>
+    <label style={labelStyle}><span>Dose <span className="system-required-star">*</span></span><input required value={form.dose} onChange={event => updateField('dose', event.target.value)} placeholder="e.g. 250" style={inputStyle} /></label>
+    <label style={labelStyle}><span>Unit <span className="system-required-star">*</span></span><input required value={form.unit} onChange={event => updateField('unit', event.target.value)} placeholder="mg" style={inputStyle} /></label>
+    <label style={labelStyle}><span>Route <span className="system-required-star">*</span></span><select required value={form.route} onChange={event => setForm(previous => ({ ...previous, route: event.target.value, routeOther: '' }))} style={selectStyle}><option value="">Select route</option>{['Oral', 'Intravenous (IV)', 'Intramuscular (IM)', 'Subcutaneous (SC)', 'Topical', 'Ophthalmic', 'Otic', 'Inhaled', 'Other'].map(route => <option key={route}>{route}</option>)}</select></label>
+    <label style={labelStyle}><span>Frequency <span className="system-required-star">*</span></span><select required value={form.frequency} onChange={event => setForm(previous => ({ ...previous, frequency: event.target.value, frequencyOther: '' }))} style={selectStyle}><option value="">Select frequency</option>{['Once daily (q24h)', 'Twice daily (q12h)', 'Three times daily (q8h)', 'Four times daily (q6h)', 'Every 4 hours (q4h)', 'Every 6 hours (q6h)', 'Every 8 hours (q8h)', 'Every 12 hours (q12h)', 'As needed (PRN)', 'Other'].map(frequency => <option key={frequency}>{frequency}</option>)}</select></label>
+    {form.route === 'Other' && <label style={labelStyle}><span>Specify route <span className="system-required-star">*</span></span><input required value={form.routeOther} onChange={event => updateField('routeOther', event.target.value)} placeholder="Enter route" style={inputStyle} /></label>}
+    {form.frequency === 'Other' && <label style={labelStyle}><span>Specify frequency <span className="system-required-star">*</span></span><input required value={form.frequencyOther} onChange={event => updateField('frequencyOther', event.target.value)} placeholder="Enter frequency" style={inputStyle} /></label>}
+    <label style={labelStyle}><span>Duration <span className="system-required-star">*</span></span><input required value={form.duration} onChange={event => updateField('duration', event.target.value)} placeholder="e.g. 7 days" style={inputStyle} /></label>
     <label style={labelStyle}>Quantity to dispense<input value={form.quantity} onChange={event => updateField('quantity', event.target.value)} placeholder="e.g. 14 tablets" style={inputStyle} /></label>
-    <label style={labelStyle}>Start date <span className="system-required-star">*</span><LabDateTimePicker mode="date" required value={form.date} onChange={date => updateField('date', date)} style={{ ...inputStyle, padding: '9px 10px' }} /></label>
+    <label style={labelStyle}><span>Start date <span className="system-required-star">*</span></span><LabDateTimePicker mode="date" required value={form.date} onChange={date => updateField('date', date)} style={{ ...inputStyle, padding: '9px 10px' }} /></label>
     <label style={labelStyle}>End date<LabDateTimePicker mode="date" min={form.date || undefined} value={form.endDate} onChange={endDate => updateField('endDate', endDate)} style={{ ...inputStyle, padding: '9px 10px' }} />{!form.endDate && calculateMedicationEndDate(form.date, form.duration) && <small style={{ color: '#64748b', fontWeight: 400 }}>Calculated: {formatDateText(calculateMedicationEndDate(form.date, form.duration))}</small>}</label>
     <label style={{ ...labelStyle, gridColumn: '1 / -1' }}>Instructions for owner<textarea rows={3} value={form.instructions} onChange={event => updateField('instructions', event.target.value)} placeholder="Enter administration instructions, precautions, or other prescribed directions..." style={{ resize: 'vertical', ...inputStyle, font: 'inherit', fontSize: '.78rem', outlineColor: 'var(--input-border, #6e9995)' }} /></label>
     {fixedTreatmentPlan
       ? <label style={{ ...labelStyle, gridColumn: '1 / -1' }}>Linked treatment plan<select required value={String(fixedTreatmentPlan.id || '')} onChange={() => {}} style={selectStyle}><option value={String(fixedTreatmentPlan.id || '')}>{fixedTreatmentPlan.title || 'No linked treatment plan'}</option></select></label>
-      : <label style={{ ...labelStyle, gridColumn: '1 / -1' }}>Linked treatment plan<select value={form.treatmentPlanId} onChange={event => updateField('treatmentPlanId', event.target.value)} style={selectStyle}><option value="">No linked plan (optional)</option>{(treatmentPlans || []).map(plan => <option key={plan.databaseId} value={plan.databaseId}>{plan.title}</option>)}</select></label>}
+      : <label style={{ ...labelStyle, gridColumn: '1 / -1' }}>Linked treatment plan<select value={form.treatmentPlanId} onChange={event => updateField('treatmentPlanId', event.target.value)} style={selectStyle}><option value="">No linked plan (optional)</option>{(treatmentPlans || []).map(plan => <option key={plan.databaseId ?? plan.id} value={plan.databaseId ?? plan.id}>{plan.title}</option>)}</select></label>}
     <div style={{ ...labelStyle, gridColumn: '1 / -1' }}>Prescribed by<div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--ink, #0d4a48)', fontWeight: 500 }}><span aria-hidden="true">♙</span>{prescriber || 'Current veterinarian'}</div></div>
   </div>;
+}
+
+export function AddMedicationDialog({ user, patientId, patientName, defaultPlanId, treatmentPlans, prescriber, onClose, onSaved }) {
+  const [medicationForm, setMedicationForm] = useState(() => createPlanMedicationForm(defaultPlanId ? String(defaultPlanId) : ''));
+  const [addMedicationError, setAddMedicationError] = useState('');
+  const [savingMedication, setSavingMedication] = useState(false);
+  const close = () => { if (!savingMedication) onClose(); };
+  const saveMedication = async event => {
+    event.preventDefault();
+    if (savingMedication) return;
+    if (!patientId || !user?.token || !user?.clinic_id) {
+      setAddMedicationError('This patient or clinic link is missing, so the medication cannot be saved.');
+      return;
+    }
+    const route = medicationForm.route === 'Other' ? medicationForm.routeOther.trim() : medicationForm.route;
+    const frequency = medicationForm.frequency === 'Other' ? medicationForm.frequencyOther.trim() : medicationForm.frequency;
+    if (!medicationForm.name.trim() || !medicationForm.dose.trim() || !medicationForm.unit.trim() || !route || !frequency || !medicationForm.duration.trim() || !medicationForm.date) {
+      setAddMedicationError('Complete all required medication details before saving.');
+      return;
+    }
+    setSavingMedication(true);
+    setAddMedicationError('');
+    const startDate = medicationForm.date;
+    const calculatedEndDate = calculateMedicationEndDate(startDate, medicationForm.duration);
+    const endDate = medicationForm.endDate || calculatedEndDate;
+    if (endDate && endDate < startDate) {
+      setAddMedicationError('End date cannot be before the start date.');
+      setSavingMedication(false);
+      return;
+    }
+    const treatmentPlanId = medicationForm.treatmentPlanId ? Number(medicationForm.treatmentPlanId) : null;
+    try {
+      const apiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:3000/api').replace(/\/+$/, '');
+      const response = await fetch(`${apiUrl}/clinic-records/treatments?clinic_id=${encodeURIComponent(user.clinic_id)}`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${user.token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          pet_id: patientId,
+          ...(treatmentPlanId ? { treatment_plan_id: treatmentPlanId } : {}),
+          medication: medicationForm.name.trim(),
+          dosage: `${medicationForm.dose.trim()} ${medicationForm.unit.trim()}`,
+          quantity: medicationForm.quantity.trim() || undefined,
+          instructions: medicationForm.instructions.trim() || undefined,
+          route,
+          frequency,
+          start_date: startDate,
+          end_date: endDate,
+        }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || 'Unable to save the medication.');
+      onSaved(payload, treatmentPlanId, medicationForm.duration.trim());
+      notifySuccess('Medication saved', `${payload.medication} was saved to ${patientName}'s medication records.`);
+    } catch (error) {
+      setAddMedicationError(error.message || 'Unable to save the medication.');
+    } finally {
+      setSavingMedication(false);
+    }
+  };
+  return createPortal(<div style={{ ...modalStyles.backdrop, zIndex: 1400 }} onClick={close}>
+    <ModalDialog as="form" size="standard" role="dialog" aria-modal="true" aria-labelledby="add-medication-title" onClick={event => event.stopPropagation()} onSubmit={saveMedication} className="clinic-add-form-dialog" style={{ ...modalStyles.dialog, width: 'min(500px, calc(100vw - 32px))', padding: '25px 28px 22px' }}>
+      <button type="button" aria-label="Close add medication" disabled={savingMedication} onClick={close} style={modalStyles.close}>{Icons.close}</button>
+      <h2 id="add-medication-title" style={{ margin: 0, color: '#1f2937', fontSize: '1.15rem' }}>Add Medication</h2>
+      <div style={{ marginTop: 6, paddingBottom: 14, borderBottom: '1px solid var(--border, #d4e9e6)', color: '#64748b', fontSize: '.78rem' }}>Add a prescribed medication to {patientName}&apos;s treatment record.</div>
+      {addMedicationError && <div role="alert" style={{ marginTop: 14, padding: 10, border: '1px solid #fecaca', borderRadius: 8, background: '#fff7f7', color: '#b42318', fontSize: '.75rem' }}>{addMedicationError}</div>}
+      <PlanMedicationFields
+        form={medicationForm}
+        setForm={setMedicationForm}
+        treatmentPlans={treatmentPlans}
+        prescriber={user?.name || prescriber}
+      />
+      <div className="clinic-add-form-footer" style={{ ...modalStyles.footer, marginTop: 20 }}><button type="button" disabled={savingMedication} onClick={close} style={modalStyles.cancel}>Cancel</button><button type="submit" disabled={savingMedication} style={{ ...T.primaryBtn, padding: '10px 14px', fontSize: '.78rem' }}>{savingMedication ? 'Saving…' : 'Save Medication'}</button></div>
+    </ModalDialog>
+  </div>, document.body);
 }
 
 function formatMonitoringDate(value) {
@@ -445,7 +519,7 @@ export function LabResultsTab({ patientName, patientRecord, user, onCountChange,
   const [uploadTargetId, setUploadTargetId] = useState('');
   const uploadInputRef = useRef(null);
   const [requestForm, setRequestForm] = useState({
-    patientId: patientRecord?.databasePetId || patientRecord?.id || '',
+    patientId: patientRecord?.databasePetId || '',
     pet: patientRecord?.name || patientName || '',
     testType: '',
     indication: '',
@@ -710,7 +784,7 @@ export function LabResultsTab({ patientName, patientRecord, user, onCountChange,
     pdf.save(`${result.id}-lab-result.pdf`);
   };
   const selectedPatient = clinicPatients.find(patient => String(patient.id) === String(requestForm.patientId))
-    || clinicPatients.find(patient => patient.name === requestForm.pet)
+    || (!patientRecord && clinicPatients.find(patient => patient.name === requestForm.pet))
     || null;
   const selectedPatientOwner = selectedPatient && (
     clinicOwners.find(owner => String(owner.id) === String(selectedPatient.client_id))
@@ -777,7 +851,7 @@ export function LabResultsTab({ patientName, patientRecord, user, onCountChange,
     setRequestStep(1);
     setPatientSearch('');
     setRequestForm({
-      patientId: patientRecord?.databasePetId || patientRecord?.id || '',
+      patientId: patientRecord?.databasePetId || '',
       pet: patientRecord?.name || patientName || '',
       testType: '',
       indication: '',
@@ -1148,7 +1222,7 @@ export function LabResultsTab({ patientName, patientRecord, user, onCountChange,
             </button>
           ))}
         </div>
-        <button type="button" className="detail-edit patient-primary-add" disabled={!hasAction(user.permissions,user.role,'Order Laboratory Tests')} onClick={() => { setSavedLabTest(null); setNewRequestOpen(true); }}>
+        <button type="button" className="detail-edit patient-primary-add" disabled={!patientRecord.databasePetId || !hasAction(user.permissions,user.role,'Order Laboratory Tests')} onClick={() => { setSavedLabTest(null); setNewRequestOpen(true); }}>
           {Icons.plus} Add Lab Test
         </button>
       </div>}
@@ -1262,7 +1336,7 @@ export function LabResultsTab({ patientName, patientRecord, user, onCountChange,
         onChange={handleReportUpload}
       />
       </div>
-      {newRequestOpen && <div style={modalStyles.backdrop} onClick={() => { if (!isSavingLabTest) closeNewRequest(); }}>
+      {newRequestOpen && createPortal(<div style={modalStyles.backdrop} onClick={() => { if (!isSavingLabTest) closeNewRequest(); }}>
         <form className="clinic-add-form-dialog lab-add-test-dialog lab-wizard-dialog lab-intake-wizard" role="dialog" aria-modal="true" aria-labelledby="new-lab-request-title" onSubmit={submitNewRequest} onClick={event => event.stopPropagation()} style={{ ...modalStyles.dialog, width: 'min(1000px, calc(100vw - 32px))', height: selectedPatient ? 'min(740px, calc(100dvh - 32px))' : 'min(510px, calc(100dvh - 32px))', maxHeight: 'calc(100dvh - 32px)', overflow: 'hidden', padding: 'clamp(16px, 3vw, 26px)' }}>
           <button type="button" className="lab-add-test-close" onClick={closeNewRequest} disabled={isSavingLabTest}>Close</button>
           <header className="lab-wizard-header">
@@ -1338,10 +1412,10 @@ export function LabResultsTab({ patientName, patientRecord, user, onCountChange,
                   <div className="lab-wizard-patient-fact"><small>Breed</small><strong>{selectedPatient.breed || 'Not recorded'}</strong></div>
                   <div className="lab-wizard-patient-fact"><small>Sex</small><strong>{[selectedPatient.sex, selectedPatient.reproductiveStatus].filter(value => value && value !== 'Not recorded').join(' · ') || 'Not recorded'}</strong></div>
                   <div className="lab-wizard-patient-fact"><small>Age</small><strong>{selectedPatient.age || 'Not recorded'}</strong></div>
-                  <button type="button" onClick={() => {
+                  {!patientRecord && <button type="button" onClick={() => {
                     setRequestForm(previous => ({ ...previous, patientId: '', pet: '' }));
                     setPatientSearch('');
-                  }}>Change Patient</button>
+                  }}>Change Patient</button>}
                 </div></section>
                 <div className="lab-owner-visit-row"><div className="lab-wizard-owner-card">
                   <h4>Owner Information</h4>
@@ -1633,7 +1707,7 @@ export function LabResultsTab({ patientName, patientRecord, user, onCountChange,
             </div>}
           </footer>
         </form>
-      </div>}
+      </div>, document.body)}
       {actionLabTest && <RecordActionsModal
         title="Lab Test Actions"
         recordLabel={actionLabTest.id}
@@ -1863,7 +1937,7 @@ export function LabResultsTab({ patientName, patientRecord, user, onCountChange,
   );
 }
 
-function InpatientTab({ user, onOpenTreatmentPlan, externalAdmissionRequest = null, onExternalAdmissionClose, onExternalAdmissionSave }) {
+export function InpatientTab({ user, onOpenTreatmentPlan, externalAdmissionRequest = null, onExternalAdmissionClose, onExternalAdmissionSave, admissionPatient }) {
   const [filter, setFilter] = useState('all');
   const [search, setSearch] = useState('');
   const [actionRecord, setActionRecord] = useState(null);
@@ -1890,9 +1964,9 @@ function InpatientTab({ user, onOpenTreatmentPlan, externalAdmissionRequest = nu
   const inpatientMonitoringRef = useRef(null);
   const inpatientMedicationRef = useRef(null);
   const inpatientDischargeRef = useRef(null);
-  const [admitOpen, setAdmitOpen] = useState(Boolean(externalAdmissionRequest));
+  const [admitOpen, setAdmitOpen] = useState(Boolean(externalAdmissionRequest || admissionPatient));
   const [admitError, setAdmitError] = useState('');
-  const [admitForm, setAdmitForm] = useState({ pet_id: '', ward: '', admitted_at: getLocalDateTimeInputValue(), admission_reason: '', urgency_level: 'Normal', presenting_complaint: '', provisional_diagnosis: '', initial_assessment: '', patient_weight: '', temperature: '', heart_rate: '', respiratory_rate: '', physical_notes: '', known_allergies: '', relevant_medical_history: '', expected_discharge_at: '', attending_veterinarian_id: '', treatment_plan_id: '', consent_status: 'obtained', authorized_by: '', consent_date_time: getLocalDateTimeInputValue(), consent_scope: 'Hospital admission and inpatient care', consent_notes: 'Owner agrees to hospital admission and the recommended treatment plan. No additional concerns at this time.', estimated_cost: '', estimated_add_ons: '', authorized_limit: '' });
+  const [admitForm, setAdmitForm] = useState({ pet_id: admissionPatient?.databasePetId || '', ward: '', admitted_at: getLocalDateTimeInputValue(), admission_reason: '', urgency_level: 'Normal', presenting_complaint: '', provisional_diagnosis: '', initial_assessment: '', patient_weight: admissionPatient ? String(parseFloat(admissionPatient.weight) || '') : '', temperature: '', heart_rate: '', respiratory_rate: '', physical_notes: '', known_allergies: admissionPatient?.allergies === 'Not recorded' ? '' : admissionPatient?.allergies || '', relevant_medical_history: '', expected_discharge_at: '', attending_veterinarian_id: '', treatment_plan_id: '', consent_status: 'obtained', authorized_by: admissionPatient?.owner ? admissionPatient.owner + ' (Owner)' : '', consent_date_time: getLocalDateTimeInputValue(), consent_scope: 'Hospital admission and inpatient care', consent_notes: 'Owner agrees to hospital admission and the recommended treatment plan. No additional concerns at this time.', estimated_cost: '', estimated_add_ons: '', authorized_limit: '' });
   const [patientSearch, setPatientSearch] = useState('');
   const [activeAdmissionTab, setActiveAdmissionTab] = useState(0);
   const admissionTabs = ['Patient & Owner', 'Assessment', 'Treatment Plan', 'Hospitalization', 'Consent & Authorization', 'Patient Summary'];
@@ -1924,7 +1998,7 @@ function InpatientTab({ user, onOpenTreatmentPlan, externalAdmissionRequest = nu
     try {
       const query = `?clinic_id=${encodeURIComponent(user.clinic_id)}`;
       const [stays, pets, plans, staff] = await Promise.all([
-        request(`/clinic-records/inpatient-stays${query}`),
+        admissionPatient ? null : request(`/clinic-records/inpatient-stays${query}`),
         request(`/clinic-records/pets${query}`),
         request(`/clinic-records/treatment-plans${query}`),
         request(`/clinics/${encodeURIComponent(user.clinic_id)}/staff?status=active`),
@@ -1932,6 +2006,8 @@ function InpatientTab({ user, onOpenTreatmentPlan, externalAdmissionRequest = nu
       setClinicPets(pets);
       setTreatmentPlans(plans);
       setDoctorOptions(staff.filter(member => ['doctor', 'veterinarian', 'assistant_doctor'].includes(String(member.role || '').trim().toLowerCase().replace(/[\\s-]+/g, '_'))));
+      setRecordsError('');
+      if (admissionPatient) return;
       const mappedStays = stays.map(stay => ({
         ...stay,
         id: `INP-${stay.id}`,
@@ -1946,7 +2022,6 @@ function InpatientTab({ user, onOpenTreatmentPlan, externalAdmissionRequest = nu
         status: stay.status === 'active' ? 'admitted' : 'discharged',
       }));
       setLocalRecords(mappedStays);
-      setRecordsError('');
       return mappedStays;
     } catch (error) {
       setRecordsError(error.message || 'Unable to load inpatient records.');
@@ -1979,8 +2054,15 @@ function InpatientTab({ user, onOpenTreatmentPlan, externalAdmissionRequest = nu
   ));
   const admittedCount = localRecords.filter(record => record.status === 'admitted').length;
   const dischargedCount = localRecords.filter(record => record.status === 'discharged').length;
-  const petOptions = clinicPets;
-  const selectedAdmissionPet = clinicPets.find(pet => String(pet.id) === String(admitForm.pet_id));
+  const selectedAdmissionPet = clinicPets.find(pet => String(pet.id) === String(admitForm.pet_id))
+    || (admissionPatient && {
+      ...admissionPatient,
+      id: admissionPatient.databasePetId,
+      sex: admissionPatient.gender,
+      weight: parseFloat(admissionPatient.weight) || '',
+      owner_phone: admissionPatient.phone,
+      owner_email: admissionPatient.email,
+    });
   const selectedRecordPet = selectedRecord
     ? clinicPets.find(pet => String(pet.id) === String(selectedRecord.pet_id))
     : null;
@@ -1988,6 +2070,7 @@ function InpatientTab({ user, onOpenTreatmentPlan, externalAdmissionRequest = nu
   const linkedAdmissionPlan = treatmentPlans.find(plan => String(plan.id) === String(admitForm.treatment_plan_id));
   const wardOptions = ['Ward A - Cage 1', 'Ward A - Cage 2', 'Ward A - Cage 3', 'Ward B - Cage 1', 'Ward B - Cage 2'];
   const closeAdmit = (notifyExternal = true) => {
+    if (notifyExternal && savingCare) return;
     setAdmitOpen(false);
     setAdmitError('');
     setAdmitForm({ pet_id: '', ward: '', admitted_at: getLocalDateTimeInputValue(), admission_reason: '', urgency_level: 'Normal', presenting_complaint: '', provisional_diagnosis: '', initial_assessment: '', patient_weight: '', temperature: '', heart_rate: '', respiratory_rate: '', physical_notes: '', known_allergies: '', relevant_medical_history: '', expected_discharge_at: '', attending_veterinarian_id: '', treatment_plan_id: '', consent_status: 'obtained', authorized_by: '', consent_date_time: getLocalDateTimeInputValue(), consent_scope: 'Hospital admission and inpatient care', consent_notes: 'Owner agrees to hospital admission and the recommended treatment plan. No additional concerns at this time.', estimated_cost: '', estimated_add_ons: '', authorized_limit: '' });
@@ -1996,7 +2079,7 @@ function InpatientTab({ user, onOpenTreatmentPlan, externalAdmissionRequest = nu
     setTreatmentPlanMode('none');
     setNewPlanForm({ title: '', diagnosis: '', first_step: '' });
     setPendingNewPlanId('');
-    if (notifyExternal && externalAdmissionRequest) onExternalAdmissionClose?.();
+    if (notifyExternal && (externalAdmissionRequest || admissionPatient)) onExternalAdmissionClose?.();
   };
   const admissionTabIsValid = tab => {
     const valid = tab === 0
@@ -2087,10 +2170,10 @@ function InpatientTab({ user, onOpenTreatmentPlan, externalAdmissionRequest = nu
       const result = await request(`/clinic-records/inpatient-stays?clinic_id=${encodeURIComponent(user.clinic_id)}`, {
         method: 'POST', body: JSON.stringify({ ...admitForm, initial_assessment: admitForm.physical_notes, treatment_plan_id: treatmentPlanId || null, expected_discharge_at: admitForm.expected_discharge_at || null, authorized_by: admitForm.authorized_by || selectedAdmissionPet?.owner || '', consent_date_time: admitForm.consent_date_time || getLocalDateTimeInputValue(), consent_scope: admitForm.consent_scope || 'Hospital admission and inpatient care' }),
       });
-      await loadStays();
+      if (!admissionPatient) await loadStays();
       closeAdmit(false);
       notifySuccess('Patient admitted successfully', `Inpatient record INP-${result.id} was created.`);
-      if (externalAdmissionRequest) onExternalAdmissionSave?.();
+      if (externalAdmissionRequest || admissionPatient) onExternalAdmissionSave?.(result);
     } catch (error) {
       setAdmitError(error.message || 'Unable to admit this patient.');
     } finally {
@@ -2327,8 +2410,8 @@ function InpatientTab({ user, onOpenTreatmentPlan, externalAdmissionRequest = nu
     ['White blood cell count', treatmentPlanMonitoring.whiteBloodCellCount && `${treatmentPlanMonitoring.whiteBloodCellCount}${treatmentPlanMonitoring.whiteBloodCellStatus ? ` · ${treatmentPlanMonitoring.whiteBloodCellStatus}` : ''}`],
   ].filter(([, value]) => value);
   return (
-    <div className="clinic-management-tab clinic-inpatient-tab" style={{ ...T.wrap, padding: '20px 20px 18px', borderRadius: 14 }}>
-      <div className="lab-results-header">
+    <div className="clinic-management-tab clinic-inpatient-tab" style={admissionPatient ? { display: 'none' } : { ...T.wrap, padding: '20px 20px 18px', borderRadius: 14 }}>
+      {!admissionPatient && <><div className="lab-results-header">
         <div>
           <h2 className="lab-results-title">Inpatient &amp; Ward Management</h2>
           <p className="lab-results-description">Track hospitalized patients, ward assignments, and discharge status.</p>
@@ -2396,10 +2479,10 @@ function InpatientTab({ user, onOpenTreatmentPlan, externalAdmissionRequest = nu
             </tbody>
           </table>
         </div>
-      </section>
-      {admitOpen && <div style={modalStyles.backdrop} onClick={closeAdmit}>
+      </section></>}
+      {admitOpen && createPortal(<div style={modalStyles.backdrop} onClick={closeAdmit}>
         <ModalDialog as="form" size="large" role="dialog" aria-modal="true" aria-labelledby="admit-patient-title" onSubmit={submitAdmission} onClick={event => event.stopPropagation()} className="clinic-add-form-dialog clinic-inpatient-admit-dialog" style={modalStyles.dialog}>
-          <button type="button" aria-label="Close admit patient" onClick={closeAdmit} style={modalStyles.close}>{Icons.close}</button>
+          <button type="button" aria-label="Close admit patient" disabled={savingCare} onClick={closeAdmit} style={modalStyles.close}>{Icons.close}</button>
           <ModalHeader style={{ paddingRight: 24, marginBottom: 0 }}>
             <ModalTitle id="admit-patient-title" style={{ margin: 0, color: '#171717', fontSize: '1.05rem', fontWeight: 700 }}>Admit Patient</ModalTitle>
             <ModalDescription as="div" style={{ marginTop: 7, color: '#64748b', fontSize: '.73rem' }}>Create this hospital stay and link it to the registered patient and treatment plan.</ModalDescription>
@@ -2411,16 +2494,16 @@ function InpatientTab({ user, onOpenTreatmentPlan, externalAdmissionRequest = nu
           <div id="inpatient-admission-tabpanel" role="tabpanel" aria-labelledby={`inpatient-admission-tab-${activeAdmissionTab}`} className={`clinic-inpatient-admit-fields${activeAdmissionTab === 1 ? ' clinic-inpatient-assessment-fields' : ''}`} style={{ display: activeAdmissionTab === 5 ? 'none' : 'grid', gridTemplateColumns: '1fr 1fr', gap: activeAdmissionTab === 1 ? '10px 14px' : '14px 16px', marginTop: activeAdmissionTab === 1 ? 14 : 18 }}>
             {activeAdmissionTab === 0 && <>
             <strong style={{ gridColumn: '1 / -1', color: 'var(--text, #1f3b3a)', fontSize: '.78rem' }}>1. Patient &amp; Owner</strong>
-            <label className="clinic-inpatient-admit-span" style={{ display: 'grid', gap: 6, color: '#202020', fontSize: '.73rem', fontWeight: 600 }}>Search patient by name or ID
+            {!admissionPatient && <label className="clinic-inpatient-admit-span" style={{ display: 'grid', gap: 6, color: '#202020', fontSize: '.73rem', fontWeight: 600 }}>Search patient by name or ID
               <input value={patientSearch} onChange={event => setPatientSearch(event.target.value)} placeholder="Search patient name or ID..." style={{ border: '1px solid #d6e5e0', borderRadius: 8, background: '#fff', color: '#111827', padding: '11px 12px', fontSize: '.78rem' }} />
-            </label>
+            </label>}
             {[
-              ['Patient (Pet)*', 'pet_id', 'Select patient', visiblePetOptions.map(option => ({ value: option.id, label: option.name }))],
+              ['Patient (Pet)*', 'pet_id', 'Select patient', (admissionPatient ? [selectedAdmissionPet] : visiblePetOptions).map(option => ({ value: option.id, label: option.name }))],
             ].map(([label, field, placeholder, options]) => (
               <label key={field} style={{ display: 'grid', gap: 6, color: '#202020', fontSize: '.73rem', fontWeight: 600 }}>
                 {label}
                 <span style={{ position: 'relative' }}>
-                  <select required={field === 'pet_id'} value={admitForm[field]} onChange={event => { const pet = clinicPets.find(option => String(option.id) === event.target.value); setAdmitForm(previous => ({ ...previous, [field]: event.target.value, ...(field === 'pet_id' ? { treatment_plan_id: '', patient_weight: pet?.weight || '', known_allergies: pet?.allergies && pet.allergies !== 'Not recorded' ? pet.allergies : '', authorized_by: pet?.owner ? `${pet.owner} (Owner)` : '', consent_scope: 'Hospital admission and inpatient care', consent_date_time: previous.consent_date_time || getLocalDateTimeInputValue() } : {}) })); }} style={{ width: '100%', appearance: 'none', border: 'none', borderRadius: 9, background: '#f1f1f3', color: '#111827', padding: '10px 35px 10px 13px', fontSize: '.75rem', outline: 'none' }}>
+                  <select required={field === 'pet_id'} disabled={Boolean(admissionPatient)} value={admitForm[field]} onChange={event => { const pet = clinicPets.find(option => String(option.id) === event.target.value); setAdmitForm(previous => ({ ...previous, [field]: event.target.value, ...(field === 'pet_id' ? { treatment_plan_id: '', patient_weight: pet?.weight || '', known_allergies: pet?.allergies && pet.allergies !== 'Not recorded' ? pet.allergies : '', authorized_by: pet?.owner ? `${pet.owner} (Owner)` : '', consent_scope: 'Hospital admission and inpatient care', consent_date_time: previous.consent_date_time || getLocalDateTimeInputValue() } : {}) })); }} style={{ width: '100%', appearance: 'none', border: 'none', borderRadius: 9, background: '#f1f1f3', color: '#111827', padding: '10px 35px 10px 13px', fontSize: '.75rem', outline: 'none' }}>
                     <option value="" disabled>{placeholder}</option>
                     {options.map(option => <option key={option.value} value={option.value} style={{ color: '#111827' }}>{option.label}</option>)}
                   </select>
@@ -2598,7 +2681,7 @@ function InpatientTab({ user, onOpenTreatmentPlan, externalAdmissionRequest = nu
             <p className="clinic-inpatient-summary-note">This admission links to the selected treatment plan. Planned steps and medications stay in that plan; inpatient records track actual care.</p>
           </aside>}
           </div>
-          {admitError && <div role="alert" style={{ marginTop: 12, color: '#b42318', fontSize: '.72rem' }}>{admitError}</div>}
+          {(admitError || (admissionPatient && recordsError)) && <div role="alert" style={{ marginTop: 12, color: '#b42318', fontSize: '.72rem' }}>{admitError || recordsError}</div>}
           <ModalFooter className="clinic-add-form-footer clinic-inpatient-admit-footer" style={{ ...modalStyles.footer, marginTop: 16 }}>
             <button type="button" style={modalStyles.cancel} onClick={closeAdmit}>Cancel</button>
             <div className="clinic-inpatient-admit-footer-nav">
@@ -2611,7 +2694,7 @@ function InpatientTab({ user, onOpenTreatmentPlan, externalAdmissionRequest = nu
             </div>
           </ModalFooter>
         </ModalDialog>
-      </div>}
+      </div>, document.body)}
       {actionRecord && <RecordActionsModal
         title="Inpatient Actions"
         recordLabel={`Inpatient record #${actionRecord.id}`}
@@ -3007,13 +3090,6 @@ export function TreatmentPlansTab({ patientName, user, standalonePlanRequest, on
   const [monitoringError, setMonitoringError] = useState('');
   const [savingMonitoring, setSavingMonitoring] = useState(false);
   const [addMedicationOpen, setAddMedicationOpen] = useState(false);
-  const [medicationForm, setMedicationForm] = useState({
-    name: '', dose: '', unit: 'mg', route: '', routeOther: '',
-    frequency: '', frequencyOther: '', duration: '', quantity: '',
-    date: '', endDate: '', instructions: '', treatmentPlanId: '',
-  });
-  const [addMedicationError, setAddMedicationError] = useState('');
-  const [savingMedication, setSavingMedication] = useState(false);
   const [doseLog, setDoseLog] = useState({});
   const [archivingPlan, setArchivingPlan] = useState(false);
   const [archivePlanError, setArchivePlanError] = useState('');
@@ -3344,89 +3420,27 @@ export function TreatmentPlansTab({ patientName, user, standalonePlanRequest, on
       setSavingPlanProgress(false);
     }
   };
-  const openAddMedication = () => {
-    setAddMedicationError('');
-    setMedicationForm({
-      name: '', dose: '', unit: 'mg', route: '', routeOther: '',
-      frequency: '', frequencyOther: '', duration: '', quantity: '',
-      date: '', endDate: '', instructions: '',
-      treatmentPlanId: selectedPlan?.databaseId ? String(selectedPlan.databaseId) : '',
-    });
-    setAddMedicationOpen(true);
-  };
-  const savePlanMedication = async event => {
-    event.preventDefault();
-    if (!selectedPlan?.pet_id || !user?.token || !user?.clinic_id) {
-      setAddMedicationError('This patient or clinic link is missing, so the medication cannot be saved.');
-      return;
-    }
-    const route = medicationForm.route === 'Other' ? medicationForm.routeOther.trim() : medicationForm.route;
-    const frequency = medicationForm.frequency === 'Other' ? medicationForm.frequencyOther.trim() : medicationForm.frequency;
-    if (!medicationForm.name.trim() || !medicationForm.dose.trim() || !medicationForm.unit.trim() || !route || !frequency || !medicationForm.duration.trim() || !medicationForm.date) {
-      setAddMedicationError('Complete all required medication details before saving.');
-      return;
-    }
-    setSavingMedication(true);
-    setAddMedicationError('');
-    const startDate = medicationForm.date;
-    const calculatedEndDate = calculateMedicationEndDate(startDate, medicationForm.duration);
-    const endDate = medicationForm.endDate || calculatedEndDate;
-    if (endDate && endDate < startDate) {
-      setAddMedicationError('End date cannot be before the start date.');
-      setSavingMedication(false);
-      return;
-    }
-    const treatmentPlanId = medicationForm.treatmentPlanId ? Number(medicationForm.treatmentPlanId) : null;
-    try {
-      const apiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:3000/api').replace(/\/+$/, '');
-      const response = await fetch(`${apiUrl}/clinic-records/treatments?clinic_id=${encodeURIComponent(user.clinic_id)}`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${user.token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          pet_id: selectedPlan.pet_id,
-          ...(treatmentPlanId ? { treatment_plan_id: treatmentPlanId } : {}),
-          medication: medicationForm.name.trim(),
-          dosage: `${medicationForm.dose.trim()} ${medicationForm.unit.trim()}`,
-          quantity: medicationForm.quantity.trim() || undefined,
-          instructions: medicationForm.instructions.trim() || undefined,
-          route,
-          frequency,
-          start_date: startDate,
-          end_date: endDate,
-        }),
-      });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(payload.error || 'Unable to save medication to this treatment plan.');
-      const savedMedication = {
-        id: payload.id,
-        name: payload.medication,
-        dose: payload.dosage,
-        route: payload.route,
-        frequency: payload.frequency,
-        duration: medicationForm.duration.trim(),
-        quantity: payload.quantity,
-        instructions: payload.instructions,
-        nextDue: payload.end_date ? formatDateText(String(payload.end_date).slice(0, 10)) : medicationForm.duration.trim(),
-        status: payload.status || 'Active',
-      };
-      setSavedPlans(current => current.map(plan => treatmentPlanId && String(plan.databaseId) === String(treatmentPlanId)
-        ? { ...plan, medications: [...(plan.medications || []), savedMedication] }
-        : plan));
-      setSelectedPlan(current => current && treatmentPlanId && String(current.databaseId) === String(treatmentPlanId)
-        ? { ...current, medications: [...(current.medications || []), savedMedication] }
-        : current);
-      setMedicationForm({
-        name: '', dose: '', unit: 'mg', route: '', routeOther: '',
-        frequency: '', frequencyOther: '', duration: '', quantity: '',
-        date: '', endDate: '', instructions: '', treatmentPlanId: '',
-      });
-      setAddMedicationOpen(false);
-      notifySuccess('Medication saved', `${savedMedication.name} was saved to ${selectedPlan.pet}'s medication records.`);
-    } catch (error) {
-      setAddMedicationError(error.message || 'Unable to save medication to this treatment plan.');
-    } finally {
-      setSavingMedication(false);
-    }
+  const openAddMedication = () => setAddMedicationOpen(true);
+  const applySavedPlanMedication = (payload, treatmentPlanId, duration) => {
+    const savedMedication = {
+      id: payload.id,
+      name: payload.medication,
+      dose: payload.dosage,
+      route: payload.route,
+      frequency: payload.frequency,
+      duration,
+      quantity: payload.quantity,
+      instructions: payload.instructions,
+      nextDue: payload.end_date ? formatDateText(String(payload.end_date).slice(0, 10)) : duration,
+      status: payload.status || 'Active',
+    };
+    setSavedPlans(current => current.map(plan => treatmentPlanId && String(plan.databaseId) === String(treatmentPlanId)
+      ? { ...plan, medications: [...(plan.medications || []), savedMedication] }
+      : plan));
+    setSelectedPlan(current => current && treatmentPlanId && String(current.databaseId) === String(treatmentPlanId)
+      ? { ...current, medications: [...(current.medications || []), savedMedication] }
+      : current);
+    setAddMedicationOpen(false);
   };
   const savePlanNote = async () => {
     const text = planNote.trim();
@@ -3653,7 +3667,10 @@ export function TreatmentPlansTab({ patientName, user, standalonePlanRequest, on
     notifySuccess('Treatment plan updated', `${selectedPlan.pet}'s treatment plan changes were saved and logged.`);
   };
   const closeCreatePlan = () => {
-    if (createOnly) { if (!savingPlan) onCreateClose?.(); return; }
+    if (createOnly) {
+      if (!savingPlan) onCreateClose?.();
+      return;
+    }
     setCreatePlanOpen(false);
     setCreatePlanError('');
     setCreatePlanForm({
@@ -3670,6 +3687,7 @@ export function TreatmentPlansTab({ patientName, user, standalonePlanRequest, on
   };
   const saveNewPlan = async event => {
     event.preventDefault();
+    if (savingPlan) return;
     const steps = createPlanForm.steps
       .map(step => ({ ...step, title: step.title.trim() }))
       .filter(step => step.title);
@@ -3689,6 +3707,7 @@ export function TreatmentPlansTab({ patientName, user, standalonePlanRequest, on
       setCreatePlanError('Select a saved clinic patient before creating a treatment plan.');
       return;
     }
+    setCreatePlanError('');
     setSavingPlan(true);
     try {
       const apiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:3000/api').replace(/\/+$/, '');
@@ -4192,21 +4211,7 @@ export function TreatmentPlansTab({ patientName, user, standalonePlanRequest, on
           </footer>
         </div>
       </div>, document.body)}
-      {addMedicationOpen && selectedPlan && createPortal(<div style={{ ...modalStyles.backdrop, zIndex: 1400 }} onClick={() => setAddMedicationOpen(false)}>
-        <ModalDialog as="form" size="standard" role="dialog" aria-modal="true" aria-labelledby="add-medication-title" onClick={event => event.stopPropagation()} onSubmit={savePlanMedication} className="clinic-add-form-dialog" style={{ ...modalStyles.dialog, width: 'min(500px, calc(100vw - 32px))', padding: '25px 28px 22px' }}>
-          <button type="button" aria-label="Close add medication" onClick={() => setAddMedicationOpen(false)} style={modalStyles.close}>{Icons.close}</button>
-          <h2 id="add-medication-title" style={{ margin: 0, color: '#1f2937', fontSize: '1.15rem' }}>Add Medication</h2>
-          <div style={{ marginTop: 6, paddingBottom: 14, borderBottom: '1px solid var(--border, #d4e9e6)', color: '#64748b', fontSize: '.78rem' }}>Add a prescribed medication to {selectedPlan.pet}&apos;s treatment record.</div>
-          {addMedicationError && <div role="alert" style={{ marginTop: 14, padding: 10, border: '1px solid #fecaca', borderRadius: 8, background: '#fff7f7', color: '#b42318', fontSize: '.75rem' }}>{addMedicationError}</div>}
-          <PlanMedicationFields
-            form={medicationForm}
-            setForm={setMedicationForm}
-            treatmentPlans={savedPlans.filter(plan => String(plan.pet_id) === String(selectedPlan.pet_id))}
-            prescriber={user?.name || selectedPlan.doctor}
-          />
-          <div className="clinic-add-form-footer" style={{ ...modalStyles.footer, marginTop: 20 }}><button type="button" disabled={savingMedication} onClick={() => setAddMedicationOpen(false)} style={modalStyles.cancel}>Cancel</button><button type="submit" disabled={savingMedication} style={{ ...T.primaryBtn, padding: '10px 14px', fontSize: '.78rem' }}>{savingMedication ? 'Saving…' : 'Save Medication'}</button></div>
-        </ModalDialog>
-      </div>, document.body)}
+      {addMedicationOpen && selectedPlan && <AddMedicationDialog user={user} patientId={selectedPlan.pet_id} patientName={selectedPlan.pet} defaultPlanId={selectedPlan.databaseId} treatmentPlans={savedPlans.filter(plan => String(plan.pet_id) === String(selectedPlan.pet_id))} prescriber={selectedPlan.doctor} onClose={() => setAddMedicationOpen(false)} onSaved={applySavedPlanMedication} />}
       {editPlanOpen && selectedPlan && createPortal(<div onClick={() => setEditPlanOpen(false)} style={{ position: 'fixed', inset: 0, zIndex: 1300, display: 'flex', alignItems: 'center', justifyContent: 'center', overflowY: 'auto', padding: 20, boxSizing: 'border-box', background: 'rgba(25, 43, 38, .52)' }}>
         <form role="dialog" aria-modal="true" aria-labelledby="edit-plan-title" onClick={event => event.stopPropagation()} onSubmit={saveEditedPlan} style={{ position: 'relative', display: 'flex', flexDirection: 'column', width: 'min(554px, 100%)', maxHeight: 'calc(100vh - 40px)', overflow: 'hidden', borderRadius: 20, background: '#fff', boxShadow: '0 24px 70px rgba(15, 35, 28, .26)', color: 'var(--text, #1f3b3a)' }}>
           <button type="button" aria-label="Close edit plan" onClick={() => setEditPlanOpen(false)} style={{ position: 'absolute', top: 22, right: 23, zIndex: 1, display: 'grid', placeItems: 'center', width: 28, height: 28, border: 0, background: 'transparent', color: 'var(--text-muted, #4f6b69)', fontSize: 23, cursor: 'pointer' }}>×</button>
@@ -6767,10 +6772,10 @@ function AppointmentsTab({ onOpenVisit, onOpenPatient, onOpenVaccinations, onSta
   );
 }
 
-function AppointmentLabTestWizard({ pet, owner, user, testType: initialTestType, testOptions = [], catalogServices = [], veterinarians = [], date, time, veterinarian, onBack, onClose, onSave }) {
+function AppointmentLabTestWizard({ pet, owner, user, testType: initialTestType, testOptions = [], catalogServices = [], catalogError, onRetryCatalog, veterinarians = [], date, time, veterinarian, onBack, onClose, onSave }) {
   const { testTypes: labTestTypes, diseases: labDiseases, error: labTestTypesError } = useLabTestTypes(user);
   const [step, setStep] = useState(1);
-  const availableTestOptions = [...new Set([...labTestTypes, ...testOptions, initialTestType].filter(Boolean))]
+  const availableTestOptions = [...new Set([...testOptions, ...labTestTypes, initialTestType].filter(Boolean))]
     .filter(name => !labDiseases.includes(name.trim().toLowerCase()));
   const [form, setForm] = useState({
     testType: initialTestType || '', indication: '', priority: 'Routine',
@@ -6853,6 +6858,7 @@ function AppointmentLabTestWizard({ pet, owner, user, testType: initialTestType,
       <ModalStepper className="lab-wizard-steps">{['Patient', 'Test Details', 'Review & Save'].map((label, index) => <li key={label} className={step === index + 1 ? 'active' : step > index + 1 ? 'complete' : ''}><span>{step > index + 1 ? '\u2713' : index + 1}</span><strong>{label}</strong></li>)}</ModalStepper>
       <div className="lab-wizard-body">
         {labTestTypesError && <p role="alert">{labTestTypesError}</p>}
+        {catalogError && <p role="alert">Could not load clinic laboratory services. {catalogError} <button type="button" onClick={onRetryCatalog}>Retry</button></p>}
         {catalogServices.find(item=>item.name===form.testType)?.inventory_links?.length>0 && <section className="lab-wizard-section"><strong>Linked Inventory</strong><ServiceInventorySummary service={catalogServices.find(item=>item.name===form.testType)}/></section>}
         {step === 1 && <section className="lab-wizard-section">
           <div className="lab-wizard-patient-summary">
@@ -6923,7 +6929,10 @@ function DoctorNewAppointmentModal({ pets, owners, appointments = [], vaccinatio
   const [consentPaperPreviewUrl, setConsentPaperPreviewUrl] = useState('');
   const [labWizardOpen, setLabWizardOpen] = useState(false);
   const [veterinarians, setVeterinarians] = useState([]);
-  const [serviceCatalog, setServiceCatalog] = useState([]);
+  const [catalog, setCatalog] = useState({ services: [], loading: true, error: '' });
+  const [catalogVersion, setCatalogVersion] = useState(0);
+  const [serviceQuery, setServiceQuery] = useState('');
+  const [selectedServiceId, setSelectedServiceId] = useState(null);
   const [treatmentPlans, setTreatmentPlans] = useState([]);
   const [clinicalHistory, setClinicalHistory] = useState(null);
   const [servicePickerOpen, setServicePickerOpen] = useState(false);
@@ -6942,21 +6951,28 @@ function DoctorNewAppointmentModal({ pets, owners, appointments = [], vaccinatio
   }, [consentPaperFile]);
   useEffect(() => {
     if (!user?.clinic_id || !user?.token) {
-      setServiceCatalog([]);
+      setCatalog({ services: [], loading: false, error: 'Sign in to your clinic to load appointment services.' });
       return undefined;
     }
     const controller = new AbortController();
     const apiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:3000/api').replace(/\/+$/, '');
-    const headers = { Authorization: `Bearer ${user.token}` };
-    const loadCatalog = () => fetch(`${apiUrl}/clinic-records/billing-catalog?clinic_id=${encodeURIComponent(user.clinic_id)}`, {headers,signal:controller.signal}).then(async response => {
-      const payload=await response.json();
-      if(!response.ok||!Array.isArray(payload))throw new Error('Unable to load clinic services.');
-      setServiceCatalog(payload.filter(item=>item.active!==false && item.catalog_kind!=='product' && item.unit_price!==null));
-    }).catch(error=>{if(error.name!=='AbortError')setServiceCatalog([]);});
-    loadCatalog();
-    window.addEventListener('vetintel:appointment-updated',loadCatalog);
-    return () => {controller.abort();window.removeEventListener('vetintel:appointment-updated',loadCatalog);};
-  }, [user?.clinic_id, user?.token]);
+    setCatalog(previous => ({ ...previous, loading: true, error: '' }));
+    fetch(apiUrl + '/clinic-records/appointment-services?clinic_id=' + encodeURIComponent(user.clinic_id), {
+      headers: { Authorization: 'Bearer ' + user.token }, signal: controller.signal, cache: 'no-store',
+    }).then(async response => {
+      const payload = await response.json().catch(() => null);
+      if (!response.ok || !Array.isArray(payload)) throw new Error(payload?.error || 'Unable to load clinic services.');
+      if (!controller.signal.aborted) setCatalog({ services: payload, loading: false, error: '' });
+    }).catch(error => {
+      if (!controller.signal.aborted) setCatalog({ services: [], loading: false, error: error.message });
+    });
+    return () => controller.abort();
+  }, [user?.clinic_id, user?.token, catalogVersion]);
+  const reloadCatalog = () => setCatalogVersion(version => version + 1);
+  useEffect(() => {
+    window.addEventListener('vetintel:appointment-updated', reloadCatalog);
+    return () => window.removeEventListener('vetintel:appointment-updated', reloadCatalog);
+  }, []);
   useEffect(() => {
     if (!user?.clinic_id || !user?.token) {
       setVeterinarians([]);
@@ -7002,11 +7018,25 @@ function DoctorNewAppointmentModal({ pets, owners, appointments = [], vaccinatio
     return () => controller.abort();
   }, [selectedPet?.id, user?.clinic_id, user?.token]);
   const appointmentCategory = form.type;
-  const serviceOptions = (Array.isArray(serviceCatalog) ? serviceCatalog : []).filter(item =>
-    Array.isArray(item.appointment_categories) && item.appointment_categories.includes(appointmentCategory) && (!selectedPet?.species || !(/\b(canine|dog)\b/i.test(item.name)&&!(/\b(feline|cat)\b/i.test(item.name))&&!['dog','canine'].includes(String(selectedPet.species).toLowerCase())) && !(/\b(feline|cat)\b/i.test(item.name)&&!(/\b(canine|dog)\b/i.test(item.name))&&!['cat','feline'].includes(String(selectedPet.species).toLowerCase()))));
-  const selectedCatalogService = serviceOptions.find(item => item.name.trim().toLowerCase() === form.service_name.trim().toLowerCase());
-  const matchingServiceOptions = serviceOptions.filter(item => !form.service_name.trim()
-    || item.name.toLowerCase().includes(form.service_name.trim().toLowerCase()));
+  const species = String(selectedPet?.species || '').trim().toLowerCase();
+  const serviceOptions = catalog.services.filter(item => {
+    if (!item.appointment_categories?.includes(appointmentCategory)) return false;
+    const canine = /\b(canine|dog)\b/i.test(item.name);
+    const feline = /\b(feline|cat)\b/i.test(item.name);
+    if (canine && !feline) return ['canine', 'dog'].includes(species);
+    if (feline && !canine) return ['feline', 'cat'].includes(species);
+    return true;
+  });
+  const normalizeServiceSearch = value => String(value || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const namedServices = serviceOptions.filter(item => item.name.trim().toLowerCase() === form.service_name.trim().toLowerCase());
+  const selectedCatalogService = namedServices.find(item => item.id === selectedServiceId) ||
+    (selectedServiceId === null && namedServices.length === 1 ? namedServices[0] : undefined);
+  const serviceSearchWords = normalizeServiceSearch(serviceQuery).split(' ').filter(Boolean);
+  const matchingServiceOptions = serviceOptions.filter(item => {
+    const linkedItems = (item.inventory_links || []).filter(link => link.active !== false);
+    const searchText = normalizeServiceSearch([item.name, item.source_sku, ...linkedItems.flatMap(link => [link.name, link.sku])].join(' '));
+    return serviceSearchWords.every(word => searchText.includes(word));
+  });
   useEffect(() => {
     if (!servicePickerOpen) return undefined;
     const reposition = () => {
@@ -7034,9 +7064,45 @@ function DoctorNewAppointmentModal({ pets, owners, appointments = [], vaccinatio
     };
   }, [servicePickerOpen]);
   const chooseService = item => {
+    setSelectedServiceId(item.id);
+    setServiceQuery('');
     update('service_name', item.name);
     setServicePickerOpen(false);
   };
+  const openServicePicker = () => {
+    setServiceQuery('');
+    setServicePickerOpen(true);
+    setServicePickerIndex(0);
+  };
+  const searchServices = event => {
+    const value = event.target.value;
+    setSelectedServiceId(null);
+    update('service_name', value);
+    setServiceQuery(value);
+    setServicePickerOpen(true);
+    setServicePickerIndex(0);
+  };
+  const toggleServicePicker = () => {
+    if (servicePickerOpen) setServicePickerOpen(false);
+    else openServicePicker();
+  };
+  const servicePickerMenu = servicePickerOpen && servicePickerPosition && createPortal(
+    <div className="service-picker-menu" style={servicePickerPosition}>
+      <div id="appointment-service-options" role="listbox" aria-label="Available clinic services" aria-busy={catalog.loading}>
+        {matchingServiceOptions.map((item, index) => <button type="button" role="option" key={item.id}
+          aria-selected={selectedCatalogService?.id === item.id} id={"appointment-service-option-" + item.id}
+          className={'service-picker-option' + (servicePickerIndex === index ? ' highlighted' : '')}
+          onMouseEnter={() => setServicePickerIndex(index)} onMouseDown={event => event.preventDefault()} onClick={() => chooseService(item)}>
+          <strong>{item.name}</strong><span>{'\u20b1'}{Number(item.unit_price).toLocaleString('en-PH')} / {item.unit || 'item'}</span>
+          <ServiceInventorySummary service={item} />
+        </button>)}
+      </div>
+      {!matchingServiceOptions.length && <div className="service-picker-empty" role="status">
+        {catalog.loading ? 'Loading clinic services...' : catalog.error ? <>Could not load clinic services. {catalog.error} <button type="button" onMouseDown={event => event.preventDefault()} onClick={reloadCatalog}>Retry</button></>
+          : serviceOptions.length ? 'No services match this search.' : 'No active, priced services in the clinic catalog match this appointment type and patient.'}
+      </div>}
+    </div>, document.body,
+  );
   const isWorkflowType = appointmentTypes.includes(appointmentCategory);
   const isWorkflowDetailsStep = isWorkflowType && step === 2;
   const servicePlaceholder = {
@@ -7158,26 +7224,31 @@ function DoctorNewAppointmentModal({ pets, owners, appointments = [], vaccinatio
       testType={form.service_name}
       testOptions={serviceOptions.map(item => item.name)}
       catalogServices={serviceOptions}
+      catalogError={catalog.error}
+      onRetryCatalog={reloadCatalog}
       veterinarians={[...new Set([...veterinarians.map(member => member.name), user?.name].filter(Boolean))]}
       date={form.date}
       time={form.time}
       veterinarian={veterinarians.find(member => String(member.id) === String(form.practitioner_id))?.name || veterinarians[0]?.name || user?.name || ''}
       onBack={() => setLabWizardOpen(false)}
       onClose={onClose}
-      onSave={async request => onSchedule({
-        ...form,
-        type: 'Laboratory',
-        service_name: request.testType,
-        service_catalog_item_id: serviceOptions.find(item=>item.name===request.testType)?.id || null,
-        practitioner_id: form.practitioner_id,
-        practitioner_name: request.requestedBy,
-        reason_for_visit: request.indication || 'Laboratory testing',
-        notes: request.notes || '',
-        duration_minutes: durationMinutes,
-        lab_request: request,
-        pet: selectedPet?.name,
-        owner: selectedOwner?.name,
-      })}
+      onSave={async request => {
+        const service = serviceOptions.find(item => item.name === request.testType);
+        return onSchedule({
+          ...form,
+          type: 'Laboratory',
+          service_name: request.testType,
+          service_catalog_item_id: service?.id || null,
+          practitioner_id: form.practitioner_id,
+          practitioner_name: request.requestedBy,
+          reason_for_visit: request.indication || 'Laboratory testing',
+          notes: request.notes || '',
+          duration_minutes: appointmentDuration(service, 'Laboratory'),
+          lab_request: request,
+          pet: selectedPet?.name,
+          owner: selectedOwner?.name,
+        });
+      }}
     />;
   }
 
@@ -7345,6 +7416,9 @@ function DoctorNewAppointmentModal({ pets, owners, appointments = [], vaccinatio
                   treatment_diagnosis: '',
                   treatment_plan_steps: [{ title: '', due: '' }],
                 }));
+                setSelectedServiceId(null);
+                setServiceQuery('');
+                setServicePickerOpen(false);
                 setConfinementStep(0);
               }} className="doctor-appointment-input" style={modalStyles.doctorAppointmentInput}>
                 <option value="">Select appointment type</option>
@@ -7365,22 +7439,20 @@ function DoctorNewAppointmentModal({ pets, owners, appointments = [], vaccinatio
               aria-controls="appointment-service-options"
               aria-activedescendant={servicePickerOpen && matchingServiceOptions[servicePickerIndex] ? `appointment-service-option-${matchingServiceOptions[servicePickerIndex].id}` : undefined}
               value={form.service_name}
-              onFocus={() => { setServicePickerOpen(true); setServicePickerIndex(0); }}
-              onChange={event => { update('service_name', event.target.value); setServicePickerOpen(true); setServicePickerIndex(0); }}
+              onFocus={openServicePicker}
+              onChange={searchServices}
               onKeyDown={event => {
                 if (event.key === 'ArrowDown') { event.preventDefault(); setServicePickerOpen(true); setServicePickerIndex(index => Math.min(index + 1, Math.max(0, matchingServiceOptions.length - 1))); }
                 if (event.key === 'ArrowUp') { event.preventDefault(); setServicePickerOpen(true); setServicePickerIndex(index => Math.max(0, index - 1)); }
                 if (event.key === 'Escape') setServicePickerOpen(false);
                 if (event.key === 'Enter' && servicePickerOpen && matchingServiceOptions[servicePickerIndex]) { event.preventDefault(); chooseService(matchingServiceOptions[servicePickerIndex]); }
               }}
-              placeholder="Rabies (IMRAB 3TF)"
+              placeholder={servicePlaceholder}
               className="doctor-appointment-input service-picker-input"
               style={{ ...modalStyles.addVaccinationInput, display: 'block', width: '100%', minWidth: 0, minHeight: 0, height: '100%', maxHeight: 'none', boxSizing: 'border-box', padding: '0 42px 0 14px', border: '1px solid var(--border, #d4e9e6)', borderRadius: 10, background: '#f7faf8', color: 'var(--ink, #0d4a48)', fontSize: '15.5px', fontWeight: 500, lineHeight: 'normal' }}
             />
-            <button type="button" className="service-picker-toggle" aria-label="Choose from clinic services" aria-expanded={servicePickerOpen} onMouseDown={event => event.preventDefault()} onClick={() => setServicePickerOpen(open => !open)}><span aria-hidden="true" /></button>
-            {servicePickerOpen && servicePickerPosition && createPortal(<div className="service-picker-menu" id="appointment-service-options" role="listbox" aria-label="Available clinic services" style={servicePickerPosition}>
-              {matchingServiceOptions.length ? matchingServiceOptions.map((item, index) => <button type="button" role="option" aria-selected={form.service_name === item.name} id={`appointment-service-option-${item.id}`} key={item.id} className={`service-picker-option${servicePickerIndex === index ? ' highlighted' : ''}`} onMouseEnter={() => setServicePickerIndex(index)} onMouseDown={event => event.preventDefault()} onClick={() => chooseService(item)}><strong>{item.name}</strong><span>₱{Number(item.unit_price || 0).toLocaleString('en-PH')} / {item.unit || 'item'}</span><ServiceInventorySummary service={item}/></button>) : <div className="service-picker-empty">No matching services in the clinic catalog.</div>}
-            </div>, document.body)}
+            <button type="button" className="service-picker-toggle" aria-label="Choose from clinic services" aria-expanded={servicePickerOpen} onMouseDown={event => event.preventDefault()} onClick={toggleServicePicker}><span aria-hidden="true" /></button>
+            {servicePickerMenu}
           </span></label>}
           {isWorkflowDetailsStep && appointmentCategory === 'Vaccination' && <label className="vaccination-pet-field"><span>Pet</span><span className="vaccination-patient-card"><span className="vaccination-patient-avatar" aria-hidden="true">{selectedPet?.name?.slice(0, 1) || 'P'}</span><span>{selectedPet?.name || 'Patient not selected'}<span className="vaccination-patient-species"> · {selectedPetSpecies}</span></span></span></label>}
           {isWorkflowDetailsStep && !['Laboratory', 'Vaccination'].includes(appointmentCategory) && <label           className={`${appointmentCategory === 'Surgery' ? 'surgery-procedure-field ' : ''}appointment-service-field`}           style={{ ...modalStyles.doctorAppointmentLabel, gridColumn: appointmentCategory === 'General' ? '1' : ['Dental', 'Check-up', 'Follow-up'].includes(appointmentCategory) ? '1 / 7' : '1 / -1' }}><span>{appointmentCategory === 'Treatment' ? <>Treatment Service<span className="doctor-appointment-required">*</span></> : appointmentCategory === 'Surgery' ? <>Surgical Procedure<span className="doctor-appointment-required">*</span></> : appointmentCategory === 'Dental' ? <>Dental Service<span className="doctor-appointment-required">*</span></> : appointmentCategory === 'Follow-up' ? <>Follow-up Service<span className="doctor-appointment-required">*</span></> : appointmentCategory === 'Check-up' ? <>Check-up Type<span className="doctor-appointment-required">*</span></> : appointmentCategory === 'Grooming' ? <>Grooming Service<span className="doctor-appointment-required">*</span></> : appointmentCategory === 'General' ? <>General Service<span className="doctor-appointment-required">*</span></> : <>Confinement Service<span className="doctor-appointment-required">*</span></>}</span>
@@ -7393,32 +7465,20 @@ function DoctorNewAppointmentModal({ pets, owners, appointments = [], vaccinatio
                 aria-controls="appointment-service-options"
                 aria-activedescendant={servicePickerOpen && matchingServiceOptions[servicePickerIndex] ? `appointment-service-option-${matchingServiceOptions[servicePickerIndex].id}` : undefined}
                 value={form.service_name}
-                onFocus={() => { setServicePickerOpen(true); setServicePickerIndex(0); }}
-                onChange={event => { update('service_name', event.target.value); setServicePickerOpen(true); setServicePickerIndex(0); }}
+                onFocus={openServicePicker}
+                onChange={searchServices}
                 onKeyDown={event => {
                   if (event.key === 'ArrowDown') { event.preventDefault(); setServicePickerOpen(true); setServicePickerIndex(index => Math.min(index + 1, Math.max(0, matchingServiceOptions.length - 1))); }
                   if (event.key === 'ArrowUp') { event.preventDefault(); setServicePickerOpen(true); setServicePickerIndex(index => Math.max(0, index - 1)); }
                   if (event.key === 'Escape') setServicePickerOpen(false);
                   if (event.key === 'Enter' && servicePickerOpen && matchingServiceOptions[servicePickerIndex]) { event.preventDefault(); chooseService(matchingServiceOptions[servicePickerIndex]); }
                 }}
-                placeholder={appointmentCategory === 'Vaccination' ? 'Rabies (IMRAB 3TF)' : servicePlaceholder}
+                placeholder={servicePlaceholder}
                 className="doctor-appointment-input service-picker-input"
                 style={['Vaccination', 'Confinement'].includes(appointmentCategory) && step === 2 ? modalStyles.addVaccinationInput : modalStyles.doctorAppointmentInput}
               />
-              <button type="button" className="service-picker-toggle" aria-label="Choose from clinic services" aria-expanded={servicePickerOpen} onMouseDown={event => event.preventDefault()} onClick={() => setServicePickerOpen(open => !open)}><span aria-hidden="true" /></button>
-              {servicePickerOpen && servicePickerPosition && createPortal(<div className="service-picker-menu" id="appointment-service-options" role="listbox" aria-label="Available clinic services" style={servicePickerPosition}>
-                {matchingServiceOptions.length ? matchingServiceOptions.map((item, index) => <button
-                  type="button"
-                  role="option"
-                  aria-selected={form.service_name === item.name}
-                  id={`appointment-service-option-${item.id}`}
-                  key={item.id}
-                  className={`service-picker-option${servicePickerIndex === index ? ' highlighted' : ''}`}
-                  onMouseEnter={() => setServicePickerIndex(index)}
-                  onMouseDown={event => event.preventDefault()}
-                  onClick={() => chooseService(item)}
-                ><strong>{item.name}</strong><span>₱{Number(item.unit_price || 0).toLocaleString('en-PH')} / {item.unit || 'item'}</span><ServiceInventorySummary service={item}/></button>) : <div className="service-picker-empty">No matching services in the clinic catalog.</div>}
-              </div>, document.body)}
+              <button type="button" className="service-picker-toggle" aria-label="Choose from clinic services" aria-expanded={servicePickerOpen} onMouseDown={event => event.preventDefault()} onClick={toggleServicePicker}><span aria-hidden="true" /></button>
+              {servicePickerMenu}
             </span>
           </label>}
           {isWorkflowDetailsStep && selectedCatalogService && <section style={{gridColumn:'1 / -1',padding:12,border:'1px solid #dce7ec',borderRadius:8,background:'#f5faf8'}}><strong>Linked Inventory</strong><ServiceInventorySummary service={selectedCatalogService}/></section>}
@@ -7552,6 +7612,72 @@ function DoctorNewAppointmentModal({ pets, owners, appointments = [], vaccinatio
 }
 
 // ── VACCINATIONS TAB ───────────────────────────────────────────────────
+export function AddVaccinationDialog({ user, pets = [], patient, onClose, onSaved }) {
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const close = () => { if (!saving) onClose(); };
+  const submitVaccination = async event => {
+    event.preventDefault();
+    if (saving) return;
+    const data = Object.fromEntries(new FormData(event.currentTarget).entries());
+    if (patient) data.pet = patient.id;
+    setSaving(true);
+    setError('');
+    try {
+      if (!user?.clinic_id || !user?.token) throw new Error('Your account is not assigned to a clinic.');
+      if (!Number.isInteger(Number(data.pet)) || Number(data.pet) < 1) throw new Error('Select a registered pet before saving the vaccination.');
+      const apiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:3000/api').replace(/\/+$/, '');
+      const response = await fetch(`${apiUrl}/clinic-records/vaccinations?clinic_id=${encodeURIComponent(user.clinic_id)}`, {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + user.token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          pet_id: data.pet,
+          vaccine_name: data.type,
+          manufacturer: data.manufacturer,
+          batch_number: data.lotNumber,
+          expiry_date: data.expiryDate || null,
+          dose: data.dose,
+          date_given: data.dateGiven,
+          next_due: data.nextDue || null,
+          administered_by: user.id,
+          administered_by_name: data.attendingDoctor,
+        }),
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const fieldMessage = payload.fields ? Object.values(payload.fields)[0] : null;
+        throw new Error(fieldMessage || payload.error || 'Unable to save the vaccination record.');
+      }
+      onSaved(payload);
+      notifySuccess('Vaccination added successfully!', 'The record was saved to the clinic database.');
+    } catch (error) {
+      setError(error.message || 'Unable to save the vaccination record.');
+    } finally {
+      setSaving(false);
+    }
+  };
+  return createPortal(<div style={modalStyles.backdrop} onClick={close}>
+    <ModalDialog as="form" size="standard" className="clinic-add-form-dialog clinic-vaccination-add-dialog" role="dialog" aria-modal="true" aria-labelledby="add-vaccination-title" onClick={event => event.stopPropagation()} onSubmit={submitVaccination} style={modalStyles.addVaccinationDialog}>
+      <button type="button" aria-label="Close add vaccination" onClick={close} disabled={saving} style={modalStyles.close}>{Icons.close}</button>
+      <h2 id="add-vaccination-title" style={modalStyles.addVaccinationTitle}>Add Vaccination Record</h2>
+      <p style={modalStyles.addVaccinationIntro}>Enter the vaccination details. You can attach a photo of the physical sticker during verification.</p>
+      {error && <div role="alert" style={{ gridColumn: '1 / -1', padding: '9px 11px', border: '1px solid #fecaca', borderRadius: 7, background: '#fef2f2', color: '#b91c1c', fontSize: '.74rem' }}>{error}</div>}
+      <label style={{ ...modalStyles.addVaccinationLabel, gridColumn: '1 / -1', marginBottom: 14 }}><span style={modalStyles.addVaccinationLabelText}>Pet<span style={modalStyles.required}>*</span></span><select name="pet" required defaultValue={patient?.id || ''} disabled={Boolean(patient)} style={modalStyles.addVaccinationInput}><option value="" disabled>Select pet</option>{(patient ? [patient] : pets).map(pet => <option key={pet.id} value={pet.id}>{pet.name}</option>)}</select></label>
+      <div style={modalStyles.addVaccinationGrid}>
+        <label style={modalStyles.addVaccinationLabel}><span style={modalStyles.addVaccinationLabelText}>Vaccine / Product Name<span style={modalStyles.required}>*</span></span><input name="type" required placeholder="Rabies (IMRAB 3TF)" style={modalStyles.addVaccinationInput} /></label>
+        <label style={modalStyles.addVaccinationLabel}><span style={modalStyles.addVaccinationLabelText}>Manufacturer</span><input name="manufacturer" placeholder="Enter from vaccine label" style={modalStyles.addVaccinationInput} /></label>
+        <label style={modalStyles.addVaccinationLabel}><span style={modalStyles.addVaccinationLabelText}>Lot / Batch Number</span><input name="lotNumber" placeholder="Read from the vaccine vial or sticker" style={modalStyles.addVaccinationInput} /><small style={{ color: 'var(--text-muted, #4f6b69)', fontSize: '.66rem' }}>Batch numbers are unique to each product lot and cannot be inferred from the vaccine name.</small></label>
+        <label style={modalStyles.addVaccinationLabel}><span style={modalStyles.addVaccinationLabelText}>Expiry Date</span><LabDateTimePicker name="expiryDate" mode="date" style={modalStyles.addVaccinationInput} /><small style={{ color: 'var(--text-muted, #4f6b69)', fontSize: '.66rem' }}>Enter the date printed on this vial or sticker; expiry varies by lot.</small></label>
+        <label style={modalStyles.addVaccinationLabel}><span style={modalStyles.addVaccinationLabelText}>Dose</span><input name="dose" placeholder="1 mL IM" style={modalStyles.addVaccinationInput} /></label>
+        <label style={modalStyles.addVaccinationLabel}><span style={modalStyles.addVaccinationLabelText}>Date Given<span style={modalStyles.required}>*</span></span><LabDateTimePicker name="dateGiven" mode="date" required style={modalStyles.addVaccinationInput} /></label>
+        <label style={modalStyles.addVaccinationLabel}><span style={modalStyles.addVaccinationLabelText}>Next Due Date</span><LabDateTimePicker name="nextDue" mode="date" style={modalStyles.addVaccinationInput} /></label>
+        <label style={modalStyles.addVaccinationLabel}><span style={modalStyles.addVaccinationLabelText}>Administered By<span style={modalStyles.required}>*</span></span><input name="attendingDoctor" required placeholder="Dr. Smith" style={modalStyles.addVaccinationInput} /></label>
+      </div>
+      <div className="clinic-add-form-footer" style={modalStyles.addVaccinationFooter}><button type="button" style={modalStyles.cancel} onClick={close} disabled={saving}>Cancel</button><button type="submit" disabled={saving} style={{ ...T.primaryBtn, padding: '8px 12px', fontSize: '.68rem', borderRadius: 7 }}>{saving ? 'Saving…' : 'Add Record'}</button></div>
+    </ModalDialog>
+  </div>, document.body);
+}
+
 function VaccinationsTab({ onVisitEnded, onAppointmentRequestHandled, openAppointmentRequest, onWorkflowChanged, vaccinations, appointments = [], user, pets = [], onNavigate, onVaccinationsChange, onOpenAppointments, onAppointmentUpdate, onAppointmentArchive }) {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -7574,7 +7700,7 @@ function VaccinationsTab({ onVisitEnded, onAppointmentRequestHandled, openAppoin
   const [editVaccination, setEditVaccination] = useState(null);
   const [editorAppointmentId, setEditorAppointmentId] = useState(null);
   const openVaccinationEditor = record => { const id = record.appointment_id || record.appointmentId; if (id) { setEditorAppointmentId(id); setActionVaccination(null); setSelectedVaccination(null); setSelectedScheduledAppointment(null); } else setEditVaccination(record); };
-  const [addVaccination, setAddVaccination] = useState(null);
+  const [addVaccination, setAddVaccination] = useState(false);
   const [editStickerImage, setEditStickerImage] = useState(null);
   const editStickerUploadRef = useRef(null);
   const [vaccinationError, setVaccinationError] = useState('');
@@ -7825,50 +7951,6 @@ function VaccinationsTab({ onVisitEnded, onAppointmentRequestHandled, openAppoin
     ...displayedVaccinations.filter(v => Boolean(v.archived) === showArchived).map(v => v.attendingDoctor),
   ].filter(name => name && name !== 'â€”'))];
   const vaccinationPets = pets.map(pet => ({ id: pet.id, name: pet.name }));
-  const openAddVaccination = () => {
-    setVaccinationError('');
-    setAddVaccination({});
-  };
-  const closeAddVaccination = () => {
-    setAddVaccination(null);
-  };
-  const submitVaccination = async event => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const data = Object.fromEntries(new FormData(form).entries());
-    try {
-      if (!user?.clinic_id || !user?.token) throw new Error('Your account is not assigned to a clinic.');
-      if (!Number.isInteger(Number(data.pet))) throw new Error('Select a registered pet before saving the vaccination.');
-      const apiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:3000/api').replace(/\/+$/, '');
-      const response = await fetch(`${apiUrl}/clinic-records/vaccinations?clinic_id=${encodeURIComponent(user.clinic_id)}`, {
-        method: 'POST',
-        headers: { Authorization: 'Bearer ' + user.token, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          pet_id: data.pet,
-          vaccine_name: data.type,
-          manufacturer: data.manufacturer,
-          batch_number: data.lotNumber,
-          expiry_date: data.expiryDate || null,
-          dose: data.dose,
-          date_given: data.dateGiven,
-          next_due: data.nextDue || null,
-          administered_by: user.id,
-          administered_by_name: data.attendingDoctor,
-        }),
-      });
-      const payload = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        const fieldMessage = payload.fields ? Object.values(payload.fields)[0] : null;
-        throw new Error(fieldMessage || payload.error || 'Unable to save the vaccination record.');
-      }
-      commitVaccinations([...displayedVaccinations, normalizeVaccination(payload)]);
-      closeAddVaccination();
-      setVaccinationError('');
-      notifySuccess('Vaccination added successfully!', 'The record was saved to the clinic database.');
-    } catch (error) {
-      setVaccinationError(error.message || 'Unable to save the vaccination record.');
-    }
-  };
   return (
     <div className="clinic-management-tab clinic-vaccinations-tab" style={{ ...T.wrap, width: '100%', minWidth: 0, boxSizing: 'border-box', padding: '20px 20px 18px', borderRadius: 14 }}>
       <div className="lab-results-header clinic-vaccinations-page-header">
@@ -7896,7 +7978,7 @@ function VaccinationsTab({ onVisitEnded, onAppointmentRequestHandled, openAppoin
             </button>
           ))}
         </div>
-        <button type="button" className="lab-results-add" disabled={!hasAction(user.permissions,user.role,'Manage Vaccination Records')} onClick={openAddVaccination}>{Icons.plus} Add Vaccination</button>
+        <button type="button" className="lab-results-add" disabled={!hasAction(user.permissions,user.role,'Manage Vaccination Records')} onClick={() => setAddVaccination(true)}>{Icons.plus} Add Vaccination</button>
       </div>
       <div className="lab-filter-bar clinic-vaccinations-filters">
         <label className="lab-results-search">
@@ -8022,26 +8104,10 @@ function VaccinationsTab({ onVisitEnded, onAppointmentRequestHandled, openAppoin
           setActionVaccination(null);
         }}
       />}
-      {addVaccination && <div style={modalStyles.backdrop} onClick={closeAddVaccination}>
-        <ModalDialog as="form" size="standard" className="clinic-add-form-dialog clinic-vaccination-add-dialog" role="dialog" aria-modal="true" aria-labelledby="add-vaccination-title" onClick={event => event.stopPropagation()} onSubmit={submitVaccination} style={modalStyles.addVaccinationDialog}>
-          <button type="button" aria-label="Close add vaccination" onClick={closeAddVaccination} style={modalStyles.close}>{Icons.close}</button>
-          <h2 id="add-vaccination-title" style={modalStyles.addVaccinationTitle}>Add Vaccination Record</h2>
-          <p style={modalStyles.addVaccinationIntro}>Enter the vaccination details. You can attach a photo of the physical sticker during verification.</p>
-          {vaccinationError && <div role="alert" style={{ gridColumn: '1 / -1', padding: '9px 11px', border: '1px solid #fecaca', borderRadius: 7, background: '#fef2f2', color: '#b91c1c', fontSize: '.74rem' }}>{vaccinationError}</div>}
-          <label style={{ ...modalStyles.addVaccinationLabel, gridColumn: '1 / -1', marginBottom: 14 }}><span style={modalStyles.addVaccinationLabelText}>Pet<span style={modalStyles.required}>*</span></span><select name="pet" required defaultValue="" style={modalStyles.addVaccinationInput}><option value="" disabled>Select pet</option>{vaccinationPets.map(pet => <option key={pet.id} value={pet.id}>{pet.name}</option>)}</select></label>
-          <div style={modalStyles.addVaccinationGrid}>
-            <label style={modalStyles.addVaccinationLabel}><span style={modalStyles.addVaccinationLabelText}>Vaccine / Product Name<span style={modalStyles.required}>*</span></span><input name="type" required placeholder="Rabies (IMRAB 3TF)" style={modalStyles.addVaccinationInput} /></label>
-            <label style={modalStyles.addVaccinationLabel}><span style={modalStyles.addVaccinationLabelText}>Manufacturer</span><input name="manufacturer" placeholder="Enter from vaccine label" style={modalStyles.addVaccinationInput} /></label>
-            <label style={modalStyles.addVaccinationLabel}><span style={modalStyles.addVaccinationLabelText}>Lot / Batch Number</span><input name="lotNumber" placeholder="Read from the vaccine vial or sticker" style={modalStyles.addVaccinationInput} /><small style={{ color: 'var(--text-muted, #4f6b69)', fontSize: '.66rem' }}>Batch numbers are unique to each product lot and cannot be inferred from the vaccine name.</small></label>
-            <label style={modalStyles.addVaccinationLabel}><span style={modalStyles.addVaccinationLabelText}>Expiry Date</span><LabDateTimePicker name="expiryDate" mode="date" style={modalStyles.addVaccinationInput} /><small style={{ color: 'var(--text-muted, #4f6b69)', fontSize: '.66rem' }}>Enter the date printed on this vial or sticker; expiry varies by lot.</small></label>
-            <label style={modalStyles.addVaccinationLabel}><span style={modalStyles.addVaccinationLabelText}>Dose</span><input name="dose" placeholder="1 mL IM" style={modalStyles.addVaccinationInput} /></label>
-            <label style={modalStyles.addVaccinationLabel}><span style={modalStyles.addVaccinationLabelText}>Date Given<span style={modalStyles.required}>*</span></span><LabDateTimePicker name="dateGiven" mode="date" required style={modalStyles.addVaccinationInput} /></label>
-            <label style={modalStyles.addVaccinationLabel}><span style={modalStyles.addVaccinationLabelText}>Next Due Date</span><LabDateTimePicker name="nextDue" mode="date" style={modalStyles.addVaccinationInput} /></label>
-            <label style={modalStyles.addVaccinationLabel}><span style={modalStyles.addVaccinationLabelText}>Administered By<span style={modalStyles.required}>*</span></span><input name="attendingDoctor" required placeholder="Dr. Smith" style={modalStyles.addVaccinationInput} /></label>
-          </div>
-          <div className="clinic-add-form-footer" style={modalStyles.addVaccinationFooter}><button type="button" style={modalStyles.cancel} onClick={closeAddVaccination}>Cancel</button><button type="submit" style={{ ...T.primaryBtn, padding: '8px 12px', fontSize: '.68rem', borderRadius: 7 }}>Add Record</button></div>
-        </ModalDialog>
-      </div>}
+      {addVaccination && <AddVaccinationDialog user={user} pets={vaccinationPets} onClose={() => setAddVaccination(false)} onSaved={payload => {
+        commitVaccinations([...displayedVaccinations, normalizeVaccination(payload)]);
+        setAddVaccination(false);
+      }} />}
       {actionVaccination && <RecordActionsModal
         title="Vaccination Actions"
         recordLabel={actionVaccination.isScheduledAppointment ? `Appointment ${String(actionVaccination.appointmentId || actionVaccination.id).replace(/^appointment-/, '')}` : actionVaccination.id}

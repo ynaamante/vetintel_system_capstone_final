@@ -78,6 +78,48 @@
   text-align: center;
 }
 .audit-log-table-wrap tbody tr:hover { background: var(--hover-row, #f7faf9) !important; }
+
+.audit-log-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding-top: 12px;
+  color: var(--text-muted, #486257);
+  font-size: 13px;
+}
+
+.audit-log-page-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+.audit-log-page-controls span {
+  color: var(--ink, #172b25);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.audit-log-page-controls button {
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--border, #c8ded0);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--primary-hover, #075b35);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.audit-log-page-controls button:not(:disabled):hover { background: var(--hover-row, #eaf3ec); }
+.audit-log-page-controls button:focus-visible { outline: 2px solid var(--primary, #16804a); outline-offset: 2px; }
+.audit-log-page-controls button:disabled { color: var(--text-muted, #486257); opacity: .6; cursor: default; }
+
 .audit-filter-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 10px; color:var(--text-muted, #486257); font-size:12px; }
 .audit-filter-toolbar button { padding:7px 12px; border:1px solid var(--border, #c8ded0); border-radius:8px; background:#fff; color:var(--primary-hover, #075b35); cursor:pointer; }
 .audit-filter-toolbar button:disabled { opacity:.6; cursor:wait; }

@@ -74,10 +74,14 @@
       trigger.setAttribute('aria-expanded', 'false');
       if (restoreFocus) trigger.focus({ preventScroll: true });
     }
+    input.addEventListener('change', () => {
+      sync();
+      if (!panel.hidden) close();
+    });
     function select(value) {
       input.value = value;
-      sync();
       close(true);
+      input.dispatchEvent(new Event('change', { bubbles: true }));
     }
     function open() {
       pickerList.forEach(picker => picker.close());
@@ -128,7 +132,6 @@
     }
   }
 
-  addPicker('demoPlan', 'Select a plan', value => value, renderOptions);
   addPicker('clinicBarangay', 'Select barangay', value => value, renderOptions);
   addPicker('clinicMunicipality', 'Select a municipality or city', value => value, renderOptions);
   addPicker('clinicProvince', 'Select a province', value => value, renderOptions);

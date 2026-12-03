@@ -23,7 +23,6 @@ import { RiskMonitoringPage } from './pages/RiskMonitoringPage';
 import SettingsPage from './pages/SettingsPage';
 import { ReportsPage } from './pages/ReportsPage';
 import ClinicOverviewPage from './pages/ClinicOverviewPage';
-import UserRoleManagementPage from './pages/UserRoleManagementPage';
 import RolesPermissionsPage from './pages/RolesPermissionsPage';
 import FinancialMonitoringPage from './pages/FinancialMonitoringPage';
 import PaymentQrSettings from './pages/PaymentQrSettings';
@@ -57,7 +56,6 @@ const DEDICATED = [
   'settings',
   'reports',
   'clinics',
-  'users',
   'roles',
   'financial',
   'inventory',
@@ -82,7 +80,6 @@ const PAGE_FEATURE_MAP = {
   risk: 'Risk Monitoring',
   reports: 'Reports',
   clinics: 'Clinic Overview',
-  users: 'User & Role Management',
   roles: 'Roles & Permissions',
   financial: 'Financial Monitoring',
   inventory: 'Inventory Management',
@@ -179,11 +176,59 @@ export default function App() {
     return()=>{controller.abort();window.clearInterval(timer);window.removeEventListener('focus',refresh);window.removeEventListener('vetintel:permissions-updated',refresh);};
   },[permissionToken]);
 
-  useEffect(() => subscribeToNotifications(notification => {
-    setToast(notification);
+  useEffect(() => subscribeToNotifications(setToast), []);
+  useEffect(() => {
+    if (!toast) return undefined;
     const timeout = window.setTimeout(() => setToast(null), 3500);
     return () => window.clearTimeout(timeout);
-  }), []);
+  }, [toast]);
+
+  const demoOwnerId = ['clinic_owner', 'owner'].includes(normalizeRoleName(user?.role)) ? user?.id : null;
+  const demoClinicId = user?.clinic_id;
+  useEffect(() => {
+    if (!demoOwnerId || !demoClinicId || !permissionToken || !permissionsLoaded) return undefined;
+
+    const controller = new AbortController();
+    const storageKey = `vetintel_demo_popups_${demoClinicId}_${demoOwnerId}`;
+    const shown = new Set();
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(storageKey) || '[]');
+      if (Array.isArray(saved)) saved.forEach(id => shown.add(id));
+    } catch { /* The popup can still be shown without browser storage. */ }
+
+    const loadDemoSchedules = async () => {
+      if (document.hidden) return;
+      try {
+        const response = await fetch(`${API_URL}/notifications?type=demo_schedule`, {
+          headers: { Authorization: `Bearer ${permissionToken}` },
+          cache: 'no-store',
+          signal: controller.signal,
+        });
+        if (!response.ok) return;
+        const schedules = await response.json();
+        if (controller.signal.aborted || document.hidden) return;
+        const fresh = schedules.filter(schedule => !shown.has(schedule.id));
+        if (!fresh.length) return;
+        fresh.forEach(schedule => shown.add(schedule.id));
+        try { sessionStorage.setItem(storageKey, JSON.stringify([...shown].slice(-50))); } catch { /* Keep deduplication in memory. */ }
+        setToast(fresh.length === 1 ? fresh[0] : {
+          title: 'VetIntel Demos Scheduled',
+          text: `You have ${fresh.length} new demo schedules. Open Notifications to see the details.`,
+        });
+      } catch { /* Retry on the next refresh. */ }
+    };
+
+    loadDemoSchedules();
+    const timer = window.setInterval(loadDemoSchedules, 30_000);
+    window.addEventListener('vetintel:demo-schedule', loadDemoSchedules);
+    document.addEventListener('visibilitychange', loadDemoSchedules);
+    return () => {
+      controller.abort();
+      window.clearInterval(timer);
+      window.removeEventListener('vetintel:demo-schedule', loadDemoSchedules);
+      document.removeEventListener('visibilitychange', loadDemoSchedules);
+    };
+  }, [demoOwnerId, demoClinicId, permissionToken, permissionsLoaded]);
 
   useEffect(() => {
     if (page !== 'clinic') {
@@ -424,7 +469,6 @@ export default function App() {
         {page === 'reports' && <ReportsPage user={user} initialFilters={monitoringFilters} generatedReports={generatedReports} onReportsChange={setGeneratedReports} />}
 
         {page === 'clinics' && <ClinicOverviewPage user={user} onNavigate={setPage} />}
-        {page === 'users' && <UserRoleManagementPage user={user} />}
         {page === 'roles' && <RolesPermissionsPage user={user} />}
         {page === 'financial' && <FinancialMonitoringPage user={user} onNavigate={setPage} />}
         {page === 'payment-qr-settings' && <PaymentQrSettings user={user} standalone onNavigate={setPage} />}

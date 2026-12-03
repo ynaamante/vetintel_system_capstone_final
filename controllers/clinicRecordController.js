@@ -85,11 +85,12 @@ const canManageBillingCatalog = role => ['clinic_owner', 'owner', 'super_admin']
 const canManageClinicalRecords = role => ['doctor', 'assistant_doctor', 'veterinarian', 'clinic_owner', 'owner', 'super_admin']
   .includes(String(role || '').trim().toLowerCase().replace(/[\s-]+/g, '_'));
 
-exports.listBillingCatalog = async (req, res, next) => {
+const listBillingCatalog = (bookingOnly = false) => async (req, res, next) => {
   try {
     const clinicId = requireClinicId(req, res);
     if (!clinicId) return;
-    const includeInactive = req.query.include_inactive === 'true';
+    const includeInactive = !bookingOnly && req.query.include_inactive === 'true';
+    const includeUnpriced = !bookingOnly && (canManageBillingCatalog(req.user?.role) || req.query.include_unpriced === 'true');
     const result = await db.query(
       `SELECT id, clinic_id, item_type, category, name, description, unit, duration, unit_price, active, created_at, updated_at, catalog_kind, source_sku, source_key, inventory_notes
        FROM clinic_billing_catalog
@@ -97,15 +98,19 @@ exports.listBillingCatalog = async (req, res, next) => {
          AND ($2::boolean OR active = true)
          AND replaced_by_source IS NULL
          AND ($3::boolean OR unit_price IS NOT NULL)
+         AND (NOT $4::boolean OR catalog_kind = 'service')
          AND NULLIF(BTRIM(name), '') IS NOT NULL
        ORDER BY item_type, name`,
-      [clinicId, includeInactive, canManageBillingCatalog(req.user?.role) || req.query.include_unpriced === 'true']
+      [clinicId, includeInactive, includeUnpriced, bookingOnly]
     );
     return res.json(await require('./catalogConnections').enrich(result.rows,clinicId));
   } catch (error) {
     return next(error);
   }
 };
+
+exports.listBillingCatalog = listBillingCatalog();
+exports.listAppointmentServices = listBillingCatalog(true);
 
 exports.seedDefaultBillingCatalog = async (req, res, next) => {
   const client = await db.pool.connect();
@@ -653,6 +658,70 @@ const listClinicPets = async (req, res, next, patientSummary = false) => {
 
 exports.listPets = (req, res, next) => listClinicPets(req, res, next);
 exports.getPatientSummary = (req, res, next) => listClinicPets(req, res, next, true);
+
+exports.getPatientReportProfile = async (req, res, next) => {
+  try {
+    const clinicId = requireClinicId(req, res);
+    if (!clinicId) return;
+    const petId = Number(req.params.id);
+    if (!/^\d+$/.test(req.params.id) || !Number.isInteger(petId) || petId < 1 || petId > 2147483647) {
+      return res.status(400).json({ error: 'Invalid patient ID.' });
+    }
+
+    const canViewHistory = hasPermission(req.user, 'View Medical History');
+    const canIncludeNotes = canViewHistory && canManageClinicalRecords(req.user?.role);
+    const result = await db.query(
+      `SELECT p.id, p.name, p.species, p.breed, p.sex, p.color, p.birth_date, p.microchip,
+              p.metadata->>'weight' AS weight, p.metadata->>'age' AS age,
+              p.metadata->>'allergies' AS allergies, p.metadata->'medical_alerts' AS medical_alerts,
+              COALESCE((p.metadata->>'archived')::boolean, false) AS archived,
+              c.name AS owner, c.phone AS owner_phone, c.email AS owner_email,
+              CASE WHEN $3::boolean THEN c.address END AS owner_address,
+              CASE WHEN $4::boolean THEN p.notes END AS internal_note
+       FROM pets p
+       LEFT JOIN clients c ON c.id = p.client_id AND c.clinic_id = p.clinic_id
+       WHERE p.clinic_id = $1 AND p.id = $2`,
+      [clinicId, petId, hasPermission(req.user, 'View Owners'), canIncludeNotes]
+    );
+    if (!result.rows.length) return res.status(404).json({ error: 'Patient not found in this clinic.' });
+
+    let history = [];
+    if (canViewHistory) {
+      const savedHistory = await db.query(
+        `SELECT * FROM (
+           SELECT 'consultation-' || co.id AS id,
+                  COALESCE(co.completed_at, co.started_at, co.created_at) AS date,
+                  COALESCE(NULLIF(co.notes->>'diagnosis', ''), NULLIF(co.notes->>'chiefComplaint', ''), 'Consultation') AS title,
+                  NULLIF(co.notes->>'clinicalFindings', '') AS detail, co.status::text AS status,
+                  vet.name AS veterinarian
+           FROM consultations co
+           LEFT JOIN appointments a ON a.id = co.appointment_id AND a.clinic_id = co.clinic_id
+           LEFT JOIN users vet ON vet.id = co.doctor_id AND vet.clinic_id = co.clinic_id
+           WHERE co.clinic_id = $1 AND co.pet_id = $2
+             AND LOWER(co.status::text) IN ('completed', 'complete')
+             AND NOT COALESCE(a.archived, false)
+           UNION ALL
+           SELECT 'treatment-' || tr.id, COALESCE(tr.performed_at, tr.created_at),
+                  COALESCE(NULLIF(tr.procedure, ''), NULLIF(tr.diagnosis, ''), 'Treatment'),
+                  NULLIF(tr.outcome, ''), tr.status::text, vet.name
+           FROM treatment_records tr
+           LEFT JOIN users vet ON vet.id = tr.performed_by AND vet.clinic_id = tr.clinic_id
+           WHERE tr.clinic_id = $1 AND tr.pet_id = $2 AND NOT COALESCE(tr.archived, false)
+         ) history ORDER BY date DESC NULLS LAST, id`,
+        [clinicId, petId]
+      );
+      history = savedHistory.rows;
+    }
+
+    const patient = withPetAge(result.rows[0]);
+    if (!canViewHistory) {
+      delete patient.allergies;
+      delete patient.medical_alerts;
+    }
+    res.setHeader('Cache-Control', 'no-store');
+    return res.json({ patient, history, canIncludeNotes });
+  } catch (error) { return next(error); }
+};
 
 exports.getVisitRelatedRecords = async (req, res, next) => {
   try {
@@ -1308,6 +1377,10 @@ exports.listAppointments = async (req, res, next) => {
   try {
     const clinicId = requireClinicId(req, res);
     if (!clinicId) return;
+    const petId = req.query.pet_id == null ? null : Number(req.query.pet_id);
+    if (petId !== null && (!Number.isInteger(petId) || petId < 1 || petId > 2147483647)) {
+      return res.status(400).json({ error: 'A valid pet_id is required.' });
+    }
 
     // Schedule views pass a bounded range; other clinic screens can continue
     // requesting the full list by omitting these optional parameters.
@@ -1364,8 +1437,9 @@ exports.listAppointments = async (req, res, next) => {
        WHERE a.clinic_id = $1
          AND ($2::timestamptz IS NULL OR a.start_time >= $2::timestamptz)
          AND ($3::timestamptz IS NULL OR a.start_time <= $3::timestamptz)
+         AND ($4::integer IS NULL OR a.pet_id = $4)
        ORDER BY a.start_time DESC`,
-      [clinicId, from, to]
+      [clinicId, from, to, petId]
     );
 
     res.json(result.rows.map((row) => ({
@@ -2153,6 +2227,10 @@ exports.listVaccinations = async (req, res, next) => {
   try {
     const clinicId = requireClinicId(req, res);
     if (!clinicId) return;
+    const petId = req.query.pet_id == null ? null : Number(req.query.pet_id);
+    if (petId !== null && (!Number.isInteger(petId) || petId < 1 || petId > 2147483647)) {
+      return res.status(400).json({ error: 'A valid pet_id is required.' });
+    }
 
     const result = await db.query(
       `SELECT v.id,
@@ -2199,8 +2277,9 @@ exports.listVaccinations = async (req, res, next) => {
          LIMIT 1
        ) profile_photo ON true
        WHERE v.clinic_id = $1
+         AND ($2::integer IS NULL OR v.pet_id = $2)
        ORDER BY v.date_given DESC`,
-      [clinicId]
+      [clinicId, petId]
     );
 
     res.json(result.rows.map(({ pet_metadata: petMetadata, ...row }) => {
@@ -3452,6 +3531,10 @@ exports.listInpatientStays = async (req, res, next) => {
   try {
     const clinicId = requireClinicId(req, res);
     if (!clinicId) return;
+    const petId = req.query.pet_id == null ? null : Number(req.query.pet_id);
+    if (petId !== null && (!Number.isInteger(petId) || petId < 1 || petId > 2147483647)) {
+      return res.status(400).json({ error: 'A valid pet_id is required.' });
+    }
     const result = await db.query(
       `SELECT s.id, s.pet_id, s.appointment_id, s.admitted_on, s.admitted_at, s.last_charged_on,
               s.status, s.discharged_at, s.daily_price, p.name AS pet, c.name AS owner,
@@ -3494,8 +3577,9 @@ exports.listInpatientStays = async (req, res, next) => {
            )
        ) rx ON true
        WHERE s.clinic_id=$1
+         AND ($2::integer IS NULL OR s.pet_id = $2)
        ORDER BY CASE WHEN s.status='active' THEN 0 ELSE 1 END, s.admitted_on DESC`,
-      [clinicId]
+      [clinicId, petId]
     );
     return res.json(result.rows);
   } catch (error) {

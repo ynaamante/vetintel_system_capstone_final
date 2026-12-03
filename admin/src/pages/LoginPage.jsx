@@ -75,7 +75,16 @@ export default function LoginPage({ onLogin }) {
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Unable to change password.');
-      onLogin({ ...pendingSession, must_change_password: false }, rememberMe);
+      if (pendingSession.activation_pending) {
+        setPendingSession(null);
+        setMustChange(false);
+        setPw('');
+        setNewPw('');
+        setConfirmPw('');
+        setNotice('Password updated. Your clinic is awaiting subscription confirmation and activation.');
+      } else {
+        onLogin({ ...pendingSession, must_change_password: false }, rememberMe);
+      }
     } catch (error) {
       setErr(error.message || 'Unable to change password.');
     } finally {

@@ -468,14 +468,19 @@ exports.reviewIntake = async (req, res, next) => {
 };
 
 exports.listNotifications = async (req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store');
   try {
     const clinicId = clinicIdFor(req, res);
     if (!clinicId) return;
+    const unreadDemoSchedules = req.query.type === 'demo_schedule';
     const result = await db.query(
       `SELECT id, title, text, created_at, read_at
        FROM clinic_notifications
        WHERE clinic_id = $1 AND recipient_user_id = $2
-       ORDER BY created_at DESC LIMIT 50`,
+       ${unreadDemoSchedules ? `AND read_at IS NULL AND EXISTS (
+         SELECT 1 FROM demo_requests WHERE id = clinic_notifications.demo_request_id AND status = 'Scheduled'
+       )` : ''}
+       ORDER BY created_at DESC, id DESC LIMIT 50`,
       [clinicId, Number(req.user.id)]
     );
     return res.json(result.rows);
