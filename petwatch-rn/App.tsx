@@ -17,7 +17,12 @@ export default function App() {
           <AuthProvider>
             <OwnerNotificationsProvider><AppNavigator /></OwnerNotificationsProvider>
             <StatusBar style="auto" />
-            <Toast config={{ conversationSuccess: ({ text1, text2 }) => <ConversationToast text1={text1} text2={text2} /> }} />
+            <Toast config={{
+              success: ({ text1, text2 }) => <ConversationToast text1={text1} text2={text2} variant="success" />,
+              error: ({ text1, text2 }) => <ConversationToast text1={text1} text2={text2} variant="error" />,
+              info: ({ text1, text2 }) => <ConversationToast text1={text1} text2={text2} variant="info" />,
+              conversationSuccess: ({ text1, text2 }) => <ConversationToast text1={text1} text2={text2} variant="success" />,
+            }} />
           </AuthProvider>
         </OnboardingProvider>
       </ThemeProvider>

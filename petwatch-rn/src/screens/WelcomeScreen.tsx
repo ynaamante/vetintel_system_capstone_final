@@ -7,6 +7,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useOnboarding } from '../context/OnboardingContext';
 import { colors, gradients } from '../theme/colors';
+import PetLayaLogo from '../components/PetLayaLogo';
 
 const features = [
   { title: 'Pet Health', description: 'Vaccinations and records for every pet, in one place.', icon: 'clipboard-account-outline' },
@@ -19,10 +20,11 @@ const reference = require('../images/welcome-reference.png');
 const referenceWidth = 941;
 const referenceHeight = 1672;
 const maxWidth = 480;
-const brandCrop = { left: 259, top: 62, width: 427, height: 267 };
 const waveCrop = { left: 0, top: 1502, width: referenceWidth, height: 170 };
 
-function WelcomeArtwork({ crop, scale, label }: { crop: typeof brandCrop; scale: number; label?: string }) {
+type Crop = { left: number; top: number; width: number; height: number };
+
+function WelcomeArtwork({ crop, scale, label }: { crop: Crop; scale: number; label?: string }) {
   // Only the artwork is shown from the reference. The welcome copy and actions are native views.
   return (
     <View
@@ -93,10 +95,7 @@ export default function WelcomeScreen() {
         <View style={styles.page}>
           <Animated.View style={[styles.content, compact && styles.contentCompact, revealStyle]}>
             <View style={styles.header}>
-              <WelcomeArtwork crop={brandCrop} scale={scale} label="VetIntel. Better care. Healthier pets." />
-              <Text accessibilityRole="header" style={[styles.welcome, compact && styles.welcomeCompact]}>
-                Welcome to VetIntel
-              </Text>
+              <PetLayaLogo size={compact ? 150 : Math.min(190, width * 0.46)} />
             </View>
 
             <View style={styles.features}>
@@ -157,8 +156,6 @@ const styles = StyleSheet.create({
   contentCompact: { paddingTop: 16, paddingHorizontal: 16 },
   header: { alignItems: 'center' },
   artwork: { overflow: 'hidden' },
-  welcome: { marginTop: 19, fontSize: 31, lineHeight: 37, fontWeight: '800', letterSpacing: -0.65, textAlign: 'center', color: colors.ink },
-  welcomeCompact: { marginTop: 13, fontSize: 26, lineHeight: 31 },
   features: { gap: 9, marginTop: 60 },
   featureCard: { flexDirection: 'row', alignItems: 'center', minHeight: 60, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 14, gap: 9, backgroundColor: colors.hoverMenu },
   iconTile: { width: 46, height: 46, borderRadius: 14, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },

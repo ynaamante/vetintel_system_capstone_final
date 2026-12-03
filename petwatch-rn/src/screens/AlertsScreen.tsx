@@ -19,8 +19,8 @@ const GREEN = colors.primary;
 type ReadFilter = 'all' | 'unread' | 'read';
 
 export const isDiseaseAlert = (item: OwnerNotification) => /outbreak|disease|epidemic/i.test(item.type);
-const typeIcon: Record<string, any> = { outbreak: 'warning-outline', vaccination: 'medical-outline', appointment: 'calendar-outline', symptom: 'pulse-outline', deworming: 'shield-outline' };
-const sev = (s: string) => s === 'high' ? { bg: colors.dangerBg, border: colors.dangerBg, text: colors.dangerText, color: colors.danger } : s === 'moderate' ? { bg: colors.warningBg, border: colors.warningBg, text: colors.warningText, color: colors.warning } : { bg: colors.infoBg, border: colors.infoBg, text: colors.info, color: colors.info };
+const typeIcon: Record<string, any> = { outbreak: 'warning-outline', vaccination: 'calendar-outline', appointment: 'calendar-outline', symptom: 'pulse-outline', deworming: 'calendar-outline' };
+const sev = (s: string) => s === 'high' ? { bg: colors.dangerBg, border: colors.dangerBg, text: colors.dangerText, color: colors.danger } : s === 'moderate' ? { bg: colors.warningBg, border: colors.warningBg, text: colors.warningText, color: colors.warning } : { bg: colors.primarySoft, border: colors.primarySoft, text: colors.deepForest, color: colors.primary };
 
 export default function AlertsScreen({ navigation, route }: any) {
   const { token } = useAuth();
@@ -31,10 +31,8 @@ export default function AlertsScreen({ navigation, route }: any) {
   const { notifications: list, loading, error, refresh, markRead: persistRead } = useOwnerNotifications();
   useFocusEffect(useCallback(() => { refresh(); }, [refresh]));
   const s = styles(tc, isDark);
-  const shown = list.filter(item =>
-    (isNotifications ? !isDiseaseAlert(item) : isDiseaseAlert(item)) &&
-    (readFilter === 'all' || (readFilter === 'read' ? item.read : !item.read))
-  );
+  const relevant = list.filter(item => isNotifications ? !isDiseaseAlert(item) : isDiseaseAlert(item));
+  const shown = relevant.filter(item => readFilter === 'all' || (readFilter === 'read' ? item.read : !item.read));
   const emptyMessage = readFilter === 'all'
     ? (isNotifications ? 'No clinic updates yet' : 'No disease alerts yet')
     : `No ${readFilter} ${isNotifications ? 'notifications' : 'alerts'}`;
@@ -52,9 +50,11 @@ export default function AlertsScreen({ navigation, route }: any) {
     const ss = sev(item.severity);
     return (
       <View style={s.card}>
-        <View style={s.alertIcon}><Ionicons name={typeIcon[item.type] || 'shield-checkmark-outline'} size={30} color={GREEN} /></View>
-        <View style={{ flex: 1, marginLeft: 12 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'flex-start', marginBottom: 4 }}>
+        <View pointerEvents="none" style={s.cardWave} />
+        <View style={s.iconColumn}><View style={s.alertIcon}><Ionicons name={typeIcon[item.type] || 'calendar-outline'} size={27} color={GREEN} /></View></View>
+        <View style={s.cardDivider} />
+        <View style={s.cardContent}>
+          <View style={s.cardHeading}>
             <Text style={[s.cardTitle, { color: tc.text, flex: 1 }]}>{item.title}</Text>
             <View style={[s.badge, { backgroundColor: ss.bg }]}><Text style={[s.badgeText, { color: ss.text }]}>{item.severity}</Text></View>
           </View>
@@ -64,9 +64,9 @@ export default function AlertsScreen({ navigation, route }: any) {
             {item.requestStatus === 'pending' && <Text style={{ color: tc.text, marginBottom: 8 }}>Share vaccinations, completed consultations, diagnoses, treatments, and medications with this doctor for 30 minutes.</Text>}
             <View style={{ flexDirection: 'row', gap: 10 }}>{(item.requestStatus === 'pending' ? ['approve','deny'] : item.requestStatus === 'approved' ? ['revoke'] : []).map(action => <TouchableOpacity key={action} disabled={deciding !== null} onPress={() => decide(item.accessRequestId!, action as 'approve' | 'deny' | 'revoke')} style={{ padding: 12, borderRadius: 10, backgroundColor: action === 'approve' ? colors.primary : tc.border, opacity: deciding ? 0.5 : 1 }}><Text style={{ color: action === 'approve' ? colors.white : tc.text, fontWeight: '700' }}>{deciding === item.accessRequestId ? 'Updating...' : action === 'approve' ? 'Allow access' : action === 'deny' ? 'Decline' : 'Revoke access'}</Text></TouchableOpacity>)}</View>
           </View>}
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Text style={[s.date, { color: tc.textMuted }]}>{format(parseISO(item.date), 'MMM d, yyyy ? h:mm a')}</Text>
-            {!item.read && <TouchableOpacity onPress={() => markRead(item.id)} style={s.markBtn}><Ionicons name="checkmark-circle-outline" size={14} color={ss.color} /><Text style={[s.markText, { color: ss.color }]}>Mark read</Text></TouchableOpacity>}
+          <View style={s.metaRow}>
+            <View style={s.datePill}><Ionicons name="time-outline" size={15} color={GREEN} /><Text style={[s.date, { color: tc.text }]}>{format(parseISO(item.date), 'MMM d, yyyy · h:mm a')}</Text></View>
+            {!item.read && <TouchableOpacity onPress={() => markRead(item.id)} style={s.markBtn}><Ionicons name="checkmark-circle-outline" size={16} color={ss.color} /><Text style={[s.markText, { color: ss.color }]}>Mark read</Text></TouchableOpacity>}
           </View>
         </View>
       </View>
@@ -75,16 +75,16 @@ export default function AlertsScreen({ navigation, route }: any) {
 
   return (
     <SafeAreaView style={s.safe} edges={['top', 'left', 'right']}>
-      <AppHeader title={isNotifications ? 'Notifications' : 'Pet Alerts'} subtitle={isNotifications ? 'Clinic updates, reminders, and access requests.' : 'Disease updates from participating veterinary clinics.'} onBack={() => isNotifications ? navigation.goBack() : navigation.navigate('Home')} />
+      <AppHeader title={isNotifications ? 'Notifications' : 'Pet Alerts'} subtitle={isNotifications ? 'Clinic updates, reminders, and access requests.' : 'Disease updates from participating veterinary clinics.'} onBack={() => isNotifications ? navigation.goBack() : navigation.navigate('Home')} showNotifications={!isNotifications} />
       <View style={s.contentPanel}>
       <View style={s.tabRow} accessibilityRole="tablist">
         {(['all', 'unread', 'read'] as ReadFilter[]).map(filter => (
           <TouchableOpacity key={filter} accessibilityRole="tab" accessibilityState={{ selected: readFilter === filter }} style={[s.tabBtn, readFilter === filter && s.tabBtnActive]} onPress={() => setReadFilter(filter)}>
-            <Text style={[s.tabText, readFilter === filter && s.tabTextActive]}>{filter === 'all' ? 'All' : filter === 'unread' ? 'Unread' : 'Read'}</Text>
+            <Text style={[s.tabText, readFilter === filter && s.tabTextActive]}>{filter === 'all' ? `All (${relevant.length})` : filter === 'unread' ? `Unread (${relevant.filter(item => !item.read).length})` : `Read (${relevant.filter(item => item.read).length})`}</Text>
           </TouchableOpacity>
         ))}
       </View>
-      <>{Boolean(error) && <Text style={{ color: colors.danger, paddingHorizontal: spacing.md }}>{error}</Text>}<FlatList refreshing={loading} onRefresh={refresh} data={shown} keyExtractor={i => i.id} renderItem={({ item }) => <Card item={item} />} contentContainerStyle={{ padding: 10, paddingBottom: 24 }}
+      <>{Boolean(error) && <Text style={{ color: colors.danger, paddingHorizontal: spacing.md }}>{error}</Text>}<FlatList refreshing={loading} onRefresh={refresh} data={shown} keyExtractor={i => i.id} renderItem={({ item }) => <Card item={item} />} contentContainerStyle={{ paddingHorizontal: 14, paddingTop: 12, paddingBottom: 24 }}
         ListEmptyComponent={<View style={s.empty}><Ionicons name="notifications-outline" size={48} color={tc.textMuted} /><Text style={s.emptyText}>{loading ? 'Loading...' : emptyMessage}</Text></View>} /></>
       </View>
     </SafeAreaView>
@@ -92,7 +92,7 @@ export default function AlertsScreen({ navigation, route }: any) {
 }
 
 const styles = (tc: any, isDark: boolean) => StyleSheet.create({
-  safe: { flex: 1, backgroundColor: tc.background }, contentPanel: { ...roundedScreenPanel, backgroundColor: isDark ? tc.background : colors.white, paddingTop: 18 }, headerRow: { flexDirection: 'row', alignItems: 'center' }, iconButton: { padding: 10 }, alertIcon: { width: 46, height: 46, borderRadius: 11, backgroundColor: isDark ? tc.surface : colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+  safe: { flex: 1, backgroundColor: tc.background }, contentPanel: { ...roundedScreenPanel, backgroundColor: isDark ? tc.background : colors.white, paddingTop: 14 }, headerRow: { flexDirection: 'row', alignItems: 'center' }, iconButton: { padding: 10 }, iconColumn: { width: 54, alignItems: 'center', paddingTop: 2 }, alertIcon: { width: 42, height: 42, borderRadius: 13, backgroundColor: isDark ? tc.background : '#E2F5F1', alignItems: 'center', justifyContent: 'center' }, cardDivider: { width: 1, alignSelf: 'stretch', marginHorizontal: 12, backgroundColor: isDark ? tc.border : '#D4E9E6' }, cardContent: { flex: 1 }, cardHeading: { flexDirection: 'row', alignItems: 'flex-start', gap: 7, marginBottom: 5 }, metaRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginTop: 9 }, datePill: { flexDirection: 'row', alignItems: 'center', gap: 7, alignSelf: 'flex-start', borderRadius: 12, paddingHorizontal: 10, paddingVertical: 6, backgroundColor: isDark ? tc.background : '#E6F6F3' }, cardWave: { position: 'absolute', width: 190, height: 48, right: -34, bottom: -25, borderTopLeftRadius: 120, borderTopRightRadius: 80, backgroundColor: isDark ? 'rgba(19,122,118,0.13)' : 'rgba(125,211,195,0.18)', transform: [{ rotate: '-6deg' }] },
   pageHeader: { paddingBottom: 20 },
   pageTitle: { flex: 1, fontSize: 21, fontWeight: '700', color: colors.white },
   pageSub: { fontSize: 12, color: colors.white, marginHorizontal: 18, marginTop: 2 },
@@ -102,19 +102,19 @@ const styles = (tc: any, isDark: boolean) => StyleSheet.create({
   statCard: { flex: 1, backgroundColor: tc.surface, borderRadius: radius.md, padding: 12, alignItems: 'center', borderWidth: 1, borderColor: tc.border },
   statVal: { fontSize: 20, fontWeight: '700' },
   statLabel: { fontSize: 11, color: tc.textSecondary, marginTop: 2 },
-  tabRow: { flexDirection: 'row', marginHorizontal: 10, marginTop: 0, backgroundColor: isDark ? tc.surface : colors.primarySoft, borderRadius: radius.md, padding: 3 },
-  tabBtn: { flex: 1, paddingVertical: 8, alignItems: 'center', borderRadius: radius.sm },
+  tabRow: { flexDirection: 'row', marginHorizontal: 16, marginTop: 0, backgroundColor: isDark ? tc.surface : colors.primarySoft, borderRadius: 13, padding: 4 },
+  tabBtn: { flex: 1, minHeight: 40, paddingVertical: 9, alignItems: 'center', justifyContent: 'center', borderRadius: 10 },
   tabBtnActive: { backgroundColor: GREEN },
-  tabText: { fontSize: 12, color: tc.textSecondary },
+  tabText: { fontSize: 14, color: tc.textSecondary, fontWeight: '600' },
   tabTextActive: { color: colors.white, fontWeight: '700' },
-  card: { flexDirection: 'row', borderRadius: 15, padding: 10, marginBottom: 8, borderWidth: 1, borderColor: isDark ? tc.border : colors.border, backgroundColor: tc.surface, minHeight: 82 },
-  cardTitle: { fontSize: 14, lineHeight: 18, fontWeight: '700' },
-  badge: { borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3 },
-  badgeText: { color: colors.white, fontSize: 10, fontWeight: '600', textTransform: 'capitalize' },
-  cardMsg: { fontSize: 12, marginBottom: 5, lineHeight: 15 },
-  date: { fontSize: 10 },
-  markBtn: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  markText: { fontSize: 12, fontWeight: '500' },
+  card: { position: 'relative', overflow: 'hidden', flexDirection: 'row', borderRadius: 19, padding: 14, marginBottom: 10, borderWidth: 1, borderColor: isDark ? tc.border : '#D2E7E4', backgroundColor: tc.surface, minHeight: 96, shadowColor: '#174B48', shadowOpacity: isDark ? 0 : 0.07, shadowOffset: { width: 0, height: 2 }, shadowRadius: 4, elevation: isDark ? 0 : 2 },
+  cardTitle: { fontSize: 16, lineHeight: 21, fontWeight: '700' },
+  badge: { borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5 },
+  badgeText: { color: colors.white, fontSize: 12, fontWeight: '700', textTransform: 'capitalize' },
+  cardMsg: { fontSize: 14, marginBottom: 5, lineHeight: 19 },
+  date: { fontSize: 12, lineHeight: 16 },
+  markBtn: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 6, paddingVertical: 5 },
+  markText: { fontSize: 12, fontWeight: '600' },
   empty: { alignItems: 'center', paddingVertical: 48 },
   emptyText: { fontSize: 15, color: tc.textSecondary, marginTop: 12 },
 });

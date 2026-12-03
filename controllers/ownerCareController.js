@@ -15,7 +15,9 @@ exports.overview = async (req, res, next) => {
   const email = identity(req, res); if (!email) return;
   try {
     const [pets, appointments] = await Promise.all([
-      db.query(`SELECT p.id,p.clinic_id,p.name,p.species,p.breed,p.birth_date,p.sex,p.color,p.metadata->>'weight' AS weight,cl.name AS clinic_name,cl.address AS clinic_address,
+      db.query(`SELECT p.id,p.clinic_id,p.name,p.species,p.breed,p.birth_date,p.sex,p.color,p.microchip,p.notes,
+        p.metadata->>'age' AS age,p.metadata->>'allergies' AS allergies,p.metadata->>'weight' AS weight,
+        p.metadata->>'weight_target' AS weight_target,p.metadata->'medical_alerts' AS medical_alerts,cl.name AS clinic_name,cl.address AS clinic_address,
         (SELECT a.url FROM attachments a WHERE a.clinic_id=p.clinic_id AND a.owner_table='pets' AND a.owner_id=p.id
           AND a.metadata->>'source'='pet_profile_photo' ORDER BY a.uploaded_at DESC,a.id DESC LIMIT 1) AS photo_url
         FROM pets p JOIN clients c ON c.id=p.client_id AND c.clinic_id=p.clinic_id
@@ -41,16 +43,18 @@ exports.overview = async (req, res, next) => {
 exports.updatePet = async (req, res, next) => {
   const email = identity(req, res); if (!email) return;
   const id = Number(req.params.id), body = req.body || {};
-  const fields = ['name', 'breed', 'color', 'weight', 'birth_date', 'sex'];
+  const fields = ['name', 'species', 'breed', 'color', 'weight', 'birth_date', 'sex', 'age'];
   if (!Number.isSafeInteger(id) || id < 1) return res.status(400).json({ error: 'Invalid pet ID.' });
   const updates = {};
   for (const field of fields) {
     if (body[field] === undefined) continue;
     if (body[field] !== null && !['string', 'number'].includes(typeof body[field])) return res.status(422).json({ error: 'Enter valid profile details.' });
     updates[field] = body[field] == null ? '' : String(body[field]).trim();
-    if (updates[field].length > 200) return res.status(422).json({ error: 'Profile fields must be 200 characters or fewer.' });
+    const maxLength = { name: 100, species: 80, breed: 80, color: 100, weight: 20, birth_date: 10, sex: 10, age: 40 }[field];
+    if (updates[field].length > maxLength) return res.status(422).json({ error: `${field.replace('_', ' ')} is too long.` });
   }
   if ('name' in updates && !updates.name) return res.status(422).json({ error: 'Enter your pet’s name.' });
+  if ('species' in updates && !updates.species) return res.status(422).json({ error: 'Enter your pet’s species.' });
   if ('weight' in updates && updates.weight && (!Number.isFinite(Number(updates.weight)) || Number(updates.weight) <= 0 || Number(updates.weight) > 999999)) return res.status(422).json({ error: 'Enter a valid weight in kilograms.' });
   if ('sex' in updates && !['male', 'female', 'unknown'].includes(updates.sex)) return res.status(422).json({ error: 'Choose male, female, or unknown.' });
   if (updates.birth_date) {
@@ -67,10 +71,14 @@ exports.updatePet = async (req, res, next) => {
     if (!before) { await client.query('ROLLBACK'); return res.status(404).json({ error: 'Pet not found in your account.' }); }
     const metadata = { ...before.metadata };
     if ('weight' in updates) metadata.weight = updates.weight ? Number(updates.weight) : null;
-    const updated = (await client.query(`UPDATE pets SET name=$2,breed=$3,color=$4,sex=$5::sex_type,birth_date=$6,metadata=$7::jsonb,updated_at=now()
-      WHERE id=$1 RETURNING id,clinic_id,name,species,breed,color,sex,birth_date,metadata->>'weight' AS weight`,
-    [id,updates.name ?? before.name,updates.breed ?? before.breed,updates.color ?? before.color,updates.sex ?? before.sex,
-      'birth_date' in updates ? updates.birth_date || null : before.birth_date,JSON.stringify(metadata)])).rows[0];
+    if ('age' in updates) metadata.age = updates.age || '';
+    const updated = (await client.query(`UPDATE pets SET name=$2,species=$3,breed=$4,color=$5,sex=$6::sex_type,birth_date=$7,
+      microchip=NULLIF($8,''),notes=NULLIF($9,''),metadata=$10::jsonb,updated_at=now()
+      WHERE id=$1 RETURNING id,clinic_id,name,species,breed,color,sex,birth_date,microchip,notes,
+        metadata->>'age' AS age,metadata->>'allergies' AS allergies,metadata->>'weight' AS weight,metadata->>'weight_target' AS weight_target,metadata->'medical_alerts' AS medical_alerts`,
+    [id,updates.name ?? before.name,updates.species ?? before.species,updates.breed ?? before.breed,updates.color ?? before.color,updates.sex ?? before.sex,
+      'birth_date' in updates ? updates.birth_date || null : before.birth_date,
+      updates.microchip ?? before.microchip ?? '',updates.notes ?? before.notes ?? '',JSON.stringify(metadata)])).rows[0];
     await client.query(`INSERT INTO audit_trail(user_id,action,table_name,record_id,new_data) VALUES($1,'owner_profile_edit','pets',$2,$3::jsonb)`,
     [req.user.id,id,JSON.stringify({ clinic_id: before.clinic_id, fields: updates, source: 'pet_owner_mobile' })]);
     await client.query('COMMIT'); publish(before.clinic_id,'pets');

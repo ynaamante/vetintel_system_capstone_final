@@ -2051,7 +2051,7 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, petWatchGra
     useEffect(() => {
       if (activeTab !== 'Vaccinations') setSelectedVaccinationId(null);
     }, [activeTab]);
-    const tabs = ['Overview', 'Diagnosis', 'Visits & Check-ups', 'Service Completion', 'Vaccinations', 'Treatment Records', 'Medications', 'Lab Results', 'Admission History', 'Billing History', 'Files & Documents'];
+    const tabs = ['Overview', 'Visits & Check-ups', 'Diagnosis', 'Treatment Records', 'Medications', 'Vaccinations', 'Lab Results', 'Admission History', 'Service Completion', 'Billing History', 'Files & Documents'];
     const patientAlerts = getPatientMedicalAlerts(record);
     const alerts = patientAlerts.map(alert => alert.trigger);
     const inpatientVisits = record.databasePetId ? admissionRecords.map(stay => ({
@@ -2977,7 +2977,7 @@ function PatientRecordDetail({ record, user: currentUser, activeTab, petWatchGra
         </section>
 
         <nav className="detail-tabs" aria-label="Patient record sections">
-          {tabs.map(tab => <button key={tab} type="button" aria-current={activeTab === tab ? 'page' : undefined} className={`detail-tab${activeTab === tab ? ' active' : ''}`} onClick={() => setActiveTab(tab)}>{tab === 'Diagnosis' ? 'Diagnoses' : tab}</button>)}
+          {tabs.map(tab => <button key={tab} type="button" aria-current={activeTab === tab ? 'page' : undefined} className={`detail-tab${activeTab === tab ? ' active' : ''}`} onClick={() => setActiveTab(tab)}>{tab === 'Diagnosis' ? 'Diagnoses' : tab === 'Admission History' ? 'Inpatient' : tab}</button>)}
         </nav>
 
         {activeTab === 'Diagnosis' ? (
