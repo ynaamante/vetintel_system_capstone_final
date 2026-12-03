@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { AccessibilityInfo, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { AccessibilityInfo, StyleSheet, useWindowDimensions, View, type ViewStyle } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { StatusBar } from 'expo-status-bar';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withSequence, withTiming } from 'react-native-reanimated';
@@ -43,12 +43,12 @@ export default function SplashScreen() {
     return () => { active = false; if (timer) clearTimeout(timer); };
   }, [navigation, intro, shine]);
 
-  const logoStyle = useAnimatedStyle(() => ({
+  const logoStyle = useAnimatedStyle((): ViewStyle => ({
     opacity: Math.min(1, intro.value * 1.4),
     transform: [
       { translateY: -28 * (1 - intro.value) },
       { scale: 0.76 + 0.24 * intro.value },
-    ],
+    ] as const,
   }));
   const shineClipStyle = useAnimatedStyle(() => ({
     opacity: Math.sin(Math.PI * shine.value) * 0.42,
