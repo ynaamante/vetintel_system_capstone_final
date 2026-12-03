@@ -1,12 +1,11 @@
 import AppHeader from '../components/AppHeader';
 import { roundedScreenPanel } from '../components/HeaderSurface';
 import React, { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Image, Modal, TextInput, Linking, ActivityIndicator } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView, Image, Modal, Linking, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import QRCode from 'react-native-qrcode-svg';
 import { format, parseISO } from 'date-fns';
-import Toast from 'react-native-toast-message';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { ownerSharedRecordsApi, petsApi } from '../services/api';
@@ -29,15 +28,12 @@ export default function PetDetailsScreen({ route, navigation }: any) {
   const [loading, setLoading] = useState(!initialPet);
   const [loadError, setLoadError] = useState('');
   const [retry, setRetry] = useState(0);
-  const [saving, setSaving] = useState(false);
   const clinic = pet?.clinic || null;
   const [showQR, setShowQR] = useState(false);
-  const [editModal, setEditModal] = useState(route.params?.openEdit === true);
   const [sharedRecordBundles, setSharedRecordBundles] = useState<SharedRecordBundle[]>([]);
   const [sharedRecordsLoading, setSharedRecordsLoading] = useState(true);
   const [sharedRecordsError, setSharedRecordsError] = useState('');
   const [sharedRecordsRetry, setSharedRecordsRetry] = useState(0);
-  const [petData, setPetData] = useState({ name: pet?.name || '', breed: pet?.breed || '', age: String(pet?.age || ''), weight: String(pet?.weight || ''), color: pet?.color || '' });
   const s = styles(tc, isDark);
   useEffect(() => {
     let active = true;
@@ -56,6 +52,10 @@ export default function PetDetailsScreen({ route, navigation }: any) {
     }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [petId, token, retry]);
+  useEffect(() => {
+    const updatedPet = route.params?.pet;
+    if (updatedPet && String(updatedPet.id) === String(petId)) setPet(updatedPet);
+  }, [route.params?.pet, petId]);
   useEffect(() => {
     let active = true;
     if (!token || !pet?.name) {
@@ -91,21 +91,7 @@ export default function PetDetailsScreen({ route, navigation }: any) {
     </>}</View>
   </SafeAreaView>;
   const qrData = JSON.stringify({ name: pet.name, species: pet.species, breed: pet.breed, owner: userName, clinic: clinic?.name });
-  const openEdit = () => {
-    setPetData({ name: pet.name || '', breed: pet.breed || '', age: String(pet.age ?? ''), weight: String(pet.weight ?? ''), color: pet.color || '' });
-    setEditModal(true);
-  };
-  const save = async () => {
-    if (!token || saving) return;
-    setSaving(true);
-    try {
-      const updated = await petsApi.update(String(petId), petData, token);
-      setPet(updated); setEditModal(false);
-      Toast.show({ type: 'success', text1: 'Profile updated!' });
-      if (route.params?.openEdit) navigation.goBack();
-    } catch (error: any) { Toast.show({ type: 'error', text1: 'Could not update profile', text2: error.message }); }
-    finally { setSaving(false); }
-  };
+  const openEdit = () => navigation.navigate('EditPetProfile', { petId, pet, source: 'account', returnTo: 'PetDetails' });
   const DOG = 'https://images.unsplash.com/photo-1587300003388-59208cc962cb?w=300&q=80';
   const CAT = 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=300&q=80';
 
@@ -201,25 +187,6 @@ export default function PetDetailsScreen({ route, navigation }: any) {
             <View style={s.qrWrap}><QRCode value={qrData} size={200} /></View>
             <Text style={s.qrName}>{pet.name}</Text><Text style={s.qrBreed}>{pet.breed}</Text><Text style={s.qrOwner}>Owner: {userName}</Text>
             <TouchableOpacity style={s.primaryBtn} onPress={() => setShowQR(false)}><Text style={s.primaryBtnText}>Close</Text></TouchableOpacity>
-          </View>
-        </View>
-      </Modal>
-      <Modal visible={editModal} transparent animationType="slide">
-        <View style={s.modalOverlay}>
-          <View style={s.editBox}>
-            <Text style={s.modalTitle}>Edit Pet Profile</Text>
-            <ScrollView>
-              {[['Name', 'name'], ['Breed', 'breed'], ['Age (years)', 'age'], ['Weight (kg)', 'weight'], ['Color', 'color']].map(([label, key]) => (
-                <View key={key} style={{ marginBottom: 14 }}>
-                  <Text style={s.label}>{label}</Text>
-                  <TextInput accessibilityLabel={label} style={s.input} value={(petData as any)[key]} onChangeText={v => setPetData(p => ({ ...p, [key]: v }))} placeholderTextColor={tc.textMuted} />
-                </View>
-              ))}
-            </ScrollView>
-            <View style={s.modalBtns}>
-              <TouchableOpacity style={s.outlineBtn} onPress={() => setEditModal(false)}><Text style={s.outlineBtnText}>Cancel</Text></TouchableOpacity>
-              <TouchableOpacity style={s.primaryBtn} disabled={saving} onPress={save}>{saving ? <ActivityIndicator color={colors.white} /> : <Text style={s.primaryBtnText}>Save</Text>}</TouchableOpacity>
-            </View>
           </View>
         </View>
       </Modal>

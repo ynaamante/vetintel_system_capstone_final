@@ -9,7 +9,7 @@ export default function NotificationButton() {
   const { notifications } = useOwnerNotifications();
   const unread = notifications.some(item => !item.read && !/outbreak|disease|epidemic/i.test(item.type));
   return <TouchableOpacity accessibilityRole="button" accessibilityLabel={unread ? 'Open notifications, unread notifications' : 'Open notifications'} onPress={() => navigation.navigate('Notifications')} style={s.icon}>
-    <Ionicons name="notifications-outline" size={22} color="#E7F4EC" />
+    <Ionicons name="notifications-outline" size={22} color="#0D4A48" />
     {unread && <View style={s.dot} />}
   </TouchableOpacity>;
 }

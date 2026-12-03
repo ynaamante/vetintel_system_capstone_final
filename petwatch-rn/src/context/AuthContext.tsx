@@ -123,24 +123,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const logout = async () => {
-    try {
-      if (token) {
-        await authApi.logout(token).catch(err => {
-          // Logout from backend may fail, but we still want to clear local state
-          console.warn('Backend logout failed:', err);
-        });
-      }
+    const sessionToken = currentToken.current || token;
+    // End the local session first so logout still works if the server is offline.
+    currentToken.current = null;
+    setIsLoggedIn(false);
+    setUser(null);
+    setToken(null);
+    setError(null);
+    setNeedsFirstPet(false);
 
-      await AsyncStorage.multiRemove(['token', 'user']);
-      currentToken.current = null;
-      setIsLoggedIn(false);
-      setUser(null);
-      setToken(null);
-      setError(null);
-      setNeedsFirstPet(false);
-    } catch (err) {
-      console.error('Logout error:', err);
-    }
+    try { await AsyncStorage.multiRemove(['token', 'user']); }
+    catch (err) { console.warn('Unable to clear saved session:', err); }
+
+    if (sessionToken) void authApi.logout(sessionToken).catch(err => {
+      console.warn('Backend logout failed:', err);
+    });
   };
 
   return (

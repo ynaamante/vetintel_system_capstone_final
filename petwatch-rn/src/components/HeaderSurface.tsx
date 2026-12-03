@@ -16,18 +16,22 @@ export const roundedScreenPanel = {
   overflow: 'hidden',
 } as const;
 
-export default function HeaderSurface({ children }: React.PropsWithChildren) {
+type Props = React.PropsWithChildren<{ tone?: 'default' | 'teal' | 'mint' }>;
+
+export default function HeaderSurface({ children, tone = 'default' }: Props) {
   const { top } = useSafeAreaInsets();
   useFocusEffect(useCallback(() => {
-    StatusBar.setBarStyle('dark-content');
+    StatusBar.setBarStyle(tone === 'teal' ? 'light-content' : 'dark-content');
     return () => StatusBar.setBarStyle('default');
-  }, []));
+  }, [tone]));
+
+  const teal = tone === 'teal';
 
   return (
     <View style={styles.surface}>
       <LinearGradient
         pointerEvents="none"
-        colors={gradients.header}
+        colors={teal ? [colors.primary, colors.deepForest] : tone === 'mint' ? ['#D3F4EF', '#C9EFEA'] : gradients.header}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 0 }}
         style={[StyleSheet.absoluteFill, { top: -top }]}
@@ -36,12 +40,12 @@ export default function HeaderSurface({ children }: React.PropsWithChildren) {
         <Svg width="100%" height="100%" viewBox={`0 0 1000 ${waveHeight}`} preserveAspectRatio="none">
           <Path
             d={`M790 24 Q890 18 1000 14 V${waveHeight} H790 Z`}
-            fill={colors.bannerEnd}
+            fill={teal ? colors.eucalyptus : colors.bannerEnd}
           />
           <Path
             d={`M-20 25 C125 12 310 6 480 6 C670 6 845 12 965 22 Q1000 25 1040 29 V${waveHeight} H-20 Z`}
-            fill={colors.primary}
-            fillOpacity={0.16}
+            fill={teal ? colors.eucalyptus : colors.primary}
+            fillOpacity={teal ? 0.38 : 0.16}
           />
         </Svg>
       </View>

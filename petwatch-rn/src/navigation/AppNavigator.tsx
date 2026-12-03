@@ -24,9 +24,14 @@ import MessagesScreen from '../screens/MessagesScreen';
 import ClinicConversationScreen from '../screens/ClinicConversationScreen';
 import AlertsScreen, { isDiseaseAlert } from '../screens/AlertsScreen';
 import AppointmentsScreen from '../screens/AppointmentsScreen';
+import AppointmentDetailsScreen from '../screens/AppointmentDetailsScreen';
 import ProfileScreen from '../screens/ProfileScreen';
+import EditOwnerProfileScreen from '../screens/EditOwnerProfileScreen';
+import PersonalContactInformationScreen from '../screens/PersonalContactInformationScreen';
+import NotificationPreferencesScreen from '../screens/NotificationPreferencesScreen';
 import PetDetailsScreen from '../screens/PetDetailsScreen';
 import PetProfileScreen from '../screens/PetProfileScreen';
+import EditPetProfileScreen from '../screens/EditPetProfileScreen';
 import ArchivedPetsScreen from '../screens/ArchivedPetsScreen';
 import AddPetScreen from '../screens/AddPetScreen';
 import ReportSymptomsScreen from '../screens/ReportSymptomsScreen';
@@ -120,11 +125,16 @@ export default function AppNavigator() {
           <>
             {needsFirstPet && <Stack.Screen name="AddPet" component={AddPetScreen} />}
             <Stack.Screen name="Main" component={TabNav} />
+            <Stack.Screen name="EditProfile" component={EditOwnerProfileScreen} options={{ animation: 'slide_from_right' }} />
+            <Stack.Screen name="NotificationPreferences" component={NotificationPreferencesScreen} options={{ animation: 'slide_from_right' }} />
+            <Stack.Screen name="NearbyClinicsFromProfile" component={NearbyClinicsScreen} options={{ animation: 'slide_from_right' }} />
+            <Stack.Screen name="PersonalContactInformation" component={PersonalContactInformationScreen} options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="Messages" component={MessagesScreen} />
             <Stack.Screen name="ClinicConversation" component={ClinicConversationScreen} />
             <Stack.Screen name="Notifications" component={AlertsScreen} />
             <Stack.Screen name="ArchivedPets" component={ArchivedPetsScreen} />
             <Stack.Screen name="PetProfile" component={PetProfileScreen} />
+            <Stack.Screen name="EditPetProfile" component={EditPetProfileScreen} options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="PetDetails" component={PetDetailsScreen} />
             {!needsFirstPet && <Stack.Screen name="AddPet" component={AddPetScreen} />}
             <Stack.Screen name="ReportSymptoms" component={ReportSymptomsScreen} />
@@ -133,6 +143,7 @@ export default function AppNavigator() {
             <Stack.Screen name="HealthReport" component={HealthReportScreen} />
             <Stack.Screen name="HealthRecordDetails" component={HealthRecordDetailsScreen} options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="BookAppointment" component={BookAppointmentScreen} />
+            <Stack.Screen name="AppointmentDetails" component={AppointmentDetailsScreen} options={{ animation: 'slide_from_right' }} />
             <Stack.Screen name="HealthTips" component={HealthTipsScreen} />
             <Stack.Screen name="ClinicSelection" component={ClinicSelectionScreen} />
           </>

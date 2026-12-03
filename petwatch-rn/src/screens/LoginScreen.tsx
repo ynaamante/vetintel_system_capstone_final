@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator, KeyboardAvoidingView, Platform, Image, useWindowDimensions } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator, KeyboardAvoidingView, Platform, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import Toast from 'react-native-toast-message';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { colors, spacing, radius } from '../theme/colors';
+import PetLayaLogo from '../components/PetLayaLogo';
 
 export default function LoginScreen({ navigation, route }: any) {
   const { login, error: sessionError } = useAuth();
@@ -16,7 +17,8 @@ export default function LoginScreen({ navigation, route }: any) {
   const [showPwd, setShowPwd] = useState(false);
   const [focusedField, setFocusedField] = useState<'email' | 'password' | null>(null);
   const { height } = useWindowDimensions();
-  const s = styles(tc, isDark, height < 700 || focusedField !== null);
+  const compact = height < 700 || focusedField !== null;
+  const s = styles(tc, isDark, compact);
 
   const handleLogin = async () => {
     if (!email || !password) {
@@ -49,13 +51,7 @@ export default function LoginScreen({ navigation, route }: any) {
     <SafeAreaView style={s.safe}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
         <View style={s.container}>
-          {!focusedField && <View style={s.brand} accessible accessibilityLabel="Vetintel logo">
-            <Image source={require('../images/LogoMark.png')} style={s.logoMark} resizeMode="contain" />
-            <View style={s.wordmarkCrop}>
-              <Image source={require('../images/LogoWordmarkTagline.png')} style={s.wordmark} resizeMode="contain" />
-            </View>
-            <Text style={s.tagline}>Better Care. Healthier Pets.</Text>
-          </View>}
+          {!focusedField && <View style={s.brand}><PetLayaLogo size={compact ? 142 : 178} /></View>}
           <View style={s.card}>
             <Text style={s.title}>Welcome Back</Text>
             <Text style={s.sub}>Sign in to access your pet health records.</Text>
@@ -114,11 +110,7 @@ export default function LoginScreen({ navigation, route }: any) {
 const styles = (tc: any, isDark: boolean, compact: boolean) => StyleSheet.create({
   safe: { flex: 1, overflow: 'hidden', backgroundColor: isDark ? colors.dark.background : colors.paleSage },
   container: { flex: 1, paddingHorizontal: spacing.md, justifyContent: 'center', paddingVertical: compact ? 12 : 28 },
-  brand: { alignItems: 'center', marginBottom: compact ? 12 : 24 },
-  logoMark: { width: compact ? 82 : 108, height: compact ? 62 : 86 },
-  wordmarkCrop: { width: 170, height: 40, overflow: 'hidden', marginTop: 1 },
-  wordmark: { width: 170, height: 52 },
-  tagline: { fontSize: 14, color: tc.textSecondary, marginTop: 1 },
+  brand: { alignItems: 'center', marginBottom: compact ? 8 : 16 },
   card: { backgroundColor: tc.surface, borderRadius: radius.xl, padding: compact ? 18 : 24, marginBottom: compact ? 0 : 16, shadowColor: colors.ink, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.1, shadowRadius: 12, elevation: 4 },
   title: { fontSize: 24, fontWeight: '700', color: tc.text, marginBottom: 4 },
   sub: { fontSize: 14, color: tc.textSecondary, marginBottom: 20 },

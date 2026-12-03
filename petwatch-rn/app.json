@@ -4,13 +4,18 @@
     "slug": "petwatch",
     "version": "1.0.0",
     "orientation": "portrait",
+    "icon": "./src/images/PetLayaLogo.png",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.petwatch.app"
     },
     "android": {
-      "package": "com.petwatch.app"
+      "package": "com.petwatch.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./src/images/PetLayaLogo.png",
+        "backgroundColor": "#FFFFFF"
+      }
     },
     "plugins": [
       "expo-status-bar",
@@ -24,7 +29,12 @@
         }
       ],
       "expo-sharing",
-      ["expo-location", { "locationWhenInUsePermission": "Use your location to find nearby veterinary clinics." }]
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Use your location to find nearby veterinary clinics."
+        }
+      ]
     ]
   }
 }
