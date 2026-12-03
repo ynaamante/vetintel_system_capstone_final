@@ -1179,8 +1179,7 @@ body .admin-content.doctor-content :is(
   .doctor-billing-attention-tabs,
   .patient-registration-tabs,
   .patient-submissions-tabs,
-  .services-management-tabs,
-  .urm-staff-tabs
+  .services-management-tabs
 ) > :is(button, a):not(.active, .is-active, .selected, [aria-current="page"], [aria-pressed="true"], [aria-selected="true"]),
 body .admin-content.doctor-content [role="tablist"] [role="tab"][aria-selected="false"] {
   background: transparent !important;

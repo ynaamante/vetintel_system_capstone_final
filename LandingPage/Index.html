@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VetIntel — Smarter Veterinary Clinic Management</title>
+<link rel="preload" href="vetintel-intro-mark.png" as="image">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@300;400;500;600;700;800&display=swap');
 
@@ -177,10 +178,10 @@
   .about-callout { background: var(--wash); border-radius: 16px; padding: 34px 30px; margin-bottom: 32px; }
   .about-callout p { font-size: 16px; color: var(--blue-text); margin: 0; max-width: 960px; }
 
-  .card-grid-3, .card-grid-4, .plans-grid, .privacy-grid, .steps-grid, .footer-top { display: grid; gap: 22px; }
+  .card-grid-3, .card-grid-4, .privacy-grid, .steps-grid, .footer-top { display: grid; gap: 22px; }
   .card-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .card-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .feature-card, .privacy-card, .step-card, .owner-card, .plan-card {
+  .feature-card, .privacy-card, .step-card, .owner-card {
     border: 1px solid var(--border); border-radius: 16px; background: #fff; box-shadow: 0 14px 30px -24px rgba(17,40,60,.25);
   }
   .feature-card { padding: 26px 22px 22px; }
@@ -188,10 +189,10 @@
     width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
     background: var(--wash-strong); color: var(--blue); margin-bottom: 18px;
   }
-  .feature-card h3, .step-card h3, .owner-card h3, .plan-card h3, .privacy-card h3 {
+  .feature-card h3, .step-card h3, .owner-card h3, .privacy-card h3 {
     font-family: var(--heading); font-size: 17px; color: var(--navy); margin: 0 0 8px; font-weight: 500;
   }
-  .feature-card p, .privacy-card p, .step-card p, .plan-card li, .owner-card li { color: var(--blue-text); font-size: 14.5px; margin: 0; }
+  .feature-card p, .privacy-card p, .step-card p, .owner-card li { color: var(--blue-text); font-size: 14.5px; margin: 0; }
 
   .steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .step-card { background: var(--wash); padding: 28px 26px 22px; }
@@ -240,13 +241,6 @@
   .registration-field input, .registration-field select { width:100%; border:1px solid var(--input-border); border-radius:12px; padding:12px; color:var(--blue-text); font:inherit; outline:none; }
   .registration-field input:focus, .registration-field select:focus { border-color:var(--blue); box-shadow:0 0 0 3px var(--focus-ring); }
   .registration-note { margin-bottom:16px; padding:12px 14px; border-radius:12px; background:var(--wash); color:var(--blue-dark); font-size:12px; }
-  .registration-plans { display:grid; gap:10px; }
-  .registration-plan { display:block; padding:14px 20px; border:2px solid var(--input-border); border-radius:14px; color:var(--navy); cursor:pointer; }
-  .registration-plan.is-selected { border-color:var(--blue); background:var(--wash); }
-  .registration-plan input { position:absolute; opacity:0; }
-  .registration-plan small { color:var(--blue-dark); }
-  .registration-features { display:flex; flex-wrap:wrap; gap:8px; }
-  .registration-feature { padding:3px 10px; border-radius:999px; background:var(--wash-strong); color:var(--blue-dark); font-size:12px; }
   .registration-footer { display:flex; flex:none; justify-content:flex-end; gap:10px; padding:12px 24px; border-top:1px solid var(--border); background:var(--hover-band); }
   .registration-footer #registrationBack { margin-right:auto; }
   .registration-footer .btn { min-width:104px; padding:11px 18px; }
@@ -294,12 +288,12 @@
   .legal-footer { display:flex; flex-shrink:0; justify-content:flex-end; padding:14px 32px 18px; border-top:1px solid var(--border); }
   .auth-modal { position:fixed; inset:0; z-index:33; display:none; align-items:center; justify-content:center; padding:18px; background:var(--overlay); }
   .auth-modal.is-open { display:flex; }
-  .auth-card, .chat-card { width:min(448px,100%); max-height:calc(100vh - 36px); overflow:auto; border-radius:24px; background:#fff; box-shadow:0 28px 80px rgba(8,54,87,.3); }
-  .auth-header, .chat-header { position:relative; padding:24px 32px; color:var(--blue-dark); background:var(--header-surface); }
-  .auth-header p, .chat-header p { margin:0 0 8px; font-size:12px; }
-  .auth-header h2, .chat-header h2 { margin:0; color:var(--blue-dark); font-family:var(--body); font-size:21px; font-weight:500; }
-  .auth-close, .chat-close { position:absolute; top:20px; right:28px; border:0; background:transparent; color:var(--blue-dark); font-size:26px; cursor:pointer; }
-  .auth-body, .chat-body { padding:24px 32px; }
+  .auth-card { width:min(448px,100%); max-height:calc(100vh - 36px); overflow:auto; border-radius:24px; background:#fff; box-shadow:0 28px 80px rgba(8,54,87,.3); }
+  .auth-header { position:relative; padding:24px 32px; color:var(--blue-dark); background:var(--header-surface); }
+  .auth-header p { margin:0 0 8px; font-size:12px; }
+  .auth-header h2 { margin:0; color:var(--blue-dark); font-family:var(--body); font-size:21px; font-weight:500; }
+  .auth-close { position:absolute; top:20px; right:28px; border:0; background:transparent; color:var(--blue-dark); font-size:26px; cursor:pointer; }
+  .auth-body { padding:24px 32px; }
   .auth-tabs { display:grid; grid-template-columns:1fr 1fr; gap:4px; margin-bottom:18px; padding:4px; border:1px solid var(--border); border-radius:12px; background:var(--wash); }
   .auth-tab { border:0; border-radius:9px; padding:10px; background:transparent; color:var(--blue-dark); cursor:pointer; }
   .auth-tab.is-active { background:var(--blue-dark); color:#fff; }
@@ -307,8 +301,8 @@
   .auth-form { display:grid; gap:14px; }
   .auth-field { display:flex; flex-direction:column; gap:7px; }
   .auth-field label { color:var(--navy); font-size:13px; }
-  .auth-field input, .chat-compose textarea { width:100%; border:1px solid var(--input-border); border-radius:12px; padding:12px; color:var(--blue-text); font:inherit; outline:none; }
-  .auth-field input:focus, .chat-compose textarea:focus { border-color:var(--blue); box-shadow:0 0 0 3px var(--focus-ring); }
+  .auth-field input { width:100%; border:1px solid var(--input-border); border-radius:12px; padding:12px; color:var(--blue-text); font:inherit; outline:none; }
+  .auth-field input:focus { border-color:var(--blue); box-shadow:0 0 0 3px var(--focus-ring); }
   .auth-hint { margin:0; padding:11px 14px; border:1px solid var(--border); border-radius:12px; background:var(--wash); color:var(--blue-dark); font-size:12px; }
   .auth-footer { margin-top:18px; padding-top:16px; border-top:1px solid var(--border); text-align:center; color:var(--blue-dark); font-size:12px; }
   .auth-footer button { border:0; background:none; color:var(--blue); cursor:pointer; }
@@ -327,35 +321,6 @@
   .signup-field input:focus { border-color:var(--blue); box-shadow:0 0 0 3px var(--focus-ring); }
   .signup-note { margin:0; padding:11px 14px; border-radius:12px; background:var(--wash); color:var(--blue-dark); font-size:12px; }
   @media (max-width:560px) { .signup-modal { padding:0; } .signup-card { max-height:100vh; border-radius:0; } .signup-header, .signup-body { padding-left:22px; padding-right:22px; } }
-  .chat-card { width:min(520px,100%); }
-  .chat-body { display:flex; flex-direction:column; height:calc(100% - 76px); gap:12px; padding:0; background:var(--hover-row); }
-  .chat-thread { display:flex; flex:1; flex-direction:column; gap:10px; overflow:auto; padding:16px 14px 8px; }
-  .chat-empty { margin:auto 0; padding:22px; border-radius:12px; background:var(--wash); color:var(--blue-dark); text-align:center; font-size:13px; }
-  .chat-template { margin:0 14px; border:1px solid var(--border); border-radius:10px; padding:9px 11px; background:#fff; color:var(--blue-dark); font:inherit; font-size:12px; outline:none; }
-  .chat-message { padding:12px 14px; border-radius:14px; background:var(--wash); color:var(--blue-dark); font-size:13px; }
-  .chat-message.mine { align-self:flex-end; background:var(--blue-dark); color:#fff; }
-  .chat-message small { display:block; margin-bottom:5px; opacity:.7; font-size:11px; }
-  .chat-reply { margin-top:10px; padding:10px; border-left:3px solid var(--blue); background:#fff; color:var(--blue-dark); }
-  .chat-compose { display:flex; gap:8px; border-top:1px solid var(--border); padding:10px 14px 12px; background:#fff; }
-  .chat-compose textarea { min-height:42px; height:42px; resize:none; }
-  .chat-compose .btn { align-self:flex-end; width:40px; height:40px; padding:0; border-radius:50%; }
-  .chat-modal { position:fixed; inset:0; z-index:33; display:none; align-items:flex-end; justify-content:flex-end; padding:0 24px 24px 0; pointer-events:none; }
-  .chat-modal.is-open { display:flex; }
-  .chat-card { position:relative; right:auto; bottom:auto; width:382px; height:520px; max-height:calc(100vh - 48px); pointer-events:auto; border-radius:22px; }
-  .chat-header { display:flex; align-items:center; gap:10px; height:76px; padding:14px 18px; }
-  .chat-admin-avatar { position:relative; display:grid; place-items:center; width:38px; height:38px; flex-shrink:0; border-radius:50%; background:var(--blue); color:#fff; font-size:13px; font-weight:600; }
-  .chat-admin-avatar::after { content:""; position:absolute; right:0; bottom:0; width:8px; height:8px; border:2px solid var(--blue-dark); border-radius:50%; background:#16a34a; }
-  .chat-admin-copy { min-width:0; }
-  .chat-admin-copy strong { display:block; color:#fff; font-size:13px; font-weight:500; }
-  .chat-admin-copy span { display:block; margin-top:2px; color:var(--wash-strong); font-size:10px; }
-  .chat-header .chat-close { top:22px; right:16px; font-size:22px; }
-  .chat-launcher { position:fixed; right:18px; bottom:18px; z-index:32; display:none; align-items:center; justify-content:center; width:58px; height:58px; padding:0; border:0; border-radius:50%; background:var(--blue-dark); color:#fff; box-shadow:0 12px 28px rgba(15,17,23,.22); cursor:pointer; }
-  .chat-launcher.is-visible { display:flex; }
-  .chat-launcher-avatar { position:relative; display:grid; place-items:center; width:42px; height:42px; border-radius:50%; background:var(--blue-dark); color:#fff; font-weight:600; }
-  .chat-launcher-avatar::after { content:""; position:absolute; right:0; bottom:1px; width:9px; height:9px; border:2px solid #fff; border-radius:50%; background:#22c55e; }
-  .chat-launcher-copy { display:none; gap:1px; text-align:left; }
-  .chat-launcher-copy strong { font-size:13px; }
-  .chat-launcher-copy span { font-size:11px; color:var(--blue-text); }
   .site-toast { position:fixed; top:50%; left:50%; z-index:40; display:none; align-items:center; gap:14px; width:min(420px,calc(100vw - 32px)); padding:22px 24px; border:1px solid var(--border); border-top:4px solid var(--botanical-teal); border-radius:16px; background:#fff; color:var(--blue-dark); box-shadow:0 20px 50px rgba(1,56,38,.2); font-size:14px; transform:translate(-50%,-50%); }
   .site-toast.is-visible { display:flex; animation:site-toast-enter .22s ease-out; }
   .site-toast-backdrop { position:fixed; inset:0; z-index:39; display:none; pointer-events:none; background:var(--overlay); }
@@ -363,22 +328,13 @@
   .site-toast-icon { display:grid; place-items:center; width:36px; height:36px; flex-shrink:0; border-radius:50%; background:var(--wash-strong); color:var(--botanical-teal); font-weight:700; }
   @keyframes site-toast-enter { from { opacity:0; transform:translate(-50%,-48%) scale(.98); } to { opacity:1; transform:translate(-50%,-50%) scale(1); } }
   @keyframes site-toast-backdrop-enter { from { opacity:0; } to { opacity:1; } }
-  @media (max-width:560px) { .nav-right { gap:10px; } .user-profile { padding-right:6px; } .user-session button { font-size:12px; } .auth-modal { padding:0; } .auth-card { max-height:100vh; border-radius:0; } .auth-header, .auth-body { padding-left:22px; padding-right:22px; } .chat-modal { padding:0 8px 8px 0; } .chat-card { width:calc(100vw - 8px); height:calc(100vh - 16px); max-height:none; } .chat-launcher { right:16px; bottom:16px; } .site-toast { width:calc(100vw - 32px); padding:20px; } }
+  @media (max-width:560px) { .nav-right { gap:10px; } .user-profile { padding-right:6px; } .user-session button { font-size:12px; } .auth-modal { padding:0; } .auth-card { max-height:100vh; border-radius:0; } .auth-header, .auth-body { padding-left:22px; padding-right:22px; } .site-toast { width:calc(100vw - 32px); padding:20px; } }
   @media (max-width:560px) { .legal-modal { padding:0; } .legal-card { max-height:100vh; border-radius:0; } .legal-header, .legal-content, .legal-footer { padding-left:22px; padding-right:22px; } .legal-list { grid-template-columns:1fr; } }
   @media (max-width:560px) { .demo-modal { padding:0; } .demo-card { max-height:100vh; border-radius:0; } .demo-header, .demo-body, .demo-footer { padding-left:22px; padding-right:22px; } .demo-form { grid-template-columns:1fr; } .demo-field.full { grid-column:auto; } }
-  @media (max-width:560px) { .registration-modal { padding:0; } .registration-card { border-radius:0; } .registration-header, .registration-body, .registration-footer { padding-left:16px; padding-right:16px; } .registration-steps { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); padding-inline:12px; } .registration-step { flex-direction:column; min-width:0; text-align:center; white-space:normal; } .registration-step::after { display:none; } .registration-form { grid-template-columns:1fr; } .registration-field.full { grid-column:auto; } }
+  @media (max-width:560px) { .registration-modal { padding:0; } .registration-card { border-radius:0; } .registration-header, .registration-body, .registration-footer { padding-left:16px; padding-right:16px; } .registration-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); padding-inline:12px; } .registration-step { flex-direction:column; min-width:0; text-align:center; white-space:normal; } .registration-step::after { display:none; } .registration-form { grid-template-columns:1fr; } .registration-field.full { grid-column:auto; } }
 
   .privacy-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .privacy-card { background: var(--wash); padding: 26px 24px; }
-
-  .plans-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; }
-  .plan-card { position: relative; padding: 28px 26px 18px; display:flex; flex-direction:column; }
-  .plan-card.popular { background: linear-gradient(180deg, var(--blue) 0%, var(--blue-dark) 100%); border: none; transform: translateY(-8px); box-shadow: 0 22px 40px -20px rgba(0,84,71,.55); }
-  .plan-badge { position:absolute; top:-14px; left:50%; transform:translateX(-50%); background:#fff; color:var(--blue-dark); border-radius:999px; font-size:12px; font-weight:800; padding:6px 14px; }
-  .plan-price { margin:8px 0 18px; font-size:14px; font-weight:700; color:var(--blue); }
-  .plan-card ul { list-style:none; padding:0; margin:0 0 22px; flex-grow:1; }
-  .plan-card li { display:flex; gap:10px; align-items:flex-start; margin-bottom:10px; }
-  .plan-card.popular h3, .plan-card.popular .plan-price, .plan-card.popular li, .plan-card.popular .check { color: #fff; }
 
   .final-cta { text-align:center; padding: 90px 0 72px; }
   .paw-mark { width:56px; height:56px; border-radius:16px; margin:0 auto 18px; display:flex; align-items:center; justify-content:center; background: var(--wash-strong); color: var(--blue); }
@@ -399,7 +355,7 @@
   @media (max-width: 980px) {
     .nav-links { display: none; }
     .hero h1 { font-size: 44px; }
-    .card-grid-3, .card-grid-4, .plans-grid, .privacy-grid, .steps-grid, .footer-top { grid-template-columns: 1fr 1fr; }
+    .card-grid-3, .card-grid-4, .privacy-grid, .steps-grid, .footer-top { grid-template-columns: 1fr 1fr; }
     .owner-cols { grid-template-columns: 1fr; }
     .owner-arrow { transform: rotate(90deg); }
   }
@@ -407,7 +363,7 @@
     .nav-inner, .container { padding-left: 22px; padding-right: 22px; }
     .hero-actions { flex-direction: column; }
     .hero-actions .btn { width: 100%; }
-    .card-grid-3, .card-grid-4, .plans-grid, .privacy-grid, .steps-grid, .footer-top { grid-template-columns: 1fr; }
+    .card-grid-3, .card-grid-4, .privacy-grid, .steps-grid, .footer-top { grid-template-columns: 1fr; }
     .hero h1 { font-size: 38px; }
     .section-head h2, .final-cta h2 { font-size: 32px; }
     .review-banner { flex-direction: column; align-items: flex-start; }
@@ -415,8 +371,43 @@
 </style>
 <link rel="stylesheet" href="landing.css">
 <script src="demo-pickers.js" defer></script>
+<script src="landing-motion.js" defer></script>
 </head>
 <body>
+
+<dialog class="landing-intro" id="landingIntro" aria-label="VetIntel introduction">
+  <div class="landing-intro-scene" aria-hidden="true">
+    <div class="landing-intro-mark"><div class="landing-intro-emblem"></div></div>
+    <div class="landing-intro-reflection"><div class="landing-intro-emblem"></div></div>
+    <div class="landing-intro-lockup">
+      <div class="landing-intro-name"></div>
+      <div class="landing-intro-tagline"></div>
+    </div>
+  </div>
+  <form method="dialog">
+    <button class="landing-intro-skip" type="submit">Skip intro</button>
+  </form>
+</dialog>
+<script>
+  (() => {
+    const intro = document.getElementById('landingIntro');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (!intro.showModal || reducedMotion.matches || (location.hash && location.hash !== '#top')) return;
+
+    const finish = () => { if (intro.open) intro.close(); };
+    const onMotionChange = event => { if (event.matches) finish(); };
+    intro.addEventListener('animationend', event => {
+      if (event.target === intro && event.animationName === 'landing-intro-exit') finish();
+    });
+    reducedMotion.addEventListener('change', onMotionChange);
+    intro.showModal();
+    const timeout = window.setTimeout(finish, 6500);
+    intro.addEventListener('close', () => {
+      window.clearTimeout(timeout);
+      reducedMotion.removeEventListener('change', onMotionChange);
+    }, { once: true });
+  })();
+</script>
 
 <!-- NAV -->
 <nav class="nav" aria-label="Primary navigation">
@@ -429,7 +420,6 @@
       <a href="#about">About</a>
       <a href="#features">Features</a>
       <a href="#how-it-works">How It Works</a>
-      <a href="#plans">Plans</a>
     </div>
     <div class="nav-right">
       <button class="btn btn-primary nav-demo" id="requestDemoNav" type="button">Request a Demo</button>
@@ -454,7 +444,32 @@
       </div>
     </div>
     <div class="hero-devices">
-      <img src="home-device-preview.png" width="1672" height="941" alt="VetIntel's disease monitoring dashboard on a laptop and PetWatch's care overview on a phone." fetchpriority="high">
+      <div class="hero-device-scene" role="img" aria-label="VetIntel's disease monitoring dashboard on a laptop and PetWatch's care overview on a phone.">
+        <div aria-hidden="true">
+          <div class="hero-laptop">
+            <div class="hero-laptop-chassis">
+              <div class="hero-laptop-base"><div class="hero-laptop-keyboard"></div></div>
+              <div class="hero-laptop-lid">
+                <div class="hero-laptop-front">
+                  <div class="hero-laptop-display"><img src="hero-laptop-screen.png" width="1918" height="951" alt="" fetchpriority="high" draggable="false"></div>
+                </div>
+                <div class="hero-laptop-cover">
+                  <svg viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
+                    <!-- Map the silver surface of the source photo onto the moving lid. -->
+                    <image href="hero-laptop-lid.jpg" width="736" height="736" transform="matrix(.003539175 .000488162 -.002413690 .003498495 -.259675101 -.859572045)"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="hero-phone-slot">
+            <div class="hero-phone">
+              <div class="hero-phone-front"><img src="hero-phone-screen.jpg" width="1080" height="2400" alt="" fetchpriority="high" draggable="false"></div>
+              <div class="hero-phone-back"></div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </header>
@@ -478,21 +493,54 @@
           <h3>Reported Confirmed Cases per Week</h3>
           <span class="demo-label">Demo data</span>
         </div>
-        <svg viewBox="0 0 560 184" role="img" aria-label="Illustrative weekly counts for November 2, 9, 16, 23, and 30: 3, 5, 4, 6, and 5 cases.">
+        <svg viewBox="0 0 560 184" role="group" aria-label="Illustrative weekly counts of confirmed cases">
           <path d="M32 20H550M32 54H550M32 88H550M32 122H550M32 20V156H550" fill="none" stroke="#cfe5e7"/>
           <g fill="#294356" font-size="14" text-anchor="end">
             <text x="23" y="25">8</text><text x="23" y="59">6</text><text x="23" y="93">4</text><text x="23" y="127">2</text><text x="23" y="161">0</text>
           </g>
           <path d="M79 156V105L184 71L289 88L394 54L499 71V156Z" fill="#dbf5f2"/>
-          <path d="M79 105L184 71L289 88L394 54L499 71" fill="none" stroke="#00847b" stroke-width="3" stroke-linejoin="round"/>
-          <g fill="#00847b">
-            <circle cx="79" cy="105" r="5"/><circle cx="184" cy="71" r="5"/><circle cx="289" cy="88" r="5"/><circle cx="394" cy="54" r="5"/><circle cx="499" cy="71" r="5"/>
-          </g>
-          <g text-anchor="middle" fill="#0c2032" font-size="17" font-weight="700">
-            <text x="79" y="93">3</text><text x="184" y="59">5</text><text x="289" y="76">4</text><text x="394" y="42">6</text><text x="499" y="59">5</text>
-          </g>
-          <g text-anchor="middle" fill="#294356" font-size="16">
-            <text x="79" y="178">Nov 2</text><text x="184" y="178">Nov 9</text><text x="289" y="178">Nov 16</text><text x="394" y="178">Nov 23</text><text x="499" y="178">Nov 30</text>
+          <path class="about-chart-line" pathLength="1" d="M79 105L184 71L289 88L394 54L499 71" fill="none" stroke="#00847b" stroke-width="3" stroke-linejoin="round"/>
+          <g class="about-chart-weeks">
+            <g class="about-chart-week" transform="translate(79)" tabindex="0" role="img" aria-label="November 2, 3 cases">
+              <rect class="about-chart-hit" x="-47" width="99.5" height="184"/>
+              <path class="about-chart-guide" d="M0 105V156"/>
+              <circle class="about-chart-dot" cy="105" r="5"/>
+              <text class="about-chart-value" y="93">3</text>
+              <text class="about-chart-date" y="178">Nov 2</text>
+              <g class="about-chart-tooltip" aria-hidden="true"><rect x="-50" width="100" height="26" rx="6"/><text y="17">Nov 2 · 3 cases</text></g>
+            </g>
+            <g class="about-chart-week" transform="translate(184)" tabindex="0" role="img" aria-label="November 9, 5 cases">
+              <rect class="about-chart-hit" x="-52.5" width="105" height="184"/>
+              <path class="about-chart-guide" d="M0 71V156"/>
+              <circle class="about-chart-dot" cy="71" r="5"/>
+              <text class="about-chart-value" y="59">5</text>
+              <text class="about-chart-date" y="178">Nov 9</text>
+              <g class="about-chart-tooltip" aria-hidden="true"><rect x="-50" width="100" height="26" rx="6"/><text y="17">Nov 9 · 5 cases</text></g>
+            </g>
+            <g class="about-chart-week" transform="translate(289)" tabindex="0" role="img" aria-label="November 16, 4 cases">
+              <rect class="about-chart-hit" x="-52.5" width="105" height="184"/>
+              <path class="about-chart-guide" d="M0 88V156"/>
+              <circle class="about-chart-dot" cy="88" r="5"/>
+              <text class="about-chart-value" y="76">4</text>
+              <text class="about-chart-date" y="178">Nov 16</text>
+              <g class="about-chart-tooltip" aria-hidden="true"><rect x="-50" width="100" height="26" rx="6"/><text y="17">Nov 16 · 4 cases</text></g>
+            </g>
+            <g class="about-chart-week" transform="translate(394)" tabindex="0" role="img" aria-label="November 23, 6 cases">
+              <rect class="about-chart-hit" x="-52.5" width="105" height="184"/>
+              <path class="about-chart-guide" d="M0 54V156"/>
+              <circle class="about-chart-dot" cy="54" r="5"/>
+              <text class="about-chart-value" y="42">6</text>
+              <text class="about-chart-date" y="178">Nov 23</text>
+              <g class="about-chart-tooltip" aria-hidden="true"><rect x="-50" width="100" height="26" rx="6"/><text y="17">Nov 23 · 6 cases</text></g>
+            </g>
+            <g class="about-chart-week" transform="translate(499)" tabindex="0" role="img" aria-label="November 30, 5 cases">
+              <rect class="about-chart-hit" x="-52.5" width="103.5" height="184"/>
+              <path class="about-chart-guide" d="M0 71V156"/>
+              <circle class="about-chart-dot" cy="71" r="5"/>
+              <text class="about-chart-value" y="59">5</text>
+              <text class="about-chart-date" y="178">Nov 30</text>
+              <g class="about-chart-tooltip" aria-hidden="true"><rect x="-50" width="100" height="26" rx="6"/><text y="17">Nov 30 · 5 cases</text></g>
+            </g>
           </g>
         </svg>
         <figcaption>Illustrative weekly counts of confirmed infectious disease cases from participating clinics.</figcaption>
@@ -646,63 +694,6 @@
   </div>
 </section>
 
-<!-- PLANS -->
-<section id="plans" class="landing-panel guide-panel" aria-labelledby="plans-heading">
-  <div class="container">
-    <div class="section-head guide-heading">
-      <span class="guide-label">Subscription Plans</span>
-      <h2 id="plans-heading">Choose the Right Plan for Your Clinic</h2>
-      <p>Select a plan that fits your clinic's size and operational needs. Pricing is available upon request.</p>
-    </div>
-    <div class="subscription-grid">
-      <article class="landing-card subscription-card">
-        <div class="subscription-intro">
-          <span class="landing-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l2-5h14l2 5M4 11v9h16v-9M9 20v-6h6v6M3 9h18v2a2 2 0 0 1-4 0 2 2 0 0 1-5 0 2 2 0 0 1-5 0 2 2 0 0 1-4 0Z"/></svg></span>
-          <div><h3>Starter</h3><p>For small clinics getting started with VetIntel.</p></div>
-        </div>
-        <p class="subscription-limit"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-16a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v3"/></svg> Up to 3 staff accounts</p>
-        <h4>What's included</h4>
-        <ul>
-          <li><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> Core Records &amp; Scheduling</li>
-          <li><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> Basic Reporting</li>
-          <li><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> Email Support</li>
-        </ul>
-        <div class="subscription-action"><button class="btn btn-primary btn-block" type="button" data-plan="Starter">Apply with This Plan</button></div>
-      </article>
-      <article class="landing-card subscription-card subscription-highlight">
-        <div class="subscription-intro">
-          <span class="landing-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-16a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v3"/></svg></span>
-          <div><h3>Professional</h3><p>For growing clinics that need more tools and control.</p></div>
-        </div>
-        <p class="subscription-limit"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-16a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v3"/></svg> Up to 15 staff accounts</p>
-        <h4>What's included</h4>
-        <ul>
-          <li><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> All Starter features</li>
-          <li><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> Inventory &amp; Billing</li>
-          <li><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> Disease Intelligence</li>
-          <li><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> Priority Support</li>
-        </ul>
-        <div class="subscription-action"><button class="btn btn-primary btn-block" type="button" data-plan="Professional">Apply with This Plan</button></div>
-      </article>
-      <article class="landing-card subscription-card">
-        <div class="subscription-intro">
-          <span class="landing-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V3h10v18m0-13h4v13M8 7h4m-4 4h4m-4 4h4"/></svg></span>
-          <div><h3>Enterprise</h3><p>For larger clinics and organizations with specialized needs.</p></div>
-        </div>
-        <p class="subscription-limit"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m1-16a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v3"/></svg> Unlimited staff accounts</p>
-        <h4>What's included</h4>
-        <ul>
-          <li><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> All Professional features</li>
-          <li><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> Custom Integrations</li>
-          <li><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> Dedicated Account Manager</li>
-          <li><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> 24/7 Support</li>
-        </ul>
-        <div class="subscription-action"><button class="btn btn-outline btn-block" type="button" data-plan="Enterprise">Apply with This Plan</button></div>
-      </article>
-    </div>
-  </div>
-</section>
-
 <!-- FINAL CTA -->
 <section class="final-cta landing-panel guide-panel" aria-labelledby="final-cta-heading">
   <div class="container">
@@ -728,7 +719,6 @@
         <a href="#about">About</a>
         <a href="#features">Features</a>
         <a href="#how-it-works">How It Works</a>
-        <a href="#plans">Plans</a>
       </div>
       <div class="footer-col">
         <h5>Resources</h5>
@@ -742,7 +732,8 @@
 
 <div class="registration-modal" id="registrationModal" aria-hidden="true">
   <div class="registration-card" role="dialog" aria-modal="true" aria-labelledby="registrationTitle">
-    <div class="registration-header">
+    <div class="registration-header companion-form-header">
+      <span class="companion-pinku companion-form-mascot" aria-hidden="true"></span>
       <p class="registration-kicker">VETINTEL — CLINIC REGISTRATION</p>
       <h2 id="registrationTitle">Apply for Your Clinic</h2>
       <button class="registration-close" id="registrationClose" aria-label="Close registration">&times;</button>
@@ -750,8 +741,7 @@
     <div class="registration-steps">
       <div class="registration-step is-active"><span>1</span>Clinic Info</div>
       <div class="registration-step"><span>2</span>Applicant Info</div>
-      <div class="registration-step"><span>3</span>Plan</div>
-      <div class="registration-step"><span>4</span>Review</div>
+      <div class="registration-step"><span>3</span>Review</div>
     </div>
     <div class="registration-body">
       <section class="registration-panel registration-info-panel is-active">
@@ -782,46 +772,9 @@
               <option>Clinic Owner</option>
               <option>Authorized Clinic Representative</option>
             </select>
-            <small id="applicantRoleHelp">Choose your role in the clinic. If approved, this contact receives the clinic administrator account.</small>
+            <small id="applicantRoleHelp">Choose your role in the clinic. Super Admin will confirm who should administer the clinic account during review.</small>
           </div>
         </div>
-      </section>
-      <section class="registration-panel registration-info-panel registration-plan-panel">
-        <h3 id="registrationPlanTitle">Plan Selection</h3>
-        <p class="registration-info-intro">Choose the plan that best fits your clinic's needs. Your selection will be reviewed before activation.</p>
-        <div class="registration-plans" role="radiogroup" aria-labelledby="registrationPlanTitle">
-          <label class="registration-plan is-selected">
-            <input type="radio" name="registrationPlan" value="Starter" checked>
-            <span class="registration-plan-copy">
-              <strong>Starter</strong>
-              <span class="registration-plan-description">A simple plan for small clinics getting started with VetIntel.</span>
-              <span class="registration-features"><span class="registration-feature">Up to 3 staff accounts</span><span class="registration-feature">Core records &amp; scheduling</span><span class="registration-feature">Basic reporting</span><span class="registration-feature">Email support</span></span>
-            </span>
-            <small>Pricing available upon request</small>
-          </label>
-          <label class="registration-plan">
-            <input type="radio" name="registrationPlan" value="Professional">
-            <span class="registration-plan-copy">
-              <strong>Professional</strong>
-              <span class="registration-plan-description">A more complete solution for growing veterinary clinics.</span>
-              <span class="registration-features"><span class="registration-feature">Up to 15 staff accounts</span><span class="registration-feature">All Starter features</span><span class="registration-feature">Inventory &amp; billing</span><span class="registration-feature">Disease intelligence</span><span class="registration-feature">Priority support</span></span>
-            </span>
-            <small>Pricing available upon request</small>
-          </label>
-          <label class="registration-plan">
-            <input type="radio" name="registrationPlan" value="Enterprise">
-            <span class="registration-plan-copy">
-              <strong>Enterprise</strong>
-              <span class="registration-plan-description">A flexible plan for larger veterinary clinics and organizations.</span>
-              <span class="registration-features"><span class="registration-feature">Unlimited staff accounts</span><span class="registration-feature">All Professional features</span><span class="registration-feature">Custom integrations</span><span class="registration-feature">Dedicated account manager</span><span class="registration-feature">24/7 support</span></span>
-            </span>
-            <small>Contact us for a quotation</small>
-          </label>
-        </div>
-        <p class="registration-plan-note">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
-          <span>Submitting an application does not activate your subscription or authorize a charge. The VetIntel team will review your request and confirm the applicable terms and next steps.</span>
-        </p>
       </section>
       <section class="registration-panel registration-info-panel registration-review-panel">
         <h3>Review Your Application</h3>
@@ -846,19 +799,8 @@
               <div><dt>Position / Role</dt><dd id="summaryApplicantRole">&mdash;</dd></div>
             </dl>
           </section>
-          <section class="registration-review-card registration-review-plan">
-            <div class="registration-review-heading"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg><h4>Selected Plan</h4><button type="button" class="registration-review-edit" data-registration-edit="2" aria-label="Edit selected plan"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 16 12-12 3 3L8 19H5v-3Zm9-9 3 3"/></svg><span>Edit</span></button></div>
-            <div class="registration-review-plan-body">
-              <strong id="summaryPlan"></strong>
-              <div>
-                <p id="summaryPlanDescription"></p>
-                <div class="registration-features" id="summaryPlanFeatures"></div>
-              </div>
-              <small id="summaryPlanPricing"></small>
-            </div>
-          </section>
         </div>
-        <p class="registration-plan-note">
+        <p class="registration-review-note">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
           <span>After submission, a VetIntel Super Administrator will review your application. We will contact you by email or phone with the result and next steps.</span>
         </p>
@@ -877,7 +819,6 @@
   <p id="applicationSuccessIntro">Thank you for applying to VetIntel. Your clinic application has been received and is awaiting review by our Super Administrator.</p>
   <dl class="application-success-details">
     <div><dt><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l5 5v13H5V3h1Zm8 0v6h5M8 13h8m-8 4h6"/></svg> Application Status</dt><dd><span class="application-pending">Pending Review</span></dd></div>
-    <div><dt><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8l10-5Zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg> Selected Plan</dt><dd id="applicationSuccessPlan"></dd></div>
   </dl>
   <p class="application-success-contact"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg> <span>We&rsquo;ll contact you at the email address you provided with the review result and next steps.</span></p>
   <form method="dialog"><button class="btn btn-primary btn-block" type="submit" autofocus>Done</button></form>
@@ -885,7 +826,8 @@
 
 <div class="demo-modal" id="demoModal" aria-hidden="true">
   <div class="demo-card" id="demoCard" role="dialog" aria-modal="true" aria-labelledby="demoTitle">
-    <div class="demo-header">
+    <div class="demo-header companion-form-header">
+      <span class="companion-pinku companion-form-mascot" aria-hidden="true"></span>
       <p>VETINTEL</p>
       <h2 id="demoTitle">Request a Demo</h2>
       <p class="demo-intro">See how VetIntel can support your veterinary clinic. Share your details and we'll contact you to arrange a demonstration.</p>
@@ -896,18 +838,14 @@
       <div class="demo-field full"><label for="demoContactPerson">Contact Person <span class="demo-required" aria-hidden="true">*</span></label><input id="demoContactPerson" autocomplete="name" placeholder="Enter your full name" required></div>
       <div class="demo-field full"><label for="demoEmail">Email Address <span class="demo-required" aria-hidden="true">*</span></label><input id="demoEmail" type="email" autocomplete="email" placeholder="name@clinic.com" required></div>
       <div class="demo-field full"><label for="demoPhone">Phone Number (Optional)</label><input id="demoPhone" type="tel" autocomplete="tel" placeholder="+63 9XX XXX XXXX"></div>
-      <div class="demo-field full">
-        <label for="demoPlan">Plan of Interest (Optional)</label>
-        <select id="demoPlan" aria-describedby="demoPlanHelp"><option value="">Select a plan</option><option>Starter</option><option>Professional</option><option>Enterprise</option></select>
-        <p class="demo-help" id="demoPlanHelp">Choose a plan or leave this blank if you haven't decided yet.</p>
-      </div>
       <fieldset class="demo-schedule">
         <legend>Preferred Demo Schedule (Optional)</legend>
         <div class="demo-schedule-fields">
-          <div class="demo-field"><label for="demoDate">Date</label><input id="demoDate" type="date" aria-describedby="demoScheduleHelp"></div>
-          <div class="demo-field"><label for="demoTime">Time</label><input id="demoTime" type="time" aria-describedby="demoScheduleHelp"></div>
+          <div class="demo-field"><label for="demoDate">Date</label><input id="demoDate" type="date" aria-describedby="demoScheduleHelp demoScheduleError"></div>
+          <div class="demo-field"><label for="demoTime">Time</label><input id="demoTime" type="time" aria-describedby="demoScheduleHelp demoScheduleError"></div>
         </div>
-        <p class="demo-help" id="demoScheduleHelp">Select your preferred date or time in Philippine time. The VetIntel team will contact you to confirm availability.</p>
+        <p class="demo-help" id="demoScheduleHelp">Select both a preferred date and time in Philippine time, or leave both blank. The VetIntel team will contact you to confirm the schedule.</p>
+        <p id="demoScheduleError" class="demo-error" role="alert" hidden></p>
       </fieldset>
       <div class="demo-field full"><label for="demoMessage">Questions or Specific Features (Optional)</label><textarea id="demoMessage" placeholder="Is there anything you'd like us to cover during the demo?"></textarea></div>
       <div class="demo-consent">
@@ -918,10 +856,10 @@
       <div class="demo-footer full"><button class="btn btn-primary" id="demoSubmit" type="submit">Submit Demo Request</button></div>
     </form>
   </div>
-  <div class="demo-success" id="demoSuccess" role="dialog" aria-modal="true">
+  <div class="demo-success" id="demoSuccess" role="dialog" aria-modal="true" aria-labelledby="demoSuccessTitle" aria-describedby="demoSuccessMessage">
     <div class="demo-success-icon">✓</div>
-    <h3>Demo Request Submitted</h3>
-    <p>Thank you! Your demo request has been sent to the VetIntel team. We will reach out to arrange a date and time.</p>
+    <h3 id="demoSuccessTitle">Demo Request Submitted!</h3>
+    <p id="demoSuccessMessage">Thank you for your interest in VetIntel. We've received your request and will contact you using the email address provided to confirm your demonstration schedule.</p>
     <button class="btn btn-primary" id="demoBackHome" type="button">Back to Home</button>
   </div>
 </div>
@@ -1399,39 +1337,75 @@
   </div>
 </div>
 
-<div class="chat-modal" id="chatModal" aria-hidden="true">
-  <div class="chat-card" role="dialog" aria-modal="true" aria-labelledby="chatTitle">
-    <div class="chat-header">
-      <span class="chat-admin-avatar">VA</span>
-      <span class="chat-admin-copy"><strong id="chatTitle">VetIntel Admin</strong><span>Super Administrator · Online</span></span>
-      <button class="chat-close" id="chatClose" aria-label="Close messages">&times;</button>
+<dialog class="companion-panel" id="companionPanel" aria-labelledby="companionTitle">
+  <header class="companion-header">
+    <span class="companion-pinku" aria-hidden="true"></span>
+    <div>
+      <h2 id="companionTitle">Hi, I’m Pinku!</h2>
+      <p>Your VetIntel guide</p>
     </div>
-    <div class="chat-body">
-      <div class="chat-thread" id="chatThread"><div class="chat-empty">Loading your conversation...</div></div>
-      <select class="chat-template" id="chatTemplate" aria-label="Choose a message template">
-        <option value="">Choose a message template...</option>
-        <option value="Hello VetIntel Admin, I need help with my account.">Account help</option>
-        <option value="Hello VetIntel Admin, I need help booking an appointment for my pet.">Appointment help</option>
-        <option value="Hello VetIntel Admin, I need help with a clinic application.">Clinic application help</option>
-        <option value="Hello VetIntel Admin, I am seeing an error in the app. Could you please help me?">Report an app error</option>
-      </select>
-      <form class="chat-compose" id="chatForm">
-        <textarea id="chatMessage" placeholder="Message VetIntel Admin..." required></textarea>
-        <button class="btn btn-primary" type="submit" aria-label="Send message">➤</button>
-      </form>
+    <form method="dialog"><button class="companion-close" type="submit" aria-label="Close VetIntel guide">&times;</button></form>
+  </header>
+  <div class="companion-start" role="group" aria-label="Choose what Pinku will show you">
+    <button class="btn btn-outline" id="companionTourButton" type="button" data-pinku-topic="all" aria-haspopup="dialog" aria-controls="companionTour">Play quick tour</button>
+    <div class="companion-topics">
+      <button type="button" data-pinku-topic="apply" aria-haspopup="dialog" aria-controls="companionTour">Apply for a clinic</button>
+      <button type="button" data-pinku-topic="demo" aria-haspopup="dialog" aria-controls="companionTour">Request a demo</button>
+      <button type="button" data-pinku-topic="petwatch" aria-haspopup="dialog" aria-controls="companionTour">Find PetWatch</button>
+      <button type="button" data-pinku-topic="privacy" aria-haspopup="dialog" aria-controls="companionTour">Privacy policy</button>
     </div>
   </div>
-</div>
-  <button class="chat-launcher" id="chatLauncher" type="button" aria-label="Open VetIntel Admin chat">
-    <span class="chat-launcher-avatar">VA</span>
-    <span class="chat-launcher-copy"><strong>VetIntel Admin</strong><span>Super Administrator · Online</span></span>
+  <section class="companion-chat" id="companionChat" aria-label="Conversation with VetIntel Super Admin">
+    <h3>Message Super Admin</h3>
+    <p class="companion-chat-hint" id="companionChatHint"></p>
+    <div class="companion-thread" id="companionThread" role="log" aria-label="Messages" tabindex="0"></div>
+    <p class="companion-chat-status" id="companionChatStatus" role="status"></p>
+    <form class="companion-compose" id="companionForm">
+      <label for="companionMessage">Your message</label>
+      <div>
+        <textarea id="companionMessage" rows="2" maxlength="2000" required placeholder="How can we help?"></textarea>
+        <button class="btn btn-primary" type="submit">Send</button>
+      </div>
+    </form>
+  </section>
+</dialog>
+<dialog class="companion-tour" id="companionTour" aria-labelledby="companionStepTitle" aria-describedby="companionTourHint">
+  <div class="companion-spotlight" id="companionSpotlight" aria-hidden="true"></div>
+  <div class="companion-tour-runner" id="companionTourRunner" aria-hidden="true" hidden>
+    <span class="companion-pinku"></span>
+  </div>
+  <section class="companion-tour-card" id="companionTourCard">
+    <div class="companion-tour-heading">
+      <span class="companion-pinku" id="companionTourAvatar" aria-hidden="true"></span>
+      <div aria-live="polite">
+        <p class="companion-step-count" id="companionStepCount"></p>
+        <h2 id="companionStepTitle"></h2>
+      </div>
+      <form method="dialog"><button class="companion-close" type="submit" aria-label="Close Pinku’s tour">&times;</button></form>
+    </div>
+    <p id="companionStepText"></p>
+    <div class="companion-tour-links" id="companionStepActions"></div>
+    <div class="companion-tour-actions">
+      <button class="btn btn-outline" type="button" id="companionPause" hidden>Pause</button>
+      <button class="btn btn-primary" type="button" id="companionDone" autofocus>Back to Pinku</button>
+    </div>
+    <p class="companion-tour-hint" id="companionTourHint"></p>
+  </section>
+</dialog>
+  <button class="companion-launcher" id="companionLauncher" type="button" aria-haspopup="dialog" aria-controls="companionPanel">
+    <span class="companion-pinku" aria-hidden="true"></span>
+    <span><strong id="companionLauncherTitle">Meet Pinku</strong><small id="companionLauncherHint">Take a tour or get help</small></span>
+    <span class="companion-heart" aria-hidden="true">♥</span>
   </button>
+  <span class="companion-announcement" id="companionAnnouncement" role="status"></span>
   <div class="site-toast-backdrop" id="siteToastBackdrop" aria-hidden="true"></div>
   <div class="site-toast" id="siteToast" role="status" aria-live="polite">
     <span class="site-toast-icon">✓</span>
     <span id="siteToastMessage">You're signed in. VetIntel Admin is available to help.</span>
   </div>
 
+<script src="landing-tour.js"></script>
+<script src="landing-companion.js"></script>
 <script>
   const landingNav = document.querySelector('.nav');
   const landingLinks = [...landingNav.querySelectorAll('.nav-links a')];
@@ -1454,7 +1428,8 @@
   window.addEventListener('load', updateLandingNav);
   updateLandingNav();
 
-  const API_BASE = window.VETINTEL_API_BASE || 'http://localhost:3000';
+  const isLocalLanding = location.protocol === 'file:' || ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+  const API_BASE = (window.VETINTEL_API_BASE ?? (isLocalLanding ? 'http://localhost:3000' : '')).replace(/\/+$/, '');
   const registrationModal = document.getElementById('registrationModal');
   const registrationPanels = [...document.querySelectorAll('.registration-panel')];
   const registrationSteps = [...document.querySelectorAll('.registration-step')];
@@ -1492,14 +1467,6 @@
         document.getElementById(target).textContent = document.getElementById(source).value.trim() || '—';
       }
       document.getElementById('summaryAddress').textContent = getRegistrationAddress() || '—';
-      const selection = document.querySelector('input[name="registrationPlan"]:checked');
-      const plan = selection.closest('.registration-plan');
-      document.getElementById('summaryPlan').textContent = selection.value;
-      document.getElementById('summaryPlanDescription').textContent = plan.querySelector('.registration-plan-description').textContent;
-      document.getElementById('summaryPlanPricing').textContent = plan.querySelector('small').textContent;
-      document.getElementById('summaryPlanFeatures').replaceChildren(
-        ...[...plan.querySelectorAll('.registration-feature')].map(feature => feature.cloneNode(true)),
-      );
     }
   }
 
@@ -1512,12 +1479,6 @@
   applicationSuccess.addEventListener('close', () => registrationTrigger?.focus({ preventScroll: true }));
   function closeRegistration() { registrationModal.classList.remove('is-open'); registrationModal.setAttribute('aria-hidden', 'true'); }
   ['getStartedBtn', 'getStartedTodayBtn', 'applyNowBtn'].forEach(id => document.getElementById(id).addEventListener('click', openRegistration));
-  document.querySelectorAll('[data-plan]').forEach(button => button.addEventListener('click', () => {
-    const selectedPlan = document.querySelector('input[name="registrationPlan"][value="' + button.dataset.plan + '"]');
-    selectedPlan.checked = true;
-    selectedPlan.dispatchEvent(new Event('change'));
-    openRegistration();
-  }));
   document.getElementById('registrationClose').addEventListener('click', closeRegistration);
   registrationModal.addEventListener('click', event => { if (event.target === registrationModal) closeRegistration(); });
   document.querySelectorAll('[data-registration-edit]').forEach(button => button.addEventListener('click', () => {
@@ -1548,8 +1509,13 @@
       applicantRole: document.getElementById('ownerPosition').value,
       phone: document.getElementById('clinicPhone').value.trim(),
       address: getRegistrationAddress(),
+      addressParts: {
+        street: document.getElementById('clinicAddress').value.trim(),
+        barangay: document.getElementById('clinicBarangay').value.trim(),
+        municipality: document.getElementById('clinicMunicipality').value.trim(),
+        province: document.getElementById('clinicProvince').value.trim(),
+      },
       staffCount,
-      plan: document.querySelector('input[name="registrationPlan"]:checked').value,
     };
     registrationNext.disabled = true;
     registrationNext.textContent = 'Submitting...';
@@ -1562,7 +1528,6 @@
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Unable to submit application');
       closeRegistration();
-      document.getElementById('applicationSuccessPlan').textContent = payload.plan;
       applicationSuccess.showModal();
     } catch (error) {
       alert(error.message || 'Unable to submit application. Please try again.');
@@ -1571,12 +1536,18 @@
       registrationNext.textContent = 'Submit Application';
     }
   });
-  document.querySelectorAll('input[name="registrationPlan"]').forEach(input => input.addEventListener('change', () => document.querySelectorAll('.registration-plan').forEach(plan => plan.classList.toggle('is-selected', plan.querySelector('input').checked))));
 
   const demoModal = document.getElementById('demoModal');
   const demoCard = document.getElementById('demoCard');
   const demoForm = document.getElementById('demoForm');
   const demoSuccess = document.getElementById('demoSuccess');
+  const demoDate = document.getElementById('demoDate');
+  const demoTime = document.getElementById('demoTime');
+  const demoScheduleError = document.getElementById('demoScheduleError');
+  const demoBackHome = document.getElementById('demoBackHome');
+  const clearDemoScheduleError = () => { demoScheduleError.hidden = true; };
+  demoForm.addEventListener('reset', clearDemoScheduleError);
+  [demoDate, demoTime].forEach(input => input.addEventListener('change', clearDemoScheduleError));
   function openDemo() { demoModal.classList.add('is-open'); demoModal.setAttribute('aria-hidden', 'false'); demoCard.hidden = false; demoForm.hidden = false; demoSuccess.classList.remove('is-visible'); }
   function closeDemo() { demoModal.classList.remove('is-open'); demoModal.setAttribute('aria-hidden', 'true'); }
   ['requestDemoNav', 'requestDemoWorkflow', 'requestDemoBtn', 'requestDemoBtn2'].forEach(id => document.getElementById(id).addEventListener('click', event => { event.preventDefault(); openDemo(); }));
@@ -1589,24 +1560,35 @@
     if (submitButton.disabled || !demoForm.reportValidity()) return;
     const errorMessage = document.getElementById('demoError');
     errorMessage.hidden = true;
+    clearDemoScheduleError();
+    if (Boolean(demoDate.value) !== Boolean(demoTime.value)) {
+      const missing = demoDate.value ? demoTime : demoDate;
+      demoScheduleError.textContent = demoDate.value
+        ? 'Select a preferred time, or clear the date.'
+        : 'Select a preferred date, or clear the time.';
+      demoScheduleError.hidden = false;
+      (document.getElementById(missing.id + 'Trigger') || missing).focus();
+      return;
+    }
     const payload = {
       clinic_name: document.getElementById('demoClinicName').value.trim(),
       contact_name: document.getElementById('demoContactPerson').value.trim(),
       email: document.getElementById('demoEmail').value.trim(),
       phone: document.getElementById('demoPhone').value.trim(),
-      plan_interest: document.getElementById('demoPlan').value,
-      preferred_date: document.getElementById('demoDate').value,
-      preferred_time: document.getElementById('demoTime').value,
+      preferred_date: demoDate.value,
+      preferred_time: demoTime.value,
       notes: document.getElementById('demoMessage').value.trim(),
+      privacy_acknowledged: document.getElementById('demoPrivacyAck').checked,
     };
     submitButton.disabled = true;
     try {
       const response = await fetch(`${API_BASE}/api/demo-requests`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'Unable to submit demo request');
+      const result = await response.json().catch(() => null);
+      if (response.status !== 201 || !result?.id) throw new Error(result?.error || 'Unable to submit demo request. Please try again.');
       demoForm.reset();
       demoCard.hidden = true;
       demoSuccess.classList.add('is-visible');
+      if (demoModal.classList.contains('is-open')) demoBackHome.focus();
     } catch (error) {
       errorMessage.textContent = error.message || 'Unable to submit demo request. Please try again.';
       errorMessage.hidden = false;
@@ -1614,7 +1596,7 @@
       submitButton.disabled = false;
     }
   });
-  document.getElementById('demoBackHome').addEventListener('click', closeDemo);
+  demoBackHome.addEventListener('click', closeDemo);
 
   let legalTrigger;
   function openLegal(id) {
@@ -1660,20 +1642,23 @@
   }));
 
   const authModal = document.getElementById('authModal');
-  const chatModal = document.getElementById('chatModal');
   const authForm = document.getElementById('authForm');
   const authSubmit = document.getElementById('authSubmit');
   const authSubtitle = document.getElementById('authSubtitle');
-  const chatLauncher = document.getElementById('chatLauncher');
   const siteToastBackdrop = document.getElementById('siteToastBackdrop');
   const siteToast = document.getElementById('siteToast');
   const siteToastMessage = document.getElementById('siteToastMessage');
-  const chatTemplate = document.getElementById('chatTemplate');
   const userSession = document.getElementById('userSession');
   const userName = document.getElementById('userName');
   const userAvatar = document.getElementById('userAvatar');
   let selectedAudience = 'Clinic Owner';
   let authSession = null;
+  const companion = setupLandingCompanion({
+    apiBase: API_BASE,
+    getSession: () => authSession,
+    getAudience: () => selectedAudience,
+    openPrivacyPolicy: () => openLegal('privacyPolicyModal'),
+  });
   let siteToastTimer;
   const signupModal = document.getElementById('signupModal');
   const signupForm = document.getElementById('signupForm');
@@ -1746,19 +1731,6 @@
     }
   });
 
-  async function loadMessages() {
-    const response = await fetch(`${API_BASE}/api/my-messages`, { headers: { Authorization: `Bearer ${authSession.token}` } });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || 'Unable to load messages');
-    const thread = document.getElementById('chatThread');
-    thread.innerHTML = result.length ? result.flatMap(message => [
-      `<div class="chat-message mine"><small>You</small>${escapeHtml(message.body)}</div>`,
-      ...(message.replies || []).map(reply => `<div class="chat-message"><small>VetIntel Admin</small>${escapeHtml(reply.body)}</div>`),
-    ]).join('') : '<div class="chat-empty">No messages yet. Send a message to the VetIntel Admin team.</div>';
-  }
-  function escapeHtml(value) { return String(value).replace(/[&<>"']/g, character => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#039;' }[character])); }
-  function openChat() { chatModal.classList.add('is-open'); chatModal.setAttribute('aria-hidden', 'false'); chatLauncher.classList.remove('is-visible'); loadMessages().catch(error => { document.getElementById('chatThread').innerHTML = `<div class="chat-empty">${escapeHtml(error.message)}</div>`; }); }
-  function closeChat() { chatModal.classList.remove('is-open'); chatModal.setAttribute('aria-hidden', 'true'); if (authSession) chatLauncher.classList.add('is-visible'); }
   function showSiteToast(message) {
     siteToastMessage.textContent = message;
     siteToastBackdrop.classList.add('is-visible');
@@ -1777,22 +1749,12 @@
     userName.textContent = name;
     userAvatar.textContent = initials;
     userSession.classList.add('is-visible');
-    chatLauncher.classList.add('is-visible');
     showSiteToast("You're signed in. VetIntel Admin is available to help.");
   }
-  document.getElementById('chatClose').addEventListener('click', closeChat);
-  chatLauncher.addEventListener('click', openChat);
-  chatTemplate.addEventListener('change', () => {
-    if (chatTemplate.value) {
-      document.getElementById('chatMessage').value = chatTemplate.value;
-      document.getElementById('chatMessage').focus();
-    }
-  });
   document.getElementById('signOutButton').addEventListener('click', () => {
     authSession = null;
-    closeChat();
+    companion.resetSession();
     userSession.classList.remove('is-visible');
-    chatLauncher.classList.remove('is-visible');
     hideSiteToast();
   });
   authForm.addEventListener('submit', async event => {
@@ -1810,32 +1772,6 @@
       alert(error.message || 'Unable to sign in. Please try again.');
     } finally {
       authSubmit.disabled = false;
-    }
-  });
-  document.getElementById('chatForm').addEventListener('submit', async event => {
-    event.preventDefault();
-    const input = document.getElementById('chatMessage');
-    const body = input.value.trim();
-    if (!body || !authSession) return;
-    try {
-      const response = await fetch(`${API_BASE}/api/messages`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${authSession.token}` },
-        body: JSON.stringify({
-          sender_name: authSession.name || authSession.email,
-          sender_email: authSession.email,
-          audience: selectedAudience,
-          subject: 'Message to VetIntel Admin',
-          body,
-        }),
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'Unable to send message');
-      input.value = '';
-      chatTemplate.value = '';
-      await loadMessages();
-    } catch (error) {
-      alert(error.message || 'Unable to send message. Please try again.');
     }
   });
 </script>

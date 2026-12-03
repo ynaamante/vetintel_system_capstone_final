@@ -6,13 +6,9 @@ import {
   Search,
   ChevronRight,
   Building2,
-  CheckCircle,
-  Clock,
-  XCircle,
   MoreVertical,
   Eye,
   CheckSquare,
-  Check,
   Pause,
   PlayCircle,
   Edit,
@@ -22,17 +18,36 @@ import {
   Phone,
   MapPin,
   Plus,
-  RefreshCw,
-  Send,
 } from 'lucide-react';
 import { Toast } from '../ui/Toast';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import ClinicApplicationDetails from './ClinicApplicationDetails';
+import type { ApplicationReviewStatus, ClinicApplication } from './ClinicApplicationDetails';
+
+const applicationStatuses = {
+  pending: { label: 'Pending', colors: 'bg-[#fff1c9] text-[#876000]' },
+  under_review: { label: 'Under Review', colors: 'bg-[#dff2fc] text-[#155c7b]' },
+  approved: { label: 'Approved', colors: 'bg-[#d8f7e9] text-[#076648]' },
+  rejected: { label: 'Rejected', colors: 'bg-[#ffe0e0] text-[#a32b2b]' },
+  needs_information: { label: 'Needs Information', colors: 'bg-[#eee8ff] text-[#5c349b]' },
+};
+type ApplicationStatus = ApplicationReviewStatus;
+type ClinicStatus = ApplicationStatus | 'active' | 'suspended' | 'pending_activation';
+
+function applicationStatus(clinic: ClinicRecord): ApplicationStatus {
+  if (clinic.application?.status) return clinic.application.status;
+  const { status } = clinic;
+  return status === 'active' || status === 'suspended' || status === 'pending_activation' ? 'approved' : status;
+}
 
 const statusColors = {
   active: 'bg-green-100 text-green-700',
   pending: 'bg-yellow-100 text-yellow-700',
   suspended: 'bg-red-100 text-red-700',
   rejected: 'bg-red-100 text-red-700',
+  approved: applicationStatuses.approved.colors,
+  under_review: applicationStatuses.under_review.colors,
+  needs_information: applicationStatuses.needs_information.colors,
+  pending_activation: applicationStatuses.approved.colors,
 };
 
 export type ClinicRecord = {
@@ -47,26 +62,60 @@ export type ClinicRecord = {
   doctors: number;
   receptionists: number;
   totalStaff: number;
-  status: 'active' | 'pending' | 'suspended' | 'rejected';
-  application?: {
-  ownerEmail?: string;
-  ownerPhone?: string;
-  applicantRole?: string | null;
-  staffCount?: number;
-  requestedRoles?: Array<{ role?: string; count?: number }>;
-  plan?: string;
+  status: ClinicStatus;
+  application?: ClinicApplication;
 };
+
+type ClinicResponse = Pick<ClinicRecord, 'id' | 'name' | 'email' | 'phone' | 'address'> & {
+  owner?: string;
+  created_at?: string;
+  doctors?: number | string;
+  receptionists?: number | string;
+  total_users?: number | string;
+  status?: string;
+  metadata?: { status?: string; application?: ClinicRecord['application'] };
 };
+
+const submissionDate = new Intl.DateTimeFormat('en-PH', {
+  timeZone: 'Asia/Manila', year: 'numeric', month: 'short', day: 'numeric',
+});
+
+function mapClinic(clinic: ClinicResponse): ClinicRecord {
+  const status = (clinic.status || clinic.metadata?.status || 'active').trim().toLowerCase().replace(/[\s-]+/g, '_');
+  const submittedAt = clinic.created_at ? Date.parse(clinic.created_at) : NaN;
+  return {
+    id: clinic.id,
+    name: clinic.metadata?.application?.clinicName || clinic.name,
+    owner: clinic.owner || 'Unknown',
+    email: clinic.email,
+    ownerEmail: clinic.metadata?.application?.ownerEmail,
+    phone: clinic.phone,
+    address: clinic.address,
+    registrationDate: Number.isFinite(submittedAt) ? submissionDate.format(submittedAt) : '—',
+    doctors: Number(clinic.doctors) || 0,
+    receptionists: Number(clinic.receptionists) || 0,
+    totalStaff: Number(clinic.total_users) || 0,
+    application: clinic.metadata?.application,
+    status: Object.prototype.hasOwnProperty.call(statusColors, status) ? status as ClinicStatus : clinic.metadata?.application ? 'pending' : 'active',
+  };
+}
+
+function isApplication(clinic: ClinicRecord) {
+  return Boolean(clinic.application) || Object.prototype.hasOwnProperty.call(applicationStatuses, clinic.status);
+}
 
 export function ClinicManagement() {
   const [activeTab] = useState<'overview' | 'detailed'>('overview');
-  const [selectedStatus, setSelectedStatus] = useState<string>('all');
+  const [selectedStatus, setSelectedStatus] = useState<ClinicStatus | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [showActionMenu, setShowActionMenu] = useState<number | null>(null);
-  const [showApproveModal, setShowApproveModal] = useState(false);
   const [showSuspendModal, setShowSuspendModal] = useState(false);
+  const [suspensionReason, setSuspensionReason] = useState('');
+  const [suspending, setSuspending] = useState(false);
   const [selectedClinic, setSelectedClinic] = useState<number | null>(null);
   const [clinics, setClinics] = useState<ClinicRecord[]>([]);
+  const [applicationsLoading, setApplicationsLoading] = useState(true);
+  const [applicationsLoadError, setApplicationsLoadError] = useState(false);
   const [editingClinic, setEditingClinic] = useState<ClinicRecord | null>(null);
   const [editForm, setEditForm] = useState({ name: '', owner: '', email: '', phone: '', address: '' });
   const [showCreateModal, setShowCreateModal] = useState(false);
@@ -76,40 +125,14 @@ export function ClinicManagement() {
   const [createClinicForm, setCreateClinicForm] = useState({
     name: '',
     owner: '',
+    applicantRole: '',
     email: '',
     phone: '',
     address: '',
     staff: '',
-    plan: 'Starter',
     notes: '',
-    timezone: 'UTC',
   });
   const [toast, setToast] = useState<string | null>(null);
-  const [toastVariant, setToastVariant] = useState<'success' | 'error'>('success');
-  const [approvalResult, setApprovalResult] = useState<{
-    clinicName: string;
-    ownerName: string;
-    email: string;
-    temporaryPassword: string;
-    emailSent: boolean;
-    warning?: string;
-  } | null>(null);
-  const [approvalStep, setApprovalStep] = useState<2 | 3>(2);
-  const [approvalPassword, setApprovalPassword] = useState('');
-  const [isApproving, setIsApproving] = useState(false);
-
-  const generateTemporaryPassword = () => {
-    const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
-    return Array.from({ length: 8 }, () => alphabet[Math.floor(Math.random() * alphabet.length)]).join('');
-  };
-
-  const openApprovalWizard = (clinicId: number) => {
-    setSelectedClinic(clinicId);
-    setApprovalPassword(generateTemporaryPassword());
-    setApprovalStep(2);
-    setApprovalResult(null);
-    setShowApproveModal(true);
-  };
 
   const exportToCSV = () => {
     if (clinics.length === 0) {
@@ -341,30 +364,13 @@ export function ClinicManagement() {
           headers: token ? { Authorization: `Bearer ${token}` } : {},
             });
         if (!response.ok) throw new Error('Failed to fetch clinics');
-        const data = await response.json();
-        // Map database clinics to component ClinicRecord type
-        setClinics(data.map((clinic: any) => {
-          const status = clinic.status || clinic.metadata?.status || 'active';
-          return {
-            id: clinic.id,
-            name: clinic.name,
-            owner: clinic.owner || 'Unknown',
-            email: clinic.email,
-            ownerEmail: clinic.metadata?.application?.ownerEmail || clinic.email,
-            phone: clinic.phone,
-            address: clinic.address,
-            registrationDate: new Date(clinic.created_at).toLocaleDateString(),
-            doctors: clinic.doctors || 0,
-            receptionists: clinic.receptionists || 0,
-            totalStaff: clinic.metadata?.application?.staffCount ?? clinic.total_users ?? 0,
-            application: clinic.metadata?.application,
-            status: (status === 'pending' ? 'pending' : status === 'suspended' ? 'suspended' : status === 'rejected' ? 'rejected' : 'active') as ClinicRecord['status'],
-          };
-        }));
+        const data: ClinicResponse[] = await response.json();
+        setClinics(data.map(mapClinic).filter(isApplication));
       } catch (error) {
-        console.error('Failed to fetch clinics:', error);
-        setToast('Failed to load clinics');
-        setTimeout(() => setToast(null), 3000);
+        console.error('Failed to fetch clinic applications:', error);
+        setApplicationsLoadError(true);
+      } finally {
+        setApplicationsLoading(false);
       }
     };
 
@@ -428,80 +434,32 @@ export function ClinicManagement() {
     }
   }
 
-  const filteredClinics = clinics.filter((clinic) => {
-    const matchesStatus =
-      selectedStatus === 'all' || clinic.status === selectedStatus;
-    const matchesSearch =
-      clinic.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      clinic.owner.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesStatus && matchesSearch;
-  });
-  const approvalClinic = clinics.find(clinic => clinic.id === selectedClinic);
-  const handleApprove = async () => {
-    if (!selectedClinic) return;
-
-    try {
-      setIsApproving(true);
-      const token = localStorage.getItem('vetintel_token');
-      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-      if (token) headers.Authorization = `Bearer ${token}`;
-
-      const response = await fetch(`/api/clinics/${selectedClinic}`, {
-        method: 'PUT',
-        headers,
-        body: JSON.stringify({ status: 'active', temporaryPassword: approvalPassword }),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        setToast(errorData.error || 'Failed to approve clinic');
-        setTimeout(() => setToast(null), 3000);
-        return;
-      }
-
-      const updatedClinic = await response.json();
-      setClinics((prev) => prev.map((clinic) =>
-        clinic.id === updatedClinic.id
-          ? { ...clinic, status: updatedClinic.status || 'active' }
-          : clinic
-      ));
-      setSelectedClinic(null);
-      const credentials = updatedClinic.ownerCredentials;
-      if (credentials) {
-        setApprovalResult({
-          clinicName: updatedClinic.name,
-          ownerName: updatedClinic.owner || 'Clinic Owner',
-          email: credentials.email,
-          temporaryPassword: credentials.temporaryPassword || approvalPassword,
-          emailSent: credentials.emailSent === true,
-          warning: credentials.emailDeliveryWarning,
-        });
-      }
-      setShowApproveModal(false);
-      setApprovalStep(3);
-      setToast(credentials?.emailSent ? 'Clinic approved and owner account email sent.' : 'Clinic approval completed.');
-      setTimeout(() => setToast(null), 3000);
-    } catch (error) {
-      console.error('Failed to approve clinic:', error);
-      setToast('Failed to approve clinic');
-      setTimeout(() => setToast(null), 3000);
-    } finally {
-      setIsApproving(false);
-    }
-  };
-
+  const search = searchQuery.trim().toLowerCase();
+  const filteredClinics = clinics.filter(clinic => (
+    (selectedStatus === 'all' || (activeTab === 'overview' ? applicationStatus(clinic) : clinic.status) === selectedStatus)
+    && [clinic.name, clinic.application?.ownerName || clinic.owner, clinic.ownerEmail].some(value => value?.toLowerCase().includes(search))
+  ));
+  const statusFilters = [
+    { value: 'all' as const, label: 'All', count: clinics.length },
+    ...(Object.keys(applicationStatuses) as ApplicationStatus[]).map(value => ({
+      value,
+      label: applicationStatuses[value].label,
+      count: clinics.filter(clinic => applicationStatus(clinic) === value).length,
+    })),
+  ];
   const handleSuspend = async () => {
-    if (!selectedClinic) return;
+    if (!selectedClinic || !suspensionReason.trim() || suspending) return;
+    setSuspending(true);
 
     try {
       const token = localStorage.getItem('vetintel_token');
       const headers: Record<string, string> = { 'Content-Type': 'application/json' };
       if (token) headers.Authorization = `Bearer ${token}`;
 
-      const response = await fetch(`/api/clinics/${selectedClinic}`, {
-        method: 'PUT',
+      const response = await fetch(`/api/clinics/${selectedClinic}/access`, {
+        method: 'PATCH',
         headers,
-        body: JSON.stringify({ status: 'suspended' }),
+        body: JSON.stringify({ status: 'suspended', reason: suspensionReason.trim() }),
       });
 
       if (!response.ok) {
@@ -525,42 +483,8 @@ export function ClinicManagement() {
       console.error('Failed to suspend clinic:', error);
       setToast('Failed to suspend clinic');
       setTimeout(() => setToast(null), 3000);
-    }
-  };
-
-  const rejectApplication = async (clinic: ClinicRecord) => {
-    try {
-      const token = localStorage.getItem('vetintel_token');
-      const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-      if (token) headers.Authorization = 'Bearer ' + token;
-
-      const response = await fetch(`/api/clinics/${clinic.id}`, {
-        method: 'PUT',
-        headers,
-        body: JSON.stringify({ status: 'rejected' }),
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        setToastVariant('error');
-        setToast(errorData.error || 'Failed to reject application');
-        setTimeout(() => setToast(null), 3000);
-        return;
-      }
-
-      const updatedClinic = await response.json();
-      setClinics((prev) => prev.map((item) =>
-        item.id === clinic.id ? { ...item, status: updatedClinic.status || 'rejected' } : item
-      ));
-      setViewingClinic(null);
-      setToastVariant('error');
-      setToast(`Application for ${clinic.name} has been rejected.`);
-      setTimeout(() => setToast(null), 3000);
-    } catch (error) {
-      console.error('Failed to reject application:', error);
-      setToastVariant('error');
-      setToast('Failed to reject application');
-      setTimeout(() => setToast(null), 3000);
+    } finally {
+      setSuspending(false);
     }
   };
 
@@ -570,8 +494,8 @@ export function ClinicManagement() {
       const headers: Record<string, string> = { 'Content-Type': 'application/json' };
       if (token) headers.Authorization = `Bearer ${token}`;
 
-      const response = await fetch(`/api/clinics/${clinicId}`, {
-        method: 'PUT',
+      const response = await fetch(`/api/clinics/${clinicId}/access`, {
+        method: 'PATCH',
         headers,
         body: JSON.stringify({ status: 'active' }),
       });
@@ -599,8 +523,15 @@ export function ClinicManagement() {
   };
 
   async function handleCreateClinic() {
-    if (!createClinicForm.name.trim()) {
-      setToast('Clinic name is required');
+    const { name, owner, applicantRole, email, phone, address, staff, notes } = createClinicForm;
+    if (![name, owner, applicantRole, email, phone, address].every(value => value.trim())) {
+      setToast('Enter the clinic name, address, applicant name, position, email, and phone number');
+      setTimeout(() => setToast(null), 3000);
+      return;
+    }
+    const staffCount = staff ? Number(staff) : null;
+    if (staffCount !== null && (!Number.isSafeInteger(staffCount) || staffCount < 1)) {
+      setToast('Enter a whole number greater than zero for staff accounts');
       setTimeout(() => setToast(null), 3000);
       return;
     }
@@ -614,10 +545,12 @@ export function ClinicManagement() {
         headers.Authorization = `Bearer ${token}`;
       }
 
-      const response = await fetch('/api/clinics', {
+      const response = await fetch('/api/clinic-applications', {
         method: 'POST',
         headers,
-        body: JSON.stringify(createClinicForm),
+        body: JSON.stringify({ name: name.trim(), address: address.trim(), clinicEmail: email.trim(),
+          ownerName: owner.trim(), ownerEmail: email.trim(), ownerPhone: phone.trim(), phone: phone.trim(), applicantRole,
+          staffCount, notes: notes.trim() }),
       });
 
       if (!response.ok) {
@@ -627,26 +560,13 @@ export function ClinicManagement() {
         return;
       }
 
-      const newClinic = await response.json();
-      setClinics(prev => [
-        {
-          id: newClinic.id,
-          name: newClinic.name,
-          owner: newClinic.owner || 'Unknown',
-          email: newClinic.email,
-          phone: newClinic.phone,
-          address: newClinic.address,
-          registrationDate: new Date(newClinic.created_at).toLocaleDateString(),
-          doctors: 0,
-          receptionists: 0,
-          totalStaff: 0,
-          status: (newClinic.status || 'active') as ClinicRecord['status'],
-        },
-        ...prev,
-      ]);
-      setCreateClinicForm({ name: '', owner: '', email: '', phone: '', address: '', staff: '', plan: 'Starter', notes: '', timezone: 'UTC' });
+      const newClinic: ClinicResponse = await response.json();
+      setClinics(prev => [mapClinic(newClinic), ...prev]);
+      setSelectedStatus('pending');
+      setSearchQuery('');
+      setCreateClinicForm({ name: '', owner: '', applicantRole: '', email: '', phone: '', address: '', staff: '', notes: '' });
       setShowCreateModal(false);
-      setToast('Clinic added successfully');
+      setToast('Clinic application submitted.');
       setTimeout(() => setToast(null), 3000);
     } catch (error) {
       console.error('Failed to create clinic:', error);
@@ -690,17 +610,11 @@ export function ClinicManagement() {
       <div className="relative isolate overflow-hidden rounded-xl border border-[#c6e5e1] bg-gradient-to-br from-white via-[#f5fbfa] to-[#e2f4f1]">
         <div aria-hidden="true" className="pointer-events-none absolute bottom-0 right-0 z-0 h-[78%] w-[22%] rounded-tl-[100%] bg-[#c9ebe5]" />
         <div className="relative z-10 flex items-center gap-2 overflow-x-auto px-2.5 py-2">
-          {[
-            ['all', 'All', clinics.length],
-            ['pending', 'Pending', clinics.filter((clinic) => clinic.status === 'pending').length],
-            ['under_review', 'Under Review', 1],
-            ['active', 'Approved', clinics.filter((clinic) => clinic.status === 'active').length],
-            ['rejected', 'Rejected', 1],
-            ['needs_information', 'Needs Information', 1],
-          ].map(([value, label, count]) => (
+          {statusFilters.map(({ value, label, count }) => (
             <button
               key={value}
-              onClick={() => setSelectedStatus(value as string)}
+              onClick={() => setSelectedStatus(value)}
+              aria-pressed={selectedStatus === value}
               className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${selectedStatus === value ? 'border-[#16837d] bg-[#16837d] text-white shadow-sm' : 'border-[#c6e5e1] bg-white/80 text-[#315f5e] hover:border-[#9ecfc8] hover:bg-[#e8f6f3]'}`}
             >
               {label}<span className={`rounded-full px-1.5 py-0.5 text-[10px] leading-none ${selectedStatus === value ? 'bg-white/20 text-white' : 'bg-[#e5f4f1] text-[#527b79]'}`}>{count}</span>
@@ -710,7 +624,7 @@ export function ClinicManagement() {
         <div className="relative z-10 flex items-center justify-between gap-3 px-2.5 pb-2">
           <div className="relative min-w-[220px] max-w-[600px] flex-1">
             <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#58a49b]" />
-            <input type="text" placeholder="Search clinics..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="w-full rounded-full border border-[#c6e5e1] bg-white/80 py-2 pl-8 pr-3 text-xs text-[#173f40] placeholder:text-[#829e9b] outline-none transition focus:border-[#16837d] focus:ring-0" />
+            <input type="text" aria-label="Search clinic applications" placeholder="Search clinic, applicant, or email..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="w-full rounded-full border border-[#c6e5e1] bg-white/80 py-2 pl-8 pr-3 text-xs text-[#173f40] placeholder:text-[#829e9b] outline-none transition focus:border-[#16837d] focus:ring-0" />
           </div>
           <button onClick={() => setShowCreateModal(true)} className="inline-flex shrink-0 items-center rounded-full bg-[#16837d] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#105f5a]"><Plus className="mr-1 h-3.5 w-3.5" />New Application</button>
         </div>
@@ -729,30 +643,29 @@ export function ClinicManagement() {
                       Clinic Name
                     </th>
                     <th className="px-3 py-2.5 text-left text-xs font-semibold text-white">
-                      Owner Name
+                      Applicant Name
                     </th>
                     <th className="px-3 py-2.5 text-left text-xs font-semibold text-white">
                       Contact Email
                     </th>
                     <th className="px-3 py-2.5 text-left text-xs font-semibold text-white">
-                      Staff Req.
+                      Staff Accounts
                     </th>
-                    <th className="px-3 py-2.5 text-left text-xs font-semibold text-white">Plan</th>
-                    <th className="px-3 py-2.5 text-left text-xs font-semibold text-white">Type</th>
                     <th className="px-3 py-2.5 text-left text-xs font-semibold text-white">Submitted</th>
                     <th className="px-3 py-2.5 text-left text-xs font-semibold text-white">Status</th>
                     <th className="px-3 py-2.5 text-left text-xs font-semibold text-white" aria-label="Clinic details" />
                   </tr>
                 </thead>
                 <tbody className="bg-white divide-y divide-[#e1efed]">
-                  {filteredClinics.map((clinic) => (
-                    <tr
+                  {filteredClinics.map(clinic => {
+                    const status = applicationStatuses[applicationStatus(clinic)];
+                    return <tr
                       key={clinic.id}
                       tabIndex={0}
                       aria-label={`Open application details for ${clinic.name}`}
                       onClick={() => setViewingClinic(clinic)}
                       onKeyDown={event => {
-                        if (event.key === 'Enter' || event.key === ' ') {
+                        if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
                           event.preventDefault();
                           setViewingClinic(clinic);
                         }
@@ -769,42 +682,33 @@ export function ClinicManagement() {
                         </Link>
                       </td>
                       <td className="px-3 py-3 whitespace-nowrap text-sm text-[#526B62]">
-                        {clinic.owner}
+                        {clinic.application?.ownerName || clinic.owner}
                       </td>
                       <td className="px-3 py-3 whitespace-nowrap text-sm text-[#526B62]">
-                        {clinic.email || '—'}
+                        {clinic.ownerEmail || '—'}
                       </td>
                       <td className="px-3 py-3 whitespace-nowrap text-sm text-[#526B62]">
-                        {clinic.totalStaff}
+                        {clinic.application?.staffCount ?? '—'}
                       </td>
                       <td className="px-3 py-3 whitespace-nowrap text-sm text-[#526B62]">
-                     {clinic.application?.plan || 'Starter'}
-                    </td>
-                      <td className="px-3 py-3 whitespace-nowrap text-sm text-[#526B62]">New Registration</td>
-                      <td className="px-3 py-3 whitespace-nowrap text-sm text-[#526B62]">
-                        {new Date(clinic.registrationDate).toLocaleDateString()}
+                        {clinic.registrationDate}
                       </td>
                       <td className="px-3 py-3 whitespace-nowrap">
-                        <span
-                          className={`px-2 py-1 rounded-full text-xs font-medium ${
-                            clinic.status === 'active' ? 'bg-[#d8f7e9] text-[#078c63]' : clinic.status === 'pending' ? 'bg-[#fff1c9] text-[#c98200]' : 'bg-[#ffe0e0] text-[#c43636]'
-                          }`}
-                        >
-                          {clinic.status === 'active' ? 'Approved' : clinic.status === 'pending' ? 'Pending' : 'Rejected'}
-                        </span>
+                        <span className={"rounded-full px-2 py-1 text-xs font-medium " + status.colors}>{status.label}</span>
                       </td>
                       <td className="px-3 py-3 whitespace-nowrap text-center">
                         <button
                           type="button"
                           onClick={event => { event.stopPropagation(); setViewingClinic(clinic); }}
-                          aria-label={`View ${clinic.name}`}
+                          aria-label={"Open application details for " + clinic.name}
                           className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#16837d] transition hover:bg-[#e5f4f1]"
                         >
                           <ChevronRight className="h-4 w-4" />
                         </button>
                       </td>
-                    </tr>
-                  ))}
+                    </tr>;
+                  })}
+                  {!filteredClinics.length && <tr><td colSpan={7} className="px-3 py-8 text-center text-sm text-[#526B62]">{applicationsLoading ? 'Loading clinic applications...' : applicationsLoadError ? 'Unable to load clinic applications.' : 'No clinic applications match this view.'}</td></tr>}
                 </tbody>
               </table>
             </div>
@@ -924,7 +828,7 @@ export function ClinicManagement() {
                     {clinic.owner}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                    {new Date(clinic.registrationDate).toLocaleDateString()}
+                    {clinic.registrationDate}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                     {clinic.doctors}
@@ -966,7 +870,7 @@ export function ClinicManagement() {
                               {clinic.status === 'pending' && (
                                 <button
                                   onClick={() => {
-                                    openApprovalWizard(clinic.id);
+                                    setViewingClinic(clinic);
                                     setShowActionMenu(null);
                                   }}
                                   className="w-full flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
@@ -979,6 +883,7 @@ export function ClinicManagement() {
                                 <button
                                   onClick={() => {
                                     setSelectedClinic(clinic.id);
+                                    setSuspensionReason('');
                                     setShowSuspendModal(true);
                                     setShowActionMenu(null);
                                   }}
@@ -1035,7 +940,7 @@ export function ClinicManagement() {
       )}
 
       {/* Toast */}
-      {toast && <Toast message={toast} variant={toastVariant} onClose={() => setToast(null)} />}
+      {toast && <Toast message={toast} onClose={() => setToast(null)} />}
 
       {/* Delete Confirmation Modal */}
       {showDeleteConfirm && clinicToDelete !== null && (
@@ -1100,10 +1005,10 @@ export function ClinicManagement() {
               </section>
 
               <section>
-                <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-[#16837d]">Owner / Contact Information</h3>
+                <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-[#16837d]">Applicant Information</h3>
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <div>
-                    <label className="mb-1.5 block text-sm font-medium text-[#527b79]">Owner Name <span className="text-red-500">*</span></label>
+                    <label className="mb-1.5 block text-sm font-medium text-[#527b79]">Applicant Name <span className="text-red-500">*</span></label>
                     <input
                       type="text"
                       value={createClinicForm.owner}
@@ -1123,7 +1028,7 @@ export function ClinicManagement() {
                     />
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-sm font-medium text-[#527b79]">Phone Number</label>
+                    <label className="mb-1.5 block text-sm font-medium text-[#527b79]">Phone Number <span className="text-red-500">*</span></label>
                     <input
                       type="text"
                       value={createClinicForm.phone}
@@ -1133,39 +1038,31 @@ export function ClinicManagement() {
                     />
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-sm font-medium text-[#527b79]">Number of Staff</label>
+                    <label className="mb-1.5 block text-sm font-medium text-[#527b79]">Estimated Staff Accounts</label>
                     <input
                       type="number"
-                      min="0"
+                      min="1"
                       value={createClinicForm.staff}
                       onChange={e => setCreateClinicForm(p => ({ ...p, staff: e.target.value }))}
                       className="w-full rounded-xl border border-[#b9dcd6] bg-white px-4 py-2.5 text-base text-[#173f40] placeholder:text-[#829e9b] focus:border-[#16837d] focus:outline-none focus:ring-0"
                       placeholder="e.g. 5"
                     />
                   </div>
+                  <label className="block text-sm font-medium text-[#527b79]">Position / Role
+                    <select className="mt-1 w-full rounded-xl border border-[#b9dcd6] bg-white px-4 py-2.5 text-[#173f40]"
+                      value={createClinicForm.applicantRole} onChange={event => setCreateClinicForm(form => ({ ...form, applicantRole: event.target.value }))}>
+                      <option value="">Select position</option><option>Clinic Owner</option><option>Authorized Clinic Representative</option>
+                    </select>
+                  </label>
                 </div>
               </section>
 
               <section>
-                <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-[#16837d]">Subscription Plan</h3>
-                <label className="mb-1.5 block text-sm font-medium text-[#527b79]">Select Plan</label>
-                <Select
-                  value={createClinicForm.plan}
-                  onValueChange={plan => setCreateClinicForm(p => ({ ...p, plan }))}
-                >
-                  <SelectTrigger className="h-auto w-full rounded-xl border-[#b9dcd6] bg-white px-4 py-2.5 text-base text-[#173f40] focus-visible:border-[#16837d] focus-visible:ring-0">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="z-[110] border-[#c6e5e1] bg-white text-[#173f40]">
-                    <SelectItem value="Starter" hideIndicator className="focus:bg-[#e5f4f1] focus:text-[#174b4c] data-[state=checked]:bg-[#16837d] data-[state=checked]:text-white">Starter</SelectItem>
-                    <SelectItem value="Professional" hideIndicator className="focus:bg-[#e5f4f1] focus:text-[#174b4c] data-[state=checked]:bg-[#16837d] data-[state=checked]:text-white">Professional</SelectItem>
-                    <SelectItem value="Enterprise" hideIndicator className="focus:bg-[#e5f4f1] focus:text-[#174b4c] data-[state=checked]:bg-[#16837d] data-[state=checked]:text-white">Enterprise</SelectItem>
-                  </SelectContent>
-                </Select>
-                <label className="mb-1.5 mt-4 block text-sm font-medium text-[#527b79]">Additional Notes</label>
+                <label className="mb-1.5 block text-sm font-medium text-[#527b79]">Additional Notes</label>
                 <textarea
                   rows={3}
                   value={createClinicForm.notes}
+                  maxLength={2000}
                   onChange={e => setCreateClinicForm(p => ({ ...p, notes: e.target.value }))}
                   className="w-full resize-none rounded-xl border border-[#b9dcd6] bg-white px-4 py-2.5 text-base text-[#173f40] placeholder:text-[#829e9b] focus:border-[#16837d] focus:outline-none focus:ring-0"
                   placeholder="Any additional information about this clinic..."
@@ -1186,104 +1083,11 @@ export function ClinicManagement() {
         document.body,
       )}
 
-      {/* Application details modal */}
       {viewingClinic && createPortal(
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#173f40]/60 p-4">
-          <div className="flex h-[min(560px,calc(100vh-2rem))] w-full max-w-3xl flex-col overflow-hidden rounded-xl bg-white shadow-2xl">
-            <div className="flex shrink-0 items-center justify-between bg-[#16837d] px-5 py-3 text-white">
-              <h2 className="text-[19px] font-bold">{viewingClinic.name} Details</h2>
-              <button
-                onClick={() => setViewingClinic(null)}
-                className="text-[19px] leading-none text-white transition hover:text-[#c9ebe5]"
-                aria-label="Close application details"
-              >
-                ×
-              </button>
-            </div>
-
-            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto bg-[#f7fbfa] p-4 sm:p-5">
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <section className="overflow-hidden rounded-xl border border-[#c6e5e1] bg-white">
-                  <h3 className="border-b border-[#c6e5e1] bg-[#e5f4f1] px-4 py-2.5 text-[13px] font-bold text-[#174b4c]">Clinic Information</h3>
-                  <div className="space-y-2 p-4 text-[15px] text-[#173f40]">
-                    <p><strong>Clinic Name:</strong> <span className="text-[#526B62]">{viewingClinic.name}</span></p>
-                    <p><strong>Address:</strong> <span className="text-[#526B62]">{viewingClinic.address || '123 Katipunan Ave, Quezon City'}</span></p>
-                    <p><strong>Contact Email:</strong> <span className="text-[#526B62]">{viewingClinic.email || '—'}</span></p>
-                    <p><strong>Phone:</strong> <span className="text-[#526B62]">{viewingClinic.phone || '—'}</span></p>
-                    <p><strong>Status:</strong> <span className="text-[#526B62]">{viewingClinic.status === 'active' ? 'Approved' : viewingClinic.status === 'pending' ? 'Pending' : 'Rejected'}</span></p>
-                  </div>
-                </section>
-                <section className="overflow-hidden rounded-xl border border-[#c6e5e1] bg-white">
-                  <h3 className="border-b border-[#c6e5e1] bg-[#e5f4f1] px-4 py-2.5 text-[13px] font-bold text-[#174b4c]">Owner Information</h3>
-                  <div className="space-y-2 p-4 text-[15px] text-[#173f40]">
-                    <p><strong>Owner Name:</strong> <span className="text-[#526B62]">{viewingClinic.owner}</span></p>
-                    <p><strong>Email:</strong> <span className="text-[#526B62]">{viewingClinic.ownerEmail || viewingClinic.application?.ownerEmail || '—'}</span></p>
-                    <p><strong>Phone:</strong> <span className="text-[#526B62]">{viewingClinic.application?.ownerPhone || '—'}</span></p>
-                    <p><strong>Position:</strong> <span className="text-[#526B62]">{viewingClinic.application?.applicantRole || 'Clinic Owner'}</span></p>
-                  </div>
-                </section>
-              </div>
-
-              <section className="overflow-hidden rounded-xl border border-[#c6e5e1] bg-white">
-                <h3 className="border-b border-[#c6e5e1] bg-[#e5f4f1] px-4 py-2.5 text-[13px] font-bold text-[#174b4c]">Requested Staff Structure</h3>
-                <div className="space-y-2 p-4 text-[15px]">
-                 {(viewingClinic.application?.requestedRoles || []).map(({ role, count }) => (
-                    <div key={role} className="flex items-center justify-between rounded-lg bg-white px-3 py-2 text-[15px] text-[#173f40]">
-                      <span>{role || 'Unspecified role'}</span>
-                      <span className="rounded-full bg-[#e5f4f1] px-2 py-1 text-[15px] text-[#16837d]">
-                      {count || 0} {count === 1 ? 'user' : 'users'} </span>
-                    </div>
-                  ))}
-                </div>
-              </section>
-
-              <section className="overflow-hidden rounded-xl border border-[#c6e5e1] bg-white">
-                <h3 className="border-b border-[#c6e5e1] bg-[#e5f4f1] px-4 py-2.5 text-[13px] font-bold text-[#174b4c]">Subscription</h3>
-                <div className="grid grid-cols-1 gap-2 p-4 text-[15px] text-[#173f40] md:grid-cols-2">
-                  <p><strong>Plan:</strong> <span className="text-[#526B62]">{viewingClinic.application?.plan || 'Starter'}</span></p>
-                  <p><strong>Billing:</strong> <span className="text-[#526B62]">Monthly</span></p>
-                  <p><strong>Staff Slots:</strong> <span className="text-[#526B62]">{viewingClinic.application?.staffCount ?? viewingClinic.totalStaff}</span></p>
-                  <p><strong>Submitted:</strong> <span className="text-[#526B62]">{viewingClinic.registrationDate}</span></p>
-                </div>
-              </section>
-            </div>
-
-            <div className="flex flex-none flex-wrap items-center justify-between gap-3 border-t border-[#c6e5e1] bg-[#e5f4f1] px-5 py-3">
-              <div className="flex flex-wrap gap-2">
-              <button
-                onClick={() => {
-                  openApprovalWizard(viewingClinic.id);
-                  setViewingClinic(null);
-                }}
-                className="rounded-full bg-[#16837d] px-4 py-2 text-[15px] font-semibold text-white transition hover:bg-[#105f5a]"
-              >
-                Approve Application
-              </button>
-              <button
-                onClick={() => {
-                  void rejectApplication(viewingClinic);
-                }}
-                className="rounded-full border border-[#c43636] bg-white px-4 py-2 text-[15px] font-semibold text-[#c43636] transition hover:bg-[#fff1f1]"
-              >
-                Reject Application
-              </button>
-              <button
-                onClick={() => {
-                  setViewingClinic(null);
-                  setToast('Information request action is ready for backend integration');
-                  setTimeout(() => setToast(null), 3000);
-                }}
-                className="rounded-full border border-[#16837d] bg-white px-4 py-2 text-[15px] font-semibold text-[#16837d] transition hover:bg-[#f1faf8]"
-              >
-                Request Information
-              </button>
-              </div>
-              <button onClick={() => setViewingClinic(null)} className="rounded-full border border-[#16837d] px-4 py-2 text-[15px] font-semibold text-[#16837d] transition hover:bg-[#f1faf8]">
-                Close
-              </button>
-            </div>
-          </div>
-        </div>,
+        <ClinicApplicationDetails id={viewingClinic.id} name={viewingClinic.name} submitted={viewingClinic.registrationDate}
+          onClose={() => setViewingClinic(null)} onUpdated={(status, application, clinicStatus) => setClinics(current => current.map(clinic =>
+            clinic.id === viewingClinic.id ? { ...clinic, application: { ...application, status }, ownerEmail: application.ownerEmail,
+              status: Object.prototype.hasOwnProperty.call(statusColors, clinicStatus) ? clinicStatus as ClinicStatus : clinic.status } : clinic))} />,
         document.body,
       )}
 
@@ -1382,55 +1186,6 @@ export function ClinicManagement() {
         </div>
       )}
 
-      {/* Create owner account wizard */}
-      {showApproveModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#152744]/60 p-4">
-          <div className="max-h-[calc(100vh-2rem)] w-full max-w-xl overflow-y-auto rounded-2xl bg-white shadow-2xl">
-            <div className="px-6 pb-5 pt-6">
-              <div className="mb-6 flex items-center justify-center gap-3 text-xs font-medium">
-                <div className="flex items-center gap-2 text-[#079669]"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#079669] text-white"><Check className="h-4 w-4" /></span>Review</div>
-                <span className="h-px w-16 bg-[#079669]" />
-                <div className={`flex items-center gap-2 ${approvalStep === 2 ? 'text-[#086b50]' : 'text-[#079669]'}`}><span className={`flex h-7 w-7 items-center justify-center rounded-full text-white ${approvalStep === 2 ? 'bg-[#086b50]' : 'bg-[#079669]'}`}>{approvalStep === 2 ? '2' : <Check className="h-4 w-4" />}</span>Create Account</div>
-                <span className={`h-px w-16 ${approvalStep === 3 ? 'bg-[#079669]' : 'bg-[#d6e3fb]'}`} />
-                <div className={`flex items-center gap-2 ${approvalStep === 3 ? 'text-[#086b50]' : 'text-[#9bb1d8]'}`}><span className={`flex h-7 w-7 items-center justify-center rounded-full ${approvalStep === 3 ? 'bg-[#086b50] text-white' : 'bg-[#e7f4ec] text-[#9bb1d8]'}`}>3</span>Credentials Sent</div>
-              </div>
-
-              {approvalStep === 2 && approvalClinic && (
-                <>
-                  <div className="mb-5 flex items-center justify-between">
-                    <div><h2 className="text-lg font-bold text-[#172b24]">Create Clinic Owner Account</h2><p className="text-sm text-[#526B62]">{approvalClinic.name} · {approvalClinic.owner}</p></div>
-                    <button onClick={() => setShowApproveModal(false)} className="text-[#526B62] hover:text-[#086b50]" aria-label="Close"><X className="h-5 w-5" /></button>
-                  </div>
-                  <div className="mb-5 flex items-center gap-3 rounded-xl bg-[#eef4ff] p-3"><span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#086b50] text-sm font-bold text-white">{approvalClinic.owner.split(' ').map(word => word[0]).join('').slice(0, 2)}</span><div><p className="font-bold text-[#172b24]">{approvalClinic.owner}</p><p className="text-sm text-[#526B62]">Clinic Owner · {approvalClinic.name}</p></div><span className="ml-auto rounded-full bg-[#d1fae5] px-3 py-1 text-xs font-semibold text-[#079669]">Approved</span></div>
-                  <label className="mb-1.5 block text-sm font-medium text-[#526B62]">Login Email <span className="text-red-500">*</span></label>
-                  <input value={approvalClinic.ownerEmail || approvalClinic.email || ''} readOnly className="mb-1 w-full rounded-xl border border-[#bcd2fb] bg-white px-4 py-2.5 text-sm text-[#172b24]" />
-                  <p className="mb-4 text-xs text-[#8aa4d2]">Pre-filled from the application. Update if needed.</p>
-                  <div className="mb-1.5 flex items-center justify-between"><label className="text-sm font-medium text-[#526B62]">Temporary Password <span className="text-red-500">*</span></label><button onClick={() => setApprovalPassword(generateTemporaryPassword())} className="flex items-center gap-1 text-sm font-semibold text-[#086b50]"><RefreshCw className="h-4 w-4" />Regenerate</button></div>
-                  <div className="mb-4 flex gap-2"><input value={approvalPassword} onChange={event => setApprovalPassword(event.target.value)} className="w-full rounded-xl border border-[#bcd2fb] px-4 py-2.5 text-sm tracking-widest text-[#172b24]" /><button onClick={() => setApprovalPassword(generateTemporaryPassword())} className="rounded-xl bg-[#eef4ff] px-4 text-sm font-semibold text-[#086b50]">Generate</button></div>
-                  <div className="overflow-hidden rounded-xl border border-[#bcd2fb]"><div className="flex items-center justify-between border-b border-[#bcd2fb] bg-[#eef4ff] px-4 py-2.5 text-sm font-semibold text-[#086b50]"><span className="flex items-center gap-2"><Mail className="h-4 w-4" />Email Preview</span><span className="font-normal text-[#8aa4d2]">Will be sent to {approvalClinic.ownerEmail || approvalClinic.email}</span></div><div className="space-y-2 p-4 text-sm text-[#3e5b8e]"><p className="font-bold text-[#172b24]">Subject: <span className="font-normal">Your VetIntel Clinic Owner Account is Ready</span></p><p>Dear <strong>{approvalClinic.owner}</strong>,</p><p>Your <strong>{approvalClinic.name}</strong> application has been approved. Here are your login credentials:</p><div className="rounded-xl bg-[#eef4ff] p-3 text-xs"><p>🌐 Platform: <strong>app.vetintel.com</strong></p><p>✉ Email: <strong>{approvalClinic.ownerEmail || approvalClinic.email}</strong></p><p>🔑 Temporary Password: <strong>{approvalPassword}</strong></p></div><p className="text-[#526B62]">Please log in and change your password on first access.</p></div></div>
-                  <div className="mt-5 flex items-center gap-3"><button disabled={isApproving || !approvalPassword.trim()} onClick={handleApprove} className="flex-1 rounded-xl bg-[#086b50] px-4 py-3 text-sm font-bold text-white hover:bg-[#1853ca] disabled:cursor-not-allowed disabled:opacity-60"><span className="flex items-center justify-center gap-2"><Send className="h-4 w-4" />{isApproving ? 'Creating Account...' : 'Create Account & Send Credentials'}</span></button><button onClick={() => setShowApproveModal(false)} className="px-3 text-sm font-semibold text-[#086b50]">Back</button></div>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {approvalResult && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#152744]/60 p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white p-8 text-center shadow-2xl">
-            <div className="mb-6 flex items-center justify-center gap-3 text-xs font-medium"><div className="flex items-center gap-2 text-[#079669]"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#079669] text-white"><Check className="h-4 w-4" /></span>Review</div><span className="h-px w-12 bg-[#079669]" /><div className="flex items-center gap-2 text-[#079669]"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#079669] text-white"><Check className="h-4 w-4" /></span>Create Account</div><span className="h-px w-12 bg-[#079669]" /><div className="flex items-center gap-2 text-[#086b50]"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#086b50] text-white">3</span>Credentials Sent</div></div>
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#d1fae5] text-[#079669]"><Check className="h-8 w-8" /></div>
-            <h2 className="mt-5 text-xl font-bold text-[#172b24]">Account Created!</h2>
-            <p className="mt-3 text-sm leading-5 text-[#526B62]">Login credentials have been sent to <strong>{approvalResult.email}</strong>. The clinic owner can now sign in to VetIntel.</p>
-            <div className="mt-5 rounded-xl bg-[#eef4ff] p-4 text-left text-sm"><p className="mb-3 text-xs font-bold uppercase tracking-wide text-[#086b50]">Credentials Summary</p><p className="mb-2 text-[#172b24]">Clinic: <span className="text-[#526B62]">{approvalResult.clinicName}</span></p><p className="mb-2 text-[#172b24]">Owner: <span className="text-[#526B62]">{approvalResult.ownerName}</span></p><p className="mb-2 text-[#172b24]">Email: <span className="text-[#526B62]">{approvalResult.email}</span></p><p className="text-[#172b24]">Password: <code className="ml-1 rounded bg-white px-2 py-1 text-[#086b50]">{approvalResult.temporaryPassword}</code></p></div>
-            <div className={`mt-4 rounded-xl border px-3 py-3 text-xs ${approvalResult.emailSent ? 'border-[#bcd2fb] bg-white text-[#526B62]' : 'border-[#f5b942] bg-[#fffaf0] text-[#9a5b00]'}`}>{approvalResult.emailSent ? 'The clinic owner will be prompted to change their password on first login.' : (approvalResult.warning || 'The account was created, but the credential email could not be sent.')}</div>
-            <button onClick={() => { setApprovalResult(null); setApprovalStep(2); }} className="mt-5 w-full rounded-xl bg-[#086b50] px-4 py-3 text-sm font-bold text-white hover:bg-[#1853ca]">Go to User Role Management →</button>
-            <button onClick={() => { setApprovalResult(null); setApprovalStep(2); }} className="mt-3 text-sm font-semibold text-[#526B62]">Done</button>
-            </div>
-        </div>
-      )}
-
       {/* Suspend Modal */}
       {showSuspendModal && (
         <div className="fixed inset-0 bg-gray-900/50 flex items-center justify-center z-50">
@@ -1447,10 +1202,16 @@ export function ClinicManagement() {
                 access to the platform immediately.
               </p>
               <div className="mt-4">
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label htmlFor="clinic-management-suspension-reason" className="block text-sm font-medium text-gray-700 mb-2">
                   Reason for suspension
                 </label>
                 <textarea
+                  id="clinic-management-suspension-reason"
+                  required
+                  maxLength={2000}
+                  value={suspensionReason}
+                  onChange={event => setSuspensionReason(event.target.value)}
+                  disabled={suspending}
                   rows={3}
                   className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent"
                   placeholder="Enter reason..."
@@ -1459,15 +1220,17 @@ export function ClinicManagement() {
               <div className="flex gap-3 mt-6">
                 <button
                   onClick={() => setShowSuspendModal(false)}
+                  disabled={suspending}
                   className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={handleSuspend}
-                  className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
+                  disabled={suspending || !suspensionReason.trim()}
+                  className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50"
                 >
-                  Suspend
+                  {suspending ? 'Suspending…' : 'Suspend'}
                 </button>
               </div>
             </div>

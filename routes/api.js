@@ -79,8 +79,19 @@ router.delete('/users/:id/permanent', auth.required, users.permanentDelete);
 // Clinic endpoints
 router.get('/clinics', auth.required, clinics.list);
 router.get('/clinics/nearby', auth.required, require('../controllers/nearbyClinicsController').list);
+const clinicAccess = require('../controllers/clinicAccessController');
+router.get('/clinics/access', auth.required, auth.superAdmin, clinicAccess.list);
+router.patch('/clinics/:id/access', auth.required, auth.superAdmin, clinicAccess.update);
 router.get('/clinics/:id', auth.required, clinics.getById);
 router.post('/clinic-applications', auth.optional, clinics.createApplication);
+const clinicApplications = require('../controllers/clinicApplicationController');
+router.get('/clinic-applications/revision', clinicApplications.revisionPage);
+router.post('/clinic-applications/revision/lookup', clinicApplications.revisionDetails);
+router.patch('/clinic-applications/revision', clinicApplications.revise);
+router.get('/clinic-applications/:id', auth.required, auth.superAdmin, clinicApplications.detail);
+router.post('/clinic-applications/:id/review', auth.required, auth.superAdmin, clinicApplications.review);
+router.post('/clinic-applications/:id/approve', auth.required, auth.superAdmin, clinicApplications.approve);
+router.post('/clinic-applications/:id/activate', auth.required, auth.superAdmin, clinicApplications.activate);
 router.get('/clinics/:id/staff', auth.required, clinics.getStaffByClinic);
 router.post('/clinics', auth.required, clinics.create);
 router.put('/clinics/:id', auth.required, clinics.update);
@@ -123,6 +134,7 @@ router.patch('/clinic-records/clients/:id/archive', auth.required, clinicRecords
 router.put('/clinic-records/clients/:id', auth.required, clinicRecords.updateClient);
 router.get('/clinic-records/pets', auth.required, clinicRecords.listPets);
 router.get('/clinic-records/pets/:id/summary', auth.required, clinicRecords.getPatientSummary);
+router.get('/clinic-records/pets/:id/report-profile', auth.required, clinicRecords.getPatientReportProfile);
 router.get('/clinic-records/pets/:id/clinical-alerts', auth.required, clinicRecords.getPatientClinicalAlerts);
 router.get('/clinic-records/pets/:id/documents', auth.required, clinicRecords.listPatientDocuments);
 router.post('/clinic-records/pets', auth.required, clinicRecords.createPet);
@@ -179,6 +191,7 @@ router.patch('/clinic-records/appointments/:id/archive', auth.required, clinicRe
 router.get('/clinic-records/patient-queue', auth.required, clinicRecords.listPatientQueue);
 router.post('/clinic-records/patient-queue/walk-in', auth.required, require('../controllers/receptionAppointmentController').addWalkIn);
 router.get('/clinic-records/billing-catalog', auth.required, clinicRecords.listBillingCatalog);
+router.get('/clinic-records/appointment-services', auth.required, clinicRecords.listAppointmentServices);
 router.post('/clinic-records/billing-catalog/seed-defaults', auth.required, clinicRecords.seedDefaultBillingCatalog);
 router.post('/clinic-records/billing-catalog', auth.required, clinicRecords.createBillingCatalogItem);
 router.put('/clinic-records/billing-catalog/:id', auth.required, clinicRecords.updateBillingCatalogItem);
@@ -231,6 +244,7 @@ router.post('/clinic-records/lab-tests/:id/report', auth.required, clinicRecords
 router.get('/clinic-records/attachments/:id/content', auth.required, clinicRecords.downloadClinicAttachment);
 
 // Audit Trail endpoints
+router.get('/super-admin/audit-trail', auth.required, auth.superAdmin, audit.listSuperAdmin);
 router.get('/audit-trail', auth.required, audit.list);
 router.get('/audit-trail/filter', auth.required, audit.getByFilter);
 router.get('/clinic-records/record-audit/:table/:id', auth.required, audit.recordHistory);
@@ -249,7 +263,7 @@ router.get('/owner-monitoring/data-status', auth.required, require('../controlle
 router.get('/owner-monitoring/report', auth.required, require('../controllers/ownerMonitoringController').report);
 router.get('/dashboard/stats', auth.required, dashboard.getDashboardStats);
 router.get('/dashboard/activity', auth.required, dashboard.getRecentActivity);
-router.get('/dashboard/clinic-applications', auth.optional, dashboard.getRecentClinicApplications);
+router.get('/dashboard/clinic-applications', auth.required, auth.superAdmin, dashboard.getRecentClinicApplications);
 router.delete('/dashboard/activity', auth.required, auth.superAdmin, dashboard.clearRecentActivity);
 router.get('/dashboard/roles', auth.required, dashboard.getRoleBreakdown);
 router.get('/reports/platform', auth.required, auth.superAdmin, dashboard.getPlatformReports);
@@ -290,13 +304,21 @@ router.get('/my-role-requests', auth.required, adminSurfaces.roleRequests.listMi
 router.post('/my-role-requests', auth.required, adminSurfaces.roleRequests.createMine);
 
 router.get('/subscription-plans', auth.required, auth.superAdmin, adminSurfaces.plans.list);
+router.get('/subscription-plans/public', adminSurfaces.plans.publicList);
 router.post('/subscription-plans', auth.required, auth.superAdmin, adminSurfaces.plans.create);
 router.put('/subscription-plans/:id', auth.required, auth.superAdmin, adminSurfaces.plans.update);
 router.patch('/subscription-plans/:id/status', auth.required, auth.superAdmin, adminSurfaces.plans.status);
 router.put('/subscription-plans/:id/status', auth.required, auth.superAdmin, adminSurfaces.plans.status);
 
 router.get('/demo-requests', auth.required, auth.superAdmin, adminSurfaces.demoRequests.list);
+router.get('/dashboard/demo-requests', auth.required, auth.superAdmin, adminSurfaces.demoRequests.dashboard);
 router.post('/demo-requests', auth.optional, adminSurfaces.demoRequests.create);
+const demoWorkflow = require('../controllers/demoWorkflowController');
+router.get('/demo-requests/representatives', auth.required, auth.superAdmin, demoWorkflow.representatives);
+router.get('/demo-requests/clinic-owners', auth.required, auth.superAdmin, demoWorkflow.clinicOwners);
+router.post('/demo-requests/:id/contacts', auth.required, auth.superAdmin, demoWorkflow.recordContact);
+router.post('/demo-requests/:id/schedule', auth.required, auth.superAdmin, demoWorkflow.schedule);
+router.post('/demo-requests/:id/schedule/notification', auth.required, auth.superAdmin, demoWorkflow.retryNotification);
 router.get('/demo-requests/:id', auth.required, auth.superAdmin, adminSurfaces.demoRequests.detail);
 router.put('/demo-requests/:id', auth.required, auth.superAdmin, adminSurfaces.demoRequests.update);
 router.patch('/demo-requests/:id/status', auth.required, auth.superAdmin, adminSurfaces.demoRequests.status);
@@ -305,6 +327,8 @@ router.put('/demo-requests/:id/status', auth.required, auth.superAdmin, adminSur
 router.get('/messages', auth.required, auth.superAdmin, adminSurfaces.messages.list);
 router.post('/messages', auth.required, adminSurfaces.messages.create);
 router.get('/my-messages', auth.required, adminSurfaces.messages.mine);
+router.get('/landing-companion/messages', adminSurfaces.messages.guestHistory);
+router.post('/landing-companion/messages', adminSurfaces.messages.guestSend);
 router.get('/messages/:id', auth.required, auth.superAdmin, adminSurfaces.messages.detail);
 router.patch('/messages/:id/read', auth.required, auth.superAdmin, adminSurfaces.messages.read);
 router.put('/messages/:id/read', auth.required, auth.superAdmin, adminSurfaces.messages.read);

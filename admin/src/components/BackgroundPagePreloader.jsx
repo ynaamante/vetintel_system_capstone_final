@@ -18,7 +18,6 @@ import BillingPage from '../pages/receptionist/BillingPage';
 import ClientManagementPage from '../pages/receptionist/ClientManagementPage';
 import RemindersPage from '../pages/receptionist/RemindersPage';
 import ClinicOverviewPage from '../pages/ClinicOverviewPage';
-import UserRoleManagementPage from '../pages/UserRoleManagementPage';
 import RolesPermissionsPage from '../pages/RolesPermissionsPage';
 import FinancialMonitoringPage from '../pages/FinancialMonitoringPage';
 import AuditTrailPage from '../pages/AuditTrailPage';
@@ -53,7 +52,6 @@ export default function BackgroundPagePreloader({ user, activePage, canAccessPag
       ['client-mgmt', ClientManagementPage, pageLoading('receptionist/ClientManagementPage')],
       ['patient-registration', PatientRegistrationPage, pageLoading('receptionist/PatientRegistrationPage')],
       ['clinics', ClinicOverviewPage, pageLoading('ClinicOverviewPage')],
-      ['users', UserRoleManagementPage, () => written('pages/UserRoleManagementPage.jsx:users')],
       ['roles', RolesPermissionsPage, () => written('pages/RolesPermissionsPage.jsx:roles')],
       ['financial', FinancialMonitoringPage, () => loaded('owner:summary:loading')],
       ['services', ServicesManagementPage, () => loaded('components/SharedServicesCatalog.jsx:loading')],

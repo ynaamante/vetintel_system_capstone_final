@@ -72,11 +72,13 @@ export default function Topbar({ user, title, subtitle, actions, headerContent, 
     const intervalId = window.setInterval(loadNotifications, 30000);
     window.addEventListener('vetintel:billing-updated', loadNotifications);
     window.addEventListener('vetintel:registration-updated', loadNotifications);
+    window.addEventListener('vetintel:demo-schedule', loadNotifications);
     return () => {
       active = false;
       window.clearInterval(intervalId);
       window.removeEventListener('vetintel:billing-updated', loadNotifications);
       window.removeEventListener('vetintel:registration-updated', loadNotifications);
+      window.removeEventListener('vetintel:demo-schedule', loadNotifications);
     };
   }, [notificationStorageKey, user?.clinic_id, user?.token]);
 

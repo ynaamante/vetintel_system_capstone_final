@@ -342,7 +342,15 @@ export default function AuditTrailPage({ user }) {
               </tbody>
             </table>
           </div>
-          <nav className="role-request-pagination" aria-label="Audit log pages"><span>{filtered.length} entries</span><div><button type="button" disabled={currentPage===1} onClick={()=>setPage(currentPage-1)}>Previous</button><span>Page {currentPage} of {pageCount}</span><button type="button" disabled={currentPage===pageCount} onClick={()=>setPage(currentPage+1)}>Next</button></div></nav></section>
+          <nav className="audit-log-pagination" aria-label="Audit log pages">
+            <span>{filtered.length} {filtered.length === 1 ? 'entry' : 'entries'}</span>
+            <div className="audit-log-page-controls">
+              <button type="button" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>Previous</button>
+              <span role="status">Page {currentPage} of {pageCount}</span>
+              <button type="button" disabled={currentPage === pageCount} onClick={() => setPage(currentPage + 1)}>Next</button>
+            </div>
+          </nav>
+        </section>
 
       </div>
 

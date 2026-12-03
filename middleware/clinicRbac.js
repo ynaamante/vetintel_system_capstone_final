@@ -58,6 +58,7 @@ function requirements(req) {
    return one(req.method==='POST'?'Create Appointment':'Reschedule Appointment');
  }
  if(p.includes('/reminders'))return one(get?'View Reminders':'Manage Follow-ups');
+ if(get && p === '/clinic-records/appointment-services') return [['Create Appointment', 'View Services']];
  if(p.includes('/billing-catalog'))return one(get?'View Services':req.method==='POST'?'Create Services':'Edit Services');
  if(p.includes('/invoices')||p.includes('/payments')||p.includes('/billing-review')||p.includes('/payment-qr')) {
    if(get)return [['View Billing','View Financial Reports','Create Prescription','Manage Treatment Plans']];
@@ -78,6 +79,7 @@ function requirements(req) {
  }
  if(/^\/clinic-records\/owners(?:\/|$)/.test(p))return one(get?'View Owners':p.endsWith('/archive')?'Archive Owner':req.method==='POST'?'Create Owner':'Edit Owner');
  if(p.includes('/clients'))return one(get?'View Clients':req.method==='POST'?'Create Client':'Edit Client');
+ if(get && /^\/clinic-records\/pets\/[^/]+\/report-profile\/?$/.test(p))return [['View Pet Records'], ['Export Reports']];
  if(get && /^\/clinic-records\/pets\/[^/]+\/summary\/?$/.test(p))return [['View Pet Records'], ['View Appointments'], ['View Vaccinations'], ['View Medical History']];
  if(p.includes('/pets'))return one(get?p.endsWith('/documents')||p.endsWith('/clinical-alerts')?'View Medical History':'View Pet Records':p.endsWith('/archive')?'Archive Pet Records':req.method==='POST'&&!p.endsWith('/photo')?'Create Pet Records':'Edit Pet Records');
  if(p.includes('/dashboard'))return one('View Clinic Dashboard');

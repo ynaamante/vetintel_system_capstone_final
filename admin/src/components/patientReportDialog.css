@@ -1,0 +1,199 @@
+﻿.patient-report-dialog {
+  --report-ink: #103f3b;
+  --report-text: #172a33;
+  --report-muted: #526068;
+  --report-accent: #006e54;
+  --report-tint: #e3f3ef;
+  --report-line: #ccd8dc;
+  box-sizing: border-box;
+  width: min(804px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  position: fixed;
+  inset: auto;
+  top: var(--report-center-y, 50%);
+  left: var(--report-center-x, 50%);
+  margin: 0;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+  border: 1px solid #e0eae8;
+  border-radius: 14px;
+  background: #fcfdfd;
+  color: var(--report-text);
+  box-shadow: 0 16px 54px rgba(18, 60, 55, .25);
+}
+
+.patient-report-dialog::backdrop { background: rgba(19, 75, 69, .52); }
+.patient-report-dialog form { display: flex; flex-direction: column; max-height: calc(100dvh - 34px); }
+.patient-report-dialog :is(button, input, select) { font: inherit; }
+.patient-report-dialog :is(button, input, select):focus-visible { outline: 2px solid var(--report-accent); outline-offset: 3px; }
+.patient-report-dialog input:is([type="radio"], [type="checkbox"]) {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  margin: 0;
+  accent-color: var(--report-accent);
+}
+.patient-report-dialog :is(button, input):disabled { opacity: .55; cursor: default; }
+
+.patient-report-header {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 22px 10px 24px;
+  border-bottom: 1px solid var(--report-line);
+  background: #f5f9f8;
+}
+.patient-report-header h2 { margin: 0 0 3px; color: var(--report-ink); font-size: 21px; line-height: 1.18; }
+.patient-report-header p { margin: 0; color: var(--report-muted); font-size: 13px; }
+.patient-report-close {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  place-items: center;
+  border: 0;
+  border-radius: 9px;
+  background: var(--report-tint);
+  color: var(--report-ink);
+  cursor: pointer;
+}
+.patient-report-close svg { width: 15px; height: 15px; }
+.patient-report-close:hover { background: #d5ebe5; }
+
+.patient-report-body { min-height: 0; overflow-y: auto; padding: 0 22px 0 24px; }
+.patient-report-section { padding: 8px 0 12px; border-bottom: 1px solid var(--report-line); }
+.patient-report-section:last-child { border-bottom: 0; }
+.patient-report-section h3 { margin: 0 0 2px; color: var(--report-ink); font-size: 14px; line-height: 1.25; }
+.patient-report-section p { margin: 0; color: var(--report-muted); font-size: 11.5px; line-height: 1.35; }
+.patient-report-section-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+.patient-report-type-grid, .patient-report-section-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 12px; margin-top: 6px; }
+.patient-report-type-option, .patient-report-section-option {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 14px;
+  border: 1px solid var(--report-line);
+  border-radius: 7px;
+  background: #fbfcfc;
+  color: var(--report-text);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+.patient-report-section-option { min-height: 24px; padding-block: 3px; }
+.patient-report-type-option { align-items: flex-start; padding: 8px 14px; }
+.patient-report-type-option:has(:checked) { border-color: var(--report-accent); background: var(--report-tint); }
+.patient-report-type-option strong { display: block; font-size: 13px; }
+.patient-report-type-option small { display: block; margin-top: 2px; color: var(--report-muted); font-size: 11px; line-height: 1.4; }
+.patient-report-section-option:hover, .patient-report-type-option:hover { border-color: #7ca99d; }
+.patient-report-section-option:has(:disabled) { color: #56696d; cursor: default; }
+.patient-report-toggle { display: flex; flex: 0 0 auto; align-items: center; gap: 9px; color: var(--report-accent); font-size: 12px; font-weight: 650; cursor: pointer; }
+
+.patient-report-record-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 7px 0; }
+.patient-report-record-tabs :is(button, select) {
+  min-width: 112px;
+  min-height: 28px;
+  padding: 4px 14px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--report-tint);
+  color: var(--report-ink);
+  font-size: 11.5px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.patient-report-record-tabs select { max-width: 183px; padding-right: 25px; }
+.patient-report-record-tabs select:valid:not(:has(option[value='']:checked)) { background: var(--report-accent); color: #fff; }
+.patient-report-record-tabs select option { background: #fff; color: var(--report-ink); }
+.patient-report-record-tabs button:hover { background: #d5ebe5; }
+.patient-report-record-tabs button[aria-pressed="true"] { background: var(--report-accent); color: #fff; }
+.patient-report-record-list {
+  max-height: 142px;
+  overflow-y: auto;
+  border: 1px solid var(--report-line);
+  border-radius: 8px;
+  background: #f9fbfb;
+}
+.patient-report-record-option { display: flex; align-items: center; gap: 12px; padding: 6px 12px 6px 15px; cursor: pointer; }
+.patient-report-record-option + .patient-report-record-option { border-top: 1px solid #e1e9e9; }
+.patient-report-record-option:hover { background: #edf7f3; }
+.patient-report-record-name { display: grid; flex: 1; gap: 2px; min-width: 0; font-size: 12px; overflow-wrap: anywhere; }
+.patient-report-record-name small { color: var(--report-muted); font-size: 11px; }
+.patient-report-record-name small:empty { display: none; }
+.patient-report-status { flex: 0 0 auto; padding: 3px 7px; border-radius: 5px; background: #e7edef; color: #354754; font-size: 10px; white-space: nowrap; }
+.patient-report-status::before { display: inline-block; width: 6px; height: 6px; margin-right: 5px; border-radius: 50%; background: currentColor; content: ''; }
+.patient-report-status.is-highlighted { background: #dcf0ea; color: var(--report-accent); }
+.patient-report-section .patient-report-empty, .patient-report-message { margin: 7px 0 0; padding: 10px; border-radius: 7px; background: #f1f6f5; color: var(--report-muted); font-size: 12px; }
+
+.patient-report-options-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .93fr) minmax(0, 1.4fr); gap: 16px; margin-top: 6px; }
+.patient-report-option { display: grid; align-content: start; gap: 4px; color: var(--report-text); font-size: 11.5px; font-weight: 700; }
+.patient-report-option select, .patient-report-formats button {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--report-line);
+  border-radius: 7px;
+  background: #fff;
+  color: var(--report-text);
+  font-size: 11.5px;
+}
+.patient-report-formats { display: grid; grid-template-columns: 1fr 1fr; }
+.patient-report-formats button { cursor: pointer; }
+.patient-report-formats button[aria-pressed="true"] { border-color: var(--report-accent); background: var(--report-tint); color: var(--report-accent); }
+.patient-report-notes { display: flex; align-items: flex-start; gap: 9px; padding: 4px 0 1px 14px; border-left: 1px solid var(--report-line); cursor: pointer; }
+.patient-report-notes > span { display: grid; gap: 2px; }
+.patient-report-notes strong { font-size: 11.5px; }
+.patient-report-notes small { color: var(--report-muted); font-size: 10.5px; line-height: 1.4; }
+.patient-report-error { margin: 8px 0; padding: 8px 12px; border: 1px solid #edcac4; border-radius: 7px; background: #fff6f4; color: #922c21; font-size: 12px; }
+.patient-report-error p { margin: 0 0 4px; }
+.patient-report-error button { padding: 3px 7px; border: 1px solid #edcac4; border-radius: 4px; background: #fff; color: inherit; cursor: pointer; }
+
+.patient-report-footer { display: flex; flex: 0 0 auto; justify-content: flex-end; gap: 9px; padding: 8px 16px 11px; border-top: 1px solid var(--report-line); }
+.patient-report-footer button {
+  min-height: 40px;
+  padding: 0 21px;
+  border: 1px solid var(--report-accent);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--report-accent);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.patient-report-footer button:hover:not(:disabled) { background: var(--report-tint); }
+.patient-report-footer .patient-report-preview-button { border-color: transparent; background: var(--report-tint); }
+.patient-report-footer button[type="submit"] { background: var(--report-accent); color: #fff; }
+.patient-report-footer button[type="submit"]:hover:not(:disabled) { background: #005740; }
+
+.patient-report-preview { margin: 14px 0; padding: 18px; border: 1px solid var(--report-line); border-radius: 8px; background: #fff; font-size: 13px; overflow-wrap: anywhere; }
+.patient-report-preview h3 { margin: 0; color: var(--report-ink); font-size: 20px; }
+.patient-report-preview h4 { margin: 0 0 7px; color: var(--report-ink); font-size: 15px; }
+.patient-report-preview p { margin: 3px 0; color: var(--report-muted); font-size: 12px; }
+.patient-report-preview section { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--report-line); }
+.patient-report-preview-record { margin: 6px 0 10px; padding: 7px 9px; border-radius: 6px; background: #f5faf8; }
+.patient-report-preview-fields { margin: 6px 0; }
+.patient-report-preview-fields div { display: grid; grid-template-columns: minmax(90px, 25%) minmax(0, 1fr); gap: 8px; padding: 2px 0; }
+.patient-report-preview-fields dt { font-weight: 650; }
+.patient-report-preview-fields dd { margin: 0; white-space: pre-wrap; }
+
+@media (max-width: 560px) {
+  .patient-report-dialog { width: calc(100vw - 18px); max-height: calc(100dvh - 18px); }
+  .patient-report-dialog form { max-height: calc(100dvh - 20px); }
+  .patient-report-header, .patient-report-body, .patient-report-footer { padding-inline: 12px; }
+  .patient-report-type-grid { grid-template-columns: 1fr; }
+  .patient-report-section-grid { gap: 5px; }
+  .patient-report-section-option { gap: 5px; padding-inline: 5px; }
+  .patient-report-options-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .patient-report-notes { grid-column: 1 / -1; padding: 5px 0 0; border-left: 0; }
+  .patient-report-record-tabs button { min-width: 0; padding-inline: 10px; }
+  .patient-report-footer { gap: 6px; }
+  .patient-report-footer button { padding-inline: 10px; }
+}
+
