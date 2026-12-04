@@ -3,6 +3,98 @@ const db = require('../config/db');
 const userModel = require('../models/userModel');
 const audit = require('../utils/audit');
 
+const normalizeRole = value => String(value || '').trim().toLowerCase().replace(/[\s-]+/g, '_');
+const ownerRoles = new Set(['owner', 'clinic_owner']);
+const staffRoles = new Set(['doctor', 'assistant_doctor', 'veterinarian', 'receptionist']);
+
+exports.staffPermissions = async (req, res, next) => {
+  try {
+    const clinicId = req.user?.clinic_id;
+    if (!clinicId || !ownerRoles.has(normalizeRole(req.user?.role))) {
+      return res.status(403).json({ error: 'Only clinic owners can configure staff permissions.' });
+    }
+    const id = Number(req.params.id);
+    if (!Number.isSafeInteger(id) || id < 1 || id > 2147483647) {
+      return res.status(400).json({ error: 'Invalid staff account.' });
+    }
+    const { rows: [member] } = await db.query(
+      `SELECT u.id, u.name, u.role_id, u.metadata->>'position' AS position, u.metadata->'staff_permissions' AS staff_permissions,
+              r.name AS role_name, r.permissions AS role_permissions
+       FROM users u LEFT JOIN roles r ON r.id = u.role_id
+       WHERE u.id = $1 AND u.clinic_id = $2 AND u.metadata->>'deleted_at' IS NULL`, [id, clinicId],
+    );
+    if (!member || (member.role_id != null && !staffRoles.has(normalizeRole(member.role_name)))) {
+      return res.status(404).json({ error: 'Staff account not found.' });
+    }
+    const clinicPermissions = require('../services/clinicPermissions');
+    const policy = require('../utils/rolePermissions');
+    let role = { id: member.role_id, name: member.role_name, permissions: member.role_permissions };
+    if (role.id == null) {
+      const title = normalizeRole(member.position);
+      const preferred = staffRoles.has(title) ? title : 'receptionist';
+      const alternatives = preferred === 'veterinarian' ? [preferred, 'doctor'] : [preferred];
+      ({ rows: [role] } = await db.query(
+        `SELECT id, name FROM roles
+         WHERE lower(regexp_replace(trim(name), '[[:space:]-]+', '_', 'g')) = ANY($1::text[])
+         ORDER BY (lower(trim(name)) = $2) DESC, id LIMIT 1`, [alternatives, preferred],
+      ));
+      if (!role) return res.status(409).json({ error: 'The staff permission profile is unavailable.' });
+    }
+    let permissions = member.role_id == null || member.staff_permissions
+      ? policy.resolve(role.name, {}, member.staff_permissions ?? {})
+      : await clinicPermissions.effectiveForRole(role, clinicId);
+    if (req.method === 'PATCH') {
+      permissions = clinicPermissions.validateOverride(role, req.body?.permissions);
+      const result = await db.query(
+        `UPDATE users SET role_id = $3,
+           metadata = COALESCE(metadata, '{}'::jsonb) || jsonb_build_object('staff_permissions', $4::jsonb),
+           updated_at = now()
+         WHERE id = $1 AND clinic_id = $2 AND role_id IS NOT DISTINCT FROM $5::integer
+           AND metadata->>'deleted_at' IS NULL RETURNING id`,
+        [id, clinicId, role.id, JSON.stringify(permissions), member.role_id],
+      );
+      if (!result.rowCount) return res.status(409).json({ error: 'This staff account changed. Reopen it and try again.' });
+      audit.logAudit({
+        user_id: req.user.id, action: 'Configured staff permissions', table_name: 'users', record_id: id,
+        new_data: { clinic_id: clinicId, role: role.name, permissions }, ip_address: req.ip,
+      });
+      require('../utils/clinicEvents').publish(clinicId, 'permissions');
+    }
+    res.json({ id, name: member.name, position: member.position, role: role.name, permissions });
+  } catch (error) {
+    if (error.status === 422) return res.status(422).json({ error: error.message });
+    next(error);
+  }
+};
+
+async function clinicStaffCapacity(client, clinic, { lock = false } = {}) {
+  const { rows: [record] } = await client.query(
+    'SELECT metadata FROM clinics WHERE id = $1 AND NOT COALESCE(archived, false)' + (lock ? ' FOR UPDATE' : ''), [clinic],
+  );
+  if (!record) return null;
+  const application = record.metadata?.application;
+  const count = application?.approvedStaffLimit ?? application?.staffCount;
+  const limit = count != null && Number.isSafeInteger(Number(count)) && Number(count) >= 0 ? Number(count) : null;
+  const { rows: [{ used }] } = await client.query(
+    `SELECT COUNT(*)::int AS used FROM users u LEFT JOIN roles r ON r.id = u.role_id
+     WHERE u.clinic_id = $1
+       AND lower(regexp_replace(trim(COALESCE(r.name, '')), '[[:space:]-]+', '_', 'g'))
+           NOT IN ('owner', 'clinic_owner', 'super_admin')`, [clinic],
+  );
+  return { limit, used };
+}
+
+exports.staffCapacity = async (req, res, next) => {
+  try {
+    if (!ownerRoles.has(normalizeRole(req.user?.role)) || !req.user?.clinic_id) {
+      return res.status(403).json({ error: 'Only clinic owners can view staff account capacity.' });
+    }
+    const capacity = await clinicStaffCapacity(db, req.user.clinic_id);
+    if (!capacity) return res.status(404).json({ error: 'Clinic not found.' });
+    res.json(capacity);
+  } catch (error) { next(error); }
+};
+
 exports.list = async (req, res, next) => {
   try {
     const explicitClinicId = req.query.clinic_id ? parseInt(req.query.clinic_id, 10) : null;
@@ -45,9 +137,15 @@ exports.create = async (req, res, next) => {
   try {
     const { name, email, password, clinic_id, clinic_name, role_id, role_name, position, phone, is_active } = req.body;
     const normalizedEmail = String(email || '').trim();
+    const actorRole = normalizeRole(req.user?.role);
+    const owner = ownerRoles.has(actorRole);
 
-    if (!name || !normalizedEmail || !password) {
-      return res.status(400).json({ error: 'name, email and password required' });
+    if ((!owner && actorRole !== 'super_admin') || (owner && !req.user.clinic_id)) {
+      return res.status(403).json({ error: 'Only clinic owners and Super Admin can create clinic staff accounts.' });
+    }
+    if (typeof name !== 'string' || !name.trim() || !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(normalizedEmail) ||
+        typeof password !== 'string' || password.length < 8 || Buffer.byteLength(password, 'utf8') > 72) {
+      return res.status(400).json({ error: 'Enter a name, valid email, and a password of at least 8 characters and up to 72 bytes.' });
     }
 
     if ((position != null && (typeof position !== 'string' || position.trim().length > 120))
@@ -56,7 +154,7 @@ exports.create = async (req, res, next) => {
       return res.status(400).json({ error: 'Check the position, contact number, and employment status.' });
     }
 
-    let resolvedClinicId = clinic_id;
+    let resolvedClinicId = owner ? req.user.clinic_id : clinic_id;
     if (!resolvedClinicId) {
       if (!clinic_name) {
         return res.status(400).json({ error: 'clinic_id or clinic_name is required' });
@@ -79,7 +177,20 @@ exports.create = async (req, res, next) => {
     }
 
     let resolvedRoleId = role_id;
-    if (!resolvedRoleId) {
+    if (owner && !role_id && !role_name) {
+      const titleRole = normalizeRole(position);
+      if (staffRoles.has(titleRole)) {
+        const { rows: [role] } = await db.query(
+          `SELECT id FROM roles
+           WHERE lower(regexp_replace(trim(name), '[[:space:]-]+', '_', 'g')) = ANY($1::text[])
+           ORDER BY (lower(trim(name)) = $2) DESC, id LIMIT 1`,
+          [titleRole === 'veterinarian' ? [titleRole, 'doctor'] : [titleRole], titleRole],
+        );
+        resolvedRoleId = role?.id ?? null;
+      } else {
+        resolvedRoleId = null;
+      }
+    } else if (!resolvedRoleId) {
       if (!role_name) {
         return res.status(400).json({ error: 'role_id or role_name is required' });
       }
@@ -99,22 +210,39 @@ exports.create = async (req, res, next) => {
       }
     }
 
-    const selectedRole = await db.query('SELECT name FROM roles WHERE id = $1', [resolvedRoleId]);
-    const selectedRoleName = String(selectedRole.rows[0]?.name || '').trim().toLowerCase().replace(/[\s-]+/g, '_');
-    if (selectedRoleName === 'owner' || selectedRoleName === 'clinic_owner' || selectedRoleName === 'super_admin') {
-      return res.status(400).json({ error: 'Staff accounts must use an approved staff role' });
+    let selectedRoleName = null;
+    if (resolvedRoleId !== null) {
+      const { rows: [selectedRole] } = await db.query('SELECT name FROM roles WHERE id = $1', [resolvedRoleId]);
+      selectedRoleName = selectedRole?.name;
+      const roleKey = normalizeRole(selectedRoleName);
+      if (!roleKey || ownerRoles.has(roleKey) || roleKey === 'super_admin' || (owner && !staffRoles.has(roleKey))) {
+        return res.status(400).json({ error: 'Choose an available staff role.' });
+      }
     }
 
-    const user = await userModel.create({
-      name,
-      email: normalizedEmail,
-      password,
-      clinic_id: resolvedClinicId,
-      role_id: resolvedRoleId,
-      position: position?.trim() || null,
-      phone: phone?.trim() || null,
-      is_active: is_active ?? true,
-    });
+    const client = await db.pool.connect();
+    let user;
+    let capacity;
+    try {
+      await client.query('BEGIN');
+      capacity = await clinicStaffCapacity(client, resolvedClinicId, { lock: true });
+      if (!capacity || (capacity.limit != null && capacity.used >= capacity.limit)) {
+        await client.query('ROLLBACK');
+        return capacity
+          ? res.status(409).json({ error: `Your clinic has reached its limit of ${capacity.limit} staff accounts.`, capacity })
+          : res.status(404).json({ error: 'Clinic not found.' });
+      }
+      user = await userModel.create({
+        name: name.trim(), email: normalizedEmail, password, clinic_id: resolvedClinicId, role_id: resolvedRoleId,
+        position: position?.trim() || null, phone: phone?.trim() || null, is_active: is_active ?? true,
+      }, client);
+      await client.query('COMMIT');
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
+    }
 
     const auditUserId = req.user && req.user.id ? parseInt(req.user.id, 10) : null;
     audit.logAudit({
@@ -126,7 +254,7 @@ exports.create = async (req, res, next) => {
       ip_address: req.ip || req.connection.remoteAddress,
     });
 
-    res.status(201).json(user);
+    res.status(201).json({ ...user, role: selectedRoleName, capacity: { ...capacity, used: capacity.used + 1 } });
   } catch (e) {
     if (e.code === '23505') return res.status(409).json({ error: 'email already exists' });
     next(e);
@@ -189,9 +317,23 @@ exports.update = async (req, res, next) => {
       return res.status(400).json({ error: 'Check the position, contact number, and employment status.' });
     }
 
-    const userResult = await db.query('SELECT * FROM users WHERE id = $1', [numericId]);
+    const actorRole = normalizeRole(req.user?.role);
+    const owner = ownerRoles.has(actorRole);
+    if (actorRole !== 'super_admin' && !owner) {
+      return res.status(403).json({ error: 'Only clinic owners and Super Admin can manage staff accounts.' });
+    }
+    const userResult = await db.query(
+      'SELECT u.*, r.name AS role_name FROM users u LEFT JOIN roles r ON r.id = u.role_id WHERE u.id = $1', [numericId],
+    );
     if (userResult.rows.length === 0) {
       return res.status(404).json({ error: 'User not found' });
+    }
+    if (owner && (!req.user.clinic_id || Number(userResult.rows[0].clinic_id) !== Number(req.user.clinic_id) ||
+        (userResult.rows[0].role_id != null && !staffRoles.has(normalizeRole(userResult.rows[0].role_name))))) {
+      return res.status(403).json({ error: 'You can manage staff accounts for your clinic only.' });
+    }
+    if (owner && (clinic_id || clinic_name)) {
+      return res.status(403).json({ error: 'Clinic owners cannot transfer staff accounts between clinics.' });
     }
 
     let resolvedClinicId = clinic_id;
@@ -220,6 +362,12 @@ exports.update = async (req, res, next) => {
     }
 
     let passwordHash = null;
+    if (owner && resolvedRoleId) {
+      const { rows: [targetRole] } = await db.query('SELECT name FROM roles WHERE id = $1', [resolvedRoleId]);
+      if (!staffRoles.has(normalizeRole(targetRole?.name))) {
+        return res.status(400).json({ error: 'Choose an available staff role.' });
+      }
+    }
     if (password) {
       passwordHash = await bcrypt.hash(password, 10);
     }
@@ -439,6 +587,10 @@ exports.login = async (req, res, next) => {
       return res.status(403).json({ error: 'Verify your email before signing in.', code: 'EMAIL_VERIFICATION_REQUIRED', email: user.email });
     }
 
+    if (user.clinic_id && !user.role_id) {
+      return res.status(403).json({ error: 'Your staff account is awaiting an access role.' });
+    }
+
     const resolvedRole =
       (user.role_name || user.role) ||
       (process.env.SUPERADMIN_EMAIL && user.email === process.env.SUPERADMIN_EMAIL
@@ -451,7 +603,7 @@ exports.login = async (req, res, next) => {
     }
     const activationPending = user.clinic_status === 'pending_activation';
     if (activationPending && !user.must_change_password && resolvedRole !== 'super_admin') {
-      return res.status(403).json({ error: 'Account setup is complete. Your clinic is awaiting subscription confirmation and activation.' });
+      return res.status(403).json({ error: 'Account setup is complete. Your clinic is awaiting activation.' });
     }
     const setupOnly = activationPending && resolvedRole !== 'super_admin';
     const token = auth.signUserToken({

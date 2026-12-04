@@ -34,9 +34,23 @@ async function call(handler,user,body={}){let status=200,data;await handler({use
       assert.ok(restored.some(p=>String(p.id)===String(item.id)),'Restored pets appear on Home.');
       assert.ok(!(await call(archive.list,owner)).data.some(p=>p.source===item.source&&String(p.id)===String(item.id)));
     }
+    const targets = [{ pet_id: String(pet.id), source: 'clinic' }, { pet_id: String(personal.id), source: 'account' }];
+    const missingPetId = (await query('SELECT COALESCE(max(id),0)+1 AS id FROM pets')).rows[0].id;
+    const failedBatch = { pets: [...targets, { pet_id: String(missingPetId), source: 'clinic' }], archived: true };
+    assert.equal((await call(archive.set, owner, failedBatch)).status, 404);
+    assert.equal((await call(archive.list, owner)).data.length, 0, 'An invalid pet rolls back the entire batch.');
+    assert.equal((await call(archive.set, owner, { pets: targets, archived: true })).status, 200);
+    const archived = (await call(archive.list, owner)).data;
+    for (const target of targets) {
+      assert.ok(archived.some(item => item.source === target.source && String(item.id) === target.pet_id));
+    }
+    assert.ok(!(await call(accounts.pets, owner)).data.some(item => String(item.id) === String(personal.id)));
+    assert.ok(!(await call(care.overview, owner)).data.clinicPets.some(item => String(item.id) === String(pet.id)));
+    assert.equal((await call(archive.set, owner, { pets: targets, archived: false })).status, 200);
+    assert.equal((await call(archive.list, owner)).data.length, 0);
     assert.deepEqual((await query('SELECT metadata FROM pets WHERE id=$1',[pet.id])).rows[0].metadata,before.metadata,'Clinic medical data and archive status remain intact.');
     assert.equal((await call(archive.list,stranger)).data.length,0);
     assert.equal((await call(archive.set,{...owner,role:'doctor'},{pet_id:pet.id,source:'clinic',archived:true})).status,403);
-    console.log('PASS: clinic and personal archive/restore; Home visibility; duplicate archive; validation; owner isolation; original clinic data preserved. All fixture data rolled back.');
+    console.log('PASS: single and bulk clinic and personal archive/restore; Home visibility; atomic rollback; validation; owner isolation; original clinic data preserved. All fixture data rolled back.');
   }finally{await query('ROLLBACK');db.query=originalQuery;db.pool.connect=originalConnect;connection.release();await db.pool.end();}
 })().catch(e=>{console.error(e.message);process.exitCode=1;});

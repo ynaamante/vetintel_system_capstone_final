@@ -1,10 +1,13 @@
-import AppHeader from '../components/AppHeader';
+import OwnerTabHeader from '../components/OwnerTabHeader';
+import PetBirthDatePicker from '../components/PetBirthDatePicker';
 import { roundedScreenPanel } from '../components/HeaderSurface';
-import React, { useCallback, useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, ScrollView, StyleSheet, Image, ActivityIndicator, Alert, Linking, Platform } from 'react-native';
+import React, { useCallback, useRef, useState } from 'react';
+import { View, Text, TextInput, TouchableOpacity, ScrollView, StyleSheet, Image, ActivityIndicator, Alert, Keyboard, Linking, Platform, Modal, type KeyboardTypeOptions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useFonts } from 'expo-font';
 import * as ImagePicker from 'expo-image-picker';
 import * as ImageManipulator from 'expo-image-manipulator';
 import Toast from 'react-native-toast-message';
@@ -13,6 +16,15 @@ import { useTheme } from '../context/ThemeContext';
 import { ownerCareApi, petsApi } from '../services/api';
 import { savePetPhoto } from '../services/petPhoto';
 import { colors } from '../theme/colors';
+
+const fonts = { PetLayaEditPetBold: require('../assets/fonts/Lato-Bold.ttf') };
+const panelOverlap = roundedScreenPanel.borderTopLeftRadius;
+const speciesOptions = ['Dog', 'Cat', 'Rabbit', 'Bird', 'Other'];
+const dateFromIso = (value: string) => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const date = new Date(value + 'T00:00:00Z');
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value ? date : null;
+};
 
 const petDraft = (pet: any) => ({
   name: pet.name || '', species: pet.species || '', breed: pet.breed || '', color: pet.color || '', weight: String(pet.weight ?? ''),
@@ -30,7 +42,18 @@ export default function EditPetProfileScreen({ route, navigation }: any) {
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
-  const s = styles(tc, isDark);
+  const [speciesOpen, setSpeciesOpen] = useState(false);
+  const [customSpecies, setCustomSpecies] = useState(false);
+  const [editingDate, setEditingDate] = useState(false);
+  const [calendarOpen, setCalendarOpen] = useState(false);
+  const draftTouched = useRef(false);
+  const [fontLoaded] = useFonts(fonts);
+  const s = styles(tc, isDark, fontLoaded);
+  const accent = isDark ? colors.eucalyptus : colors.primary;
+  const update = (key: keyof typeof draft, value: string) => {
+    draftTouched.current = true;
+    setDraft(current => ({ ...current, [key]: value }));
+  };
 
   useFocusEffect(useCallback(() => {
     if (!clinicPet || !token) return;
@@ -39,7 +62,7 @@ export default function EditPetProfileScreen({ route, navigation }: any) {
       const latestPet = data.clinicPets?.find((item: any) => String(item.id) === String(petId));
       if (!active || !latestPet) return;
       setPet(latestPet);
-      setDraft(petDraft(latestPet));
+      if (!draftTouched.current) setDraft(petDraft(latestPet));
       setPhoto(latestPet.photo_url || '');
     }).catch(() => {});
     return () => { active = false; };
@@ -70,8 +93,13 @@ export default function EditPetProfileScreen({ route, navigation }: any) {
   };
 
   const save = async () => {
-    if (!token || saving) return;
+    if (!token || saving || uploading) return;
     if (!draft.name.trim()) { setError('Enter your pet’s name.'); return; }
+    const validBirthDate = dateFromIso(draft.birth_date);
+    if (clinicPet && draft.birth_date && (!validBirthDate || validBirthDate.getTime() > Date.now())) {
+      setError('Enter a valid date of birth in YYYY-MM-DD format.');
+      return;
+    }
     setSaving(true); setError('');
     try {
       const updates = clinicPet ? draft : { name: draft.name, breed: draft.breed, age: draft.age, weight: draft.weight, color: draft.color };
@@ -83,26 +111,178 @@ export default function EditPetProfileScreen({ route, navigation }: any) {
     finally { setSaving(false); }
   };
 
-  const field = (key: 'name' | 'species' | 'breed' | 'birth_date' | 'age' | 'weight' | 'color', label: string, placeholder = label, keyboardType: any = 'default', half = false, maxLength = 120) => (
-    <View style={[s.field, half && s.fieldHalf]}><Text style={s.label}>{label}</Text><TextInput accessibilityLabel={label} editable={!saving} value={draft[key]} onChangeText={value => setDraft(current => ({ ...current, [key]: value }))} keyboardType={keyboardType} maxLength={maxLength} placeholder={placeholder} placeholderTextColor={tc.textMuted} style={s.input} /></View>
+  const birthDate = dateFromIso(draft.birth_date);
+  const today = new Date();
+  let months = birthDate
+    ? (today.getFullYear() - birthDate.getUTCFullYear()) * 12 + today.getMonth() - birthDate.getUTCMonth() - Number(today.getDate() < birthDate.getUTCDate())
+    : 0;
+  months = Math.max(0, months);
+  const age = months < 12 ? `${months} month${months === 1 ? '' : 's'}` : `${Math.floor(months / 12)} year${months < 24 ? '' : 's'}`;
+  const displayDate = birthDate?.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+  const locked = saving || uploading;
+  const field = (key: keyof typeof draft, label: string, placeholder: string, keyboardType: KeyboardTypeOptions = 'default', half = false, maxLength = 120) => (
+    <View style={[s.field, half && s.fieldHalf]}>
+      <Text style={s.label}>{label}{key === 'name' && <Text style={s.required}> *</Text>}</Text>
+      <TextInput accessibilityLabel={label} editable={!saving} value={draft[key]} onChangeText={value => update(key, value)}
+        keyboardType={keyboardType} maxLength={maxLength} placeholder={placeholder} placeholderTextColor={tc.textMuted} style={s.input} />
+    </View>
   );
-  return <SafeAreaView style={s.safe} edges={['top', 'left', 'right']}>
-    <AppHeader title="Edit Pet Profile" subtitle={`Update ${pet.name || 'your pet'}’s information`} onBack={() => navigation.goBack()} showActions={false} />
-    <ScrollView style={s.panel} contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
-      {!!error && <Text accessibilityRole="alert" style={s.error}>{error}</Text>}
-      <View style={s.photoCard}>{photo ? <Image source={{ uri: photo }} style={s.photo} /> : <View style={s.photo}><Ionicons name="paw-outline" size={35} color={colors.primary} /></View>}<View style={{ flex: 1 }}><Text style={s.petName}>{pet.name || 'Your pet'}</Text><Text style={s.photoHint}>Update your pet’s profile photo.</Text><TouchableOpacity disabled={uploading} onPress={changePhoto} style={s.photoButton}>{uploading ? <ActivityIndicator size="small" color={colors.primary} /> : <Text style={s.photoButtonText}>Change Photo</Text>}</TouchableOpacity></View></View>
-      {field('name', 'Pet Name *')}
-      <View style={s.fieldsRow}>{field('breed', 'Breed', 'Breed', 'default', true)}{clinicPet ? field('birth_date', 'Date of Birth', 'YYYY-MM-DD', 'default', true) : field('age', 'Age (years)', 'Not recorded', 'decimal-pad', true)}</View>
-      <View style={s.fieldsRow}>{field('weight', 'Weight (kg)', 'Not recorded', 'decimal-pad', true)}{field('color', 'Color', 'Not recorded', 'default', true)}</View>
-      {clinicPet && <View style={s.fieldsRow}>{field('species', 'Species', 'Species', 'default', true, 80)}{field('age', 'Age (years)', 'Age', 'decimal-pad', true, 40)}</View>}
-      {clinicPet && <><Text style={s.label}>Sex</Text><View style={s.sexRow}>{['male', 'female', 'unknown'].map(value => <TouchableOpacity key={value} disabled={saving} onPress={() => setDraft(current => ({ ...current, sex: value }))} style={[s.sexChoice, draft.sex === value && s.sexChoiceActive]}><Text style={[s.sexText, draft.sex === value && s.sexTextActive]}>{value.charAt(0).toUpperCase() + value.slice(1)}</Text></TouchableOpacity>)}</View></>}
-    </ScrollView>
-    <View style={s.footer}><TouchableOpacity disabled={saving} onPress={save} style={[s.saveButton, saving && { opacity: 0.65 }]}>{saving ? <ActivityIndicator color={colors.white} /> : <Text style={s.saveText}>Save Changes</Text>}</TouchableOpacity></View>
-  </SafeAreaView>;
+
+  return (
+    <SafeAreaView style={s.safe} edges={['left', 'right', 'bottom']}>
+      <OwnerTabHeader title="Edit Pet Profile" titleStyle={s.headerTitle} onBack={() => navigation.goBack()} panelOverlap={panelOverlap} showActions={false} />
+      <View style={s.panel}>
+        <ScrollView contentContainerStyle={s.content} keyboardShouldPersistTaps="handled">
+          <View style={s.photoCard}>
+            {photo ? <Image source={{ uri: photo }} style={s.photo} /> : <View style={s.photo}><Ionicons name="paw-outline" size={35} color={accent} /></View>}
+            <View style={s.photoCopy}>
+              <Text style={s.petName}>{draft.name || 'Your pet'}</Text>
+              <Text style={s.photoHint}>{draft.breed || draft.species || 'Pet profile'}</Text>
+              <TouchableOpacity accessibilityRole="button" disabled={locked} onPress={() => void changePhoto()} style={s.photoButton}>
+                {uploading ? <ActivityIndicator size="small" color={accent} /> : <Text style={s.photoButtonText}>Change photo</Text>}
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          <Text accessibilityRole="header" style={s.sectionTitle}>Basic Information</Text>
+          {field('name', 'Pet name', 'Enter pet name', 'default', false, 100)}
+          {clinicPet && (
+            <View style={s.field}>
+              <Text style={s.label}>Species</Text>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Species, ${draft.species || 'Choose species'}`}
+                accessibilityState={{ expanded: speciesOpen }} disabled={saving} onPress={() => setSpeciesOpen(true)} style={[s.input, s.picker]}>
+                <Text style={[s.pickerText, !draft.species && s.placeholder]}>{draft.species || 'Choose species'}</Text>
+                <Ionicons name="chevron-down" size={17} color={tc.textSecondary} />
+              </TouchableOpacity>
+              {customSpecies && <TextInput accessibilityLabel="Other species" autoFocus editable={!saving} style={[s.input, s.customSpecies]}
+                value={draft.species} maxLength={80} onChangeText={value => update('species', value)} placeholder="Enter species" placeholderTextColor={tc.textMuted} />}
+            </View>
+          )}
+          {field('breed', 'Breed', 'Enter breed', 'default', false, 80)}
+          {clinicPet && (
+            <View style={s.field}>
+              <Text style={s.label}>Date of birth</Text>
+              <View style={[s.input, s.dateField]}>
+                <TextInput accessibilityLabel="Date of birth, YYYY-MM-DD" editable={!saving}
+                  value={editingDate ? draft.birth_date : (displayDate || draft.birth_date)} onChangeText={value => update('birth_date', value)}
+                  onFocus={() => setEditingDate(true)} onBlur={() => setEditingDate(false)}
+                  maxLength={editingDate ? 10 : undefined} placeholder="YYYY-MM-DD" placeholderTextColor={tc.textMuted} style={s.dateInput} />
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="Open birth date calendar" disabled={saving} onPress={() => {
+                  Keyboard.dismiss();
+                  setCalendarOpen(true);
+                }} style={s.calendar}>
+                  <Ionicons name="calendar-outline" size={20} color={accent} />
+                </TouchableOpacity>
+              </View>
+              {!!birthDate && birthDate.getTime() <= Date.now() && <Text style={s.ageHint}>{`Age: ${age} · Automatically calculated`}</Text>}
+            </View>
+          )}
+          {(!clinicPet || !draft.birth_date) && field('age', 'Age (years)', 'Not recorded', 'decimal-pad', false, 40)}
+          <View style={s.fieldsRow}>
+            {field('weight', 'Weight (kg)', 'Enter weight', 'decimal-pad', true, 20)}
+            {field('color', 'Color', 'Enter color', 'default', true, 80)}
+          </View>
+          {clinicPet && (
+            <>
+              <Text style={s.label}>Sex</Text>
+              <View style={s.sexRow} accessibilityRole="radiogroup">
+                {['male', 'female', 'unknown'].map(value => {
+                  const active = draft.sex === value;
+                  return <TouchableOpacity key={value} accessibilityRole="radio" accessibilityState={{ checked: active }}
+                    disabled={saving} onPress={() => update('sex', value)} style={[s.sexChoice, active && s.sexChoiceActive]}>
+                    <Text style={[s.sexText, active && s.sexTextActive]}>{value.charAt(0).toUpperCase() + value.slice(1)}</Text>
+                  </TouchableOpacity>;
+                })}
+              </View>
+            </>
+          )}
+        </ScrollView>
+        <View style={s.footer}>
+          {!!error && <Text accessibilityRole="alert" style={s.error}>{error}</Text>}
+          <TouchableOpacity accessibilityRole="button" accessibilityState={{ disabled: locked, busy: saving }} disabled={locked}
+            onPress={() => void save()} style={[s.saveButton, locked && s.disabled]}>
+            <LinearGradient colors={[colors.primary, colors.primaryHover]} style={s.saveFill}>
+              {saving ? <ActivityIndicator color={colors.white} /> : <Text style={s.saveText}>Save Changes</Text>}
+            </LinearGradient>
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      {calendarOpen && (
+        <PetBirthDatePicker selected={draft.birth_date}
+          initialDate={birthDate && birthDate.getTime() <= today.getTime() ? birthDate : null}
+          onClose={() => setCalendarOpen(false)} onSelect={value => {
+            update('birth_date', value);
+            setEditingDate(false);
+            setCalendarOpen(false);
+          }} />
+      )}
+      <Modal visible={speciesOpen} transparent animationType="fade" onRequestClose={() => setSpeciesOpen(false)}>
+        <View style={s.modalBackdrop}>
+          <View style={s.modalCard}>
+            <Text accessibilityRole="header" style={s.sectionTitle}>Choose species</Text>
+            {[...speciesOptions, 'Enter another species'].map(option => (
+              <TouchableOpacity key={option} accessibilityRole="button" style={s.option} onPress={() => {
+                const custom = option === 'Enter another species';
+                setSpeciesOpen(false);
+                setCustomSpecies(custom);
+                if (!custom) update('species', option);
+              }}>
+                <Text style={s.pickerText}>{option}</Text>
+              </TouchableOpacity>
+            ))}
+            <TouchableOpacity accessibilityRole="button" style={s.option} onPress={() => setSpeciesOpen(false)}><Text style={s.photoButtonText}>Cancel</Text></TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+    </SafeAreaView>
+  );
 }
 
-const styles = (tc: any, dark: boolean) => StyleSheet.create({
-  safe: { flex: 1, backgroundColor: tc.background }, panel: { ...roundedScreenPanel, backgroundColor: tc.background }, content: { paddingHorizontal: 18, paddingTop: 22, paddingBottom: 18 }, error: { color: colors.danger, fontSize: 14, marginBottom: 12 },
-  photoCard: { minHeight: 128, flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: dark ? tc.surface : '#D8F6F2', borderRadius: 15, padding: 12, marginBottom: 18 }, photo: { width: 96, height: 96, borderRadius: 14, backgroundColor: dark ? tc.background : colors.white, alignItems: 'center', justifyContent: 'center' }, petName: { color: tc.text, fontSize: 21, fontWeight: '800' }, photoHint: { color: tc.textSecondary, fontSize: 13, marginTop: 3 }, photoButton: { minWidth: 115, minHeight: 34, alignSelf: 'flex-start', alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.primary, borderRadius: 18, paddingHorizontal: 13, marginTop: 8 }, photoButtonText: { color: colors.primary, fontSize: 13, fontWeight: '700' },
-  field: { minWidth: 0, marginBottom: 13 }, fieldHalf: { flex: 1 }, fieldsRow: { flexDirection: 'row', gap: 12 }, label: { color: tc.text, fontSize: 15, fontWeight: '700', marginBottom: 6 }, input: { minHeight: 48, borderWidth: 1, borderColor: dark ? tc.border : '#A8D1CC', borderRadius: 11, paddingHorizontal: 13, paddingVertical: 9, backgroundColor: dark ? tc.surface : '#F6FBFA', color: tc.text, fontSize: 15 }, notesInput: { minHeight: 82 }, sexRow: { flexDirection: 'row', gap: 9, marginTop: 8, marginBottom: 12 }, sexChoice: { flex: 1, minHeight: 46, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: dark ? tc.surface : '#D8F6F2' }, sexChoiceActive: { backgroundColor: colors.primary }, sexText: { color: tc.text, fontSize: 15, fontWeight: '600' }, sexTextActive: { color: colors.white, fontWeight: '700' }, clinicDetails: { borderWidth: 1, borderColor: dark ? tc.border : '#B9DFDB', borderRadius: 13, backgroundColor: dark ? tc.surface : '#E9F8F5', padding: 13, marginTop: 9, marginBottom: 8 }, clinicDetailsTitle: { color: tc.text, fontSize: 15, fontWeight: '800', marginBottom: 7 }, clinicNote: { color: tc.textSecondary, fontSize: 13, lineHeight: 19 }, alertRow: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: tc.border, paddingTop: 7, marginTop: 5 }, alertList: { marginTop: 6 }, footer: { paddingHorizontal: 18, paddingTop: 10, paddingBottom: 12, backgroundColor: tc.background }, saveButton: { minHeight: 52, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: colors.primary }, saveText: { color: colors.white, fontSize: 17, fontWeight: '700' },
-});
+const styles = (tc: typeof colors.light, dark: boolean, fontLoaded: boolean) => {
+  const ink = dark ? tc.text : colors.ink;
+  const accent = dark ? colors.eucalyptus : colors.primary;
+  const bold = fontLoaded ? { fontFamily: 'PetLayaEditPetBold', fontWeight: 'normal' as const } : { fontWeight: '700' as const };
+  return StyleSheet.create({
+    safe: { flex: 1, backgroundColor: tc.background },
+    headerTitle: { ...bold, fontSize: 22 },
+    panel: { ...roundedScreenPanel, marginTop: -panelOverlap, backgroundColor: tc.background },
+    content: { paddingHorizontal: 19, paddingTop: 13, paddingBottom: 15 },
+    photoCard: { flexDirection: 'row', alignItems: 'center', gap: 16, borderBottomWidth: 1, borderColor: tc.border, paddingHorizontal: 6, paddingBottom: 12, marginBottom: 11 },
+    photo: { width: 96, height: 90, borderRadius: 15, backgroundColor: dark ? tc.surface : colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+    photoCopy: { flex: 1 },
+    petName: { ...bold, color: ink, fontSize: 24, lineHeight: 29 },
+    photoHint: { color: tc.textSecondary, fontSize: 14, lineHeight: 19, marginTop: 2 },
+    photoButton: { minHeight: 36, alignSelf: 'flex-start', justifyContent: 'center' },
+    photoButtonText: { ...bold, color: accent, fontSize: 14 },
+    sectionTitle: { ...bold, color: ink, fontSize: 18, lineHeight: 23, marginBottom: 7 },
+    field: { minWidth: 0, marginBottom: 9 },
+    fieldHalf: { flex: 1 },
+    fieldsRow: { flexDirection: 'row', gap: 13 },
+    label: { ...bold, color: tc.text, fontSize: 14, lineHeight: 19, marginBottom: 3 },
+    required: { color: dark ? colors.dangerTextDark : colors.danger },
+    input: { minHeight: 37, borderWidth: 1, borderColor: dark ? tc.border : colors.inputBorder, borderRadius: 8, paddingHorizontal: 11, paddingVertical: 6, backgroundColor: dark ? tc.surface : colors.statStart, color: tc.text, fontSize: 14 },
+    picker: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 7 },
+    pickerText: { color: tc.text, fontSize: 14, flexShrink: 1 },
+    placeholder: { color: tc.textMuted },
+    customSpecies: { marginTop: 6 },
+    dateField: { flexDirection: 'row', alignItems: 'center', paddingVertical: 0, paddingRight: 2 },
+    dateInput: { flex: 1, minWidth: 0, color: tc.text, fontSize: 14, paddingVertical: 6 },
+    calendar: { padding: 7 },
+    ageHint: { color: tc.textMuted, fontSize: 12, lineHeight: 16, marginTop: 4 },
+    sexRow: { flexDirection: 'row', gap: 4, padding: 3, borderRadius: 11, backgroundColor: dark ? colors.primarySoftDark : colors.primarySoft },
+    sexChoice: { flex: 1, minHeight: 35, borderRadius: 9, alignItems: 'center', justifyContent: 'center', paddingVertical: 5 },
+    sexChoiceActive: { backgroundColor: tc.surface, borderWidth: 1, borderColor: tc.border, elevation: 2, shadowColor: colors.ink, shadowOpacity: 0.09, shadowRadius: 3, shadowOffset: { width: 0, height: 1 } },
+    sexText: { color: tc.text, fontSize: 14, textAlign: 'center' },
+    sexTextActive: { ...bold, color: accent },
+    footer: { paddingHorizontal: 15, paddingTop: 7, paddingBottom: 10, backgroundColor: tc.background },
+    error: { color: dark ? colors.dangerTextDark : colors.dangerText, fontSize: 13, marginBottom: 7 },
+    saveButton: { borderRadius: 10, overflow: 'hidden' },
+    saveFill: { minHeight: 45, alignItems: 'center', justifyContent: 'center', padding: 8 },
+    saveText: { ...bold, color: colors.white, fontSize: 17 },
+    disabled: { opacity: 0.65 },
+    modalBackdrop: { flex: 1, backgroundColor: colors.overlay, padding: 18, alignItems: 'center', justifyContent: 'center' },
+    modalCard: { width: '100%', maxWidth: 380, padding: 16, borderRadius: 14, backgroundColor: tc.surface },
+    option: { minHeight: 43, justifyContent: 'center', borderTopWidth: 1, borderColor: tc.border, paddingVertical: 7 },
+  });
+};

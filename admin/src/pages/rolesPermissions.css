@@ -163,6 +163,34 @@
 .role-action-options small { margin-top: 3px; font-size: 13px; }
 .role-actions-dialog > footer { border-top: 1px solid var(--border, #d0e1da); margin-top: 12px; padding-top: 10px; }
 .role-actions-dialog > footer button { padding: 8px 18px; border-color: var(--border, #9bc9b8); color: var(--ink, #004c42); font-weight: 600; }
+.staff-account-add {
+  padding: 8px 14px;
+  border: 1px solid var(--primary);
+  border-radius: 8px;
+  background: var(--primary);
+  color: #fff;
+  font: inherit;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.staff-account-add:disabled { opacity: .55; cursor: default; }
+.staff-account-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.staff-account-controls small { color: var(--text-muted, #64748b); font-size: .84rem; }
+.staff-account-dialog form { display: grid; gap: 12px; }
+.staff-account-dialog label { display: grid; gap: 5px; font-size: .88rem; font-weight: 650; }
+.staff-account-dialog :is(input, select) {
+  width: 100%;
+  min-height: 40px;
+  padding: 7px 10px;
+  border: 1px solid var(--border, #9bc9b8);
+  border-radius: 8px;
+  background: white;
+  color: var(--ink, #004c42);
+  font: inherit;
+  font-weight: 400;
+}
+.staff-account-dialog form .role-screen-footer { justify-content: flex-end; margin: 6px 0 0; }
 @media(max-width:480px) { .role-action-summary { gap: 8px; } .role-action-status { padding-left: 8px; font-size: 12px; } .role-actions-dialog { padding: 18px 14px 14px; } }
 .role-permissions-screen { position: relative; margin: 0; width: 100%; height: 100%; min-height: 0; max-width: none; max-height: none; padding: 20px; border: 0; border-radius: 0; background: #fff; color: var(--ink, #15251c); overflow: hidden; font-family: 'DM Sans', sans-serif; isolation: isolate; }
 .role-permissions-screen { display: flex; flex-direction: column; gap: 16px; }

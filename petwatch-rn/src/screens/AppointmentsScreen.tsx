@@ -1,10 +1,11 @@
-import AppHeader from '../components/AppHeader';
+import OwnerTabHeader from '../components/OwnerTabHeader';
 import { roundedScreenPanel } from '../components/HeaderSurface';
 import React, { useCallback, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, FlatList, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useTheme } from '../context/ThemeContext';
 import { colors } from '../theme/colors';
 import { useAuth } from '../context/AuthContext';
@@ -31,6 +32,7 @@ export default function AppointmentsScreen({ navigation }: any) {
   const query = search.trim().toLowerCase();
   const visible = (tab === 'upcoming' ? upcoming : past).filter(item => !query || [item.pet, item.reason, item.clinic_name, item.practitioner, statusLabel(item.status), dateLabel(item.start_time)].some(value => String(value || '').toLowerCase().includes(query)));
   const s = styles(tc, isDark);
+  const accent = isDark ? colors.eucalyptus : colors.primary;
   const pending = (item: any) => ['pending', 'pending_confirmation'].includes(item.status);
   const badge = (item: any) => pending(item) ? 'Pending' : statusLabel(item.status);
   const statusPalette = (item: any) => {
@@ -38,33 +40,130 @@ export default function AppointmentsScreen({ navigation }: any) {
     if (['cancelled', 'canceled', 'no_show'].includes(item.status)) return { background: colors.dangerBg, text: colors.dangerText };
     return { background: colors.successBg, text: colors.successText };
   };
-  return <SafeAreaView style={s.safe} edges={['top','left','right']}>
-    <AppHeader title="Appointments" subtitle="Manage your pet’s clinic visits." onBack={() => navigation.navigate('Home')} />
-    <View style={s.panel}>
-      <View style={s.controls}>
-        <TouchableOpacity style={s.book} onPress={() => navigation.navigate('BookAppointment')}><Text style={s.bookText}>Book Appointment</Text></TouchableOpacity>
-        <View style={s.tabs}>{['upcoming','past'].map(value => <TouchableOpacity key={value} accessibilityRole="tab" accessibilityState={{ selected: tab === value }} style={[s.tab, tab === value && s.activeTab]} onPress={() => setTab(value)}><Text style={[s.tabText, tab === value && s.activeTabText]}>{value === 'upcoming' ? `Upcoming (${upcoming.length})` : 'Past'}</Text></TouchableOpacity>)}</View>
-        <View style={s.search}><Ionicons name="search-outline" size={23} color={tc.textMuted} /><TextInput accessibilityLabel="Search appointments" placeholder="Search appointments" placeholderTextColor={tc.textMuted} value={search} onChangeText={setSearch} style={s.searchInput} />{!!search && <TouchableOpacity accessibilityLabel="Clear search" onPress={() => setSearch('')}><Ionicons name="close-circle-outline" size={21} color={tc.textMuted} /></TouchableOpacity>}</View>
+  return (
+    <SafeAreaView style={s.safe} edges={['left', 'right']}>
+      <OwnerTabHeader title="Appointments" subtitle="Manage your pet’s clinic visits." panelOverlap={roundedScreenPanel.borderTopLeftRadius} />
+      <View style={s.panel}>
+        <View style={s.controls}>
+          <TouchableOpacity accessibilityRole="button" style={s.book} onPress={() => navigation.navigate('BookAppointment')}>
+            <LinearGradient colors={[colors.primary, colors.primaryHover]} style={s.bookFill}>
+              <Ionicons name="calendar-outline" size={23} color={colors.white} />
+              <Text style={s.bookText}>Book Appointment</Text>
+            </LinearGradient>
+          </TouchableOpacity>
+          <View style={s.tabs}>
+            {['upcoming', 'past'].map(value => (
+              <TouchableOpacity key={value} accessibilityRole="tab" accessibilityState={{ selected: tab === value }}
+                style={[s.tab, tab === value && s.activeTab]} onPress={() => setTab(value)}>
+                <Text style={[s.tabText, tab === value && s.activeTabText]}>{value === 'upcoming' ? `Upcoming (${upcoming.length})` : 'Past'}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+          <View style={s.search}>
+            <Ionicons name="search-outline" size={21} color={tc.textMuted} />
+            <TextInput accessibilityLabel="Search appointments" placeholder="Search appointments" placeholderTextColor={tc.textMuted}
+              value={search} onChangeText={setSearch} style={s.searchInput} />
+            {!!search && <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => setSearch('')}>
+              <Ionicons name="close-circle-outline" size={21} color={tc.textMuted} />
+            </TouchableOpacity>}
+          </View>
+        </View>
+        {!!error && <TouchableOpacity onPress={() => load()}><Text style={s.error}>{error} Tap to retry.</Text></TouchableOpacity>}
+        <FlatList
+          data={visible}
+          keyExtractor={item => String(item.id)}
+          contentContainerStyle={s.list}
+          refreshing={loading}
+          onRefresh={() => { setLoading(true); void load(); }}
+          keyboardShouldPersistTaps="handled"
+          renderItem={({ item }) => {
+            const palette = statusPalette(item);
+            const pet = pets.find(p => String(p.id) === String(item.pet_id));
+            const date = new Date(item.start_time);
+            const hasDate = Number.isFinite(date.getTime());
+            const time = hasDate ? date.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : 'Time unavailable';
+            const reason = item.reason || 'Clinic appointment';
+            const petSummary = [item.pet, pet?.species].filter(Boolean).join(' · ');
+            const clinic = item.clinic_name || 'Clinic not recorded';
+
+            return (
+              <TouchableOpacity accessibilityRole="button"
+                accessibilityLabel={`View ${reason} for ${item.pet || 'your pet'}, ${dateLabel(item.start_time)}, ${time}, ${badge(item)}, ${clinic}`}
+                style={s.card} onPress={() => navigation.navigate('AppointmentDetails', { appointment: item, pet })}>
+                <View style={s.cardTop}>
+                  <View style={s.dateTile}>
+                    {hasDate && <Text style={s.month}>{date.toLocaleDateString(undefined, { month: 'short' }).toUpperCase()}</Text>}
+                    <Text style={s.day}>{hasDate ? date.getDate() : '—'}</Text>
+                    {hasDate && <Text style={s.year}>{date.getFullYear()}</Text>}
+                  </View>
+                  <View style={s.appointmentCopy}>
+                    <View style={s.summaryRow}>
+                      <Text style={s.time}>{time}</Text>
+                      <View style={[s.badge, { backgroundColor: palette.background }]}>
+                        <View style={[s.dot, { backgroundColor: palette.text }]} />
+                        <Text style={[s.badgeText, { color: palette.text }]}>{badge(item)}</Text>
+                      </View>
+                    </View>
+                    <Text style={s.name}>{reason}</Text>
+                    {!!petSummary && <Text style={s.text}>{petSummary}</Text>}
+                  </View>
+                </View>
+                <View style={s.clinicRow}>
+                  <Ionicons name="location-outline" size={20} color={accent} />
+                  <Text style={s.clinicName}>{clinic}</Text>
+                  <Ionicons name="chevron-forward" size={17} color={tc.text} />
+                </View>
+              </TouchableOpacity>
+            );
+          }}
+          ListEmptyComponent={
+            <View style={s.empty}>
+              <Ionicons name="calendar-outline" size={36} color={tc.textMuted} />
+              <Text style={s.text}>{loading ? 'Loading appointments…' : error ? 'Appointments could not be loaded.' : query ? 'No matching appointments.' : tab === 'upcoming' ? 'No upcoming appointments.' : 'No past appointments.'}</Text>
+            </View>
+          }
+        />
       </View>
-      {!!error && <TouchableOpacity onPress={() => load()}><Text style={s.error}>{error} Tap to retry.</Text></TouchableOpacity>}
-      <FlatList data={visible} keyExtractor={item => String(item.id)} contentContainerStyle={s.list} refreshing={loading} onRefresh={() => { setLoading(true); void load(); }} keyboardShouldPersistTaps="handled"
-        renderItem={({ item }) => {
-          const palette = statusPalette(item);
-          const pet = pets.find(p => String(p.id) === String(item.pet_id));
-          return <TouchableOpacity accessibilityLabel={`View ${item.reason} appointment for ${item.pet}`} style={s.card} onPress={() => navigation.navigate('AppointmentDetails', { appointment: item, pet })}>
-          <View style={s.cardTop}><Text style={s.date}>{dateLabel(item.start_time)} · {new Date(item.start_time).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</Text><View style={[s.badge, { backgroundColor: palette.background }]}><View style={[s.dot, { backgroundColor: palette.text }]} /><Text style={[s.badgeText, { color: palette.text }]}>{badge(item)}</Text></View></View>
-          <Text style={s.name}>{item.reason || 'Clinic appointment'}</Text>
-          <Text style={s.text}>{item.pet} · {item.practitioner || 'Veterinarian to be assigned'}</Text>
-          <View style={s.clinicRow}><Text style={[s.text, { flex: 1, color: tc.text }]}>{item.clinic_name}</Text><Ionicons name="chevron-forward" size={22} color={tc.text} /></View>
-          </TouchableOpacity>;
-        }}
-        ListEmptyComponent={<View style={s.empty}><Ionicons name="calendar-outline" size={40} color={tc.textMuted} /><Text style={s.text}>{loading ? 'Loading appointments...' : error ? 'Appointments could not be loaded.' : query ? 'No matching appointments.' : tab === 'upcoming' ? 'No upcoming appointments.' : 'No past appointments.'}</Text></View>} />
-    </View>
-  </SafeAreaView>;
+    </SafeAreaView>
+  );
 }
-const styles = (tc: any, dark: boolean) => StyleSheet.create({
-  safe: { flex: 1, backgroundColor: tc.background }, panel: { ...roundedScreenPanel, backgroundColor: dark ? tc.background : colors.light.background }, controls: { paddingHorizontal: 16, paddingTop: 22 },
-  book: { minHeight: 46, backgroundColor: colors.primary, borderRadius: 12, alignItems: 'center', justifyContent: 'center', padding: 10 }, bookText: { color: colors.white, fontSize: 17, fontWeight: '700' }, tabs: { flexDirection: 'row', backgroundColor: dark ? tc.surface : colors.light.surface, borderWidth: 1, borderColor: tc.border, borderRadius: 13, padding: 2, marginTop: 16 }, tab: { flex: 1, minHeight: 42, borderRadius: 11, alignItems: 'center', justifyContent: 'center' }, activeTab: { backgroundColor: colors.primary }, tabText: { color: tc.text, fontWeight: '700', fontSize: 15 }, activeTabText: { color: colors.white },
-  search: { minHeight: 42, flexDirection: 'row', alignItems: 'center', gap: 10, borderWidth: 1, borderColor: tc.border, borderRadius: 13, paddingHorizontal: 12, marginTop: 15, marginBottom: 16 }, searchInput: { flex: 1, color: tc.text, fontSize: 15, paddingVertical: 9 }, list: { paddingHorizontal: 16, paddingBottom: 24 },
-  card: { padding: 14, backgroundColor: tc.surface, borderWidth: 1, borderColor: tc.border, borderRadius: 13, marginBottom: 16, shadowColor: '#000', shadowOpacity: 0.09, shadowOffset: { width: 0, height: 2 }, shadowRadius: 2, elevation: 2 }, cardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 5 }, date: { flexShrink: 1, color: dark ? tc.text : colors.ink, fontSize: 13, lineHeight: 19, fontWeight: '700' }, name: { color: tc.text, fontSize: 18, lineHeight: 24, fontWeight: '700' }, text: { color: tc.textSecondary, fontSize: 14, lineHeight: 21 }, badge: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 6 }, dot: { width: 8, height: 8, borderRadius: 4 }, badgeText: { fontSize: 12, fontWeight: '700' }, clinicRow: { flexDirection: 'row', alignItems: 'center', gap: 8, borderTopWidth: 1, borderColor: tc.border, paddingTop: 10, marginTop: 9 }, empty: { padding: 30, alignItems: 'center', gap: 12 }, error: { color: colors.danger, paddingHorizontal: 16, paddingBottom: 12 }, backdrop: { flex: 1, backgroundColor: colors.overlay, justifyContent: 'flex-end' }, sheet: { minHeight: '80%', maxHeight: '92%', backgroundColor: tc.surface, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingHorizontal: 20, paddingTop: 8, paddingBottom: 22 }, sheetHeader: { height: 29, alignItems: 'flex-end', justifyContent: 'center' }, sheetGrip: { position: 'absolute', top: 6, alignSelf: 'center', width: 54, height: 6, borderRadius: 5, backgroundColor: dark ? tc.border : '#9DBBB8' }, closeButton: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }, sheetTitle: { fontSize: 24, lineHeight: 30, fontWeight: '800', color: tc.text, marginBottom: 14 }, detailsScroll: { flex: 1 }, detailsContent: { paddingBottom: 8 }, summaryCard: { backgroundColor: dark ? tc.background : '#DDF4F1', borderRadius: 16, padding: 14, marginBottom: 12 }, summaryTop: { flexDirection: 'row', alignItems: 'center', gap: 10 }, summaryLabel: { color: colors.deepForest, fontSize: 14, lineHeight: 20 }, summaryService: { color: tc.text, fontSize: 22, lineHeight: 28, fontWeight: '800' }, summaryDivider: { height: 1, backgroundColor: dark ? tc.border : '#B5DCD7', marginVertical: 12 }, dateTimeRow: { flexDirection: 'row', gap: 10 }, dateTimeCard: { flex: 1, minHeight: 68, flexDirection: 'row', alignItems: 'center', gap: 11, backgroundColor: dark ? tc.surface : '#CBEAE6', borderRadius: 14, paddingHorizontal: 12, paddingVertical: 9 }, detailLabel: { color: colors.deepForest, fontSize: 13, lineHeight: 18 }, detailValue: { color: tc.text, fontSize: 15, lineHeight: 21, fontWeight: '700' }, sectionTitle: { color: tc.text, fontSize: 17, lineHeight: 23, fontWeight: '800', marginTop: 5, marginBottom: 7 }, petInfoCard: { minHeight: 88, flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 15, borderWidth: 1, borderColor: dark ? tc.border : '#B9DFDB', backgroundColor: dark ? tc.background : '#DDF4F1', padding: 10, marginBottom: 11 }, petPhoto: { width: 72, height: 72, borderRadius: 13, overflow: 'hidden', backgroundColor: dark ? tc.surface : colors.white, alignItems: 'center', justifyContent: 'center' }, petInfoName: { color: tc.text, fontSize: 18, lineHeight: 24, fontWeight: '800' }, petInfoText: { color: tc.textSecondary, fontSize: 13, lineHeight: 19 }, clinicInfoCard: { minHeight: 58, justifyContent: 'center', borderRadius: 15, backgroundColor: dark ? tc.background : '#DDF4F1', paddingHorizontal: 15, paddingVertical: 11, marginBottom: 10 }, clinicInfoName: { color: tc.text, fontSize: 17, fontWeight: '700' }, clinicInfoSub: { color: tc.textSecondary, fontSize: 13, marginTop: 3 }, instructionsCard: { minHeight: 66, flexDirection: 'row', alignItems: 'center', gap: 11, borderRadius: 15, backgroundColor: dark ? tc.background : '#DDF4F1', paddingHorizontal: 13, paddingVertical: 11 }, instructionsText: { flex: 1, color: tc.text, fontSize: 14, lineHeight: 20 }, pendingHint: { color: tc.textSecondary, fontSize: 13, marginTop: 9 }, doneButton: { minHeight: 52, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: colors.primary, marginTop: 10 }, doneText: { color: colors.white, fontSize: 17, fontWeight: '700' },
-});
+
+const styles = (tc: typeof colors.light, dark: boolean) => {
+  const accent = dark ? colors.eucalyptus : colors.primary;
+  const ink = dark ? tc.text : colors.ink;
+  const shadow = { shadowColor: colors.ink, shadowOpacity: 0.11, shadowOffset: { width: 0, height: 2 }, shadowRadius: 4, elevation: 2 };
+  return StyleSheet.create({
+    safe: { flex: 1, backgroundColor: tc.background },
+    panel: { ...roundedScreenPanel, marginTop: -roundedScreenPanel.borderTopLeftRadius, backgroundColor: tc.background },
+    controls: { paddingHorizontal: 16, paddingTop: 15, gap: 15 },
+    book: { borderRadius: 11, overflow: 'hidden' },
+    bookFill: { minHeight: 45, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 11, padding: 8 },
+    bookText: { color: colors.white, fontSize: 16, fontWeight: '700' },
+    tabs: { flexDirection: 'row', gap: 4, backgroundColor: dark ? tc.surface : colors.headerEnd, borderRadius: 13, padding: 6 },
+    tab: { flex: 1, minHeight: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center', padding: 5 },
+    activeTab: { backgroundColor: tc.background, ...shadow },
+    tabText: { color: tc.text, textAlign: 'center', fontWeight: '700', fontSize: 14 },
+    activeTabText: { color: accent },
+    search: { minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderColor: tc.border, borderRadius: 11, paddingHorizontal: 11, backgroundColor: tc.surface },
+    searchInput: { flex: 1, minWidth: 0, color: tc.text, fontSize: 14, paddingVertical: 8 },
+    list: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 24 },
+    card: { padding: 11, backgroundColor: tc.surface, borderWidth: 1, borderColor: tc.border, borderRadius: 13, marginBottom: 12, ...shadow },
+    cardTop: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+    dateTile: { width: 58, minHeight: 68, backgroundColor: dark ? tc.background : colors.headerStart, borderRadius: 9, alignItems: 'center', justifyContent: 'center', paddingVertical: 4 },
+    month: { color: accent, fontSize: 12, lineHeight: 15, fontWeight: '700' },
+    day: { color: accent, fontSize: 27, lineHeight: 30, fontWeight: '800' },
+    year: { color: tc.textMuted, fontSize: 11, lineHeight: 14 },
+    appointmentCopy: { flex: 1, borderLeftWidth: 1, borderColor: tc.border, paddingLeft: 11 },
+    summaryRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', justifyContent: 'space-between', gap: 4 },
+    time: { color: tc.textMuted, fontSize: 13, lineHeight: 17 },
+    name: { color: ink, fontSize: 17, lineHeight: 22, fontWeight: '800' },
+    text: { color: tc.textMuted, fontSize: 13, lineHeight: 18 },
+    badge: { flexDirection: 'row', alignItems: 'center', gap: 5, borderRadius: 14, paddingHorizontal: 7, paddingVertical: 3 },
+    dot: { width: 7, height: 7, borderRadius: 4 },
+    badgeText: { fontSize: 11, lineHeight: 15, fontWeight: '600' },
+    clinicRow: { flexDirection: 'row', alignItems: 'center', gap: 7, borderTopWidth: 1, borderColor: tc.border, paddingTop: 8, marginTop: 9 },
+    clinicName: { flex: 1, color: tc.text, fontSize: 14, fontWeight: '600' },
+    empty: { padding: 26, alignItems: 'center', gap: 10 },
+    error: { color: dark ? colors.dangerTextDark : colors.dangerText, paddingHorizontal: 16, paddingTop: 10 },
+  });
+};

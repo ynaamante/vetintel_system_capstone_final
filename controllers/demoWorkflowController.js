@@ -57,7 +57,7 @@ async function lockRequest(client, value) {
   const id = Number(value);
   if (!Number.isInteger(id) || id < 1 || id > 2147483647 || String(id) !== value) fail(400, 'Invalid demo request ID.');
   const { rows: [request] } = await client.query(
-    'SELECT id, clinic_id, clinic_name, status, email, address, demo_schedule FROM demo_requests WHERE id = $1 FOR UPDATE', [id],
+    'SELECT id, clinic_id, clinic_name, contact_name, status, email, address, demo_schedule FROM demo_requests WHERE id = $1 FOR UPDATE', [id],
   );
   if (!request) fail(404, 'Demo request not found.');
   return request;
@@ -129,7 +129,7 @@ async function notify(request, schedule) {
   let sent = false;
   try {
     const delivery = await mailer.sendDemoSchedule({
-      email: request.email, address: request.address, date: schedule.date, time: schedule.time,
+      email: request.email, contactName: request.contact_name, address: request.address, date: schedule.date, time: schedule.time,
       representative: schedule.representative, mode: schedule.mode, meetingLink: schedule.meeting_link,
     });
     sent = delivery.sent === true;

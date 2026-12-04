@@ -3,15 +3,44 @@ const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const path = require('path');
 const { serializeClinic } = require('./clinicController');
-const { sendOwnerCredentials, sendApplicationRevision } = require('../utils/mailer');
+const { sendOwnerCredentials, sendApplicationInformationRequest } = require('../utils/mailer');
 const { logAudit } = require('../utils/audit');
 
 const reviewable = ['pending', 'under_review', 'needs_information'];
 const positions = ['Clinic Owner', 'Authorized Clinic Representative'];
 const emailPattern = /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/;
+const revisionFields = {
+  clinicName: 'Clinic name', clinicEmail: 'Clinic email', clinicPhone: 'Clinic contact number',
+  ownerName: 'Applicant name', ownerEmail: 'Applicant email', ownerPhone: 'Applicant contact number',
+  applicantRole: 'Position / role', staffCount: 'Estimated staff accounts', clinicAddress: 'Clinic address',
+};
+const addressFields = { street: 'Street / building', barangay: 'Barangay', municipality: 'Municipality / city', province: 'Province' };
+const revisionPagePath = '/api/clinic-applications/revision';
+const loopbackHosts = new Set(['localhost', '127.0.0.1', '[::1]']);
 const text = value => typeof value === 'string' ? value.trim() : '';
 const hashToken = token => crypto.createHash('sha256').update(token).digest('hex');
 const fail = (status, message) => { throw Object.assign(new Error(message), { status }); };
+
+function applicationRevisionUrl(req) {
+  const explicitUrl = text(process.env.CLINIC_APPLICATION_REVISION_URL);
+  const railwayDomain = text(process.env.RAILWAY_PUBLIC_DOMAIN);
+  const deploymentOrigin = text(process.env.RENDER_EXTERNAL_URL) || (railwayDomain ? `https://${railwayDomain}` : '');
+  if (explicitUrl || deploymentOrigin) {
+    let url;
+    try {
+      url = explicitUrl ? new URL(explicitUrl) : new URL(revisionPagePath, deploymentOrigin);
+    } catch { /* Report invalid configuration below. */ }
+    if (url?.protocol === 'https:' && !url.username && !url.password && !loopbackHosts.has(url.hostname)) return url;
+    fail(503, 'Configure CLINIC_APPLICATION_REVISION_URL with the public HTTPS revision page.');
+  }
+
+  const localAddress = req.socket?.remoteAddress;
+  if (process.env.NODE_ENV !== 'production' && loopbackHosts.has(req.hostname) &&
+      ['127.0.0.1', '::ffff:127.0.0.1', '::1'].includes(localAddress)) {
+    return new URL(revisionPagePath, `http://localhost:${req.socket.localPort}`);
+  }
+  fail(503, 'Configure CLINIC_APPLICATION_REVISION_URL with the public HTTPS revision page.');
+}
 
 function statusOf(clinic) {
   const status = clinic.metadata?.application?.status || clinic.metadata?.status || 'pending';
@@ -101,13 +130,23 @@ exports.review = handle(async (req, res) => {
   if (!['start_review', 'request_information', 'reject'].includes(action)) fail(422, 'Choose a valid review action.');
   if (action !== 'start_review' && (!reason || reason.length > 2000)) fail(422, 'Enter a reason of up to 2,000 characters.');
 
-  const token = action === 'request_information' ? crypto.randomBytes(32).toString('base64url') : null;
+  let token;
+  let revisionUrl;
+  if (action === 'request_information') {
+    const url = applicationRevisionUrl(req);
+    token = crypto.randomBytes(32).toString('base64url');
+    url.hash = token;
+    revisionUrl = url.href;
+  }
+
   const updated = await transaction(async client => {
     const clinic = await getClinic(client, req.params.id, true);
     const previousStatus = statusOf(clinic);
     if (!reviewable.includes(previousStatus)) fail(409, 'This application has already been decided.');
     const status = action === 'reject' ? 'rejected' : action === 'request_information' ? 'needs_information' : 'under_review';
-    if (action === 'start_review' && previousStatus !== 'pending') fail(409, 'Only a pending application can be moved into review.');
+    if (action === 'start_review' && !['pending', 'needs_information'].includes(previousStatus)) {
+      fail(409, 'Only a pending application or an application awaiting information can be moved into review.');
+    }
     const auditAction = {
       start_review: 'Started clinic application review',
       request_information: 'Requested clinic application information',
@@ -123,33 +162,26 @@ exports.review = handle(async (req, res) => {
         status,
         reviewedAt: new Date().toISOString(),
         reviewedBy: req.user.id ?? null,
-        reviewReason: reason || null,
+        reviewReason: action === 'start_review' ? metadata.application.reviewReason ?? null : reason,
       },
       ...(token ? { applicationRevision: { digest: hashToken(token), expiresAt: Date.now() + 7 * 86400000 } } : {}),
     });
   });
 
-  let revisionPath;
-  let emailSent = false;
-  if (token) {
-    revisionPath = '/api/clinic-applications/revision#' + token;
-    const configuredUrl = text(process.env.CLINIC_APPLICATION_REVISION_URL);
-    if (configuredUrl && emailPattern.test(text(updated.metadata.application.ownerEmail))) {
-      try {
-        const url = new URL(configuredUrl);
-        if (!['https:', 'http:'].includes(url.protocol)) throw Error('Invalid revision URL');
-        url.hash = token;
-        const delivery = await sendApplicationRevision({
-          email: updated.metadata.application.ownerEmail,
-          clinicName: updated.name, reason, url: url.toString(),
-        });
-        emailSent = delivery.sent;
-      } catch (error) {
-        console.error('Could not deliver the clinic application information request.');
-      }
+  if (action !== 'request_information') return res.json(applicationBody(updated));
+
+  const email = text(updated.metadata.application.ownerEmail);
+  let delivery = { sent: false, reason: 'The applicant email is missing or invalid.' };
+  if (emailPattern.test(email)) {
+    try {
+      delivery = await sendApplicationInformationRequest({
+        email, applicantName: updated.metadata.application.ownerName, clinicName: updated.name, reason, revisionUrl,
+      });
+    } catch {
+      delivery = { sent: false, reason: 'The mail provider could not send the information request.' };
     }
   }
-  res.json({ ...applicationBody(updated), revisionPath, emailSent });
+  res.json({ ...applicationBody(updated), informationDelivery: { email, ...delivery } });
 });
 
 async function findRevision(client, token, lock = false) {
@@ -172,26 +204,60 @@ exports.revisionPage = (_req, res) => {
 
 exports.revisionDetails = handle(async (req, res) => {
   const clinic = await findRevision(db, text(req.body?.token));
-  const { staffCount, reviewReason, applicantRole } = clinic.metadata.application;
-  res.json({ clinicName: clinic.name, staffCount, reviewReason, needsPosition: !positions.includes(applicantRole) });
+  const application = clinic.metadata.application;
+  const fields = Object.fromEntries(Object.keys(revisionFields).map(key => [key, application[key] ?? null]));
+  res.json({
+    ...fields, clinicName: fields.clinicName || clinic.name, reviewReason: application.reviewReason,
+    addressParts: application.addressParts,
+  });
 });
 
 exports.revise = handle(async (req, res) => {
-  const { token, staffCount, response, applicantRole } = req.body || {};
+  const { token, staffCount, response, addressParts, ...fields } = req.body || {};
   if (!Number.isSafeInteger(staffCount) || staffCount < 1 || text(response).length > 2000) {
     fail(422, 'Enter a positive whole number of staff accounts and a response of up to 2,000 characters.');
   }
   await transaction(async client => {
     const clinic = await findRevision(client, text(token), true);
     const { applicationRevision, application, ...metadata } = clinic.metadata;
-    const position = positions.includes(application.applicantRole) ? application.applicantRole : applicantRole;
-    if (!positions.includes(position)) fail(422, 'Select your position in the clinic.');
+    const revised = { ...application, staffCount };
+    for (const key of Object.keys(revisionFields)) {
+      if (key === 'staffCount' || (key === 'clinicAddress' && application.addressParts) || !Object.hasOwn(fields, key)) continue;
+      revised[key] = text(fields[key]);
+      if (revised[key].length > (key === 'clinicAddress' ? 500 : 254)) fail(422, `${revisionFields[key]} is too long.`);
+      if (['clinicEmail', 'ownerEmail'].includes(key) && !emailPattern.test(revised[key])) {
+        fail(422, `Enter a valid ${revisionFields[key].toLowerCase()}.`);
+      }
+      if (['clinicName', 'clinicPhone', 'ownerName', 'clinicAddress'].includes(key) && !revised[key]) {
+        fail(422, `${revisionFields[key]} is required.`);
+      }
+    }
+    if (!positions.includes(revised.applicantRole)) fail(422, 'Select your position in the clinic.');
+    if (addressParts && application.addressParts) {
+      revised.addressParts = Object.fromEntries(Object.keys(addressFields).map(key => [key, text(addressParts[key])]));
+      if (['street', 'municipality', 'province'].some(key => !revised.addressParts[key]) ||
+          Object.values(revised.addressParts).some(value => value.length > 160)) {
+        fail(422, 'Complete the street, municipality, and province using up to 160 characters per field.');
+      }
+      revised.clinicAddress = Object.values(revised.addressParts).filter(Boolean).join(', ');
+    }
+    const showValue = value => value === '' || value == null ? null : value;
+    const changes = Object.keys(revisionFields).flatMap(key => {
+      const previous = showValue(application[key]);
+      const current = showValue(revised[key]);
+      return previous === current ? [] : [{ label: revisionFields[key], previous, current }];
+    });
+    await client.query('UPDATE clinics SET name = $2, email = $3, phone = $4, address = $5, owner = $6 WHERE id = $1', [
+      clinic.id, revised.clinicName || clinic.name, revised.clinicEmail || clinic.email, revised.clinicPhone || clinic.phone,
+      revised.clinicAddress || clinic.address, revised.applicantRole === 'Clinic Owner' ? revised.ownerName || clinic.owner : null,
+    ]);
     await saveClinic(client, clinic, {
       ...metadata, status: 'pending',
       application: {
-        ...application,
-        previousSelection: { staffCount: application.staffCount },
-        status: 'under_review', staffCount, applicantRole: position,
+        ...revised,
+        previousSelection: null,
+        revisionChanges: changes,
+        status: 'under_review',
         applicantResponse: text(response) || null, revisedAt: new Date().toISOString(),
       },
     });
@@ -229,6 +295,7 @@ exports.approve = handle(async (req, res) => {
       application: {
         ...application,
         status: 'approved',
+        approvedStaffLimit: application.staffCount ?? null,
         reviewedAt: new Date().toISOString(),
         reviewedBy: req.user.id ?? null,
         administrator: { userId: administrator.id, name: adminName, email: adminEmail },
@@ -240,11 +307,14 @@ exports.approve = handle(async (req, res) => {
   try {
     delivery = await sendOwnerCredentials({ email: adminEmail, ownerName: adminName, clinicName: updated.name, temporaryPassword, pendingActivation: true });
   } catch {
-    delivery = { sent: false };
+    delivery = { sent: false, reason: 'The mail provider could not send the setup email.' };
   }
   res.json({
     ...applicationBody(updated),
-    accountDelivery: { email: adminEmail, emailSent: delivery.sent, ...(delivery.sent ? {} : { temporaryPassword }) },
+    accountDelivery: {
+      email: adminEmail, emailSent: delivery.sent,
+      ...(delivery.sent ? {} : { temporaryPassword, reason: delivery.reason }),
+    },
   });
 });
 

@@ -110,7 +110,7 @@ export default function SignalDetails({row,user,onClose,onSaved,onNavigate,filte
         </label>)}
       </fieldset>
       {advisory.owners && <fieldset disabled={busy}>
-        <legend>PetWatch advisory</legend>
+        <legend>PetLaya advisory</legend>
         <p>{advisory.messages.owners}</p>
         <label><input type="checkbox" checked={notifyOwners || advisory.owners.sent} disabled={advisory.owners.sent || !advisory.owners.count} onChange={event=>setNotifyOwners(event.target.checked)} />
           {advisory.owners.sent ? 'Already sent' : `Notify ${advisory.owners.count} eligible pet owners at this clinic`}

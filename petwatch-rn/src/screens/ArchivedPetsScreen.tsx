@@ -1,4 +1,5 @@
-﻿import AppHeader from '../components/AppHeader';
+import OwnerTabHeader from '../components/OwnerTabHeader';
+import { roundedScreenPanel } from '../components/HeaderSurface';
 import React, { useCallback, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, FlatList, Image, ActivityIndicator, TextInput, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -6,21 +7,23 @@ import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFonts } from 'expo-font';
 import Toast from 'react-native-toast-message';
+import { colors } from '../theme/colors';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { ownerCareApi } from '../services/api';
 
-const GREEN = '#005638';
+const panelOverlap = roundedScreenPanel.borderTopLeftRadius;
+const fonts = { VetIntelArchiveBold: require('../assets/fonts/Lato-Bold.ttf') };
 const archiveDate = (value?: string) => {
   if (!value) return 'Archive date unavailable';
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? 'Archive date unavailable' : 'Archived on ' + date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  return Number.isNaN(date.getTime()) ? 'Archive date unavailable' : 'Archived ' + date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 };
 
-export default function ArchivedPetsScreen() {
+export default function ArchivedPetsScreen({ navigation }: any) {
   const { token } = useAuth();
   const { colors: tc, isDark } = useTheme();
-  const [fontLoaded] = useFonts({ VetIntelArchiveBold: require('../assets/fonts/Lato-Bold.ttf') });
+  const [fontLoaded] = useFonts(fonts);
   const bold = { fontFamily: fontLoaded ? 'VetIntelArchiveBold' : undefined, fontWeight: fontLoaded ? 'normal' as const : '700' as const };
   const [pets, setPets] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -32,6 +35,7 @@ export default function ArchivedPetsScreen() {
   currentToken.current = token;
   const revision = useRef(0);
   const s = styles(tc, isDark);
+  const accent = isDark ? colors.eucalyptus : colors.primary;
   const load = useCallback(async (active: () => boolean = () => true) => {
     if (!token) return;
     const request = ++revision.current;
@@ -68,58 +72,91 @@ export default function ArchivedPetsScreen() {
   };
   const query = search.trim().toLowerCase();
   const shown = pets.filter(pet => [pet.name, pet.species, pet.breed, pet.clinic_name].filter(Boolean).join(' ').toLowerCase().includes(query));
-  return <SafeAreaView style={s.safe} edges={['top', 'left', 'right']}>
-    <AppHeader title="Archived pets" subtitle="Restore a pet to show it in My pets again. Medical records and appointments are kept." subtitleLines={2} />
-    <View style={s.panel}>
-      <View style={s.heading}><Text style={[s.headingText, bold]}>Archived pets</Text><View style={s.count}><Text style={[s.countText, bold]}>{pets.length}</Text></View></View>
-      <View style={s.search}><Ionicons name="search-outline" size={21} color={tc.textSecondary} /><TextInput accessibilityLabel="Search archived pets" placeholder="Search archived pets" placeholderTextColor={tc.textMuted} value={search} onChangeText={setSearch} style={s.input} />{!!search && <TouchableOpacity accessibilityLabel="Clear search" onPress={() => setSearch('')}><Ionicons name="close-circle" size={19} color={tc.textMuted} /></TouchableOpacity>}</View>
-      {!!error && <TouchableOpacity onPress={() => { setLoading(true); void load(); }} style={s.error}><Text style={{ color: '#B42318' }}>{error} Tap to retry.</Text></TouchableOpacity>}
-      <FlatList data={shown} keyExtractor={pet => pet.source + '-' + pet.id} refreshing={loading} onRefresh={() => { setLoading(true); void load(); }} keyboardShouldPersistTaps="handled" contentContainerStyle={s.list} renderItem={({ item }) => <View style={s.card}>
-        <View style={s.petRow}>
-          <View style={s.photoBox}>{item.photo_url ? <Image source={{ uri: item.photo_url }} style={s.photo} /> : <Ionicons name="paw-outline" size={38} color="#00633D" />}</View>
-          <View style={s.petInfo}>
-            <View style={s.nameRow}><Text style={[s.name, bold]}>{item.name}</Text><View style={s.badge}><Ionicons name="archive-outline" size={14} color="#234D3C" /><Text style={s.badgeText}>Archived</Text></View></View>
-            <Text style={s.species}>{[item.species, item.breed].filter(Boolean).join(' · ') || 'Pet profile'}</Text>
-            <View style={s.dateRow}><Ionicons name="calendar-outline" size={16} color={tc.textSecondary} /><Text style={s.date}>{archiveDate(item.archived_at)}</Text></View>
+  const refresh = () => { setLoading(true); void load(); };
+  return (
+    <SafeAreaView style={s.safe} edges={['left', 'right', 'bottom']}>
+      <OwnerTabHeader title="Archived Pets" titleStyle={bold} onBack={() => navigation.goBack()} panelOverlap={panelOverlap} />
+      <View style={s.panel}>
+        <View style={s.controls}>
+          <Text style={s.intro}>Restore archived pets to My Pets. Their medical records and appointments are preserved.</Text>
+          <View style={s.search}>
+            <Ionicons name="search-outline" size={22} color={tc.textSecondary} />
+            <TextInput accessibilityLabel="Search archived pets" placeholder="Search archived pets" placeholderTextColor={tc.textMuted}
+              value={search} onChangeText={setSearch} style={s.input} />
+            {!!search && (
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => setSearch('')}>
+                <Ionicons name="close-circle-outline" size={20} color={tc.textMuted} />
+              </TouchableOpacity>
+            )}
           </View>
+          <Text accessibilityRole="header" style={[s.heading, bold]}>{pets.length} archived {pets.length === 1 ? 'pet' : 'pets'}</Text>
+          {!!error && <TouchableOpacity accessibilityRole="button" onPress={refresh}><Text style={s.error}>{error} Tap to retry.</Text></TouchableOpacity>}
         </View>
-        <View style={s.hiddenRow}><Ionicons name="information-circle-outline" size={18} color={isDark ? '#A8D8BE' : '#315547'} /><Text style={s.hiddenText}>Profile hidden from My Pets</Text></View>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel={'Restore ' + item.name} disabled={!!restoring} onPress={() => void restore(item)} style={[s.restore, !!restoring && { opacity: 0.6 }]}>{restoring === item.source + '-' + item.id ? <ActivityIndicator color="#FFFFFF" /> : <Text style={[s.restoreText, bold]}>Restore pet</Text>}</TouchableOpacity>
-        <View style={s.keptRow}><Ionicons name="document-text-outline" size={17} color={isDark ? '#A8D8BE' : GREEN} /><Text style={s.keptText}>Medical records kept</Text></View>
-      </View>} ListEmptyComponent={<View style={s.empty}>{loading ? <ActivityIndicator color={GREEN} /> : <Ionicons name={query ? 'search-outline' : 'archive-outline'} size={40} color={tc.textMuted} />}<Text style={[s.emptyTitle, bold]}>{loading ? 'Loading archived pets...' : error ? 'Unable to load pets' : query ? 'No matching pets' : 'No archived pets'}</Text>{!loading && !error && <Text style={s.emptyBody}>{query ? 'Try another pet name or breed.' : 'Pets you archive will appear here.'}</Text>}</View>} />
-    </View>
-  </SafeAreaView>;
+        <FlatList
+          data={shown}
+          keyExtractor={pet => pet.source + '-' + pet.id}
+          refreshing={loading}
+          onRefresh={refresh}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={s.list}
+          renderItem={({ item }) => {
+            const working = restoring === item.source + '-' + item.id;
+            return (
+              <View style={s.card}>
+                <View style={s.photoBox}>
+                  {item.photo_url ? <Image source={{ uri: item.photo_url }} style={s.photo} /> : <Ionicons name="paw-outline" size={34} color={accent} />}
+                </View>
+                <View style={s.petInfo}>
+                  <Text style={[s.name, bold]}>{item.name}</Text>
+                  <Text style={s.species}>{[item.species, item.breed].filter(Boolean).join(' · ') || 'Pet profile'}</Text>
+                  <Text style={s.date}>{archiveDate(item.archived_at)}</Text>
+                </View>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Restore ${item.name}`}
+                  accessibilityState={{ busy: working, disabled: !!restoring }} disabled={!!restoring} onPress={() => void restore(item)}
+                  style={[s.restore, !!restoring && !working && s.disabled]}>
+                  {working ? <ActivityIndicator color={accent} /> : <Text style={[s.restoreText, bold]}>Restore</Text>}
+                </TouchableOpacity>
+              </View>
+            );
+          }}
+          ListEmptyComponent={
+            <View style={s.empty}>
+              {loading ? <ActivityIndicator color={accent} /> : <Ionicons name={query ? 'search-outline' : 'archive-outline'} size={38} color={accent} />}
+              <Text style={[s.emptyTitle, bold]}>{loading ? 'Loading archived pets…' : error ? 'Unable to load pets' : query ? 'No matching pets' : 'No archived pets'}</Text>
+              {!loading && !error && <Text style={s.emptyBody}>{query ? 'Try another pet name or breed.' : 'Pets you archive will appear here.'}</Text>}
+            </View>
+          }
+        />
+      </View>
+    </SafeAreaView>
+  );
 }
-const styles = (tc: any, dark: boolean) => StyleSheet.create({
-  safe: { flex: 1, backgroundColor: GREEN },
-  panel: { flex: 1, backgroundColor: tc.background, borderTopLeftRadius: 20, borderTopRightRadius: 20, overflow: 'hidden' },
-  heading: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 18, paddingTop: 20, paddingBottom: 16 },
-  headingText: { fontSize: 18, lineHeight: 23, color: dark ? '#A8D8BE' : '#00482B' },
-  count: { minWidth: 28, paddingHorizontal: 8, height: 23, borderRadius: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: '#E0F3E9' },
-  countText: { fontSize: 13, color: '#00603B' },
-  search: { marginHorizontal: 18, marginBottom: 24, minHeight: 42, paddingHorizontal: 12, borderRadius: 11, borderWidth: 1, borderColor: dark ? tc.border : '#D0D2D4', backgroundColor: dark ? tc.surface : '#F8F8F8', flexDirection: 'row', alignItems: 'center', gap: 10 },
-  input: { flex: 1, fontSize: 14, color: tc.text, paddingVertical: 9 },
-  list: { paddingHorizontal: 13, paddingBottom: 30, flexGrow: 1 },
-  card: { padding: 12, paddingTop: 18, marginBottom: 14, borderRadius: 16, borderWidth: 1, borderColor: dark ? tc.border : '#DCDDDF', backgroundColor: tc.surface },
-  petRow: { flexDirection: 'row', alignItems: 'center' },
-  photoBox: { width: 62, height: 62, borderRadius: 16, backgroundColor: '#DFF3E9', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  photo: { width: 62, height: 62 },
-  petInfo: { flex: 1, borderLeftWidth: 1, borderLeftColor: dark ? tc.border : '#D1D5D3', marginLeft: 10, paddingLeft: 11, minHeight: 62 },
-  nameRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
-  name: { flex: 1, fontSize: 17, lineHeight: 21, color: tc.text },
-  species: { fontSize: 12, lineHeight: 17, color: tc.textSecondary, marginTop: 2 },
-  badge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 12, backgroundColor: '#E8EEEA' },
-  badgeText: { fontSize: 11, color: '#234D3C' },
-  dateRow: { flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 6 },
-  date: { flex: 1, fontSize: 11, lineHeight: 16, color: tc.textSecondary },
-  hiddenRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 17, marginBottom: 16, paddingHorizontal: 5 },
-  hiddenText: { color: tc.textSecondary, fontSize: 12, lineHeight: 17, fontStyle: 'italic' },
-  restore: { minHeight: 42, borderRadius: 10, backgroundColor: '#00633D', alignItems: 'center', justifyContent: 'center', padding: 10 },
-  restoreText: { color: '#FFFFFF', fontSize: 14, lineHeight: 20 },
-  keptRow: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 11, marginTop: 14, marginBottom: 7 },
-  keptText: { fontSize: 12, lineHeight: 17, color: dark ? '#A8D8BE' : GREEN },
-  error: { paddingHorizontal: 18, paddingBottom: 12 },
-  empty: { alignItems: 'center', padding: 30, gap: 12 },
-  emptyTitle: { fontSize: 16, color: tc.text },
-  emptyBody: { fontSize: 13, lineHeight: 19, color: tc.textSecondary, textAlign: 'center' },
-});
+
+const styles = (tc: typeof colors.light, dark: boolean) => {
+  const ink = dark ? tc.text : colors.ink;
+  const accent = dark ? colors.eucalyptus : colors.primaryHover;
+  return StyleSheet.create({
+    safe: { flex: 1, backgroundColor: tc.background },
+    panel: { ...roundedScreenPanel, marginTop: -panelOverlap, backgroundColor: tc.background },
+    controls: { paddingHorizontal: 18, paddingTop: 15 },
+    intro: { color: tc.textSecondary, fontSize: 14, lineHeight: 20, marginBottom: 12 },
+    search: { minHeight: 43, paddingHorizontal: 12, borderRadius: 12, borderWidth: 1, borderColor: tc.border, backgroundColor: dark ? tc.surface : colors.statStart, flexDirection: 'row', alignItems: 'center', gap: 10 },
+    input: { flex: 1, minWidth: 0, fontSize: 14, color: tc.text, paddingVertical: 9 },
+    heading: { fontSize: 17, lineHeight: 22, color: ink, marginTop: 18, marginBottom: 12 },
+    list: { paddingHorizontal: 14, paddingBottom: 24, flexGrow: 1 },
+    card: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 13, marginBottom: 10, borderRadius: 17, borderWidth: 1, borderColor: tc.border, backgroundColor: tc.surface },
+    photoBox: { width: 82, height: 78, borderRadius: 12, backgroundColor: dark ? tc.background : colors.primarySoft, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+    photo: { width: '100%', height: '100%' },
+    petInfo: { flex: 1, minWidth: 0, borderLeftWidth: 1, borderColor: tc.border, paddingLeft: 10 },
+    name: { fontSize: 21, lineHeight: 25, color: ink },
+    species: { fontSize: 13, lineHeight: 17, color: tc.textSecondary, marginTop: 2 },
+    date: { fontSize: 12, lineHeight: 17, color: tc.textMuted, marginTop: 5 },
+    restore: { minWidth: 76, minHeight: 39, borderRadius: 11, borderColor: accent, borderWidth: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8, paddingVertical: 7 },
+    restoreText: { color: accent, fontSize: 14, textAlign: 'center' },
+    disabled: { opacity: 0.55 },
+    error: { color: dark ? colors.dangerTextDark : colors.dangerText, marginBottom: 11, fontSize: 13 },
+    empty: { alignItems: 'center', padding: 24, gap: 9 },
+    emptyTitle: { fontSize: 16, color: ink },
+    emptyBody: { fontSize: 13, lineHeight: 19, color: tc.textMuted, textAlign: 'center' },
+  });
+};

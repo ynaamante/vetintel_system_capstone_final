@@ -76,20 +76,29 @@ exports.update = async (req, res, next) => {
 exports.archives = async (req, res, next) => {
   if (!identity(req, res)) return;
   try {
-    const result = await db.query("SELECT COALESCE(metadata->'inbox_archives','{}'::jsonb) AS archives FROM users WHERE id=$1", [req.user.id]);
-    res.json(Object.keys(result.rows[0]?.archives || {}));
+    const result = await db.query("SELECT metadata->'inbox_archives' AS archives, metadata->'inbox_removed' AS removed FROM users WHERE id=$1", [req.user.id]);
+    const archived = Object.keys(result.rows[0]?.archives || {});
+    const removed = result.rows[0]?.removed || {};
+    res.json(req.query.includeRemoved === 'true' ? { archived, removed } : archived);
   } catch (error) { next(error); }
 };
 exports.setArchive = async (req, res, next) => {
   if (!identity(req, res)) return;
-  const { key, archived } = req.body;
-  if (typeof key !== 'string' || key.length > 300 || !/^(thread:pet-\d+|share:[^:]+:.+|notification:.+)$/.test(key) || typeof archived !== 'boolean')
-    return res.status(422).json({ error: 'Choose a valid inbox item and archive action.' });
+  const { key, keys, archived, remove } = req.body || {};
+  const items = keys === undefined ? [key] : keys;
+  if (!Array.isArray(items) || !items.length
+      || !items.every(item => typeof item === 'string' && item.length <= 300 && /^(thread:pet-\d+|share:[^:]+:.+|notification:.+)$/.test(item))
+      || remove !== undefined || typeof archived !== 'boolean')
+    return res.status(422).json({ error: 'Choose valid inbox items and an action.' });
   try {
-    await db.query(archived
-      ? "UPDATE users SET metadata=jsonb_set(COALESCE(metadata,'{}'::jsonb),'{inbox_archives}',COALESCE(metadata->'inbox_archives','{}'::jsonb) || jsonb_build_object($2::text,true)) WHERE id=$1"
-      : "UPDATE users SET metadata=jsonb_set(COALESCE(metadata,'{}'::jsonb),'{inbox_archives}',COALESCE(metadata->'inbox_archives','{}'::jsonb) - $2::text) WHERE id=$1",
-      [req.user.id, key]);
-    res.json({ success: true, key, archived });
+    const ids = [...new Set(items)];
+    await db.query(`
+      UPDATE users SET metadata=jsonb_set(COALESCE(metadata,'{}'::jsonb), '{inbox_archives}',
+        CASE WHEN $3::boolean THEN COALESCE(metadata->'inbox_archives','{}'::jsonb) ||
+          (SELECT jsonb_object_agg(item, true) FROM unnest($2::text[]) AS items(item))
+        ELSE COALESCE(metadata->'inbox_archives','{}'::jsonb) - $2::text END)
+      WHERE id=$1
+    `, [req.user.id, ids, archived]);
+    res.json(keys === undefined ? { success: true, key, archived } : { success: true });
   } catch (error) { next(error); }
 };

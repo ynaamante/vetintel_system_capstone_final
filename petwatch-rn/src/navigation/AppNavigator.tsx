@@ -1,8 +1,9 @@
-import React from 'react';
-import { View, Text, ActivityIndicator } from 'react-native';
+import React, { useCallback, useState } from 'react';
+import { View, Text } from 'react-native';
 import { DarkTheme, DefaultTheme, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import NavigationIcon from '../components/NavigationIcon';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
@@ -58,19 +59,20 @@ function HomeNav() {
 
 function TabNav() {
   const { colors: tc, isDark } = useTheme();
+  const { bottom } = useSafeAreaInsets();
   const { notifications } = useOwnerNotifications();
   const unread = notifications.filter(item => !item.read && isDiseaseAlert(item)).length;
   return (
     <Tab.Navigator id="MainTabs" screenOptions={({ route }) => ({
       headerShown: false,
       animation: 'none',
-      tabBarStyle: { backgroundColor: isDark ? tc.surface : colors.sidebar, borderTopColor: isDark ? tc.border : colors.sidebarBorder, height: 66, paddingTop: 5, paddingBottom: 8 },
+      tabBarStyle: { backgroundColor: tc.surface, borderTopColor: tc.border, height: 62 + bottom, paddingTop: 6, paddingBottom: 8 + bottom },
       tabBarActiveTintColor: isDark ? colors.chart2 : colors.primary,
       tabBarLabelStyle: { fontSize: 12 },
-      tabBarLabel: ({ focused, color }) => <View style={{ alignItems: 'center', width: 78 }}><Text style={{ color, fontSize: 12, fontWeight: focused ? '700' : '400' }}>{route.name}</Text>{focused && <View style={{ position: 'absolute', bottom: -9, height: 3, width: 64, borderRadius: 2, backgroundColor: colors.primary }} />}</View>,
+      tabBarLabel: ({ focused, color }) => <View style={{ alignItems: 'center' }}><Text style={{ color, fontSize: 12, fontWeight: focused ? '700' : '400' }}>{route.name}</Text>{focused && <View style={{ position: 'absolute', bottom: -7, height: 3, width: 40, borderRadius: 2, backgroundColor: color }} />}</View>,
       tabBarInactiveTintColor: isDark ? tc.textSecondary : colors.ink,
       tabBarIcon: ({ focused, color }) => {
-        return <View style={{ width: 78, height: 27, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? (isDark ? colors.primarySoftDark : colors.primarySoft) : 'transparent' }}><NavigationIcon name={route.name} color={color} /></View>;
+        return <View style={{ width: 47, height: 27, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? (isDark ? colors.primarySoftDark : colors.primarySoft) : 'transparent' }}><NavigationIcon name={route.name} color={color} /></View>;
       },
     })}>
       <Tab.Screen name="Home" component={HomeNav} />
@@ -82,6 +84,8 @@ function TabNav() {
 }
 
 export default function AppNavigator() {
+  const [hasFinishedSplash, setHasFinishedSplash] = useState(false);
+  const finishSplash = useCallback(() => setHasFinishedSplash(true), []);
   const { isLoggedIn, needsFirstPet, isRestoring } = useAuth();
   const { hasSeenOnboarding } = useOnboarding();
   const { colors: tc, isDark } = useTheme();
@@ -98,7 +102,9 @@ export default function AppNavigator() {
     },
   };
 
-  if (isRestoring) return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: tc.background }}><ActivityIndicator color={colors.primary} /></View>;
+  if (!hasFinishedSplash || isRestoring) {
+    return <SplashScreen onFinish={finishSplash} />;
+  }
 
   return (
     <NavigationContainer theme={navigationTheme}>
@@ -106,7 +112,6 @@ export default function AppNavigator() {
         {!hasSeenOnboarding ? (
           // Onboarding flow
           <>
-            <Stack.Screen name="Splash" component={SplashScreen} />
             <Stack.Screen name="Welcome" component={WelcomeScreen} />
             <Stack.Screen name="Walkthrough" component={WalkthroughScreen} />
             <Stack.Screen name="TooltipGuide" component={TooltipGuideScreen} />

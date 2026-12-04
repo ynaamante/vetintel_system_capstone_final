@@ -34,7 +34,7 @@ async function currentSignal(req) {
 function messages(signal) {
   return {
     clinic: `Reports of ${signal.disease} rose in ${signal.area} during ${signal.period_start} to ${signal.period_end}, compared with the preceding reporting week. Review local trends and follow your clinic’s reporting procedures. This signal does not confirm an outbreak.`,
-    owners: `Your clinic is monitoring reports of ${signal.disease} in ${signal.area}. Contact your veterinary clinic if your pet seems unwell or you have questions about prevention.`,
+    owners: `Your clinic is monitoring reports of ${signal.disease} in ${signal.area}. Open the Disease Guide in PetLaya Health Tips for ways to protect your pet. Contact your veterinary clinic if your pet seems unwell or you have questions about prevention.`,
   };
 }
 

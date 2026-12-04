@@ -1,5 +1,5 @@
-import NotificationButton from '../components/NotificationButton';
-import HeaderSurface, { roundedScreenPanel } from '../components/HeaderSurface';
+import OwnerTabHeader from '../components/OwnerTabHeader';
+import { roundedScreenPanel } from '../components/HeaderSurface';
 import Toast from 'react-native-toast-message';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, FlatList, StyleSheet, TextInput, Modal, ScrollView, ActivityIndicator } from 'react-native';
@@ -8,6 +8,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import ArchiveDialog from '../components/ArchiveDialog';
+import BulkSelectionBar from '../components/BulkSelectionBar';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { format, isToday, isYesterday, isValid } from 'date-fns';
 import { useAuth } from '../context/AuthContext';
@@ -17,7 +18,9 @@ import { ownerSharedRecordsApi, ownerCareApi, ownerInboxApi, OwnerConversation }
 import { colors } from '../theme/colors';
 
 const GREEN = colors.primary;
+const inboxGradient = [colors.primary, colors.primaryHover] as const;
 type Tab = 'all' | 'unread' | 'updates';
+type InboxAction = 'archive' | 'restore';
 type InboxItem = { key: string; clinicName: string; message: string; date: string; records: any[]; read: boolean; threadId?: string; notificationId?: string; notificationType?: string; petName?: string; petId?: number };
 const initials = (name: string) => {
   const words = name.split(/\s+/).filter(word => /[a-z0-9]/i.test(word) && !/^(and|veterinary|clinic|animal|hospital)$/i.test(word));
@@ -50,8 +53,10 @@ export default function MessagesScreen({ navigation }: any) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [archivedIds, setArchivedIds] = useState<string[]>([]);
+  const [removed, setRemoved] = useState<Record<string, number>>({});
   const [showArchived, setShowArchived] = useState(false);
-  const [archiveTarget, setArchiveTarget] = useState<InboxItem | null>(null);
+  const [selection, setSelection] = useState<string[] | null>(null);
+  const [pendingAction, setPendingAction] = useState<{ type: InboxAction; items: InboxItem[] } | null>(null);
   const [archiving, setArchiving] = useState(false);
   const archiveBusy = useRef(false);
   const [archiveError, setArchiveError] = useState('');
@@ -72,21 +77,27 @@ export default function MessagesScreen({ navigation }: any) {
   const storageKey = `inbox-read:${user?.id || user?.email || ''}`;
   const s = styles(tc, isDark);
 
-  useEffect(() => { setBundles([]); setThreads([]); setArchivedIds([]); setArchiveTarget(null); setArchiveError(''); setShowArchived(false); setReadIds([]); readIdsRef.current = []; readReady.current = false; setSelected(null); setComposing(false); }, [token]);
+  useEffect(() => { setBundles([]); setThreads([]); setArchivedIds([]); setRemoved({}); setSelection(null); setPendingAction(null); setArchiveError(''); setShowArchived(false); setReadIds([]); readIdsRef.current = []; readReady.current = false; setSelected(null); setComposing(false); }, [token]);
   const load = useCallback(async (showLoading = false) => {
     if (!token) return;
     const request = ++revision.current;
     const archiveRequest = archiveRevision.current;
     if (showLoading) setLoading(true);
     try {
-      const [rows, conversations, saved, archives] = await Promise.all([ownerSharedRecordsApi.list(token), ownerInboxApi.list(token), readReady.current ? Promise.resolve(null) : AsyncStorage.getItem(storageKey), ownerInboxApi.archives(token)]);
+      const [rows, conversations, saved, preferences] = await Promise.all([ownerSharedRecordsApi.list(token), ownerInboxApi.list(token), readReady.current ? Promise.resolve(null) : AsyncStorage.getItem(storageKey), ownerInboxApi.inboxPreferences(token)]);
       if (request !== revision.current || currentToken.current !== token) return;
       if (!readReady.current) {
         let ids: string[] = [];
         try { const parsed = saved ? JSON.parse(saved) : []; if (Array.isArray(parsed)) ids = parsed.filter(id => typeof id === 'string'); } catch { /* A corrupt preference must not hide clinic messages. */ }
         readIdsRef.current = ids; setReadIds(ids); readReady.current = true;
       }
-      setBundles(rows); setThreads(conversations); if (archiveRequest === archiveRevision.current) setArchivedIds(archives); setError('');
+      setBundles(rows);
+      setThreads(conversations);
+      if (archiveRequest === archiveRevision.current) {
+        setArchivedIds(Array.isArray(preferences) ? preferences : preferences.archived);
+        setRemoved(preferences.removed || {});
+      }
+      setError('');
     } catch (failure: any) { if (request === revision.current) setError(failure.message || 'Unable to load clinic messages.'); }
     finally { if (request === revision.current) setLoading(false); }
   }, [token, storageKey]);
@@ -109,25 +120,38 @@ export default function MessagesScreen({ navigation }: any) {
   const conversations: InboxItem[] = threads.map(thread => ({ key: `thread:${thread.id}`, threadId: thread.id, clinicName: thread.clinicName,
     message: thread.preview || `Start a conversation about ${thread.petName}.`, date: thread.time, petName: thread.petName, records: [], read: !thread.unread }));
   const allItems = [...conversations, ...shares, ...updates].sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0));
-  const items = allItems.filter(item => archivedIds.includes(item.key) === showArchived);
+  const items = allItems.filter(item =>
+    (removed[item.key] === undefined || (Date.parse(item.date) || 0) > removed[item.key])
+    && archivedIds.includes(item.key) === showArchived);
   const unread = items.filter(item => !item.read).length;
   const query = search.trim().toLowerCase();
   const shown = items.filter(item => (tab !== 'unread' || !item.read) && (tab !== 'updates' || !!item.notificationId) &&
     (!query || `${item.clinicName} ${item.message} ${item.petName || ''} ${item.records.map(record => record.title || '').join(' ')}`.toLowerCase().includes(query)));
+  const selectedItems = shown.filter(item => selection?.includes(item.key));
+  const toggleItem = (key: string) => setSelection(current => current?.includes(key) ? current.filter(item => item !== key) : [...(current || []), key]);
+  const archiveAction = showArchived ? 'restore' : 'archive';
+  const prepareAction = (type: InboxAction) => {
+    setArchiveError('');
+    setPendingAction({ type, items: selectedItems });
+  };
+  const actionLabel = pendingAction?.type === 'restore' ? 'Restore' : 'Archive';
 
   const confirmArchive = async () => {
-    if (!token || !archiveTarget || archiveBusy.current) return;
-    const target = archiveTarget;
-    const archived = !archivedIds.includes(target.key);
+    if (!token || !pendingAction?.items.length || archiveBusy.current) return;
+    const { type: action, items: targetsToUpdate } = pendingAction;
+    const keys = targetsToUpdate.map(item => item.key);
+    const targets = new Set(keys);
     archiveBusy.current = true; setArchiving(true); setArchiveError('');
     archiveRevision.current++;
     try {
-      await ownerInboxApi.archive(token, target.key, archived);
+      await ownerInboxApi.updateMany(token, keys, action);
       if (currentToken.current !== token) return;
       archiveRevision.current++;
-      setArchivedIds(ids => archived ? [...new Set([...ids, target.key])] : ids.filter(key => key !== target.key));
-      setArchiveTarget(null);
-      Toast.show({ type: 'conversationSuccess', text1: archived ? 'Conversation archived' : 'Conversation restored', text2: archived ? 'Moved to Archived conversations.' : 'The conversation is back in your inbox.' });
+      setArchivedIds(ids => action === 'archive' ? [...new Set([...ids, ...keys])] : ids.filter(key => !targets.has(key)));
+      setSelection(null);
+      setPendingAction(null);
+      const verb = action === 'archive' ? 'archived' : 'restored';
+      Toast.show({ type: 'conversationSuccess', text1: `${keys.length} conversation${keys.length === 1 ? '' : 's'} ${verb}` });
     } catch (failure: any) {
       if (currentToken.current === token) setArchiveError(failure.message || 'Unable to update this conversation.');
     } finally { archiveBusy.current = false; setArchiving(false); }
@@ -185,43 +209,108 @@ export default function MessagesScreen({ navigation }: any) {
     finally { setLoadingClinics(false); }
   };
 
-  return <SafeAreaView style={s.safe} edges={['top', 'left', 'right']}>
-    <HeaderSurface>
-     <View style={s.header}>
-      <View style={s.headerRow}>
-        <TouchableOpacity accessibilityLabel="Go back" onPress={() => navigation.canGoBack() ? navigation.goBack() : navigation.navigate('Main', { screen: 'Home' })} style={s.back}><Ionicons name="arrow-back" size={25} color={colors.ink} /></TouchableOpacity>
-        <Text style={s.title}>Inbox</Text>
-        <TouchableOpacity accessibilityLabel="Search inbox" accessibilityState={{ expanded: searching }} onPress={() => { setSearching(!searching); setSearch(''); }} style={s.headerButton}><Ionicons name="search-outline" size={28} color={colors.ink} /></TouchableOpacity>
-        <NotificationButton />
-      </View>
-     </View>
-    </HeaderSurface>
+  const accent = isDark ? colors.eucalyptus : GREEN;
+  const refreshInbox = () => { void load(true); void refreshNotifications(); };
+  const toggleSearch = () => { setSearching(value => !value); setSearch(''); setSelection(null); };
+
+  return <SafeAreaView style={s.safe} edges={['left', 'right', 'bottom']}>
+    <OwnerTabHeader title="Inbox" panelOverlap={roundedScreenPanel.borderTopLeftRadius}
+      onBack={() => navigation.canGoBack() ? navigation.goBack() : navigation.navigate('Main', { screen: 'Home' })}
+      search={{ expanded: searching, onPress: toggleSearch }} />
     <View style={s.panel}>
       <View style={s.tabs} accessibilityRole="tablist">
-        {([{ id: 'all', label: `All (${items.length})` }, { id: 'unread', label: `Unread (${unread})` }, { id: 'updates', label: 'Clinic Updates' }] as const).map(option => <TouchableOpacity key={option.id} accessibilityRole="tab" accessibilityState={{ selected: tab === option.id }} onPress={() => setTab(option.id)} style={[s.tab, tab === option.id && s.activeTab]}><Text style={[s.tabText, tab === option.id && s.activeTabText]}>{option.label}</Text></TouchableOpacity>)}
+        {([{ id: 'all', label: `All (${items.length})` }, { id: 'unread', label: `Unread (${unread})` }, { id: 'updates', label: 'Clinic Updates' }] as const).map(option => (
+          <TouchableOpacity key={option.id} accessibilityRole="tab" accessibilityState={{ selected: tab === option.id }}
+            onPress={() => { setTab(option.id); setSelection(null); }} style={[s.tab, tab === option.id && s.activeTab]}>
+            <Text style={[s.tabText, tab === option.id && s.activeTabText]}>{option.label}</Text>
+          </TouchableOpacity>
+        ))}
       </View>
-      {searching && <View style={s.searchBox}><Ionicons name="search-outline" size={20} color={tc.textSecondary} /><TextInput accessibilityLabel="Search inbox messages" autoFocus placeholder="Search clinic, pet, or message" placeholderTextColor={tc.textMuted} value={search} onChangeText={setSearch} style={s.searchInput} /><TouchableOpacity accessibilityLabel="Close inbox search" onPress={() => { setSearch(''); setSearching(false); }}><Ionicons name="close" size={21} color={tc.textSecondary} /></TouchableOpacity></View>}
-      {!!error && <TouchableOpacity onPress={() => { void load(true); void refreshNotifications(); }} style={s.errorBox}><Text style={s.error}>{error} Tap to retry.</Text></TouchableOpacity>}
-      <TouchableOpacity accessibilityRole="button" onPress={() => { setShowArchived(!showArchived); setTab('all'); }} style={s.errorBox}><Text style={{ color: isDark ? '#9EDDBB' : GREEN, fontWeight: '600' }}>{showArchived ? 'Back to inbox' : 'Archived conversations'}</Text></TouchableOpacity>
-      <FlatList data={shown} keyExtractor={item => item.key} refreshing={loading} onRefresh={() => { void load(true); void refreshNotifications(); }} contentContainerStyle={s.list} keyboardShouldPersistTaps="handled" renderItem={({ item }) => <TouchableOpacity accessibilityLabel={`Open message from ${item.clinicName}`} style={[s.card, !item.read && s.unreadCard]} onPress={() => void openItem(item)} onLongPress={() => { setArchiveTarget(item); setArchiveError(''); }} delayLongPress={250} accessibilityHint="Long press to archive or restore this conversation.">
-        <LinearGradient colors={['#005638', '#00804A', '#005638']} style={s.avatar}><Text style={s.initials}>{initials(item.clinicName)}</Text></LinearGradient>
-        <View style={s.cardContent}>
-          <View style={s.cardHeading}>{!item.read && <View style={s.unreadDot} />}<Text style={s.clinicName} numberOfLines={1}>{item.clinicName}</Text><Text style={s.time}>{timestamp(item.date)}</Text></View>
-          <Text style={s.message} numberOfLines={2}>{item.message}</Text>
-          {!!item.records.length && <View style={s.chips}>{item.records.map((record, index) => { const tag = chip(record); return <TouchableOpacity key={`${record.id || index}:${index}`} accessibilityLabel={`Open ${tag.label}: ${record.title || ''}`} style={s.chip} onPress={() => void openItem(item, record)}><Ionicons name={tag.icon} size={15} color={GREEN} /><Text style={s.chipText}>{tag.label}</Text></TouchableOpacity>; })}</View>}
-          {!item.records.length && /appointment|vacci|vaccine|lab|test|result/i.test(item.notificationType || '') && <View style={s.chips}><TouchableOpacity accessibilityLabel={`Open ${chip({ type: item.notificationType }).label} notification`} style={s.chip} onPress={() => void openItem(item)}><Ionicons name={chip({ type: item.notificationType }).icon} size={15} color={GREEN} /><Text style={s.chipText}>{chip({ type: item.notificationType }).label}</Text></TouchableOpacity></View>}
+      {searching && (
+        <View style={s.searchBox}>
+          <Ionicons name="search-outline" size={20} color={tc.textSecondary} />
+          <TextInput accessibilityLabel="Search inbox messages" autoFocus placeholder="Search clinic, pet, or message" placeholderTextColor={tc.textMuted}
+            value={search} onChangeText={value => { setSearch(value); setSelection(null); }} style={s.searchInput} />
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Close inbox search" onPress={toggleSearch}>
+            <Ionicons name="close" size={21} color={tc.textSecondary} />
+          </TouchableOpacity>
         </View>
-        <Ionicons name="chevron-forward" size={21} color={tc.text} style={s.chevron} />
-      </TouchableOpacity>} ListEmptyComponent={<View style={s.empty}>{loading ? <ActivityIndicator color={GREEN} /> : <Ionicons name="mail-outline" size={40} color={tc.textMuted} />}<Text style={s.emptyTitle}>{loading ? 'Loading your inbox...' : query ? 'No matching messages' : tab === 'unread' ? 'You’re all caught up' : tab === 'updates' ? 'No clinic updates yet' : showArchived ? 'No archived conversations' : 'No messages yet'}</Text>{!loading && <Text style={s.emptyText}>{query ? 'Try another clinic, pet, or search term.' : 'Messages and shared records from your clinic will appear here.'}</Text>}</View>} />
-      <TouchableOpacity accessibilityRole="button" accessibilityLabel="Compose message to a clinic" style={s.compose} onPress={() => void openCompose()}><LinearGradient colors={['#00804A', '#00643B']} style={s.composeGradient}><Ionicons name="create-outline" size={35} color="#FFFFFF" /></LinearGradient></TouchableOpacity>
+      )}
+      {!!error && <TouchableOpacity onPress={refreshInbox} style={s.errorBox}><Text style={s.error}>{error} Tap to retry.</Text></TouchableOpacity>}
+      <TouchableOpacity accessibilityRole="button" style={s.archiveRow} onPress={() => { setShowArchived(!showArchived); setTab('all'); setSelection(null); }}>
+        <Ionicons name={showArchived ? 'arrow-back-outline' : 'archive-outline'} size={21} color={accent} />
+        <Text style={s.archiveLabel}>{showArchived ? 'Back to inbox' : 'Archived conversations'}</Text>
+        <Ionicons name="chevron-forward" size={17} color={accent} />
+      </TouchableOpacity>
+      {selection !== null && <View style={s.selectionWrap}>
+        <BulkSelectionBar selected={selectedItems.length} total={shown.length}
+          actionLabel={showArchived ? 'Restore selected' : 'Archive selected'}
+          onSelectAll={() => setSelection(selectedItems.length === shown.length ? [] : shown.map(item => item.key))}
+          onCancel={() => setSelection(null)} onAction={() => prepareAction(archiveAction)} />
+      </View>}
+      <FlatList
+        data={shown}
+        keyExtractor={item => item.key}
+        refreshing={loading}
+        onRefresh={refreshInbox}
+        contentContainerStyle={s.list}
+        keyboardShouldPersistTaps="handled"
+        renderItem={({ item }) => {
+          const checked = selection?.includes(item.key) ?? false;
+          const notificationTag = /appointment|vacci|vaccine|lab|test|result/i.test(item.notificationType || '')
+            ? chip({ type: item.notificationType }).label : '';
+          return (
+            <TouchableOpacity accessibilityRole={selection === null ? 'button' : 'checkbox'}
+              accessibilityLabel={selection === null ? `Open ${item.read ? '' : 'unread '}message from ${item.clinicName}` : item.clinicName}
+              accessibilityState={selection === null ? undefined : { checked }}
+              style={[s.card, (!item.read || checked) && s.unreadCard]}
+              onPress={() => selection === null ? void openItem(item) : toggleItem(item.key)}
+              onLongPress={selection === null ? () => setSelection([item.key]) : undefined} delayLongPress={250}
+              accessibilityHint={selection === null ? (showArchived ? 'Long press to restore conversations.' : 'Long press to archive conversations.') : undefined}>
+              {selection !== null && <Ionicons name={checked ? 'checkbox' : 'square-outline'} size={21} color={accent} style={s.checkbox} />}
+              <LinearGradient colors={inboxGradient} style={s.avatar}><Text style={s.initials}>{initials(item.clinicName)}</Text></LinearGradient>
+              <View style={s.cardContent}>
+                <View style={s.cardHeading}>
+                  {!item.read && <View style={s.unreadDot} />}
+                  <Text style={s.clinicName} numberOfLines={1}>{item.clinicName}</Text>
+                  <Text style={s.time}>{timestamp(item.date)}</Text>
+                </View>
+                <Text style={s.message} numberOfLines={2}>{item.message}</Text>
+                {item.records.length > 0 ? (
+                  <View style={s.chips}>
+                    {item.records.map((record, index) => {
+                      const tag = chip(record);
+                      if (selection !== null) return <View key={`${record.id || index}:${index}`} style={s.chip}><Text style={s.chipText}>{tag.label}</Text></View>;
+                      return <TouchableOpacity key={`${record.id || index}:${index}`} accessibilityRole="button"
+                        accessibilityLabel={`Open ${tag.label}: ${record.title || ''}`} style={s.chip} onPress={() => void openItem(item, record)}>
+                        <Text style={s.chipText}>{tag.label}</Text>
+                      </TouchableOpacity>;
+                    })}
+                  </View>
+                ) : !!notificationTag && <View style={s.chips}><View style={s.chip}><Text style={s.chipText}>{notificationTag}</Text></View></View>}
+              </View>
+            </TouchableOpacity>
+          );
+        }}
+        ListEmptyComponent={
+          <View style={s.empty}>
+            {loading ? <ActivityIndicator color={accent} /> : <Ionicons name="mail-outline" size={40} color={tc.textMuted} />}
+            <Text style={s.emptyTitle}>{loading ? 'Loading your inbox?' : query ? 'No matching messages' : tab === 'unread' ? 'You?re all caught up' : tab === 'updates' ? 'No clinic updates yet' : showArchived ? 'No archived conversations' : 'No messages yet'}</Text>
+            {!loading && <Text style={s.emptyText}>{query ? 'Try another clinic, pet, or search term.' : 'Messages and shared records from your clinic will appear here.'}</Text>}
+          </View>
+        }
+      />
+      {selection === null && <TouchableOpacity accessibilityRole="button" accessibilityLabel="Compose message to a clinic" style={s.compose} onPress={() => void openCompose()}>
+        <LinearGradient colors={inboxGradient} style={s.composeGradient}><Ionicons name="create-outline" size={30} color={colors.white} /></LinearGradient>
+      </TouchableOpacity>}
     </View>
 
-    <ArchiveDialog visible={!!archiveTarget}
-      title={showArchived ? 'Restore conversation?' : 'Archive conversation?'}
-      subject={archiveTarget?.clinicName}
-      description={showArchived ? 'This conversation will be moved back to your inbox. You can archive it again anytime.' : 'This conversation will be moved to Archived and removed from your inbox. You can restore it anytime.'}
-      confirmLabel={showArchived ? 'Restore conversation' : 'Archive conversation'}
-      busy={archiving} error={archiveError} onConfirm={() => void confirmArchive()} onCancel={() => setArchiveTarget(null)} />
+    <ArchiveDialog visible={!!pendingAction}
+      title={`${actionLabel} selected?`}
+      subject={pendingAction?.items.length === 1 ? pendingAction.items[0].clinicName : `${pendingAction?.items.length ?? 0} conversations`}
+      description={pendingAction?.type === 'restore' ? 'Move the selected items back to your inbox.' : 'Move the selected items to Archived conversations. You can restore them anytime.'}
+      confirmLabel={actionLabel}
+      busy={archiving} error={archiveError} onConfirm={() => void confirmArchive()} onCancel={() => setPendingAction(null)} />
 
     <Modal visible={!!selected} transparent animationType="slide" onRequestClose={() => { setSelected(null); setSelectedRecord(null); }}>
       <View style={s.backdrop}><View style={s.sheet}><View style={s.sheetHeader}><Text style={s.sheetTitle}>{selectedRecord ? chip(selectedRecord).label : selected?.clinicName}</Text><TouchableOpacity accessibilityLabel="Close message details" onPress={() => { setSelected(null); setSelectedRecord(null); }}><Ionicons name="close" size={25} color={tc.text} /></TouchableOpacity></View>
@@ -236,10 +325,44 @@ export default function MessagesScreen({ navigation }: any) {
   </SafeAreaView>;
 }
 
-const styles = (tc: any, dark: boolean) => StyleSheet.create({
-  safe: { flex: 1, backgroundColor: tc.background }, header: { height: 80, overflow: 'hidden' }, headerRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, height: 40, paddingTop: 4 }, back: { width: 44, justifyContent: 'center' }, title: { flex: 1, color: colors.ink, fontSize: 26, lineHeight: 33, fontWeight: '700' }, headerButton: { padding: 6, marginLeft: 13 }, subtitle: { color: colors.textMuted, fontSize: 12, lineHeight: 18, marginLeft: 65 },
-  panel: { ...roundedScreenPanel, backgroundColor: dark ? tc.background : colors.white }, tabs: { flexDirection: 'row', gap: 7, marginHorizontal: 26, marginTop: 20, marginBottom: 19 }, tab: { flex: 1, minHeight: 39, paddingHorizontal: 3, justifyContent: 'center', alignItems: 'center', borderRadius: 12, backgroundColor: dark ? tc.surface : colors.hoverRow, borderWidth: 1, borderColor: dark ? tc.border : colors.border }, activeTab: { backgroundColor: GREEN, borderColor: GREEN }, tabText: { color: tc.text, fontSize: 13, fontWeight: '600' }, activeTabText: { color: colors.white, fontWeight: '700' },
-  list: { paddingHorizontal: 16, paddingBottom: 105 }, card: { flexDirection: 'row', padding: 15, paddingBottom: 11, paddingRight: 31, marginBottom: 12, borderRadius: 16, borderWidth: 1, borderColor: dark ? tc.border : colors.neutralBg, backgroundColor: dark ? tc.surface : colors.hoverRow, minHeight: 99, shadowColor: '#000000', shadowOpacity: 0.04, shadowOffset: { width: 0, height: 1 }, shadowRadius: 2, elevation: 1 }, unreadCard: { backgroundColor: dark ? colors.ink : colors.primarySoft, borderColor: dark ? colors.dark.border : colors.neutralBg }, avatar: { width: 44, height: 44, borderRadius: 22, justifyContent: 'center', alignItems: 'center', marginTop: 0 }, initials: { color: colors.white, fontSize: 18, fontWeight: '600' }, cardContent: { flex: 1, marginLeft: 15 }, cardHeading: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: -3 }, unreadDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.primary }, clinicName: { flex: 1, fontSize: 17, lineHeight: 21, fontWeight: '700', color: tc.text }, time: { color: tc.textSecondary, fontSize: 12, lineHeight: 18, marginLeft: 4 }, message: { color: tc.text, fontSize: 14, lineHeight: 19, marginTop: 1 }, chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 7 }, chip: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 8, borderWidth: 1, borderColor: dark ? tc.border : colors.border, backgroundColor: dark ? colors.dark.textSecondary : colors.hoverRow, paddingHorizontal: 8, paddingVertical: 5 }, chipText: { color: colors.ink, fontSize: 11 }, chevron: { position: 'absolute', right: 9, top: '50%' },
-  searchBox: { marginHorizontal: 16, marginBottom: 15, borderWidth: 1, borderColor: tc.border, borderRadius: 12, flexDirection: 'row', gap: 9, alignItems: 'center', paddingHorizontal: 12, backgroundColor: tc.surface }, searchInput: { flex: 1, paddingVertical: 10, fontSize: 14, color: tc.text }, errorBox: { paddingHorizontal: 20, paddingBottom: 12 }, error: { color: dark ? colors.dangerTextDark : colors.dangerText, fontSize: 13 }, empty: { alignItems: 'center', padding: 30, gap: 12 }, emptyTitle: { color: tc.text, fontSize: 16, fontWeight: '700' }, emptyText: { color: tc.textSecondary, fontSize: 13, lineHeight: 20, textAlign: 'center' }, compose: { position: 'absolute', right: 20, bottom: 28, borderRadius: 23, shadowColor: '#000000', shadowOpacity: 0.25, shadowRadius: 4, shadowOffset: { width: 0, height: 3 }, elevation: 5 }, composeGradient: { width: 65, height: 65, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
-  backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: colors.overlay }, sheet: { maxHeight: '85%', backgroundColor: tc.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingTop: 22, paddingBottom: 28 }, sheetHeader: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 22, paddingBottom: 15 }, sheetTitle: { color: tc.text, fontSize: 20, fontWeight: '700', flex: 1 }, detailContent: { paddingHorizontal: 22, paddingBottom: 18 }, detailClinic: { color: tc.text, fontSize: 17, fontWeight: '700' }, detailMeta: { color: tc.textSecondary, fontSize: 12, lineHeight: 18 }, detailBody: { color: tc.text, fontSize: 14, lineHeight: 22, marginVertical: 16 }, recordTitle: { color: tc.text, fontSize: 15, fontWeight: '600', marginTop: 4 }, recordRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 15, borderBottomWidth: 1, borderBottomColor: tc.border }, primaryButton: { backgroundColor: GREEN, borderRadius: 10, alignItems: 'center', padding: 13, marginTop: 15 }, primaryText: { color: colors.white, fontWeight: '700' }, contactDescription: { marginHorizontal: 22, marginBottom: 10, color: tc.textSecondary, fontSize: 13, lineHeight: 20 },
-});
+const styles = (tc: typeof colors.light, dark: boolean) => {
+  const accent = dark ? colors.eucalyptus : colors.primaryHover;
+  const shadow = { shadowColor: colors.ink, shadowOpacity: 0.15, shadowRadius: 4, shadowOffset: { width: 0, height: 2 }, elevation: 2 };
+  return StyleSheet.create({
+    safe: { flex: 1, backgroundColor: tc.background },
+    panel: { ...roundedScreenPanel, backgroundColor: tc.background, marginTop: -roundedScreenPanel.borderTopLeftRadius },
+    tabs: { flexDirection: 'row', gap: 5, marginHorizontal: 14, marginTop: 13, marginBottom: 6, padding: 6, borderRadius: 15, backgroundColor: dark ? tc.surface : colors.headerStart },
+    tab: { flex: 1, minHeight: 36, paddingHorizontal: 3, paddingVertical: 5, justifyContent: 'center', alignItems: 'center', borderRadius: 11, backgroundColor: dark ? tc.background : colors.hoverBand },
+    activeTab: { backgroundColor: tc.surface, ...shadow },
+    tabText: { color: tc.text, textAlign: 'center', fontSize: 13, fontWeight: '500' },
+    activeTabText: { color: accent, fontWeight: '700' },
+    archiveRow: { marginHorizontal: 14, minHeight: 46, paddingHorizontal: 4, flexDirection: 'row', alignItems: 'center', gap: 10, borderBottomWidth: 1, borderColor: tc.border },
+    selectionWrap: { marginHorizontal: 14 },
+    checkbox: { marginTop: 12 },
+    archiveLabel: { flex: 1, color: accent, fontSize: 14, fontWeight: '600' },
+    list: { paddingHorizontal: 14, paddingBottom: 91 },
+    card: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, paddingVertical: 13, paddingHorizontal: 4, minHeight: 70, borderBottomWidth: 1, borderColor: tc.border },
+    unreadCard: { backgroundColor: dark ? tc.surface : colors.hoverRow },
+    avatar: { width: 44, height: 44, borderRadius: 22, justifyContent: 'center', alignItems: 'center', marginTop: 3 },
+    initials: { color: colors.white, fontSize: 17, fontWeight: '700' },
+    cardContent: { flex: 1, minWidth: 0 },
+    cardHeading: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+    unreadDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: accent },
+    clinicName: { flex: 1, color: tc.text, fontSize: 15, lineHeight: 20, fontWeight: '800' },
+    time: { color: tc.textMuted, fontSize: 12, lineHeight: 17 },
+    message: { color: tc.textSecondary, fontSize: 13, lineHeight: 17, marginTop: 2, marginRight: 34 },
+    chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 5 },
+    chip: { borderRadius: 11, backgroundColor: dark ? tc.surface : colors.primarySoft, paddingHorizontal: 9, paddingVertical: 3 },
+    chipText: { color: accent, fontSize: 11, fontWeight: '600' },
+    searchBox: { marginHorizontal: 14, marginVertical: 5, borderWidth: 1, borderColor: tc.border, borderRadius: 12, flexDirection: 'row', gap: 9, alignItems: 'center', paddingHorizontal: 10, backgroundColor: tc.surface },
+    searchInput: { flex: 1, paddingVertical: 10, fontSize: 14, color: tc.text },
+    errorBox: { paddingHorizontal: 16, paddingVertical: 7 },
+    error: { color: dark ? colors.dangerTextDark : colors.dangerText, fontSize: 13 },
+    empty: { alignItems: 'center', padding: 30, gap: 12 },
+    emptyTitle: { color: tc.text, fontSize: 16, fontWeight: '700', textAlign: 'center' },
+    emptyText: { color: tc.textSecondary, fontSize: 13, lineHeight: 20, textAlign: 'center' },
+    compose: { position: 'absolute', right: 17, bottom: 17, borderRadius: 19, ...shadow, elevation: 5 },
+    composeGradient: { width: 58, height: 58, borderRadius: 19, alignItems: 'center', justifyContent: 'center' },
+    backdrop: { flex: 1, justifyContent: 'flex-end', backgroundColor: colors.overlay }, sheet: { maxHeight: '85%', backgroundColor: tc.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingTop: 22, paddingBottom: 28 }, sheetHeader: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 22, paddingBottom: 15 }, sheetTitle: { color: tc.text, fontSize: 20, fontWeight: '700', flex: 1 }, detailContent: { paddingHorizontal: 22, paddingBottom: 18 }, detailClinic: { color: tc.text, fontSize: 17, fontWeight: '700' }, detailMeta: { color: tc.textSecondary, fontSize: 12, lineHeight: 18 }, detailBody: { color: tc.text, fontSize: 14, lineHeight: 22, marginVertical: 16 }, recordTitle: { color: tc.text, fontSize: 15, fontWeight: '600', marginTop: 4 }, recordRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 15, borderBottomWidth: 1, borderBottomColor: tc.border }, primaryButton: { backgroundColor: GREEN, borderRadius: 10, alignItems: 'center', padding: 13, marginTop: 15 }, primaryText: { color: colors.white, fontWeight: '700' }, contactDescription: { marginHorizontal: 22, marginBottom: 10, color: tc.textSecondary, fontSize: 13, lineHeight: 20 },
+  });
+};

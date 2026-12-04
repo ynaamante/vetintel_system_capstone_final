@@ -370,6 +370,7 @@
   }
 </style>
 <link rel="stylesheet" href="landing.css">
+<link rel="preload" as="image" href="pinku-belly-up.png">
 <script src="demo-pickers.js" defer></script>
 <script src="landing-motion.js" defer></script>
 </head>
@@ -436,8 +437,10 @@
   <div class="container hero-layout">
     <div class="hero-copy">
       <span class="badge">Veterinary Management Platform</span>
-      <h1>Better Clinic Management. <span class="accent">Healthier Pets.</span></h1>
-      <p class="lead">A connected veterinary system that streamlines clinic operations, patient care, and disease monitoring across participating clinics.</p>
+      <div id="tourHomeIntro">
+        <h1>Better Clinic Management. <span class="accent">Healthier Pets.</span></h1>
+        <p class="lead">A connected veterinary system that streamlines clinic operations, patient care, and disease monitoring across participating clinics.</p>
+      </div>
       <div class="hero-actions">
         <button class="btn btn-primary" id="requestDemoBtn" type="button">Request a Demo</button>
         <button class="btn btn-outline" id="getStartedBtn" type="button">Apply for Your Clinic</button>
@@ -731,9 +734,9 @@
 </footer>
 
 <div class="registration-modal" id="registrationModal" aria-hidden="true">
+  <button class="companion-pinku companion-form-mascot" type="button" aria-label="Pet Pinku"></button>
   <div class="registration-card" role="dialog" aria-modal="true" aria-labelledby="registrationTitle">
-    <div class="registration-header companion-form-header">
-      <span class="companion-pinku companion-form-mascot" aria-hidden="true"></span>
+    <div class="registration-header">
       <p class="registration-kicker">VETINTEL — CLINIC REGISTRATION</p>
       <h2 id="registrationTitle">Apply for Your Clinic</h2>
       <button class="registration-close" id="registrationClose" aria-label="Close registration">&times;</button>
@@ -825,9 +828,9 @@
 </dialog>
 
 <div class="demo-modal" id="demoModal" aria-hidden="true">
+  <button class="companion-pinku companion-form-mascot" type="button" aria-label="Pet Pinku"></button>
   <div class="demo-card" id="demoCard" role="dialog" aria-modal="true" aria-labelledby="demoTitle">
-    <div class="demo-header companion-form-header">
-      <span class="companion-pinku companion-form-mascot" aria-hidden="true"></span>
+    <div class="demo-header">
       <p>VETINTEL</p>
       <h2 id="demoTitle">Request a Demo</h2>
       <p class="demo-intro">See how VetIntel can support your veterinary clinic. Share your details and we'll contact you to arrange a demonstration.</p>
@@ -1344,39 +1347,42 @@
       <h2 id="companionTitle">Hi, I’m Pinku!</h2>
       <p>Your VetIntel guide</p>
     </div>
-    <form method="dialog"><button class="companion-close" type="submit" aria-label="Close VetIntel guide">&times;</button></form>
+    <button class="companion-close" id="companionMinimize" type="button" aria-label="Minimize VetIntel guide">&times;</button>
   </header>
   <div class="companion-start" role="group" aria-label="Choose what Pinku will show you">
-    <button class="btn btn-outline" id="companionTourButton" type="button" data-pinku-topic="all" aria-haspopup="dialog" aria-controls="companionTour">Play quick tour</button>
+    <button class="btn btn-primary" id="companionTourButton" type="button" data-pinku-topic="all" aria-haspopup="dialog" aria-controls="companionTour"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z" fill="currentColor" stroke="none"/></svg>Play quick tour</button>
+    <h3>Quick actions</h3>
     <div class="companion-topics">
-      <button type="button" data-pinku-topic="apply" aria-haspopup="dialog" aria-controls="companionTour">Apply for a clinic</button>
-      <button type="button" data-pinku-topic="demo" aria-haspopup="dialog" aria-controls="companionTour">Request a demo</button>
-      <button type="button" data-pinku-topic="petwatch" aria-haspopup="dialog" aria-controls="companionTour">Find PetWatch</button>
-      <button type="button" data-pinku-topic="privacy" aria-haspopup="dialog" aria-controls="companionTour">Privacy policy</button>
+      <button type="button" data-pinku-topic="apply" aria-haspopup="dialog" aria-controls="companionTour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h9l5 5v15H5zM14 2v6h5M8 12h8m-8 4h8"/></svg>Apply for Your Clinic</button>
+      <button type="button" data-pinku-topic="demo" aria-haspopup="dialog" aria-controls="companionTour"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="13" rx="1"/><path d="M4 17l-2 3h20l-2-3"/></svg>Request a Demo</button>
+      <button type="button" data-pinku-topic="petwatch" aria-haspopup="dialog" aria-controls="companionTour"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 18h2"/></svg>Explore Pet Owner App</button>
+      <button type="button" data-pinku-topic="privacy" aria-haspopup="dialog" aria-controls="companionTour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 4 9 8 11 4-2 8-6 8-11V5zM8 12l3 3 5-6"/></svg>Privacy Notice</button>
     </div>
   </div>
   <section class="companion-chat" id="companionChat" aria-label="Conversation with VetIntel Super Admin">
-    <h3>Message Super Admin</h3>
-    <p class="companion-chat-hint" id="companionChatHint"></p>
+    <h3>Need more help?</h3>
+    <p class="companion-chat-hint">Get guidance, find the right section, or send a message to the VetIntel team. We’re here to help!</p>
     <div class="companion-thread" id="companionThread" role="log" aria-label="Messages" tabindex="0"></div>
+    <div class="companion-waiting" id="companionWaiting" role="status" hidden><span aria-hidden="true"><i></i><i></i><i></i></span> Checking for replies…</div>
     <p class="companion-chat-status" id="companionChatStatus" role="status"></p>
     <form class="companion-compose" id="companionForm">
       <label for="companionMessage">Your message</label>
       <div>
-        <textarea id="companionMessage" rows="2" maxlength="2000" required placeholder="How can we help?"></textarea>
+        <textarea id="companionMessage" rows="1" maxlength="2000" required placeholder="How can we help?"></textarea>
         <button class="btn btn-primary" type="submit">Send</button>
       </div>
     </form>
   </section>
+  <footer class="companion-panel-footer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg><span id="companionChatHint"></span></footer>
 </dialog>
 <dialog class="companion-tour" id="companionTour" aria-labelledby="companionStepTitle" aria-describedby="companionTourHint">
   <div class="companion-spotlight" id="companionSpotlight" aria-hidden="true"></div>
   <div class="companion-tour-runner" id="companionTourRunner" aria-hidden="true" hidden>
     <span class="companion-pinku"></span>
   </div>
+  <span class="companion-pinku" id="companionTourAvatar" aria-hidden="true"></span>
   <section class="companion-tour-card" id="companionTourCard">
     <div class="companion-tour-heading">
-      <span class="companion-pinku" id="companionTourAvatar" aria-hidden="true"></span>
       <div aria-live="polite">
         <p class="companion-step-count" id="companionStepCount"></p>
         <h2 id="companionStepTitle"></h2>
@@ -1384,18 +1390,26 @@
       <form method="dialog"><button class="companion-close" type="submit" aria-label="Close Pinku’s tour">&times;</button></form>
     </div>
     <p id="companionStepText"></p>
+    <h3 class="companion-summary-prompt">Ready to get started?</h3>
     <div class="companion-tour-links" id="companionStepActions"></div>
     <div class="companion-tour-actions">
       <button class="btn btn-outline" type="button" id="companionPause" hidden>Pause</button>
-      <button class="btn btn-primary" type="button" id="companionDone" autofocus>Back to Pinku</button>
+      <button class="btn btn-primary" type="button" id="companionDone" autofocus><span id="companionDoneLabel">Back to Pinku</span></button>
     </div>
     <p class="companion-tour-hint" id="companionTourHint"></p>
   </section>
 </dialog>
+<template id="companionSummaryIcons">
+  <svg data-icon="apply" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v10h16V10M3 10l3-7h12l3 7M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M10 20v-6h4v6"/></svg>
+  <svg data-icon="demo" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="m10 9 5 3-5 3z" fill="currentColor" stroke="none"/></svg>
+  <svg data-icon="explore" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m16 8-2 6-6 2 2-6z"/></svg>
+  <svg data-icon="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
+</template>
   <button class="companion-launcher" id="companionLauncher" type="button" aria-haspopup="dialog" aria-controls="companionPanel">
     <span class="companion-pinku" aria-hidden="true"></span>
     <span><strong id="companionLauncherTitle">Meet Pinku</strong><small id="companionLauncherHint">Take a tour or get help</small></span>
     <span class="companion-heart" aria-hidden="true">♥</span>
+    <span class="companion-greeting" id="companionGreeting" aria-hidden="true" hidden>Hi! Want to explore VetIntel with me?</span>
   </button>
   <span class="companion-announcement" id="companionAnnouncement" role="status"></span>
   <div class="site-toast-backdrop" id="siteToastBackdrop" aria-hidden="true"></div>
@@ -1657,7 +1671,6 @@
     apiBase: API_BASE,
     getSession: () => authSession,
     getAudience: () => selectedAudience,
-    openPrivacyPolicy: () => openLegal('privacyPolicyModal'),
   });
   let siteToastTimer;
   const signupModal = document.getElementById('signupModal');

@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
-import { colors, gradients } from '../theme/colors';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView, ActivityIndicator, KeyboardAvoidingView, Platform, Image, Modal } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { colors } from '../theme/colors';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, ScrollView, Modal } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { authApi } from '../services/api';
 import { useTheme } from '../context/ThemeContext';
-import AuthBrand from '../components/AuthBrand';
+import { useAuth } from '../context/AuthContext';
+import PetLayaAuthLayout from '../components/PetLayaAuthLayout';
+import GoogleAuthButton from '../components/GoogleAuthButton';
+import PetLayaAuthButton from '../components/PetLayaAuthButton';
+import { chooseGoogleAccount } from '../services/googleSignIn';
 
 // Summaries of the policies already published on the VetIntel landing page.
 const policies = {
@@ -30,6 +32,7 @@ function Field({ label, optional, value, onChangeText, icon, placeholder, secure
 }
 export default function RegisterScreen({ navigation }: any) {
   const { isDark } = useTheme();
+  const { loginWithGoogle } = useAuth();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -37,11 +40,13 @@ export default function RegisterScreen({ navigation }: any) {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [accepted, setAccepted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState('');
   const [policy, setPolicy] = useState<'terms' | 'privacy' | null>(null);
   const s = styles(isDark);
+  const busy = loading || googleLoading;
   const handleRegister = async () => {
-    if (loading) return;
+    if (busy) return;
     setError('');
     if (!name.trim() || !email.trim() || !password) return setError('Please fill in all required fields.');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setError('Please enter a valid email address.');
@@ -56,47 +61,54 @@ export default function RegisterScreen({ navigation }: any) {
     } catch (failure: any) { setError(failure.message || 'Could not create your account. Please try again.'); }
     finally { setLoading(false); }
   };
-  return <LinearGradient colors={isDark ? [colors.dark.background, colors.dark.surface] : gradients.header} style={{ flex: 1 }}>
-    <SafeAreaView style={{ flex: 1 }}><KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={s.container} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-        <AuthBrand />
-        <View style={s.card}>
-          <Text accessibilityRole="header" style={s.title}>Create Account</Text><Text style={s.subtitle}>Join to manage your pet’s health records.</Text>
-          <Field label="Full Name" value={name} onChangeText={setName} icon="person-outline" placeholder="Enter your full name" loading={loading} styles={s} />
-          <Field label="Email" value={email} onChangeText={setEmail} icon="mail-outline" placeholder="your@email.com" keyboard="email-address" loading={loading} styles={s} />
-          <Text style={[s.subtitle, { marginTop: -6, marginBottom: 14, textAlign: 'left' }]}>Use the same email you gave your veterinary clinic. After verification, your clinic-registered pets and their medical records will appear automatically.</Text>
-          <Field label="Phone Number" optional value={phone} onChangeText={setPhone} icon="call-outline" placeholder="09XX XXX XXXX" keyboard="phone-pad" loading={loading} styles={s} />
-          <Field label="Password" value={password} onChangeText={setPassword} icon="lock-closed-outline" placeholder="At least 8 characters" secure loading={loading} styles={s} />
-          <Field label="Confirm Password" value={confirmPassword} onChangeText={setConfirmPassword} icon="lock-closed-outline" placeholder="Re-enter your password" secure loading={loading} styles={s} />
-          <View style={s.consent}>
-            <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: accepted, disabled: loading }} accessibilityLabel="Agree to Terms of Service and Privacy Policy"
-              disabled={loading} onPress={() => { setAccepted(value => !value); setError(''); }} style={s.checkbox}><Ionicons name={accepted ? 'checkbox' : 'square-outline'} size={23} color={isDark ? colors.chart2 : colors.primary} /></TouchableOpacity>
-            <Text style={s.consentText}>By creating an account, you agree to the{'\n'}<Text accessibilityRole="link" style={s.link} onPress={() => setPolicy('terms')}>Terms of Service</Text> and{' '}<Text accessibilityRole="link" style={s.link} onPress={() => setPolicy('privacy')}>Privacy Policy.</Text></Text>
-          </View>
-          {!!error && <Text accessibilityRole="alert" style={s.error}>{error}</Text>}
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Create Account" disabled={loading} onPress={handleRegister} style={s.button}>
-            <View style={s.buttonFill}>{loading ? <ActivityIndicator color={colors.white} /> : <Text style={s.buttonText}>Create Account</Text>}</View>
-          </TouchableOpacity>
-          <Text style={s.footer}>Already have an account? <Text style={s.link} accessibilityRole="link" onPress={() => !loading && navigation.navigate('Login')}>Sign In</Text></Text>
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+  const handleGoogleLogin = async () => {
+    if (busy) return;
+    setError('');
+    setGoogleLoading(true);
+    try {
+      const idToken = await chooseGoogleAccount(email);
+      if (idToken) await loginWithGoogle(idToken, '');
+    } catch (failure: any) {
+      if (failure.code === 'GOOGLE_LINK_PASSWORD_REQUIRED' && failure.email) {
+        navigation.navigate('Login', { email: failure.email, googleLinkRequired: true });
+      } else {
+        setError(failure.message || 'Google sign-in failed. Please try again.');
+      }
+    } finally {
+      setGoogleLoading(false);
+    }
+  };
+  return <PetLayaAuthLayout compact>
+    <Text accessibilityRole="header" style={s.title}>Create Account</Text><Text style={s.subtitle}>Join to manage your pet’s health records, appointments, and care.</Text>
+    <Field label="Full Name" value={name} onChangeText={setName} icon="person-outline" placeholder="Enter your full name" loading={busy} styles={s} />
+    <Field label="Email" value={email} onChangeText={setEmail} icon="mail-outline" placeholder="Enter your email" keyboard="email-address" loading={busy} styles={s} />
+    <Text style={s.emailHint}>Use the email your clinic has on file. Verify it to see your pets and their records.</Text>
+    <Field label="Phone Number" optional value={phone} onChangeText={setPhone} icon="call-outline" placeholder="09XX XXX XXXX" keyboard="phone-pad" loading={busy} styles={s} />
+    <Field label="Password" value={password} onChangeText={setPassword} icon="lock-closed-outline" placeholder="Enter your password" secure loading={busy} styles={s} />
+    <Field label="Confirm Password" value={confirmPassword} onChangeText={setConfirmPassword} icon="lock-closed-outline" placeholder="Re-enter your password" secure loading={busy} styles={s} />
+    <View style={s.consent}>
+      <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: accepted, disabled: busy }} accessibilityLabel="Agree to Terms of Service and Privacy Policy"
+        disabled={busy} onPress={() => { setAccepted(value => !value); setError(''); }} style={s.checkbox}><Ionicons name={accepted ? 'checkbox' : 'square-outline'} size={23} color={isDark ? colors.chart2 : colors.primary} /></TouchableOpacity>
+      <Text style={s.consentText}>By creating an account, you agree to the <Text accessibilityRole="link" style={s.link} onPress={() => setPolicy('terms')}>Terms of Service</Text> and{' '}<Text accessibilityRole="link" style={s.link} onPress={() => setPolicy('privacy')}>Privacy Policy.</Text></Text>
+    </View>
+    {!!error && <Text accessibilityRole="alert" style={s.error}>{error}</Text>}
+    <PetLayaAuthButton label="Create Account" loading={loading} disabled={busy} onPress={handleRegister} compact />
+    <GoogleAuthButton loading={googleLoading} disabled={busy} onPress={handleGoogleLogin} compact />
+    <Text style={s.footer}>Already have an account? <Text style={s.link} accessibilityRole="link" onPress={() => !busy && navigation.navigate('Login')}>Sign In</Text></Text>
     <Modal visible={!!policy} transparent animationType="fade" onRequestClose={() => setPolicy(null)}><View style={s.overlay}><View style={s.policyCard}>
       <Text accessibilityRole="header" style={s.title}>{policy ? policies[policy].title : ''}</Text><ScrollView><Text style={s.policyText}>{policy ? policies[policy].text : ''}</Text></ScrollView>
       <TouchableOpacity accessibilityRole="button" onPress={() => setPolicy(null)} style={s.close}><Text style={s.link}>Close</Text></TouchableOpacity>
     </View></View></Modal>
-    </SafeAreaView>
-  </LinearGradient>;
+  </PetLayaAuthLayout>;
 }
 const styles = (dark: boolean) => StyleSheet.create({
-  container: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, paddingTop: 20, paddingBottom: 32 }, logo: { width: 218, height: 133, marginBottom: 19 },
-  card: { width: '100%', maxWidth: 430, backgroundColor: dark ? colors.dark.surface : colors.white, padding: 22, borderRadius: 20, shadowColor: colors.ink, shadowOffset: { width: 0, height: 8 }, shadowOpacity: 0.12, shadowRadius: 22, elevation: 5 },
-  title: { color: dark ? colors.dark.text : colors.ink, fontSize: 26, fontWeight: '800', marginBottom: 4 }, subtitle: { color: dark ? colors.dark.textMuted : colors.textMuted, fontSize: 14, marginBottom: 20 },
-  field: { marginBottom: 10 }, label: { color: dark ? colors.dark.text : colors.ink, fontSize: 14, fontWeight: '600', marginBottom: 5 }, required: { color: colors.danger }, optional: { fontWeight: '400' },
-  inputRow: { minHeight: 38, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 11, borderColor: dark ? colors.dark.border : colors.inputBorder, borderWidth: 1, borderRadius: 8, backgroundColor: dark ? colors.dark.inputBg : colors.light.inputBg },
-  input: { flex: 1, minWidth: 0, height: 37, paddingHorizontal: 8, fontSize: 14, color: dark ? colors.dark.text : colors.text }, eye: { padding: 6 },
-  consent: { flexDirection: 'row', alignItems: 'flex-start', marginTop: 3, marginBottom: 17 }, checkbox: { padding: 4, marginLeft: -3, marginRight: 8 }, consentText: { flex: 1, fontSize: 12, lineHeight: 17, paddingTop: 4, color: dark ? colors.dark.textSecondary : colors.text },
-  link: { color: dark ? colors.chart2 : colors.primary, fontWeight: '700' }, button: { borderRadius: 8, overflow: 'hidden' }, buttonFill: { backgroundColor: colors.primary, minHeight: 46, alignItems: 'center', justifyContent: 'center' }, buttonText: { color: colors.white, fontSize: 16, fontWeight: '700' },
-  footer: { textAlign: 'center', fontSize: 13, marginTop: 20, color: dark ? colors.dark.textMuted : colors.textMuted }, error: { color: dark ? colors.dangerTextDark : colors.dangerText, fontSize: 13, lineHeight: 19, marginBottom: 12 },
+  title: { color: dark ? colors.dark.text : colors.ink, fontSize: 26, fontWeight: '800', marginBottom: 3 }, subtitle: { color: dark ? colors.dark.textMuted : colors.textMuted, fontSize: 13, marginBottom: 9 },
+  field: { marginBottom: 6 }, label: { color: dark ? colors.dark.text : colors.ink, fontSize: 13, fontWeight: '600', marginBottom: 3 }, required: { color: colors.danger }, optional: { fontWeight: '400' },
+  emailHint: { color: dark ? colors.dark.textMuted : colors.textMuted, fontSize: 12, lineHeight: 15, marginBottom: 6 },
+  inputRow: { minHeight: 36, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 11, borderColor: dark ? colors.dark.border : colors.inputBorder, borderWidth: 1, borderRadius: 8, backgroundColor: dark ? colors.dark.inputBg : colors.light.inputBg },
+  input: { flex: 1, minWidth: 0, minHeight: 34, paddingVertical: 5, paddingHorizontal: 8, fontSize: 14, color: dark ? colors.dark.text : colors.text }, eye: { padding: 6 },
+  consent: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 8 }, checkbox: { padding: 4, marginLeft: -3, marginRight: 8 }, consentText: { flex: 1, fontSize: 12, lineHeight: 16, paddingTop: 3, color: dark ? colors.dark.textSecondary : colors.text },
+  link: { color: dark ? colors.chart2 : colors.primary, fontWeight: '700' },
+  footer: { textAlign: 'center', fontSize: 13, marginTop: 9, color: dark ? colors.dark.textMuted : colors.textMuted }, error: { color: dark ? colors.dangerTextDark : colors.dangerText, fontSize: 13, lineHeight: 19, marginBottom: 12 },
   overlay: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 22, backgroundColor: colors.overlay }, policyCard: { width: '100%', maxWidth: 480, maxHeight: '80%', backgroundColor: dark ? colors.dark.surface : colors.white, padding: 24, borderRadius: 18 }, policyText: { color: dark ? colors.dark.textSecondary : colors.text, fontSize: 14, lineHeight: 22, marginVertical: 16 }, close: { alignSelf: 'flex-end', padding: 12 },
 });

@@ -6,31 +6,83 @@
   <meta name="referrer" content="no-referrer">
   <title>Revise Clinic Application | VetIntel</title>
   <style>
-    body { margin: 0; padding: 24px 16px; background: #edf7f5; color: #173f40; font: 16px/1.55 system-ui, sans-serif; }
-    main { max-width: 540px; margin: 5vh auto; padding: 24px; background: white; border: 1px solid #b9dcd6; border-radius: 14px; }
-    h1 { font-size: 1.45rem; margin: 0 0 8px; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 24px 16px; background: #e4f3f0; color: #173f40; font: 16px/1.55 system-ui, sans-serif; }
+    main { max-width: 720px; margin: 3vh auto; overflow: hidden; background: white; border: 1px solid #b9dcd6; border-radius: 18px; box-shadow: 0 20px 55px #134e4826; }
+    header { padding: 20px 24px; background: radial-gradient(ellipse at bottom right, #bde8e1, transparent 70%), #e1f5f1; }
+    .brand { margin: 0 0 4px; color: #087971; font-size: .78rem; font-weight: 750; letter-spacing: .08em; }
+    h1 { font-size: clamp(1.45rem, 4vw, 1.8rem); line-height: 1.2; margin: 0 0 8px; }
     p { margin: 0 0 14px; }
-    .review-note { white-space: pre-wrap; overflow-wrap: anywhere; padding: 12px; background: #edf7f5; border-radius: 7px; }
+    #status { margin: 0; }
+    .revision-body { padding: 20px 24px; }
+    .review-note { padding: 12px 14px; margin: 0 0 18px; background: #edf7f5; border: 1px solid #c6e5e1; border-radius: 10px; }
+    .review-note p { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
     [hidden] { display: none !important; }
-    label { display: grid; gap: 6px; font-weight: 650; margin-bottom: 12px; }
-    input, select, textarea, button { font: inherit; padding: 7px 9px; border: 1px solid #82aba5; border-radius: 7px; }
-    button { color: white; background: #126d66; border-color: #126d66; cursor: pointer; }
+    fieldset { min-width: 0; padding: 12px 14px 14px; margin: 0 0 16px; border: 1px solid #c6e5e1; border-radius: 10px; }
+    legend { padding: 0 6px; font-size: .95rem; font-weight: 750; }
+    .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
+    .full-width { grid-column: 1 / -1; }
+    label { display: grid; gap: 5px; min-width: 0; font-size: .9rem; font-weight: 650; }
+    input, select, textarea, button { min-width: 0; font: inherit; padding: 8px 10px; border: 1px solid #82aba5; border-radius: 8px; }
+    input, select, textarea { width: 100%; color: #173f40; background: white; font-weight: 400; }
+    textarea { resize: vertical; }
+    :focus-visible { outline: 2px solid #087971; outline-offset: 2px; }
+    .actions { padding-top: 16px; text-align: right; }
+    button { color: white; background: #126d66; border-color: #126d66; cursor: pointer; font-weight: 700; }
     button:disabled { opacity: .6; cursor: default; }
     [role="alert"] { color: #a02222; }
+    #error:empty { display: none; }
+    @media (max-width: 520px) {
+      body { padding: 12px; }
+      header, .revision-body { padding: 16px; }
+      .fields { grid-template-columns: minmax(0, 1fr); }
+      .actions button { width: 100%; }
+    }
   </style>
 </head>
 <body>
   <main>
-    <h1>Revise Clinic Application</h1>
-    <p id="status" role="status">Loading your application…</p>
-    <p id="error" role="alert"></p>
+    <header>
+      <p class="brand">VETINTEL</p>
+      <h1>Edit Your Clinic Application</h1>
+      <p id="status" role="status">Loading your application…</p>
+    </header>
+    <div class="revision-body">
+    <p id="error" role="alert" tabindex="-1"></p>
     <form id="revision" hidden>
-      <p id="reason" class="review-note"></p>
-      <label>Estimated Staff Accounts<input name="staffCount" type="number" min="1" step="1" required></label>
-      <label id="position" hidden>Position / Role<select name="applicantRole" disabled><option value="">Select position</option><option>Clinic Owner</option><option>Authorized Clinic Representative</option></select></label>
+      <div class="review-note"><strong>Changes requested by VetIntel</strong><p id="reason"></p></div>
+      <fieldset>
+        <legend>Clinic Information</legend>
+        <div class="fields">
+          <label class="full-width">Clinic Name<input name="clinicName" maxlength="254" required></label>
+          <label>Clinic Email<input name="clinicEmail" type="email" maxlength="254" required></label>
+          <label>Clinic Contact Number<input name="clinicPhone" type="tel" maxlength="254" required></label>
+          <fieldset class="full-width" id="addressParts" hidden disabled>
+            <legend>Clinic Address</legend>
+            <div class="fields">
+              <label class="full-width">Street / Building<input name="street" maxlength="160" required></label>
+              <label>Barangay<input name="barangay" maxlength="160"></label>
+              <label>Municipality / City<input name="municipality" maxlength="160" required></label>
+              <label>Province<input name="province" maxlength="160" required></label>
+            </div>
+          </fieldset>
+          <label class="full-width" id="addressLine">Clinic Address<input name="clinicAddress" maxlength="500" required></label>
+          <label>Estimated Staff Accounts<input name="staffCount" type="number" min="1" step="1" required></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Applicant Information</legend>
+        <div class="fields">
+          <label class="full-width">Applicant Name<input name="ownerName" maxlength="254" required></label>
+          <label>Applicant Email<input name="ownerEmail" type="email" maxlength="254" required></label>
+          <label>Applicant Contact Number<input name="ownerPhone" type="tel" maxlength="254"></label>
+          <label class="full-width">Position / Role<select name="applicantRole" required><option value="">Select position</option><option>Clinic Owner</option><option>Authorized Clinic Representative</option></select></label>
+        </div>
+      </fieldset>
       <label>Response to Super Admin (optional)<textarea name="response" rows="3" maxlength="2000"></textarea></label>
-      <button type="submit">Submit Revision</button>
+      <div class="actions"><button type="submit">Submit Changes for Review</button></div>
     </form>
+    </div>
   </main>
   <script>
     const token = location.hash.slice(1);
@@ -38,6 +90,8 @@
     const form = document.getElementById('revision');
     const status = document.getElementById('status');
     const errorMessage = document.getElementById('error');
+    const address = document.getElementById('addressParts');
+    const addressKeys = ['street', 'barangay', 'municipality', 'province'];
 
     async function request(path, method, data) {
       const response = await fetch(path, {
@@ -51,12 +105,17 @@
     request('/api/clinic-applications/revision/lookup', 'POST').then(application => {
       status.textContent = application.clinicName;
       document.getElementById('reason').textContent = application.reviewReason;
-      if (application.needsPosition) {
-        document.getElementById('position').hidden = false;
-        form.elements.applicantRole.disabled = false;
-        form.elements.applicantRole.required = true;
+      for (const key of ['clinicName', 'clinicEmail', 'clinicPhone', 'clinicAddress', 'staffCount',
+        'ownerName', 'ownerEmail', 'ownerPhone', 'applicantRole']) {
+        form.elements[key].value = application[key] ?? '';
       }
-      form.elements.staffCount.value = application.staffCount ?? '';
+      if (application.addressParts) {
+        address.hidden = false;
+        address.disabled = false;
+        document.getElementById('addressLine').hidden = true;
+        form.elements.clinicAddress.disabled = true;
+        for (const key of addressKeys) form.elements[key].value = application.addressParts[key] ?? '';
+      }
       form.hidden = false;
     }).catch(error => {
       status.textContent = '';
@@ -69,15 +128,19 @@
       submit.disabled = true;
       errorMessage.textContent = '';
       try {
-        await request('/api/clinic-applications/revision', 'PATCH', {
-          staffCount: form.elements.staffCount.valueAsNumber,
-          response: form.elements.response.value,
-          applicantRole: form.elements.applicantRole.value,
-        });
+        const values = Object.fromEntries(new FormData(form));
+        values.staffCount = form.elements.staffCount.valueAsNumber;
+        if (!address.disabled) {
+          values.addressParts = Object.fromEntries(addressKeys.map(key => [key, values[key]]));
+          for (const key of addressKeys) delete values[key];
+        }
+        await request('/api/clinic-applications/revision', 'PATCH', values);
         form.hidden = true;
         status.textContent = 'Your revision was submitted and returned to Super Admin for review.';
+        window.scrollTo(0, 0);
       } catch (error) {
         errorMessage.textContent = error.message;
+        errorMessage.focus();
       } finally {
         submit.disabled = false;
       }

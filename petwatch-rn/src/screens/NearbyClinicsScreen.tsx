@@ -1,10 +1,11 @@
-import AppHeader from '../components/AppHeader';
+import OwnerTabHeader from '../components/OwnerTabHeader';
 import { roundedScreenPanel } from '../components/HeaderSurface';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { View, Text, TouchableOpacity, FlatList, Linking, StyleSheet, TextInput, Modal, ActivityIndicator, Platform } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
+import { useFonts } from 'expo-font';
 import * as Location from 'expo-location';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAuth } from '../context/AuthContext';
@@ -13,6 +14,8 @@ import { clinicsApi } from '../services/api';
 import { colors } from '../theme/colors';
 
 const GREEN = colors.primary;
+const clinicFonts = { PetLayaClinicBold: require('../assets/fonts/Lato-Bold.ttf') };
+const panelOverlap = roundedScreenPanel.borderTopLeftRadius;
 const LOCATION_KEY = 'nearby-clinics-search-location';
 type SearchLocation = { label: string; latitude: number; longitude: number };
 type Clinic = { id: string | number; name: string; address?: string; phone?: string; is_connected: boolean; emergency_care: boolean; latitude: number | null; longitude: number | null; distance_km: number | null };
@@ -25,7 +28,7 @@ const distance = (origin: SearchLocation, point: { latitude: number; longitude: 
   return 12742 * Math.asin(Math.sqrt(Math.min(1, h)));
 };
 
-export default function NearbyClinicsScreen() {
+export default function NearbyClinicsScreen({ navigation }: any) {
   const { token } = useAuth();
   const { colors: tc, isDark } = useTheme();
   const [clinics, setClinics] = useState<Clinic[]>([]);
@@ -42,7 +45,9 @@ export default function NearbyClinicsScreen() {
   const revision = useRef(0);
   const locationRevision = useRef(0);
   const shouldLocateOnOpen = useRef(true);
-  const s = styles(tc, isDark);
+  const [fontLoaded] = useFonts(clinicFonts);
+  const s = styles(tc, isDark, fontLoaded);
+  const accent = isDark ? colors.eucalyptus : GREEN;
 
   useEffect(() => {
     let active = true;
@@ -136,14 +141,17 @@ export default function NearbyClinicsScreen() {
   const destination = (clinic: Clinic) => clinic.latitude !== null && clinic.longitude !== null
     ? `${clinic.latitude},${clinic.longitude}` : `${clinic.name}, ${clinic.address}`;
 
-  return <SafeAreaView style={s.safe} edges={['top', 'left', 'right']}>
-    <AppHeader title="Find Nearby Clinics" compact />
+  return <SafeAreaView style={s.safe} edges={['left', 'right']}>
+    <OwnerTabHeader title="Find Nearby Clinics" subtitle="Find veterinary clinics near your location."
+      titleStyle={s.headerTitle} onBack={() => navigation.canGoBack() ? navigation.goBack() : navigation.navigate('Main', { screen: 'Home' })}
+      panelOverlap={panelOverlap} />
     <View style={s.panel}>
       <View style={s.controls}>
         <View style={s.locationBar}>
-          <Ionicons name="location" size={20} color={GREEN} />
-          <Text style={s.locationText} numberOfLines={1}>Searching near <Text style={s.locationName}>{location.label}</Text></Text>
-          <TouchableOpacity accessibilityLabel="Change search location" onPress={() => { setLocationInput(location.label); setLocationError(''); setChangingLocation(true); }} hitSlop={8}><Text style={s.change}>Change</Text></TouchableOpacity>
+          <Ionicons name="location" size={19} color={accent} />
+          <Text style={s.locationText}>Searching near <Text style={s.locationName}>{location.label}</Text></Text>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel="Change search location" style={s.changeButton}
+            onPress={() => { setLocationInput(location.label); setLocationError(''); setChangingLocation(true); }}><Text style={s.change}>Change</Text></TouchableOpacity>
         </View>
         <View style={s.searchBox}>
           <Ionicons name="search-outline" size={20} color={tc.text} />
@@ -154,21 +162,49 @@ export default function NearbyClinicsScreen() {
           {([{ id: 'nearest', label: 'Nearest' }, { id: 'connected', label: 'VetIntel Clinics' }, { id: 'emergency', label: 'Emergency Care' }] as const).map(tab => <TouchableOpacity key={tab.id} accessibilityRole="tab" accessibilityState={{ selected: filter === tab.id }} onPress={() => setFilter(tab.id)} style={[s.tab, filter === tab.id && s.tabActive]}><Text style={[s.tabText, filter === tab.id && s.tabTextActive]}>{tab.label}</Text></TouchableOpacity>)}
         </View>
         <View style={s.listHeading}>
-          <Text style={s.heading}>Nearby clinics</Text>
-          <TouchableOpacity style={s.mapLink} accessibilityLabel="Open nearby clinics in Maps" onPress={() => open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`veterinary clinics near ${location.label}`)}`)}><Ionicons name="map-outline" size={20} color={GREEN} /><Text style={s.mapText}>Map view</Text></TouchableOpacity>
+          <View style={s.headingCopy}><Text accessibilityRole="header" style={s.heading}>Nearby Clinics</Text><Text style={s.sortLabel}>Sorted by distance</Text></View>
+          <View style={s.viewControl}>
+            <View accessible accessibilityLabel="List view" style={s.listBadge}><Ionicons name="list-outline" size={17} color={accent} /><Text style={s.mapText}>List</Text></View>
+            <TouchableOpacity style={s.mapLink} accessibilityRole="button" accessibilityLabel="Open nearby clinics in Google Maps"
+              onPress={() => open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`veterinary clinics near ${location.label}`)}`)}>
+              <Ionicons name="map-outline" size={16} color={tc.textSecondary} /><Text style={s.mapLabel}>Map</Text>
+            </TouchableOpacity>
+          </View>
         </View>
       </View>
       {!!error && <TouchableOpacity onPress={() => void load()} style={s.errorBox}><Text style={s.error}>{error} Tap to retry.</Text></TouchableOpacity>}
-      <FlatList data={shown} keyExtractor={clinic => String(clinic.id)} contentContainerStyle={s.list} refreshing={loading} onRefresh={() => void load()} keyboardShouldPersistTaps="handled" renderItem={({ item }) => <View style={s.card}>
-        <Text style={s.name}>{item.name}</Text>
-        <Text style={s.address}>{item.address || 'Address not provided'}</Text>
-        {item.is_connected && <View style={s.badge}><View style={s.badgeDot} /><Text style={s.badgeText}>VetIntel connected</Text></View>}
-        {item.distance_km !== null && <Text style={s.distance}>{item.distance_km < 1 ? `${Math.round(item.distance_km * 1000)} m away` : `${item.distance_km.toFixed(1)} km away`}</Text>}
-        <View style={s.actions}>
-          <TouchableOpacity accessibilityLabel={`Call ${item.name}`} disabled={!item.phone} style={[s.button, s.callButton, !item.phone && s.disabled]} onPress={() => open(`tel:${item.phone!.replace(/[^+\d]/g, '')}`)}><Text style={s.callText}>{item.phone ? 'Call' : 'No phone listed'}</Text></TouchableOpacity>
-          <TouchableOpacity accessibilityLabel={`Directions to ${item.name}`} disabled={!item.address && item.latitude === null} style={[s.button, s.directionsButton, !item.address && item.latitude === null && s.disabled]} onPress={() => open(`https://www.google.com/maps/dir/?api=1&origin=${location.latitude},${location.longitude}&destination=${encodeURIComponent(destination(item))}`)}><Text style={s.directionsText}>Directions</Text></TouchableOpacity>
-        </View>
-      </View>} ListEmptyComponent={<View style={s.empty}>{loading && <ActivityIndicator color={GREEN} />}<Text style={s.emptyTitle}>{loading ? 'Finding clinics...' : error ? 'Clinics could not be loaded' : 'No clinics found'}</Text>{!loading && !error && <Text style={s.emptyText}>{filter === 'emergency' ? 'No clinics currently list emergency care. Try Nearest or change your search.' : 'Try another clinic name or barangay.'}</Text>}</View>} />
+      <FlatList data={shown} keyExtractor={clinic => String(clinic.id)} contentContainerStyle={s.list} refreshing={loading} onRefresh={() => void load()} keyboardShouldPersistTaps="handled"
+        renderItem={({ item }) => {
+          const phone = item.phone?.replace(/[^+\d]/g, '');
+          const canNavigate = !!item.address || (item.latitude !== null && item.longitude !== null);
+          const distanceKm = item.distance_km;
+          const distanceLabel = distanceKm !== null && Number.isFinite(distanceKm)
+            ? distanceKm < 1 ? `${Math.round(distanceKm * 1000)} m away` : `${distanceKm.toFixed(1)} km away`
+            : null;
+          return (
+            <View style={s.card}>
+              <View style={s.clinicRow}>
+                <View style={s.clinicCopy}>
+                  <Text style={s.name}>{item.name}</Text>
+                  <Text style={s.address}>{item.address || 'Address not provided'}</Text>
+                  {item.is_connected && <View style={s.badge}><View style={s.badgeDot} /><Text style={s.badgeText}>VetIntel connected</Text></View>}
+                </View>
+                {!!distanceLabel && <Text style={s.distance}>{distanceLabel}</Text>}
+              </View>
+              <View style={s.actions}>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel={phone ? `Call ${item.name}` : `No phone listed for ${item.name}`}
+                  disabled={!phone} style={[s.button, s.callButton, !phone && s.disabled]} onPress={() => open(`tel:${phone}`)}>
+                  <Ionicons name="call-outline" size={15} color={accent} /><Text style={s.callText}>{phone ? 'Call' : 'No phone listed'}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Directions to ${item.name}`} disabled={!canNavigate}
+                  style={[s.button, s.directionsButton, !canNavigate && s.disabled]}
+                  onPress={() => open(`https://www.google.com/maps/dir/?api=1&origin=${location.latitude},${location.longitude}&destination=${encodeURIComponent(destination(item))}`)}>
+                  <Ionicons name="location-outline" size={17} color={colors.white} /><Text style={s.directionsText}>Directions</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          );
+        }} ListEmptyComponent={<View style={s.empty}>{loading && <ActivityIndicator color={accent} />}<Text style={s.emptyTitle}>{loading ? 'Finding clinics…' : error ? 'Clinics could not be loaded' : 'No clinics found'}</Text>{!loading && !error && <Text style={s.emptyText}>{filter === 'emergency' ? 'No clinics currently list emergency care. Try Nearest or change your search.' : 'Try another clinic name or barangay.'}</Text>}</View>} />
     </View>
     <Modal visible={changingLocation} transparent animationType="fade" onRequestClose={() => { locationRevision.current++; setLocating(false); setChangingLocation(false); }}>
       <View style={s.modalBackdrop}><View style={s.modalCard}>
@@ -183,24 +219,63 @@ export default function NearbyClinicsScreen() {
   </SafeAreaView>;
 }
 
-const styles = (tc: any, isDark: boolean) => StyleSheet.create({
-  safe: { flex: 1, backgroundColor: tc.background },
-  panel: { ...roundedScreenPanel, backgroundColor: isDark ? tc.background : colors.white },
-  controls: { paddingHorizontal: 14, paddingTop: 16 },
-  locationBar: { minHeight: 35, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 11, paddingVertical: 7, borderRadius: 15, backgroundColor: isDark ? tc.surface : colors.primarySoft },
-  locationText: { flex: 1, color: tc.textSecondary, fontSize: 13 }, locationName: { color: tc.text, fontWeight: '700' }, change: { fontSize: 13, color: isDark ? colors.chart2 : GREEN, fontWeight: '700', textDecorationLine: 'underline' },
-  searchBox: { minHeight: 34, borderWidth: 1, borderColor: tc.border, borderRadius: 12, backgroundColor: tc.inputBg, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 11, marginTop: 12 },
-  searchInput: { flex: 1, color: tc.text, fontSize: 13, paddingVertical: 6, minWidth: 0 },
-  tabs: { flexDirection: 'row', gap: 7, marginTop: 14 },
-  tab: { flex: 1, minHeight: 34, paddingHorizontal: 4, paddingVertical: 8, alignItems: 'center', justifyContent: 'center', borderRadius: 11, borderWidth: 1, borderColor: tc.border, backgroundColor: tc.inputBg },
-  tabActive: { backgroundColor: GREEN, borderColor: GREEN }, tabText: { fontSize: 12, fontWeight: '600', color: tc.text }, tabTextActive: { color: colors.white },
-  listHeading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 18, marginBottom: 15 }, heading: { fontSize: 16, fontWeight: '700', color: tc.text }, mapLink: { flexDirection: 'row', alignItems: 'center', gap: 6 }, mapText: { color: isDark ? colors.chart2 : GREEN, fontSize: 13, fontWeight: '700' },
-  list: { paddingHorizontal: 14, paddingBottom: 20 },
-  card: { paddingHorizontal: 15, paddingTop: 7, paddingBottom: 9, marginBottom: 7, borderWidth: 1, borderColor: isDark ? tc.border : colors.border, borderRadius: 14, backgroundColor: tc.surface },
-  name: { color: tc.text, fontSize: 17, lineHeight: 20, fontWeight: '700' }, address: { color: tc.textSecondary, fontSize: 12, lineHeight: 17 },
-  badge: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 7, paddingHorizontal: 7, paddingVertical: 2, marginTop: 1, backgroundColor: colors.primarySoft }, badgeDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.primary }, badgeText: { fontSize: 11, fontWeight: '700', color: colors.ink }, distance: { color: tc.textSecondary, fontSize: 11, marginTop: 3 },
-  actions: { flexDirection: 'row', gap: 11, borderTopWidth: 1, borderTopColor: isDark ? tc.border : colors.neutralBg, paddingTop: 7, marginTop: 6 },
-  button: { flex: 1, minHeight: 28, paddingVertical: 4, paddingHorizontal: 5, borderRadius: 8, alignItems: 'center', justifyContent: 'center' }, callButton: { borderWidth: 1, borderColor: GREEN }, directionsButton: { backgroundColor: GREEN }, callText: { color: isDark ? colors.chart2 : GREEN, fontSize: 13, fontWeight: '700' }, directionsText: { color: colors.white, fontSize: 13, fontWeight: '700' }, disabled: { opacity: 0.45 },
-  errorBox: { paddingHorizontal: 14, paddingBottom: 12 }, error: { color: isDark ? colors.dangerTextDark : colors.dangerText, fontSize: 13, lineHeight: 19 }, empty: { paddingVertical: 35, alignItems: 'center', gap: 10 }, emptyTitle: { fontSize: 15, fontWeight: '600', color: tc.text }, emptyText: { fontSize: 13, lineHeight: 19, textAlign: 'center', color: tc.textSecondary },
-  modalBackdrop: { flex: 1, backgroundColor: colors.overlay, alignItems: 'center', justifyContent: 'center', padding: 22 }, modalCard: { width: '100%', maxWidth: 430, padding: 20, borderRadius: 20, backgroundColor: tc.surface }, modalHeading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }, modalDescription: { color: tc.textSecondary, fontSize: 13, marginTop: 10 }, locationInput: { color: tc.text, paddingVertical: 10 }, modalButton: { minHeight: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8, marginTop: 12 },
-});
+const styles = (tc: typeof colors.light, isDark: boolean, fontLoaded: boolean) => {
+  const ink = isDark ? tc.text : colors.ink;
+  const accent = isDark ? colors.eucalyptus : colors.primaryHover;
+  const bold = fontLoaded ? { fontFamily: 'PetLayaClinicBold', fontWeight: 'normal' as const } : { fontWeight: '700' as const };
+  return StyleSheet.create({
+    safe: { flex: 1, backgroundColor: tc.background },
+    headerTitle: { ...bold, fontSize: 21 },
+    panel: { ...roundedScreenPanel, marginTop: -panelOverlap, backgroundColor: tc.background },
+    controls: { paddingHorizontal: 14, paddingTop: 10 },
+    locationBar: { minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 11, paddingVertical: 5, borderRadius: 19, backgroundColor: isDark ? tc.surface : colors.hoverMenu },
+    locationText: { flex: 1, color: tc.textSecondary, fontSize: 12, lineHeight: 16 },
+    locationName: { ...bold, color: ink },
+    changeButton: { borderLeftWidth: 1, borderColor: tc.border, paddingVertical: 4, paddingLeft: 8 },
+    change: { ...bold, color: accent, fontSize: 12 },
+    searchBox: { minHeight: 36, borderWidth: 1, borderColor: tc.border, borderRadius: 18, backgroundColor: tc.inputBg, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 11, marginTop: 9 },
+    searchInput: { flex: 1, color: tc.text, fontSize: 13, paddingVertical: 6, minWidth: 0 },
+    tabs: { flexDirection: 'row', gap: 6, marginTop: 10 },
+    tab: { flex: 1, minHeight: 34, paddingHorizontal: 4, paddingVertical: 5, alignItems: 'center', justifyContent: 'center', borderRadius: 18, borderWidth: 1, borderColor: tc.border, backgroundColor: tc.inputBg },
+    tabActive: { backgroundColor: colors.primaryHover, borderColor: colors.primaryHover },
+    tabText: { fontSize: 12, textAlign: 'center', color: ink },
+    tabTextActive: { ...bold, color: colors.white },
+    listHeading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 7, marginTop: 14, marginBottom: 9 },
+    headingCopy: { flex: 1 },
+    heading: { ...bold, fontSize: 17, lineHeight: 21, color: ink },
+    sortLabel: { color: tc.textMuted, fontSize: 12, lineHeight: 16 },
+    viewControl: { flexDirection: 'row', alignItems: 'center', padding: 2, borderRadius: 10, backgroundColor: isDark ? tc.surface : colors.neutralBg },
+    listBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 7, minHeight: 27, borderRadius: 8, backgroundColor: tc.background },
+    mapLink: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 7, minHeight: 30 },
+    mapText: { ...bold, color: accent, fontSize: 12 },
+    mapLabel: { color: tc.textSecondary, fontSize: 12 },
+    list: { paddingHorizontal: 13, paddingBottom: 14 },
+    card: { paddingHorizontal: 10, paddingTop: 7, paddingBottom: 8, marginBottom: 8, borderWidth: 1, borderColor: tc.border, borderRadius: 13, backgroundColor: tc.surface },
+    clinicRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 7 },
+    clinicCopy: { flex: 1, minWidth: 0 },
+    name: { ...bold, color: ink, fontSize: 16, lineHeight: 20 },
+    address: { color: tc.textSecondary, fontSize: 12, lineHeight: 16 },
+    badge: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 7, paddingHorizontal: 6, paddingVertical: 2, marginTop: 3, backgroundColor: isDark ? colors.primarySoftDark : colors.primarySoft },
+    badgeDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: isDark ? colors.eucalyptus : colors.success },
+    badgeText: { ...bold, fontSize: 10, lineHeight: 13, color: ink },
+    distance: { color: accent, fontSize: 12, lineHeight: 16, marginTop: 5, borderLeftWidth: 1, borderColor: tc.border, paddingLeft: 7 },
+    actions: { flexDirection: 'row', gap: 9, borderTopWidth: 1, borderColor: tc.border, paddingTop: 6, marginTop: 6 },
+    button: { flex: 1, minHeight: 32, flexDirection: 'row', gap: 5, paddingVertical: 4, paddingHorizontal: 5, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+    callButton: { borderWidth: 1, borderColor: accent },
+    directionsButton: { backgroundColor: colors.primaryHover },
+    callText: { ...bold, color: accent, fontSize: 13 },
+    directionsText: { ...bold, color: colors.white, fontSize: 13 },
+    disabled: { opacity: 0.45 },
+    errorBox: { paddingHorizontal: 14, paddingBottom: 12 },
+    error: { color: isDark ? colors.dangerTextDark : colors.dangerText, fontSize: 13, lineHeight: 19 },
+    empty: { padding: 22, alignItems: 'center', gap: 9 },
+    emptyTitle: { ...bold, fontSize: 15, color: ink },
+    emptyText: { fontSize: 13, lineHeight: 19, textAlign: 'center', color: tc.textSecondary },
+    modalBackdrop: { flex: 1, backgroundColor: colors.overlay, alignItems: 'center', justifyContent: 'center', padding: 22 },
+    modalCard: { width: '100%', maxWidth: 430, padding: 20, borderRadius: 20, backgroundColor: tc.surface },
+    modalHeading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+    modalDescription: { color: tc.textSecondary, fontSize: 13, marginTop: 10 },
+    locationInput: { color: tc.text, paddingVertical: 10 },
+    modalButton: { minHeight: 44, borderRadius: 10, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8, marginTop: 12 },
+  });
+};

@@ -19,6 +19,7 @@ interface AuthCtx {
   userName: string;
   token: string | null;
   login: (email: string, password: string) => Promise<void>;
+  loginWithGoogle: (idToken: string, password: string) => Promise<void>;
   verifyEmail: (email: string, code: string) => Promise<void>;
   needsFirstPet: boolean;
   completeFirstPet: () => void;
@@ -103,6 +104,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // The clinic creates the patient record first. Do not create a duplicate personal pet.
     await saveSession(await authApi.verifyEmail(email, code));
   };
+  const loginWithGoogle = async (idToken: string, password: string) => {
+    await saveSession(await authApi.loginWithGoogle(idToken, password));
+  };
   const login = async (email: string, password: string) => {
     setIsLoading(true);
     setError(null);
@@ -149,6 +153,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         userName: user?.name || [user?.firstName, user?.lastName].filter(Boolean).join(' '),
         token,
         login,
+        loginWithGoogle,
         verifyEmail,
         needsFirstPet,
         completeFirstPet: () => setNeedsFirstPet(false),

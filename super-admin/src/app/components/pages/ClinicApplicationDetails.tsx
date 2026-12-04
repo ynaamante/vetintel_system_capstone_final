@@ -25,6 +25,8 @@ export type ClinicApplication = {
   reviewReason?: string;
   applicantResponse?: string;
   previousSelection?: { staffCount?: number | null };
+  revisedAt?: string;
+  revisionChanges?: { label: string; previous: string | number | null; current: string | number | null }[];
   administrator?: { name: string; email: string };
 };
 
@@ -37,9 +39,8 @@ type ApplicationDetail = {
   status: string;
   applicationStatus: ApplicationReviewStatus;
   metadata: { application: ClinicApplication };
-  accountDelivery?: { email: string; emailSent: boolean; temporaryPassword?: string };
-  revisionPath?: string;
-  emailSent?: boolean;
+  accountDelivery?: { email: string; emailSent: boolean; temporaryPassword?: string; reason?: string };
+  informationDelivery?: { email: string; sent: boolean; reason?: string };
 };
 
 export async function applicationRequest<T>(path: string, body?: object, signal?: AbortSignal): Promise<T> {
@@ -80,7 +81,6 @@ export default function ClinicApplicationDetails({ id, name, submitted, onClose,
   const [adminEmail, setAdminEmail] = useState('');
   const [authorityConfirmed, setAuthorityConfirmed] = useState(false);
   const [notice, setNotice] = useState('');
-  const [revisionUrl, setRevisionUrl] = useState('');
   const [delivery, setDelivery] = useState<ApplicationDetail['accountDelivery']>();
 
   useEffect(() => {
@@ -137,10 +137,16 @@ export default function ClinicApplicationDetails({ id, name, submitted, onClose,
       setDetail({ ...detail, ...result });
       onUpdated(result.applicationStatus, result.metadata.application, result.status);
       setMode(null);
-      setRevisionUrl(result.revisionPath ? new URL(result.revisionPath, location.origin).href : '');
       setDelivery(result.accountDelivery);
       if (action === 'request_information') {
-        setNotice(result.emailSent ? 'The revision link was emailed to the applicant.' : 'Copy the revision link and share it with the applicant securely.');
+        const information = result.informationDelivery;
+        if (!information) {
+          setNotice('The request was saved, but the server returned no email status. Restart the backend with the latest code before retrying.');
+        } else if (information.sent) {
+          setNotice(`The information request and secure edit link were sent to ${information.email}.`);
+        } else {
+          setNotice(`The information request was saved, but the email could not be sent. ${information.reason || 'The mail provider did not confirm acceptance.'}`);
+        }
       } else if (action === 'approve') {
         setNotice('Application approved. The clinic is now under Active Clinics → Pending Activation.');
       } else {
@@ -197,14 +203,20 @@ export default function ClinicApplicationDetails({ id, name, submitted, onClose,
           {application.reviewReason && <p className="whitespace-pre-wrap break-words text-sm"><strong>{status === 'rejected' ? 'Rejection reason' : 'Information requested'}</strong><br />{application.reviewReason}</p>}
           {application.applicantResponse && <p className="whitespace-pre-wrap break-words text-sm"><strong>Applicant response</strong><br />{application.applicantResponse}</p>}
           {application.previousSelection && <p className="text-sm text-[#526b62]">Previous staff estimate: {application.previousSelection.staffCount ?? '—'}</p>}
+          {application.revisedAt && <div className="rounded-lg bg-[#edf7f5] p-2.5 text-sm">
+            <strong>Applicant revision received</strong>
+            {application.revisionChanges?.length ? <ul className="mt-1 list-disc space-y-1 break-words pl-5">
+              {application.revisionChanges.map(change => <li key={change.label}>
+                <strong>{change.label}</strong> {change.previous ?? '—'} → {change.current ?? '—'}
+              </li>)}
+            </ul> : application.revisionChanges && <p>No application fields changed.</p>}
+          </div>}
           {application.administrator && <p className="break-words text-sm">Designated administrator: {application.administrator.name} · {application.administrator.email}</p>}
           {detail.status === 'pending_activation' && <Link to="/active-clinics?status=pending_activation" className="text-sm font-semibold text-[#126d66] underline">Open Pending Activation</Link>}
           {notice && <p role="status" className="rounded-lg bg-[#edf7f5] p-2.5 text-sm">{notice}</p>}
-          {revisionUrl && <label className="block text-sm font-medium">Applicant revision link
-            <input className={inputClass} value={revisionUrl} readOnly onFocus={event => event.currentTarget.select()} />
-          </label>}
           {delivery && <div className="space-y-1 rounded-lg bg-[#edf7f5] p-2.5 text-sm">
             <p>{delivery.emailSent ? 'Setup credentials were sent to ' : 'Setup email could not be delivered to '}{delivery.email}.</p>
+            {!delivery.emailSent && delivery.reason && <p>{delivery.reason}</p>}
             {delivery.temporaryPassword && <p>Temporary password for secure delivery: <code>{delivery.temporaryPassword}</code></p>}
           </div>}
           {mode && <form className="space-y-3 rounded-lg border border-[#c6e5e1] p-3" onSubmit={event => void update(mode, event)}>
@@ -216,13 +228,14 @@ export default function ClinicApplicationDetails({ id, name, submitted, onClose,
               <label className="flex items-start gap-2 text-sm"><input type="checkbox" required checked={authorityConfirmed} onChange={event => setAuthorityConfirmed(event.target.checked)} /> I reviewed the applicant’s position and confirmed this administrator is authorized by the clinic.</label>
             </> : <label className="block text-sm font-medium">{mode === 'reject' ? 'Reason for rejection' : 'Information needed from the applicant'}
               <textarea className={inputClass} rows={3} value={reason} maxLength={2000} required onChange={event => setReason(event.target.value)} /></label>}
+            {mode === 'request_information' && <p className="break-words text-sm text-[#526b62]">These instructions and a secure edit link will be emailed to {application.ownerEmail}.</p>}
             <div className="flex flex-wrap gap-2">
-              <button type="submit" className={primaryButton} disabled={saving}>{saving ? 'Saving…' : mode === 'approve' ? 'Approve and Create Setup Account' : mode === 'reject' ? 'Record Rejection' : 'Create Revision Link'}</button>
+              <button type="submit" className={primaryButton} disabled={saving}>{saving ? 'Saving…' : mode === 'approve' ? 'Approve and Create Setup Account' : mode === 'reject' ? 'Record Rejection' : 'Send Information Request'}</button>
               <button type="button" className={secondaryButton} disabled={saving} onClick={() => setMode(null)}>Cancel</button>
             </div>
           </form>}
           {canReview && !mode && <div className="flex flex-wrap gap-2">
-            {pending && <button type="button" className={secondaryButton} disabled={saving} onClick={() => void update('start_review')}>Start Review</button>}
+            {(pending || status === 'needs_information') && <button type="button" className={secondaryButton} disabled={saving} onClick={() => void update('start_review')}>{pending ? 'Start Review' : 'Resume Review'}</button>}
             <button type="button" className={secondaryButton} disabled={saving} onClick={() => pickAction('request_information')}>Request Information</button>
             <button type="button" className={secondaryButton} disabled={saving} onClick={() => pickAction('reject')}>Reject Application</button>
             <button type="button" className={primaryButton} disabled={saving || status === 'needs_information' || !application.applicantRole} onClick={() => pickAction('approve')}>Review Approval</button>

@@ -1,13 +1,14 @@
 ﻿export type CareTip = {
   id: string; category: string; title: string; listTitle: string; preview: string;
   icon: 'exercise' | 'water' | 'grooming' | 'dental' | 'food' | 'weight' | 'play' | 'paw' | 'vet' | 'shield' | 'illness' | 'emergency';
-  why: string; guidance: string[]; when: string; source?: { title: string; url: string };
+  why: string; guidance: string[]; when: string; urgent?: string; source?: { title: string; url: string };
 };
 export const careTips: CareTip[] = [
   { id: 'exercise', category: 'Exercise', title: 'Daily Exercise', listTitle: 'Daily movement', preview: "Choose walks and play suited to your pet's age and health.", icon: 'exercise',
     why: "Regular movement supports your pet's physical health, mood, and daily wellbeing.",
     guidance: ['Start with short, comfortable walks or gentle play.', 'Adjust activity based on age, breed, fitness, and health.', 'Offer water and avoid hot hours.'],
-    when: 'Contact your clinic if your pet is unusually tired, limping, or painful during activity. Trouble breathing needs immediate veterinary care.',
+    when: 'Contact your clinic if your pet is unusually tired, limping, or painful during activity.',
+    urgent: 'Trouble breathing needs immediate veterinary care.',
     source: { title: 'PDSA · Exercise for dogs', url: 'https://www.pdsa.org.uk/pet-help-and-advice/looking-after-your-pet/puppies-dogs/how-much-exercise-does-your-dog-need' } },
   { id: 'water', category: 'Nutrition', title: 'Fresh Water', listTitle: 'Fresh water every day', preview: 'Keep clean water available and refresh it regularly.', icon: 'water',
     why: 'Water supports hydration and normal body function.',

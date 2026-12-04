@@ -81,7 +81,7 @@ export default function LoginPage({ onLogin }) {
         setPw('');
         setNewPw('');
         setConfirmPw('');
-        setNotice('Password updated. Your clinic is awaiting subscription confirmation and activation.');
+        setNotice('Password updated. Your clinic is awaiting activation.');
       } else {
         onLogin({ ...pendingSession, must_change_password: false }, rememberMe);
       }

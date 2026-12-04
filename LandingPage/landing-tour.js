@@ -1,4 +1,4 @@
-function setupLandingTour({ openConversation, openPrivacyPolicy, onTourComplete }) {
+function setupLandingTour({ openConversation, onTourComplete }) {
   const tour = document.getElementById('companionTour');
   const card = document.getElementById('companionTourCard');
   const avatar = document.getElementById('companionTourAvatar');
@@ -6,6 +6,10 @@ function setupLandingTour({ openConversation, openPrivacyPolicy, onTourComplete 
   const spotlight = document.getElementById('companionSpotlight');
   const pause = document.getElementById('companionPause');
   const done = document.getElementById('companionDone');
+  const doneLabel = document.getElementById('companionDoneLabel');
+  const summaryIcons = document.getElementById('companionSummaryIcons').content;
+  done.prepend(summaryIcons.querySelector('[data-icon="explore"]').cloneNode(true));
+  done.append(summaryIcons.querySelector('[data-icon="arrow"]').cloneNode(true));
   const actionLinks = document.getElementById('companionStepActions');
   const stepCount = document.getElementById('companionStepCount');
   const stepTitle = document.getElementById('companionStepTitle');
@@ -17,18 +21,21 @@ function setupLandingTour({ openConversation, openPrivacyPolicy, onTourComplete 
   const topics = {
     apply: { selector: '#applyNowBtn', title: 'Apply for Your Clinic', text: 'Enter your clinic and applicant details, review them, and send your application to Super Admin.', actions: [{ selector: '#applyNowBtn', label: 'Open clinic application' }] },
     demo: { selector: '#requestDemoWorkflow', title: 'Request a Demo', text: 'Leave your contact details and suggest a schedule. The VetIntel team will contact you to arrange the demo.', actions: [{ selector: '#requestDemoWorkflow', label: 'Open demo request' }] },
-    petwatch: { selector: '#pet-guide-title', title: 'Get Started with PetWatch', text: 'Connect your pet to a participating clinic to request appointments, get reminders, and see care updates.' },
-    privacy: { selector: '#privacyNoticeBtn', title: 'Privacy Policy', text: 'Read how VetIntel uses information, who can access it, and what rights you have.', actions: [{ selector: '#privacyNoticeBtn', label: 'Open Privacy Policy', run: openPrivacyPolicy }] },
+    petwatch: { selector: '.pet-guide-layout', title: 'Get Started with PetWatch', text: 'Connect your pet to a participating clinic to request appointments, get reminders, and see care updates.' },
+    privacy: { selector: '#privacyNoticeBtn', title: 'Privacy Notice', text: 'Read how VetIntel uses information, who can access it, and what rights you have.', actions: [{ selector: '#privacyNoticeBtn', label: 'Open Privacy Notice' }] },
   };
   const overview = [
-    { selector: '#top h1', title: 'Welcome to VetIntel', text: 'Hi, I’m Pinku! From the home page, you can explore VetIntel, apply for clinic access, or ask for a demo.' },
-    { selector: '#about-title', title: 'About VetIntel', text: 'VetIntel helps participating clinics in Santa Maria, Bulacan organize patient care and track shared disease trends.' },
-    { selector: '#features-title', title: 'Features', text: 'Clinics can manage appointments, patient records, billing, inventory, and disease monitoring in one place.' },
-    { selector: '#clinic-guide-title', title: 'How It Works', text: 'Apply for clinic access and wait for Super Admin to review it. Once approved, your administrator completes account setup before activation.' },
+    { selector: '#tourHomeIntro', title: 'Welcome to VetIntel', text: 'VetIntel brings clinic operations, digital patient records, and disease monitoring together in one platform, helping veterinary clinics manage their daily responsibilities.' },
+    { selector: '.about-chart', title: 'Reported Confirmed Cases per Week', text: 'Participating clinics in Santa Maria, Bulacan can review shared counts of confirmed infectious disease cases to better understand local disease trends. This chart uses sample data to demonstrate how it works.' },
+    { selector: '.showcase-main > .showcase-card:has(.art-monitoring, .art-signals)', title: 'Disease Monitoring and Signal Review', text: 'VetIntel helps clinics monitor reported infectious disease cases and identify potential disease signals. Veterinarians can review these signals before sending appropriate health advisories to pet owners.' },
+    { selector: '.showcase-secondary', title: 'Daily Clinic Operations', text: 'From scheduling appointments and organizing medical records to managing billing, inventory, and staff access, VetIntel brings essential clinic management tasks into one place.' },
+    { selector: '.clinic-steps', title: 'How It Works', text: 'Getting started is simple. Submit your clinic application, complete the approval and setup process, and begin managing your clinic operations and monitoring disease trends.' },
+    { selector: '.pet-guide-layout', title: 'Connecting with Pet Owners', text: "VetIntel also connects clinics with pet owners through the mobile app. Pet owners can request appointments, receive medication reminders, view their pet's health records, and stay informed about health advisories." },
+    { selector: '.privacy-summary', title: 'Private Records and Shared Case Counts', text: "Your clinic's individual patient records are kept separate from shared disease monitoring. Participating clinics can review eligible grouped case counts without receiving individual patient records or pet owner details." },
     {
       selector: '.final-cta > .container',
       title: 'Ready to Get Started?',
-      text: 'Ready to give it a try? Apply for your clinic, or request a demo and the VetIntel team will walk you through it.',
+      text: "Ready to explore VetIntel? Apply for clinic access to get started, or request a demo if you'd like to see how the system works before applying.",
       invite: true,
       dwell: 12000,
       actions: [
@@ -56,12 +63,24 @@ function setupLandingTour({ openConversation, openPrivacyPolicy, onTourComplete 
   let frame = 0;
   let runAnimation;
   let afterClose;
+  let showingSummary = false;
+  let completed = false;
 
   const clamp = (value, min, max) => Math.max(min, Math.min(value, max));
   const canAnimate = () => !reduceMotion.matches && typeof runner.animate === 'function';
 
-  function placeGuide(target, scrollOffset = 0) {
-    const rect = target.getBoundingClientRect();
+  function getTargetBounds(targets) {
+    const rects = targets.map(target => target.getBoundingClientRect());
+    return {
+      left: Math.min(...rects.map(rect => rect.left)),
+      top: Math.min(...rects.map(rect => rect.top)),
+      right: Math.max(...rects.map(rect => rect.right)),
+      bottom: Math.max(...rects.map(rect => rect.bottom)),
+    };
+  }
+
+  function placeGuide(targets, scrollOffset = 0) {
+    const rect = getTargetBounds(targets);
     const width = tour.clientWidth;
     const height = tour.clientHeight;
     const edge = 12;
@@ -74,19 +93,51 @@ function setupLandingTour({ openConversation, openPrivacyPolicy, onTourComplete 
 
     const cardWidth = card.offsetWidth;
     const cardHeight = card.offsetHeight;
+    const avatarGap = 8;
+    const avatarSpace = avatar.offsetHeight + avatarGap;
     let cardX = (x + right - cardWidth) / 2;
     let cardY = bottom + gap;
+    let avatarBelow = true;
     if (width - right >= cardWidth + gap + edge) {
       cardX = right + gap;
       cardY = (y + bottom - cardHeight) / 2;
+      avatarBelow = cardY < edge + avatarSpace;
     } else if (x >= cardWidth + gap + edge) {
       cardX = x - cardWidth - gap;
       cardY = (y + bottom - cardHeight) / 2;
-    } else if (height - bottom < cardHeight + gap + edge && y > height - bottom) {
+      avatarBelow = cardY < edge + avatarSpace;
+    } else if (height - bottom < cardHeight + avatarSpace + gap + edge && y > height - bottom) {
       cardY = y - cardHeight - gap;
+      avatarBelow = false;
     }
-    card.style.left = clamp(cardX, edge, width - cardWidth - edge) + 'px';
-    card.style.top = clamp(cardY, edge, height - cardHeight - edge) + 'px';
+    cardX = clamp(cardX, edge, width - cardWidth - edge);
+    cardY = clamp(cardY, edge + (avatarBelow ? 0 : avatarSpace),
+      height - cardHeight - edge - (avatarBelow ? avatarSpace : 0));
+    card.style.left = cardX + 'px';
+    card.style.top = cardY + 'px';
+
+    const avatarWidth = avatar.offsetWidth;
+    const avatarHeight = avatar.offsetHeight;
+    const avatarCenterY = cardY + (cardHeight - avatarHeight) / 2;
+    const positions = [
+      { x: cardX + cardWidth + avatarGap, y: avatarCenterY },
+      { x: cardX + 12, y: cardY + cardHeight + avatarGap },
+      { x: cardX - avatarWidth - avatarGap, y: avatarCenterY },
+      { x: cardX + cardWidth - avatarWidth - 12, y: cardY + cardHeight + avatarGap },
+      { x: cardX + 12, y: cardY - avatarSpace },
+      { x: cardX + cardWidth - avatarWidth - 12, y: cardY - avatarSpace },
+    ];
+    const preferred = positions.slice(index % positions.length).concat(positions.slice(0, index % positions.length));
+    const visible = preferred.filter(({ x, y }) =>
+      x >= edge && x + avatarWidth <= width - edge &&
+      y >= edge && y + avatarHeight <= height - edge
+    );
+    const landing = visible.find(position =>
+      position.x + avatarWidth <= x || position.x >= right ||
+      position.y + avatarHeight <= y || position.y >= bottom
+    ) ?? visible[0] ?? positions[avatarBelow ? 1 : 4];
+    avatar.style.left = landing.x + 'px';
+    avatar.style.top = landing.y + 'px';
   }
 
   function runBetween(origin, destination) {
@@ -125,19 +176,22 @@ function setupLandingTour({ openConversation, openPrivacyPolicy, onTourComplete 
 
   function showActions(actions = []) {
     const hadFocus = actionLinks.contains(document.activeElement);
-    const buttons = actions.flatMap(({ selector, label, run }) => {
+    const buttons = actions.flatMap(({ selector, label, icon, className = 'companion-tour-link' }) => {
       const target = document.querySelector(selector);
       if (!target) return [];
       const button = document.createElement('button');
       button.type = 'button';
-      button.className = 'companion-tour-link';
+      button.className = className;
       button.textContent = label;
+      if (icon) {
+        button.prepend(summaryIcons.querySelector('[data-icon="' + icon + '"]').cloneNode(true));
+        button.append(summaryIcons.querySelector('[data-icon="arrow"]').cloneNode(true));
+      }
       button.addEventListener('click', () => {
         if (traveling) return;
         afterClose = () => {
           target.focus({ preventScroll: true });
-          if (run) run();
-          else target.click();
+          target.click();
         };
         tour.close('action');
       });
@@ -161,23 +215,23 @@ function setupLandingTour({ openConversation, openPrivacyPolicy, onTourComplete 
     stepText.textContent = current.text;
     showActions(current.actions);
     pause.hidden = index === steps.length - 1;
-    done.textContent = steps.length > 1 && pause.hidden ? 'Finish tour' : 'Back to Pinku';
-    hint.textContent = pause.hidden ? 'Tap outside to end the guide.'
+    doneLabel.textContent = steps.length > 1 && pause.hidden ? 'Finish tour' : 'Back to Pinku';
+    hint.textContent = pause.hidden ? (steps.length > 1 ? 'Tap outside or press the right arrow key to finish the tour.' : 'Tap outside to end the guide.')
       : 'Tap outside or press the right arrow key to continue.';
     if (pause.hidden && document.activeElement === pause) {
       done.focus({ preventScroll: true });
     }
 
     const navBottom = Math.max(0, nav.getBoundingClientRect().bottom);
-    const targetTop = window.scrollY + current.target.getBoundingClientRect().top;
+    const targetTop = window.scrollY + getTargetBounds(current.targets).top;
     const scrollTop = clamp(targetTop - navBottom - 35, 0, document.documentElement.scrollHeight - tour.clientHeight);
-    if (motion) placeGuide(current.target, scrollTop - window.scrollY);
+    if (motion) placeGuide(current.targets, scrollTop - window.scrollY);
     const running = motion ? runBetween(origin, avatar.getBoundingClientRect()) : null;
     window.scrollTo({ top: scrollTop, behavior: motion ? 'smooth' : 'instant' });
     if (running) await running;
     if (version !== travelVersion) return;
     if (Math.abs(window.scrollY - scrollTop) > 2) window.scrollTo({ top: scrollTop, behavior: 'instant' });
-    placeGuide(current.target);
+    placeGuide(current.targets);
     runner.hidden = true;
     window.clearTimeout(turnTimer);
     runAnimation?.cancel();
@@ -185,7 +239,7 @@ function setupLandingTour({ openConversation, openPrivacyPolicy, onTourComplete 
     tour.removeAttribute('data-traveling');
     tour.toggleAttribute('data-invite', Boolean(current.invite));
     if (motion && !reduceMotion.matches) {
-      card.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 200, easing: 'ease-out' });
+      card.animate([{ opacity: 0, scale: '.96' }, { opacity: 1, scale: '1' }], { duration: 230, easing: 'ease-out' });
     }
     scheduleAdvance();
   }
@@ -205,23 +259,55 @@ function setupLandingTour({ openConversation, openPrivacyPolicy, onTourComplete 
   }
 
   async function continueFromOutside() {
-    if (!tour.open || traveling || advance()) return;
+    if (!tour.open || traveling || showingSummary || advance()) return;
+    if (steps.length > 1) {
+      showingSummary = true;
+      tour.setAttribute('data-summary', '');
+      stepCount.hidden = true;
+      stepTitle.textContent = "You're all set!";
+      stepText.textContent = 'Thanks for exploring VetIntel with me! You can now take the next step with one of the options below.';
+      showActions([
+        { selector: '#getStartedTodayBtn', label: 'Apply for Your Clinic', className: 'btn btn-primary', icon: 'apply' },
+        { selector: '#requestDemoBtn2', label: 'Request a Demo', className: 'btn btn-outline', icon: 'demo' },
+      ]);
+      hint.hidden = true;
+      doneLabel.textContent = 'Continue Exploring';
+      card.style.removeProperty('left');
+      card.style.removeProperty('top');
+      if (canAnimate()) {
+        card.animate([{ opacity: 0, scale: '.96' }, { opacity: 1, scale: '1' }], { duration: 230, easing: 'ease-out' });
+      }
+      done.focus({ preventScroll: true });
+      return;
+    }
+    await returnToLauncher();
+  }
+
+  async function returnToLauncher() {
     if (canAnimate()) {
       const version = ++travelVersion;
       traveling = true;
       tour.setAttribute('data-traveling', '');
       runner.hidden = false;
-      await runBetween(avatar.getBoundingClientRect(), launcherPinku.getBoundingClientRect());
+      const origin = avatar.getBoundingClientRect();
+      if (showingSummary) {
+        const summary = card.getBoundingClientRect();
+        await runBetween({ left: summary.left + 12, top: summary.top + 12, width: origin.width, height: origin.height },
+          launcherPinku.getBoundingClientRect());
+      } else {
+        await runBetween(origin, launcherPinku.getBoundingClientRect());
+      }
       if (version !== travelVersion) return;
     }
+    completed = showingSummary;
     tour.close();
   }
 
   function reposition() {
-    if (!tour.open || traveling) return;
+    if (!tour.open || traveling || showingSummary) return;
     window.cancelAnimationFrame(frame);
     frame = window.requestAnimationFrame(() => {
-      if (tour.open && !traveling) placeGuide(steps[index].target);
+      if (tour.open && !traveling && !showingSummary) placeGuide(steps[index].targets);
     });
   }
 
@@ -231,6 +317,11 @@ function setupLandingTour({ openConversation, openPrivacyPolicy, onTourComplete 
     scheduleAdvance();
   });
   done.addEventListener('click', () => {
+    if (traveling) return;
+    if (showingSummary) {
+      void returnToLauncher();
+      return;
+    }
     if (steps.length > 1 && index === steps.length - 1) {
       void continueFromOutside();
       return;
@@ -242,7 +333,9 @@ function setupLandingTour({ openConversation, openPrivacyPolicy, onTourComplete 
     if (event.target === tour) void continueFromOutside();
   });
   tour.addEventListener('keydown', event => {
-    if (event.key === 'ArrowRight' && advance()) event.preventDefault();
+    if (event.key !== 'ArrowRight' || traveling || showingSummary || steps.length <= 1) return;
+    event.preventDefault();
+    void continueFromOutside();
   });
   tour.addEventListener('close', () => {
     travelVersion += 1;
@@ -250,13 +343,16 @@ function setupLandingTour({ openConversation, openPrivacyPolicy, onTourComplete 
     runner.hidden = true;
     tour.removeAttribute('data-traveling');
     tour.removeAttribute('data-invite');
+    tour.removeAttribute('data-summary');
+    showingSummary = false;
     runAnimation?.cancel();
     window.clearTimeout(advanceTimer);
     window.clearTimeout(turnTimer);
     window.cancelAnimationFrame(frame);
     const callback = afterClose;
     afterClose = null;
-    if (steps.length > 1 && index === steps.length - 1) onTourComplete();
+    if (completed) onTourComplete();
+    completed = false;
     if (callback) callback();
   });
   window.addEventListener('resize', reposition);
@@ -267,10 +363,13 @@ function setupLandingTour({ openConversation, openPrivacyPolicy, onTourComplete 
 
   return (topic, origin) => {
     const selection = topic === 'all' ? overview : [topics[topic]].filter(Boolean);
-    steps = selection.map(step => ({ ...step, target: document.querySelector(step.selector) })).filter(step => step.target);
+    steps = selection.map(step => ({ ...step, targets: [...document.querySelectorAll(step.selector)] }))
+      .filter(step => step.targets.length);
     if (!steps.length) return;
     index = 0;
     paused = false;
+    stepCount.hidden = false;
+    hint.hidden = false;
     pause.textContent = 'Pause';
     tour.showModal();
     void travelToStep(origin);

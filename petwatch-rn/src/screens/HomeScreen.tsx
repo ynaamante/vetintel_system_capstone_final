@@ -1,9 +1,10 @@
 import ArchiveDialog from '../components/ArchiveDialog';
-import AppHeader from '../components/AppHeader';
+import BulkSelectionBar from '../components/BulkSelectionBar';
+import OwnerTabHeader from '../components/OwnerTabHeader';
 import { roundedScreenPanel } from '../components/HeaderSurface';
 import React, { useCallback, useRef, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
-import { View, Text, TouchableOpacity, StyleSheet, ScrollView, ActivityIndicator, RefreshControl, Image, StatusBar } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, ScrollView, ActivityIndicator, RefreshControl, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import Toast from 'react-native-toast-message';
@@ -16,18 +17,24 @@ import { petsApi, ownerCareApi, ownerSharedRecordsApi } from '../services/api';
 import { upcomingAppointments, dateLabel, statusLabel } from '../utils/ownerCare';
 const GREEN = colors.primary;
 const HOME_BOLD = { fontWeight: '700' as const };
+const panelOverlap = roundedScreenPanel.borderTopLeftRadius;
+type PetArchiveItem = { id: string | number; source: 'account' | 'clinic'; name: string };
+const petKey = (pet: PetArchiveItem) => `${pet.source}-${pet.id}`;
 export default function HomeScreen({ navigation }: any) {
   const { colors: tc, isDark } = useTheme();
-  const { token, userName } = useAuth();
-  const { notifications, unreadCount, refresh: refreshNotifications, error: notificationError } = useOwnerNotifications();
+  const { token } = useAuth();
+  const { notifications, refresh: refreshNotifications, error: notificationError } = useOwnerNotifications();
   const [pets, setPets] = useState<any[]>([]);
   const [care, setCare] = useState<any>({ clinicPets: [], appointments: [] });
   const [shares, setShares] = useState<any[]>([]);
   const [errors, setErrors] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [archiveTarget, setArchiveTarget] = useState<any>(null);
+  const [selection, setSelection] = useState<string[] | null>(null);
+  const [archiveTargets, setArchiveTargets] = useState<PetArchiveItem[]>([]);
+  const [archiveError, setArchiveError] = useState('');
   const [archiving, setArchiving] = useState(false);
+  const archiveBusy = useRef(false);
   const dataRevision = useRef(0);
 
   const s = styles(tc, isDark);
@@ -56,85 +63,201 @@ export default function HomeScreen({ navigation }: any) {
   const pending = upcoming.filter(a => ['pending', 'pending_confirmation'].includes(a.status));
   const reminders = notifications.filter(n => !n.read).slice(0, 2);
   const allPets = [...pets.map(p => ({ ...p, source: 'account' })), ...care.clinicPets.map((p: any) => ({ ...p, source: 'clinic' }))];
-  const now = new Date();
-  const greeting = now.getHours() < 12 ? 'Good morning' : now.getHours() < 18 ? 'Good afternoon' : 'Good evening';
+  const selectedPets = allPets.filter(pet => selection?.includes(petKey(pet)));
+  const togglePet = (key: string) => setSelection(current => current?.includes(key) ? current.filter(value => value !== key) : [...(current || []), key]);
   const confirmArchive = async () => {
-    if (!token || !archiveTarget || archiving) return;
-    const target = archiveTarget;
-    setArchiving(true); dataRevision.current++;
+    if (!token || !archiveTargets.length || archiveBusy.current) return;
+    const keys = new Set(archiveTargets.map(petKey));
+    archiveBusy.current = true;
+    setArchiving(true); setArchiveError(''); dataRevision.current++;
     try {
-      await ownerCareApi.archivePet(String(target.id), target.source, true, token);
+      await ownerCareApi.archivePets(archiveTargets.map(pet => ({ pet_id: String(pet.id), source: pet.source })), true, token);
       dataRevision.current++;
-      if (target.source === 'clinic') setCare((current: any) => ({ ...current, clinicPets: current.clinicPets.filter((p: any) => String(p.id) !== String(target.id)) }));
-      else setPets(current => current.filter(p => String(p.id) !== String(target.id)));
-      setArchiveTarget(null);
-      Toast.show({ type: 'conversationSuccess', text1: `${target.name} archived`, text2: 'Moved to Archived pets.' });
+      setCare((current: any) => ({ ...current, clinicPets: current.clinicPets.filter((pet: any) => !keys.has(petKey({ ...pet, source: 'clinic' }))) }));
+      setPets(current => current.filter(pet => !keys.has(petKey({ ...pet, source: 'account' }))));
+      setArchiveTargets([]);
+      setSelection(null);
+      Toast.show({ type: 'conversationSuccess', text1: `${keys.size} pet${keys.size === 1 ? '' : 's'} archived`, text2: 'Moved to Archived pets.' });
       await load();
-    } catch (failure: any) { Toast.show({ type: 'error', text1: failure.message || 'Unable to archive this pet.' }); }
-    finally { setArchiving(false); }
+    } catch (failure: any) { setArchiveError(failure.message || 'Unable to archive the selected pets.'); }
+    finally { archiveBusy.current = false; setArchiving(false); }
   };
   const openPet = (pet: any) => navigation.navigate('PetProfile', { petId: pet.id, pet });
   const icon = (name: any, size = 26, color = GREEN) => <Ionicons name={name} size={size} color={color} />;
-  const section = (title: string, trailing?: React.ReactNode) => <View style={s.section}><Text style={s.sectionTitle}>{title}</Text>{trailing}</View>;
+  const section = (title: string, trailing?: React.ReactNode) => <View style={s.section}><Text accessibilityRole="header" style={s.sectionTitle}>{title}</Text>{trailing}</View>;
   const records = (bundles: any[]) => bundles.map(bundle => <View key={bundle.id} style={s.record}>
     <Text style={s.name}>{bundle.petName} · {bundle.clinicName}</Text><Text style={s.small}>{dateLabel(bundle.createdAt)}</Text>
     {!!bundle.message && <Text style={s.body}>{bundle.message}</Text>}
     {bundle.records.map((r: any) => <View key={r.id} style={s.recordLine}><Text style={s.kicker}>{r.category}</Text><Text style={s.name}>{r.title}</Text><Text style={s.body}>{r.detail}</Text>{!!r.date && <Text style={s.small}>{dateLabel(r.date)}</Text>}</View>)}
   </View>);
-  if (loading) return <SafeAreaView style={s.safe}><ActivityIndicator style={{ flex: 1 }} color={GREEN} /></SafeAreaView>;
-  return <SafeAreaView style={s.safe} edges={['top', 'left', 'right']}>
-    <AppHeader home title={greeting + (userName ? `, ${userName.split(' ')[0]}` : '') + '.'} subtitle="A little care. A healthier, happier pet." />
-    <View style={s.contentPanel}>
-    <ScrollView style={s.scroll} contentContainerStyle={s.container} contentInsetAdjustmentBehavior="never" refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={GREEN} />}>
-
-      {[...errors, ...(notificationError ? [notificationError] : [])].map(e => <TouchableOpacity key={e} onPress={refresh} style={s.error}><Text style={s.body}>{e} Tap to retry.</Text></TouchableOpacity>)}
-      {section('Care overview', <Text style={s.small}><Text style={{ color: GREEN }}>●</Text> For your pets</Text>)}
-      <View style={s.overview}>
-        <TouchableOpacity style={s.appointment} onPress={() => navigation.navigate('Appointments')}>
-          <View style={s.calendar}><Text style={s.month}>{next ? new Date(next.start_time).toLocaleDateString(undefined, { month: 'short' }).toUpperCase() : 'NEXT'}</Text><Text style={s.day}>{next ? new Date(next.start_time).getDate() : '—'}</Text></View>
-          <View style={s.appointmentDetail}><Text style={s.kicker}>NEXT APPOINTMENT</Text><Text style={s.name}>{next ? `${next.pet} · ${next.reason}` : 'No confirmed visits yet'}</Text><Text style={s.small}>{next ? `${new Date(next.start_time).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} · ${next.clinic_name || next.practitioner}` : 'Book a visit or view your requests'}</Text></View>{icon('chevron-forward', 18, tc.textMuted)}
-        </TouchableOpacity>
-        {pending.length > 0 && <TouchableOpacity style={s.careRow} onPress={() => navigation.navigate('Appointments')}>{icon('time-outline', 17, colors.warningText)}<Text style={[s.body, { flex: 1 }]}>{pending.length} request{pending.length === 1 ? '' : 's'} · Awaiting clinic confirmation</Text>{icon('chevron-forward', 16, tc.textMuted)}</TouchableOpacity>}
-        {reminders.map(n => <TouchableOpacity key={n.id} style={s.careRow} onPress={() => navigation.navigate(isDiseaseAlert(n) ? 'Alerts' : 'Notifications')}><View style={[s.dotInline, { backgroundColor: n.severity === 'high' ? colors.warning : GREEN }]} /><Text numberOfLines={2} style={[s.body, { flex: 1 }]}>{n.title} · {n.message}</Text>{icon('chevron-forward', 16, tc.textMuted)}</TouchableOpacity>)}
-        {!reminders.length && <Text style={[s.small, s.emptyReminders]}>No unread clinic reminders.</Text>}
+  const actionColor = isDark ? colors.eucalyptus : GREEN;
+  return (
+    <SafeAreaView style={s.safe} edges={['left', 'right']}>
+      <OwnerTabHeader title="Home" panelOverlap={panelOverlap} />
+      <View style={s.contentPanel}>
+        {loading ? <ActivityIndicator style={s.scroll} color={actionColor} /> : (
+          <ScrollView style={s.scroll} contentContainerStyle={s.container} contentInsetAdjustmentBehavior="never"
+            refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={actionColor} />}>
+            <Text style={s.intro}>Manage your pet’s health, appointments, and care.</Text>
+            {[...errors, ...(notificationError ? [notificationError] : [])].map(error => (
+              <TouchableOpacity key={error} onPress={refresh} style={s.error}><Text style={s.body}>{error} Tap to retry.</Text></TouchableOpacity>
+            ))}
+            {section('Care overview')}
+            <View style={s.overview}>
+              <TouchableOpacity accessibilityRole="button" onPress={() => navigation.navigate('Appointments')}>
+                <Text style={s.kicker}>Next appointment</Text>
+                <View style={s.appointment}>
+                  <View style={s.calendar}>
+                    <Text style={s.month}>{next ? new Date(next.start_time).toLocaleDateString(undefined, { month: 'short' }).toUpperCase() : 'NEXT'}</Text>
+                    <Text style={s.day}>{next ? new Date(next.start_time).getDate() : '—'}</Text>
+                  </View>
+                  <View style={s.appointmentDetail}>
+                    <Text style={s.name}>{next ? `${next.pet} · ${next.reason}` : 'No confirmed visits yet'}</Text>
+                    <Text style={s.small}>{next ? `${new Date(next.start_time).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} · ${next.clinic_name || next.practitioner}` : 'Book a visit or view your requests'}</Text>
+                  </View>
+                  {icon('chevron-forward', 17, tc.text)}
+                </View>
+              </TouchableOpacity>
+              {pending.length > 0 && (
+                <TouchableOpacity style={s.careRow} onPress={() => navigation.navigate('Appointments')}>
+                  {icon('time-outline', 18, colors.warningText)}
+                  <Text style={[s.small, s.flex]}>{pending.length} request{pending.length === 1 ? '' : 's'} · Awaiting clinic confirmation</Text>
+                  {icon('chevron-forward', 16, tc.text)}
+                </TouchableOpacity>
+              )}
+              {reminders.map(reminder => (
+                <TouchableOpacity key={reminder.id} style={s.careRow} onPress={() => navigation.navigate(isDiseaseAlert(reminder) ? 'Alerts' : 'Notifications')}>
+                  <View style={[s.dot, { backgroundColor: reminder.severity === 'high' ? colors.warning : actionColor }]} />
+                  <Text numberOfLines={2} style={[s.small, s.flex]}>{reminder.title} · {reminder.message}</Text>
+                  {icon('chevron-forward', 16, tc.text)}
+                </TouchableOpacity>
+              ))}
+              {!reminders.length && <View style={s.careRow}>{icon('checkmark-circle-outline', 20, actionColor)}<Text style={s.small}>No unread clinic reminders.</Text></View>}
+            </View>
+            <TouchableOpacity accessibilityRole="button" style={s.book} onPress={() => navigation.navigate('BookAppointment')}>
+              {icon('calendar-outline', 22, colors.white)}<Text style={s.bookText}>Book appointment</Text>
+            </TouchableOpacity>
+            {section('My pets', (
+              selection === null && <TouchableOpacity accessibilityRole="button" style={s.add} onPress={() => navigation.navigate('AddPet')}>
+                {icon('add', 20, actionColor)}<Text style={s.link}>Add pet</Text>
+              </TouchableOpacity>
+            ))}
+            {selection !== null && <BulkSelectionBar selected={selectedPets.length} total={allPets.length}
+              actionLabel="Archive selected"
+              onSelectAll={() => setSelection(selectedPets.length === allPets.length ? [] : allPets.map(petKey))}
+              onCancel={() => setSelection(null)}
+              onAction={() => { setArchiveError(''); setArchiveTargets(selectedPets); }} />}
+            {!allPets.length && (
+              <TouchableOpacity style={s.record} onPress={() => navigation.navigate('AddPet')}>
+                <Text style={s.name}>Welcome! Add your first pet</Text>
+                <Text style={s.body}>Clinic records appear when your clinic registers your account email.</Text>
+              </TouchableOpacity>
+            )}
+            {allPets.map(pet => {
+              const key = petKey(pet);
+              const checked = selection?.includes(key) ?? false;
+              const visit = pet.source === 'clinic' ? upcoming.find(a => String(a.pet_id) === String(pet.id) && String(a.clinic_id) === String(pet.clinic_id)) : null;
+              return (
+                <TouchableOpacity key={key} accessibilityRole={selection === null ? 'button' : 'checkbox'}
+                  accessibilityState={selection === null ? undefined : { checked }} accessibilityLabel={pet.name}
+                  style={[s.petCard, checked && s.selectedPet]} onPress={() => selection === null ? openPet(pet) : togglePet(key)}
+                  onLongPress={selection === null ? () => setSelection([key]) : undefined} delayLongPress={250}
+                  accessibilityHint={selection === null ? 'Long press to archive pets.' : undefined}>
+                  {pet.photo_url ? <Image source={{ uri: pet.photo_url }} style={s.avatar} /> : <View style={s.avatar}>{icon('paw-outline', 29, actionColor)}</View>}
+                  <View style={s.flex}>
+                    <View style={s.petInfo}>
+                      <View style={s.flex}>
+                        <Text style={s.name}>{pet.name}</Text>
+                        <Text style={s.small}>{pet.species} · {pet.breed || 'Breed not recorded'}</Text>
+                        <Text style={s.small}>{pet.source === 'clinic' ? pet.clinic_name : pet.age ? `${pet.age} years old · My pet` : 'My pet'}</Text>
+                      </View>
+                      {selection === null ? icon('chevron-forward', 17, tc.text) : icon(checked ? 'checkbox' : 'square-outline', 21, actionColor)}
+                    </View>
+                    {visit && (
+                      <View style={s.petMeta}>
+                        <View style={s.pill}><View style={[s.dot, { backgroundColor: actionColor }]} /><Text style={s.pillText}>{statusLabel(visit.status)}</Text></View>
+                        <Text style={s.visitDate}>{dateLabel(visit.start_time)}</Text>
+                      </View>
+                    )}
+                  </View>
+                </TouchableOpacity>
+              );
+            })}
+            <TouchableOpacity accessibilityRole="button" style={s.archived} onPress={() => { setSelection(null); navigation.navigate('ArchivedPets'); }}>
+              <Text style={s.archiveLink}>View archived pets</Text>
+            </TouchableOpacity>
+            {section('Explore care')}
+            <View style={s.explore}>
+              {([{ name: 'Nearby clinics', sub: 'Find the right care', icon: 'location-outline', route: 'NearbyClinics' },
+                { name: 'Health tips', sub: 'Everyday pet care', icon: 'book-outline', route: 'HealthTips' }] as const).map(item => (
+                <TouchableOpacity key={item.route} accessibilityRole="button" style={s.exploreCard} onPress={() => navigation.navigate(item.route)}>
+                  {icon(item.icon, 24, actionColor)}
+                  <View style={s.flex}><Text style={s.cardLabel}>{item.name}</Text><Text style={s.small}>{item.sub}</Text></View>
+                  {icon('chevron-forward', 14, tc.text)}
+                </TouchableOpacity>
+              ))}
+            </View>
+            <TouchableOpacity accessibilityRole="button" style={s.advisory} onPress={() => navigation.navigate('Notifications')}>
+              {icon('shield-checkmark-outline', 23, actionColor)}<Text style={[s.cardLabel, s.flex]}>Clinic alerts & reminders</Text>{icon('chevron-forward', 17, tc.text)}
+            </TouchableOpacity>
+            {shares.length > 0 && <View style={s.sharedRecords}>{section('Shared by your clinic')}{records(shares)}</View>}
+          </ScrollView>
+        )}
       </View>
-      <TouchableOpacity style={s.book} onPress={() => navigation.navigate('BookAppointment')}>{icon('calendar-outline', 24, colors.white)}<Text style={s.bookText}>Book appointment</Text></TouchableOpacity>
-      {section(`My pets (${allPets.length})`, <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}><TouchableOpacity style={s.add} onPress={() => navigation.navigate('AddPet')}><Text style={s.link}>Add pet</Text></TouchableOpacity><View style={s.actionDivider} /><TouchableOpacity accessibilityLabel="View archived pets" onPress={() => navigation.navigate('ArchivedPets')}><Text style={s.link}>Archived pets</Text></TouchableOpacity></View>)}
-      {!allPets.length && <TouchableOpacity style={s.record} onPress={() => navigation.navigate('AddPet')}><Text style={s.name}>Welcome! Add your first pet</Text><Text style={s.body}>Clinic records appear when your clinic registers your account email.</Text></TouchableOpacity>}
-      {allPets.map(pet => {
-        const visit = pet.source === 'clinic' ? upcoming.find(a => String(a.pet_id) === String(pet.id) && String(a.clinic_id) === String(pet.clinic_id)) : null;
-        return <TouchableOpacity key={`${pet.source}-${pet.id}`} style={s.petCard} onPress={() => openPet(pet)} onLongPress={() => setArchiveTarget(pet)} delayLongPress={250} accessibilityHint="Tap to open profile. Long press to archive this pet.">
-          {pet.photo_url ? <Image source={{ uri: pet.photo_url }} style={s.avatar} /> : <View style={s.avatar}>{icon('paw-outline', 30)}</View>}<View style={{ flex: 1 }}><Text style={s.petName}>{pet.name}</Text><Text style={s.small}>{pet.species} · {pet.breed || 'Breed not recorded'}</Text><Text style={s.small}>{pet.source === 'clinic' ? pet.clinic_name : pet.age ? `${pet.age} years old · My pet` : 'My pet'}</Text>{visit && <View style={s.pill}><View style={s.statusDot} /><Text style={s.pillText}>{statusLabel(visit.status)} · {dateLabel(visit.start_time)}</Text></View>}</View>{icon('chevron-forward', 19, tc.text)}
-        </TouchableOpacity>;
-      })}
-      {section('Explore care')}
-      <View style={s.explore}>
-        {[{ name: 'Nearby clinics', sub: 'Find the right care', icon: 'location-outline', route: 'NearbyClinics' }, { name: 'Health tips', sub: 'Everyday pet care', icon: 'book-outline', route: 'HealthTips' }].map(item => <TouchableOpacity key={item.route} style={s.exploreCard} onPress={() => navigation.navigate(item.route)}>{icon(item.icon)}<View style={{ flex: 1 }}><Text style={s.name}>{item.name}</Text><Text style={s.small}>{item.sub}</Text></View>{icon('chevron-forward', 14, tc.textMuted)}</TouchableOpacity>)}
-      </View>
-      <TouchableOpacity style={s.advisory} onPress={() => navigation.navigate('Notifications')}>{icon('shield-checkmark-outline')}<Text style={[s.body, { flex: 1, color: tc.text }]}>Clinic alerts & reminders</Text>{icon('chevron-forward', 17, tc.textMuted)}</TouchableOpacity>
-      {shares.length > 0 && <>{section('Shared by your clinic')}{records(shares)}</>}
-    </ScrollView>
-    </View>
-    <ArchiveDialog visible={!!archiveTarget} title="Archive pet?" subject={archiveTarget?.name}
-      description="This pet will move to Archived pets. Restore it anytime; clinic records stay safe."
-      confirmLabel="Archive pet" busy={archiving} onConfirm={() => void confirmArchive()} onCancel={() => setArchiveTarget(null)} />
-  </SafeAreaView>;
+      <ArchiveDialog visible={archiveTargets.length > 0} title="Archive selected pets?"
+        subject={archiveTargets.length === 1 ? archiveTargets[0].name : `${archiveTargets.length} pets`}
+        description="The selected pets will move to Archived pets. You can restore them anytime. Their clinic records are kept."
+        confirmLabel="Archive" busy={archiving} error={archiveError} onConfirm={() => void confirmArchive()} onCancel={() => setArchiveTargets([])} />
+    </SafeAreaView>
+  );
 }
-const styles = (tc: any, dark: boolean) => StyleSheet.create({
-  safe: { flex: 1, backgroundColor: tc.background },
-  contentPanel: { ...roundedScreenPanel, backgroundColor: tc.background },
-  scroll: { flex: 1 },
-  container: { paddingHorizontal: 18, paddingTop: 8, paddingBottom: 24 },
-  appointmentDetail: { flex: 1, borderLeftWidth: 1, borderColor: tc.border, paddingLeft: 12 }, emptyReminders: { borderTopWidth: 1, borderColor: tc.border, paddingVertical: 8, paddingHorizontal: 7 }, header: { position: 'relative', flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', backgroundColor: GREEN, paddingHorizontal: 18, paddingTop: 12, paddingBottom: 14, marginBottom: 0 }, bell: { padding: 8 }, dot: { position: 'absolute', right: 8, top: 6, width: 7, height: 7, borderRadius: 4, backgroundColor: colors.success },
-  messageDot: { position: 'absolute', right: 4, top: 3, width: 7, height: 7, borderRadius: 4, backgroundColor: GREEN, borderWidth: 1, borderColor: tc.background },
-  greeting: { ...HOME_BOLD, fontSize: 22, lineHeight: 27, letterSpacing: -0.5, color: colors.white, marginTop: 0 }, subtitle: { color: colors.white, fontSize: 13, marginTop: 2, marginBottom: 0 },
-  section: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4, marginBottom: 10 }, sectionTitle: { ...HOME_BOLD, fontSize: 20, lineHeight: 25, letterSpacing: -0.35, color: dark ? tc.text : colors.ink },
-  small: { fontSize: 12, lineHeight: 15, color: tc.textMuted }, body: { fontSize: 13, lineHeight: 19, color: tc.textSecondary }, name: { ...HOME_BOLD, fontSize: 14, lineHeight: 18, color: tc.text },
-  overview: { borderRadius: 14, borderWidth: 1, borderColor: tc.border, backgroundColor: dark ? tc.surface : colors.primarySoft, paddingHorizontal: 12 },
-  appointment: { flexDirection: 'row', gap: 12, alignItems: 'center', paddingVertical: 14 }, calendar: { width: 52, height: 50, justifyContent: 'center', borderRadius: 9, padding: 4, backgroundColor: tc.surface, alignItems: 'center' }, month: { ...HOME_BOLD, color: GREEN, fontSize: 12, lineHeight: 14 }, day: { ...HOME_BOLD, color: GREEN, fontSize: 27, lineHeight: 29 }, kicker: { fontSize: 10, color: tc.textSecondary, marginBottom: 1, textTransform: 'uppercase' },
-  careRow: { flexDirection: 'row', alignItems: 'center', gap: 8, borderTopWidth: 1, borderColor: tc.border, paddingVertical: 10 }, dotInline: { width: 7, height: 7, borderRadius: 4 },
-  book: { backgroundColor: GREEN, borderRadius: 12, paddingVertical: 11, flexDirection: 'row', gap: 9, alignItems: 'center', justifyContent: 'center', marginTop: 12, marginBottom: 16 }, bookText: { ...HOME_BOLD, color: colors.white, fontSize: 16, lineHeight: 21 }, actionDivider: { width: 1, height: 15, backgroundColor: tc.border }, add: { flexDirection: 'row', alignItems: 'center', gap: 3 }, link: { ...HOME_BOLD, fontSize: 14, color: dark ? tc.text : GREEN },
-  petCard: { flexDirection: 'row', alignItems: 'center', gap: 12, borderWidth: 1, borderColor: tc.border, borderRadius: 14, paddingVertical: 10, paddingHorizontal: 12, marginBottom: 7, backgroundColor: tc.surface, shadowColor: '#000', shadowOpacity: 0.12, shadowOffset: { width: 0, height: 1 }, shadowRadius: 2, elevation: 2 }, avatar: { width: 76, height: 74, borderRadius: 12, backgroundColor: dark ? tc.background : colors.paleSage, alignItems: 'center', justifyContent: 'center' }, petName: { ...HOME_BOLD, fontSize: 15, lineHeight: 19, color: tc.text }, statusDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.success }, pill: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', backgroundColor: dark ? tc.background : colors.paleSage, paddingHorizontal: 7, paddingVertical: 3, borderRadius: 10, marginTop: 4 }, pillText: { fontSize: 11, color: dark ? tc.text : GREEN },
-  explore: { flexDirection: 'row', gap: 12 }, exploreCard: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 62, paddingHorizontal: 13, paddingVertical: 13, borderWidth: 1, borderColor: tc.border, borderRadius: 13, backgroundColor: tc.surface }, advisory: { flexDirection: 'row', alignItems: 'center', gap: 9, borderWidth: 1, borderColor: tc.border, borderRadius: 12, minHeight: 56, padding: 15, marginTop: 9, marginBottom: 16, backgroundColor: tc.surface },
-  record: { padding: 14, borderRadius: 14, borderWidth: 1, borderColor: tc.border, backgroundColor: tc.surface, marginBottom: 10 }, recordLine: { paddingTop: 10, borderTopWidth: 1, borderColor: tc.border, marginTop: 10 }, error: { padding: 12, borderRadius: 10, backgroundColor: dark ? tc.surface : colors.warningBg, marginBottom: 8 },
-});
+
+const styles = (tc: typeof colors.light, dark: boolean) => {
+  const ink = dark ? tc.text : colors.ink;
+  const accent = dark ? colors.eucalyptus : GREEN;
+  const shadow = { shadowColor: colors.ink, shadowOpacity: 0.08, shadowRadius: 5, shadowOffset: { width: 0, height: 2 }, elevation: 2 };
+  return StyleSheet.create({
+    safe: { flex: 1, backgroundColor: tc.background },
+    flex: { flex: 1 },
+    scroll: { flex: 1 },
+    contentPanel: { ...roundedScreenPanel, backgroundColor: tc.background, marginTop: -panelOverlap },
+    container: { paddingHorizontal: 16, paddingTop: 15, paddingBottom: 14 },
+    intro: { color: tc.textMuted, fontSize: 13, lineHeight: 18, marginHorizontal: 4, marginBottom: 17 },
+    section: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 11, gap: 8 },
+    sectionTitle: { ...HOME_BOLD, fontSize: 19, lineHeight: 24, letterSpacing: -0.3, color: ink },
+    small: { fontSize: 12, lineHeight: 16, color: tc.textMuted },
+    body: { fontSize: 13, lineHeight: 19, color: tc.textSecondary },
+    name: { ...HOME_BOLD, fontSize: 15, lineHeight: 19, color: ink },
+    overview: { borderRadius: 14, backgroundColor: dark ? tc.surface : colors.headerStart, paddingHorizontal: 15, paddingTop: 13 },
+    kicker: { ...HOME_BOLD, fontSize: 11, color: accent, marginBottom: 5, textTransform: 'uppercase' },
+    appointment: { flexDirection: 'row', gap: 10, alignItems: 'center', paddingBottom: 7 },
+    appointmentDetail: { flex: 1, borderLeftWidth: 1, borderColor: dark ? tc.border : colors.headerBorder, paddingLeft: 10 },
+    calendar: { width: 49, minHeight: 46, justifyContent: 'center', borderRadius: 8, padding: 3, backgroundColor: dark ? tc.background : colors.white, alignItems: 'center' },
+    month: { ...HOME_BOLD, color: accent, fontSize: 11, lineHeight: 14 },
+    day: { ...HOME_BOLD, color: ink, fontSize: 24, lineHeight: 26 },
+    careRow: { flexDirection: 'row', alignItems: 'center', gap: 7, borderTopWidth: 1, borderColor: dark ? tc.border : colors.headerBorder, paddingVertical: 8 },
+    dot: { width: 7, height: 7, borderRadius: 4 },
+    book: { backgroundColor: GREEN, borderRadius: 10, minHeight: 44, padding: 8, flexDirection: 'row', gap: 10, alignItems: 'center', justifyContent: 'center', marginTop: 13, marginBottom: 20 },
+    bookText: { ...HOME_BOLD, color: colors.white, fontSize: 16, lineHeight: 21 },
+    add: { flexDirection: 'row', alignItems: 'center', gap: 3, minHeight: 28 },
+    link: { ...HOME_BOLD, fontSize: 14, color: accent },
+    petCard: { flexDirection: 'row', alignItems: 'stretch', gap: 10, borderWidth: 1, borderColor: tc.border, borderRadius: 13, padding: 10, marginBottom: 7, backgroundColor: tc.surface, ...shadow },
+    selectedPet: { borderColor: accent },
+    avatar: { width: 69, minHeight: 69, borderRadius: 10, backgroundColor: dark ? tc.background : colors.paleSage, alignItems: 'center', justifyContent: 'center' },
+    petInfo: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+    petMeta: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 5, borderTopWidth: 1, borderColor: tc.border, paddingTop: 4, marginTop: 4 },
+    pill: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: dark ? tc.background : colors.paleSage, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 10 },
+    pillText: { fontSize: 11, color: accent },
+    visitDate: { fontSize: 11, color: tc.textMuted },
+    archived: { alignSelf: 'flex-end', paddingVertical: 7, marginBottom: 6 },
+    archiveLink: { fontSize: 12, color: accent },
+    explore: { flexDirection: 'row', gap: 10 },
+    exploreCard: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 66, paddingHorizontal: 10, paddingVertical: 10, borderWidth: 1, borderColor: tc.border, borderRadius: 12, backgroundColor: dark ? tc.surface : colors.hoverMenu },
+    cardLabel: { ...HOME_BOLD, fontSize: 13, lineHeight: 17, color: ink },
+    advisory: { flexDirection: 'row', alignItems: 'center', gap: 9, borderWidth: 1, borderColor: tc.border, borderRadius: 12, minHeight: 50, paddingHorizontal: 12, paddingVertical: 9, marginTop: 12, backgroundColor: dark ? tc.surface : colors.statStart, ...shadow },
+    sharedRecords: { marginTop: 16 },
+    record: { padding: 14, borderRadius: 14, borderWidth: 1, borderColor: tc.border, backgroundColor: tc.surface, marginBottom: 10 },
+    recordLine: { paddingTop: 8, borderTopWidth: 1, borderColor: tc.border, marginTop: 8 },
+    error: { padding: 12, borderRadius: 10, backgroundColor: dark ? tc.surface : colors.warningBg, marginBottom: 8 },
+  });
+};

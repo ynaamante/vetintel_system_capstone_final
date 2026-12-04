@@ -23,6 +23,7 @@ router.use((req,res,next)=>clinicRbac.protectedPath(req.path)
 
 // Auth endpoints
 router.post('/login', users.login);
+router.post('/login/google', require('../controllers/ownerGoogleAuthController').login);
 router.post('/password/forgot', passwordReset.request);
 router.post('/password/verify', passwordReset.verify);
 router.post('/password/reset', passwordReset.reset);
@@ -69,8 +70,11 @@ router.post('/profile/email/verify-code', auth.required, profile.verifyEmailCode
 
 // User endpoints
 router.get('/users', auth.required, users.list);
+router.get('/users/staff-capacity', auth.required, users.staffCapacity);
+router.get('/users/:id/permissions', auth.required, users.staffPermissions);
+router.patch('/users/:id/permissions', auth.required, users.staffPermissions);
 router.get('/users/:id', auth.required, users.getStaff);
-router.post('/users', users.create);
+router.post('/users', auth.required, users.create);
 router.put('/users/:id', auth.required, users.update);
 router.delete('/users/:id', auth.required, users.delete);
 router.put('/users/:id/restore', auth.required, users.restore);

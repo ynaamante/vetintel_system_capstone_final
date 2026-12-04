@@ -1,81 +1,128 @@
 import React, { useEffect } from 'react';
-import { AccessibilityInfo, StyleSheet, useWindowDimensions, View, type ViewStyle } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { Image, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withSequence, withTiming } from 'react-native-reanimated';
-import Svg, { Path } from 'react-native-svg';
-import PetLayaLogo from '../components/PetLayaLogo';
+import Animated, {
+  cancelAnimation,
+  Easing,
+  Extrapolation,
+  interpolate,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
+import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 import { colors } from '../theme/colors';
 
-export default function SplashScreen() {
-  const navigation = useNavigation<any>();
+const logo = require('../images/PetLayaSplashLogo.png');
+const splashDuration = 4000;
+const logoAspectRatio = 760 / 746;
+const markFraction = 521 / 746;
+const openingGradient = [colors.sidebar, colors.primarySoft, colors.bannerEnd] as const;
+
+export default function SplashScreen({ onFinish }: { onFinish: () => void }) {
   const { width, height } = useWindowDimensions();
-  const logoSize = Math.min(width * 0.74, height * 0.38, 300);
-  const intro = useSharedValue(0);
-  const shine = useSharedValue(0);
+  const reduceMotion = useReducedMotion();
+  const logoWidth = Math.min(width * 0.48, height * 0.48, 320);
+  const logoHeight = logoWidth / logoAspectRatio;
+  const markHeight = logoHeight * markFraction;
+  const markCenterOffset = (logoHeight - markHeight) / 2;
+  const wipeDiameter = Math.hypot(width, height) * 1.15;
+  const time = useSharedValue(reduceMotion ? splashDuration : 0);
 
   useEffect(() => {
-    let active = true;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const continueToWelcome = (delay: number) => {
-      timer = setTimeout(() => navigation.replace('Welcome'), delay);
-    };
-    AccessibilityInfo.isReduceMotionEnabled().then(reduced => {
-      if (!active) return;
-      if (reduced) {
-        intro.value = 1;
-        shine.value = 1;
-        continueToWelcome(2500);
-        return;
-      }
-      intro.value = withSequence(
-        withTiming(1.04, { duration: 1550, easing: Easing.out(Easing.cubic) }),
-        withTiming(1, { duration: 350, easing: Easing.out(Easing.quad) }),
-      );
-      shine.value = withDelay(1800, withTiming(1, { duration: 1800, easing: Easing.inOut(Easing.cubic) }));
-      continueToWelcome(7000);
-    }).catch(() => {
-      if (active) {
-        intro.value = 1;
-        continueToWelcome(2500);
-      }
-    });
-    return () => { active = false; if (timer) clearTimeout(timer); };
-  }, [navigation, intro, shine]);
+    if (!reduceMotion) {
+      time.value = withTiming(splashDuration, { duration: splashDuration, easing: Easing.linear });
+    }
 
-  const logoStyle = useAnimatedStyle((): ViewStyle => ({
-    opacity: Math.min(1, intro.value * 1.4),
-    transform: [
-      { translateY: -28 * (1 - intro.value) },
-      { scale: 0.76 + 0.24 * intro.value },
-    ] as const,
+    const timer = setTimeout(onFinish, reduceMotion ? 500 : splashDuration);
+    return () => {
+      clearTimeout(timer);
+      cancelAnimation(time);
+    };
+  }, [onFinish, reduceMotion, time]);
+
+  const openingStyle = useAnimatedStyle(() => ({
+    opacity: time.value < 1900 ? 1 : 0,
   }));
-  const shineClipStyle = useAnimatedStyle(() => ({
-    opacity: Math.sin(Math.PI * shine.value) * 0.42,
-    transform: [{ translateX: (logoSize - 30) * shine.value }],
+
+  const openingMarkStyle = useAnimatedStyle(() => ({
+    height: markHeight * interpolate(time.value, [180, 850], [0, 1], Extrapolation.CLAMP),
   }));
-  const shineStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: -(logoSize - 30) * shine.value }],
+
+  const wipeStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(time.value, [1250, 1380], [0, 1], Extrapolation.CLAMP),
+    transform: [{
+      scale: interpolate(time.value, [1320, 1420, 1720, 1900], [0.012, 0.055, 0.87, 1], Extrapolation.CLAMP),
+    }],
   }));
+
+  const lockupStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(time.value, [1450, 1620], [0, 1], Extrapolation.CLAMP),
+    height: interpolate(
+      time.value,
+      [1700, 2050, 2140, 2440],
+      [markHeight, logoHeight * 0.925, logoHeight * 0.925, logoHeight],
+      Extrapolation.CLAMP,
+    ),
+    transform: [{
+      translateY: interpolate(time.value, [1470, 2100], [markCenterOffset, 0], Extrapolation.CLAMP),
+    }],
+  }));
+
+  const logoSize = { width: logoWidth, height: logoHeight };
+  const markInset = logoWidth * 0.21;
 
   return (
-    <View style={styles.container}>
+    <View style={styles.screen}>
       <StatusBar style="dark" />
-      <View pointerEvents="none" style={styles.waves} accessible={false} importantForAccessibility="no-hide-descendants">
-        <Svg width="100%" height="100%" viewBox="0 0 390 150" preserveAspectRatio="none">
-          <Path d="M0 56 C58 70 85 120 153 119 C232 118 278 42 390 28 L390 150 L0 150 Z" fill={colors.hoverBand} />
-          <Path d="M0 100 C58 74 105 94 163 120 C229 150 281 106 390 72 L390 150 L0 150 Z" fill={colors.primarySoft} />
-          <Path d="M0 125 C75 101 117 123 180 140 C257 161 325 112 390 103 L390 150 L0 150 Z" fill={colors.bannerEnd} opacity={0.75} />
-        </Svg>
-      </View>
-      <View style={styles.center}>
-        <Animated.View style={[{ width: logoSize, height: logoSize }, logoStyle]}>
-          <PetLayaLogo size={logoSize} />
-          <Animated.View pointerEvents="none" style={[styles.shineClip, { height: logoSize }, shineClipStyle]}>
-            <Animated.View style={[{ width: logoSize, height: logoSize }, shineStyle]}>
-              <PetLayaLogo size={logoSize} imageTintColor="#D8F6F2" showTagline={false} accessible={false} />
+      {!reduceMotion && (
+        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.opening, openingStyle]}>
+          <LinearGradient
+            colors={openingGradient}
+            locations={[0, 0.45, 1]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={StyleSheet.absoluteFill}
+          />
+          <View style={{ width: logoWidth, height: markHeight }}>
+            <Animated.View style={[styles.reveal, { width: logoWidth - markInset, marginLeft: markInset }, openingMarkStyle]}>
+              <Image
+                source={logo}
+                resizeMode="contain"
+                style={[styles.openingLogo, logoSize, { left: -markInset }]}
+              />
             </Animated.View>
+          </View>
+          <Animated.View
+            style={[
+              styles.wipe,
+              { width: wipeDiameter, height: wipeDiameter, marginLeft: -wipeDiameter / 2, marginTop: -wipeDiameter / 2 },
+              wipeStyle,
+            ]}
+          >
+            <Svg width="100%" height="100%" viewBox="0 0 100 100">
+              <Defs>
+                <RadialGradient id="splashWipe" cx="50%" cy="50%" r="50%">
+                  <Stop offset="0.87" stopColor={colors.white} />
+                  <Stop offset="1" stopColor={colors.white} stopOpacity="0" />
+                </RadialGradient>
+              </Defs>
+              <Circle cx="50" cy="50" r="50" fill="url(#splashWipe)" />
+            </Svg>
           </Animated.View>
+        </Animated.View>
+      )}
+      <View style={logoSize}>
+        <Animated.View style={[styles.reveal, lockupStyle]}>
+          <Image
+            source={logo}
+            style={logoSize}
+            resizeMode="contain"
+            accessible
+            accessibilityLabel="PetLaya. Better Care. Healthier Pets."
+          />
         </Animated.View>
       </View>
     </View>
@@ -83,8 +130,9 @@ export default function SplashScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: colors.light.background },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  waves: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 150 },
-  shineClip: { position: 'absolute', top: 0, left: 0, width: 30, overflow: 'hidden' },
+  screen: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.white, overflow: 'hidden' },
+  opening: { alignItems: 'center', justifyContent: 'center' },
+  reveal: { overflow: 'hidden' },
+  openingLogo: { position: 'absolute', top: 0, tintColor: colors.primary },
+  wipe: { position: 'absolute', top: '50%', left: '50%' },
 });

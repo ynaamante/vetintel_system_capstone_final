@@ -100,6 +100,10 @@ export const authApi = {
     // The shared backend returns the user fields alongside the token.
     return session(response);
   },
+  loginWithGoogle: async (idToken: string, password: string) => session(await apiCall('/login/google', {
+    method: 'POST',
+    body: { idToken, password },
+  })),
   verifyEmail: async (email: string, code: string) => session(await apiCall('/verify-email', { method: 'POST', body: { email: email.trim().toLowerCase(), code } })),
   resendVerification: async (email: string) => apiCall('/resend-verification', { method: 'POST', body: { email: email.trim().toLowerCase() } }),
 
@@ -153,6 +157,9 @@ export const ownerCareApi = {
   medicalActivity: (id: string, token: string): Promise<OwnerMedicalActivity> => apiCall(`/owner/clinic-pets/${encodeURIComponent(id)}/medical-activity`, { token }),
   archivedPets: (token: string) => apiCall('/owner/archived-pets', { token }),
   archivePet: (id: string, source: 'clinic' | 'account', archived: boolean, token: string) => apiCall('/owner/pet-archive', { method: 'POST', token, body: { pet_id: id, source, archived } }),
+  archivePets: (pets: { pet_id: string; source: 'clinic' | 'account' }[], archived: boolean, token: string) => apiCall('/owner/pet-archive', {
+    method: 'POST', token, body: { pets, archived },
+  }),
   uploadPhoto: (id: string, clinic: boolean, data: string, token: string) => apiCall(`/owner/${clinic ? 'clinic-pets' : 'pets'}/${encodeURIComponent(id)}/photo`, { method: 'POST', token, body: { data } }),
   updatePet: (id: string, data: any, token: string) => apiCall(`/owner/clinic-pets/${encodeURIComponent(id)}`, { method: 'PUT', token, body: data }),
   overview: (token: string) => apiCall('/owner/care', { token }),
@@ -291,6 +298,10 @@ export type OwnerConversation = {
 export const ownerInboxApi = {
   archives: (token: string): Promise<string[]> => apiCall('/owner/inbox-archives', { token }),
   archive: (token: string, key: string, archived: boolean) => apiCall('/owner/inbox-archives', { method: 'POST', token, body: { key, archived } }),
+  inboxPreferences: (token: string): Promise<{ archived: string[]; removed: Record<string, number> }> => apiCall('/owner/inbox-archives?includeRemoved=true', { token }),
+  updateMany: (token: string, keys: string[], action: 'archive' | 'restore') => apiCall('/owner/inbox-archives', {
+    method: 'POST', token, body: { keys, archived: action === 'archive' },
+  }),
   list: (token: string): Promise<OwnerConversation[]> => apiCall('/owner/inbox', { token }),
   create: (token: string, petId: number): Promise<OwnerConversation> => apiCall('/owner/inbox', { method: 'POST', token, body: { pet_id: petId } }),
   send: (token: string, id: string, text: string, sharedRecord?: { shareId: string; recordId: string }): Promise<OwnerConversation> => apiCall(`/owner/inbox/${encodeURIComponent(id)}`, { method: 'PATCH', token, body: { text, ...(sharedRecord ? { sharedRecord } : {}) } }),

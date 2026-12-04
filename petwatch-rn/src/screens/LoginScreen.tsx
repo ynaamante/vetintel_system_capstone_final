@@ -1,26 +1,33 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, ActivityIndicator, KeyboardAvoidingView, Platform, useWindowDimensions } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Toast from 'react-native-toast-message';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
-import { colors, spacing, radius } from '../theme/colors';
-import PetLayaLogo from '../components/PetLayaLogo';
+import { colors, radius } from '../theme/colors';
+import { chooseGoogleAccount } from '../services/googleSignIn';
+import PetLayaAuthLayout from '../components/PetLayaAuthLayout';
+import GoogleAuthButton from '../components/GoogleAuthButton';
+import PetLayaAuthButton from '../components/PetLayaAuthButton';
+
 
 export default function LoginScreen({ navigation, route }: any) {
-  const { login, error: sessionError } = useAuth();
+  const { login, loginWithGoogle, error: sessionError } = useAuth();
   const { colors: tc, isDark } = useTheme();
   const [email, setEmail] = useState(route?.params?.email || '');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+  const [googleError, setGoogleError] = useState(route?.params?.googleLinkRequired
+    ? 'Enter your PetLaya password, then tap Continue with Google to link your account.'
+    : '');
   const [showPwd, setShowPwd] = useState(false);
   const [focusedField, setFocusedField] = useState<'email' | 'password' | null>(null);
-  const { height } = useWindowDimensions();
-  const compact = height < 700 || focusedField !== null;
-  const s = styles(tc, isDark, compact);
+  const s = styles(tc, isDark);
+  const busy = loading || googleLoading;
 
   const handleLogin = async () => {
+    if (busy) return;
     if (!email || !password) {
       Toast.show({
         type: 'error',
@@ -47,82 +54,97 @@ export default function LoginScreen({ navigation, route }: any) {
     }
   };
 
+  const handleGoogleLogin = async () => {
+    if (busy) return;
+    setGoogleLoading(true);
+    setGoogleError('');
+    try {
+      const idToken = await chooseGoogleAccount(email);
+      if (idToken) await loginWithGoogle(idToken, password);
+    } catch (error: any) {
+      if (error.code === 'GOOGLE_LINK_PASSWORD_REQUIRED' && error.email) setEmail(error.email);
+      setGoogleError(error.message || 'Google sign-in failed. Please try again.');
+    } finally {
+      setGoogleLoading(false);
+    }
+  };
+
   return (
-    <SafeAreaView style={s.safe}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
-        <View style={s.container}>
-          {!focusedField && <View style={s.brand}><PetLayaLogo size={compact ? 142 : 178} /></View>}
-          <View style={s.card}>
-            <Text style={s.title}>Welcome Back</Text>
-            <Text style={s.sub}>Sign in to access your pet health records.</Text>
-            {!!sessionError && <Text accessibilityRole="alert" style={{ color: colors.danger, fontSize: 14, lineHeight: 20, marginBottom: 14 }}>{sessionError}</Text>}
-            <Text style={s.label}>Email</Text>
-            <View style={[s.inputRow, focusedField === 'email' && s.inputRowFocused]}>
-              <Ionicons name="mail-outline" size={18} color={tc.textMuted} style={s.icon} />
-              <TextInput 
-                style={s.input} 
-                placeholder="your@email.com" 
-                placeholderTextColor={tc.textMuted} 
-                value={email} 
-                onChangeText={setEmail} 
-                keyboardType="email-address" 
-                autoCapitalize="none"
-                onFocus={() => setFocusedField('email')}
-                onBlur={() => setFocusedField(current => current === 'email' ? null : current)}
-                editable={!loading}
-              />
-            </View>
-            <Text style={s.label}>Password</Text>
-            <View style={[s.inputRow, focusedField === 'password' && s.inputRowFocused]}>
-              <Ionicons name="lock-closed-outline" size={18} color={tc.textMuted} style={s.icon} />
-              <TextInput 
-                style={[s.input, { flex: 1 }]} 
-                placeholder="••••••••" 
-                placeholderTextColor={tc.textMuted} 
-                value={password} 
-                onChangeText={setPassword} 
-                secureTextEntry={!showPwd}
-                onFocus={() => setFocusedField('password')}
-                onBlur={() => setFocusedField(current => current === 'password' ? null : current)}
-                editable={!loading}
-              />
-              <TouchableOpacity onPress={() => setShowPwd(!showPwd)} style={{ paddingHorizontal: 8 }}>
-                <Ionicons name={showPwd ? 'eye-off-outline' : 'eye-outline'} size={18} color={tc.textMuted} />
-              </TouchableOpacity>
-            </View>
-            <TouchableOpacity disabled={loading} onPress={() => navigation.navigate('ForgotPassword', { email: email.trim() })} style={{ alignSelf: 'flex-end', paddingVertical: 10, marginTop: -4, marginBottom: 8 }}><Text style={{ color: colors.primary, fontSize: 14, fontWeight: '600' }}>Forgot password?</Text></TouchableOpacity>
-            <TouchableOpacity style={s.btn} onPress={handleLogin} disabled={loading}>
-              <View style={s.btnFill}>
-                {loading ? <ActivityIndicator color={colors.white} /> : <Text style={s.btnText}>Sign In</Text>}
-              </View>
-            </TouchableOpacity>
-            <View style={s.row}>
-              <Text style={s.muted}>Don't have an account? </Text>
-              <TouchableOpacity onPress={() => navigation.navigate('Register')}><Text style={s.link}>Sign up</Text></TouchableOpacity>
-            </View>
-          </View>
+    <PetLayaAuthLayout>
+      <Text accessibilityRole="header" style={s.title}>Welcome Back</Text>
+      <Text style={s.sub}>Sign in to access your pet’s health records, appointments, and more.</Text>
+      {!!sessionError && (
+        <View style={s.alert}>
+          <Ionicons name="information-circle-outline" size={18} color={s.alertText.color} />
+          <Text accessibilityRole="alert" style={s.alertText}>{sessionError}</Text>
         </View>
-      </KeyboardAvoidingView>
-    </SafeAreaView>
+      )}
+      <Text style={s.label}>Email</Text>
+      <View style={[s.inputRow, focusedField === 'email' && s.inputRowFocused]}>
+        <Ionicons name="mail-outline" size={18} color={tc.textMuted} style={s.icon} />
+        <TextInput
+          style={s.input}
+          placeholder="Enter your email"
+          accessibilityLabel="Email"
+          autoComplete="email"
+          placeholderTextColor={tc.textMuted}
+          value={email}
+          onChangeText={setEmail}
+          keyboardType="email-address"
+          autoCapitalize="none"
+          onFocus={() => setFocusedField('email')}
+          onBlur={() => setFocusedField(current => current === 'email' ? null : current)}
+          editable={!busy}
+        />
+      </View>
+      <Text style={s.label}>Password</Text>
+      <View style={[s.inputRow, focusedField === 'password' && s.inputRowFocused]}>
+        <Ionicons name="lock-closed-outline" size={18} color={tc.textMuted} style={s.icon} />
+        <TextInput
+          style={s.input}
+          placeholder="Enter your password"
+          placeholderTextColor={tc.textMuted}
+          accessibilityLabel="Password"
+          autoComplete="current-password"
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry={!showPwd}
+          onFocus={() => setFocusedField('password')}
+          onBlur={() => setFocusedField(current => current === 'password' ? null : current)}
+          editable={!busy}
+        />
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel={showPwd ? 'Hide password' : 'Show password'} onPress={() => setShowPwd(!showPwd)} style={s.passwordToggle}>
+          <Ionicons name={showPwd ? 'eye-off-outline' : 'eye-outline'} size={18} color={tc.textMuted} />
+        </TouchableOpacity>
+      </View>
+      <TouchableOpacity accessibilityRole="button" disabled={busy} onPress={() => navigation.navigate('ForgotPassword', { email: email.trim() })} style={s.forgot}>
+        <Text style={s.link}>Forgot password?</Text>
+      </TouchableOpacity>
+      <PetLayaAuthButton label="Sign In" loading={loading} disabled={busy} onPress={handleLogin} />
+      <GoogleAuthButton loading={googleLoading} disabled={busy} onPress={handleGoogleLogin} />
+      {!!googleError && <Text accessibilityRole="alert" style={s.googleError}>{googleError}</Text>}
+      <View style={s.row}>
+        <Text style={s.muted}>Don't have an account? </Text>
+        <TouchableOpacity accessibilityRole="button" disabled={busy} onPress={() => navigation.navigate('Register')}><Text style={s.link}>Sign up</Text></TouchableOpacity>
+      </View>
+    </PetLayaAuthLayout>
   );
 }
 
-const styles = (tc: any, isDark: boolean, compact: boolean) => StyleSheet.create({
-  safe: { flex: 1, overflow: 'hidden', backgroundColor: isDark ? colors.dark.background : colors.paleSage },
-  container: { flex: 1, paddingHorizontal: spacing.md, justifyContent: 'center', paddingVertical: compact ? 12 : 28 },
-  brand: { alignItems: 'center', marginBottom: compact ? 8 : 16 },
-  card: { backgroundColor: tc.surface, borderRadius: radius.xl, padding: compact ? 18 : 24, marginBottom: compact ? 0 : 16, shadowColor: colors.ink, shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.1, shadowRadius: 12, elevation: 4 },
-  title: { fontSize: 24, fontWeight: '700', color: tc.text, marginBottom: 4 },
-  sub: { fontSize: 14, color: tc.textSecondary, marginBottom: 20 },
-  label: { fontSize: 14, fontWeight: '500', color: tc.text, marginBottom: 6, marginTop: 4 },
-  inputRow: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: isDark ? tc.border : colors.inputBorder, borderRadius: radius.md, backgroundColor: tc.inputBg, paddingHorizontal: 12, marginBottom: 14 },
+const styles = (tc: typeof colors.light, isDark: boolean) => StyleSheet.create({
+  title: { fontSize: 27, fontWeight: '800', color: isDark ? tc.text : colors.ink, marginBottom: 4 },
+  sub: { fontSize: 14, color: tc.textMuted, marginBottom: 16 },
+  alert: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 10, marginBottom: 12, borderRadius: radius.md, backgroundColor: isDark ? colors.dark.background : colors.dangerBg },
+  alertText: { flex: 1, color: isDark ? colors.dangerTextDark : colors.dangerText, fontSize: 13, lineHeight: 17 },
+  label: { fontSize: 14, fontWeight: '600', color: tc.text, marginBottom: 6, marginTop: 4 },
+  inputRow: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: isDark ? tc.border : colors.inputBorder, borderRadius: radius.md, backgroundColor: tc.inputBg, paddingHorizontal: 12, marginBottom: 10 },
   icon: { marginRight: 8 },
   inputRowFocused: { borderColor: colors.botanicalTeal },
   input: { flex: 1, height: 44, fontSize: 15, color: tc.text, outlineWidth: 0 },
-  btn: { borderRadius: radius.md, overflow: 'hidden', height: 48, marginTop: 4, marginBottom: 16 },
-  btnFill: { backgroundColor: colors.primary, flex: 1, alignItems: 'center', justifyContent: 'center' },
-  btnText: { color: colors.white, fontSize: 16, fontWeight: '600' },
-  row: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' },
+  passwordToggle: { padding: 8, marginRight: -6 },
+  forgot: { alignSelf: 'flex-end', paddingVertical: 9, marginBottom: 9 },
+  googleError: { fontSize: 13, color: isDark ? colors.dangerTextDark : colors.dangerText, marginTop: 8 },
+  row: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', marginTop: 17 },
   muted: { fontSize: 14, color: tc.textSecondary },
   link: { fontSize: 14, color: isDark ? colors.chart2 : colors.primary, fontWeight: '600' },
 });

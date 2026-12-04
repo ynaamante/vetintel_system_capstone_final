@@ -21,6 +21,7 @@ module.exports = {
               u.email,
               u.phone,
               u.metadata->>'position' AS position,
+              COALESCE(u.metadata ? 'staff_permissions', false) AS has_custom_permissions,
               u.is_active,
               u.created_at,
               u.clinic_id,
@@ -63,10 +64,10 @@ module.exports = {
     return res.rows[0];
   },
 
-  async create({ name, email, password, clinic_id, role_id, phone = null, position = null, is_active = true }) {
+  async create({ name, email, password, clinic_id, role_id, phone = null, position = null, is_active = true }, client = db) {
     const passwordHash = password ? await bcrypt.hash(password, 10) : null;
 
-    const res = await db.query(
+    const res = await client.query(
       `INSERT INTO users (name, email, password_hash, clinic_id, role_id, phone, metadata, is_active)
        VALUES ($1, $2, $3, $4, $5, $6, jsonb_strip_nulls(jsonb_build_object('position', $7::text)), $8)
        RETURNING id, name, email, clinic_id, role_id, phone, metadata->>'position' AS position, is_active, created_at`,

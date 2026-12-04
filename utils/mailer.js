@@ -81,16 +81,11 @@ function verificationLogoAttachment() {
   return require('fs').readFileSync(require('path').join(__dirname, '../assets/email/vetintel-logo.png'));
 }
 async function sendOwnerCredentials({ email, ownerName, clinicName, temporaryPassword, pendingActivation = false }) {
-  const transport = getTransport();
-  if (!transport) {
-    return { sent: false, reason: 'SMTP is not configured' };
-  }
-
-  await transport.sendMail({
-    from: process.env.SMTP_FROM || process.env.SMTP_USER,
-    to: email,
+  return sendClinicEmail({
+    email,
+    senderName: 'VetIntel',
     subject: `Your VetIntel account for ${clinicName}`,
-    text: [
+    message: [
       `Hello ${ownerName},`,
       '',
       `Your VetIntel clinic account for ${clinicName} has been approved.`,
@@ -98,12 +93,10 @@ async function sendOwnerCredentials({ email, ownerName, clinicName, temporaryPas
       `Temporary password: ${temporaryPassword}`,
       '',
       'Sign in through your clinic portal and change this password immediately.',
-      ...(pendingActivation ? ['Completing your password setup does not activate the clinic. The clinic will open after VetIntel confirms your subscription and completes activation.'] : []),
+      ...(pendingActivation ? ['After you set up your password, your clinic will be ready to use once VetIntel activates it.'] : []),
       'If you did not request this account, contact VetIntel support.',
     ].join('\n'),
   });
-
-  return { sent: true };
 }
 
 async function sendMessageNotification({ email, senderName, subject }) {
@@ -187,19 +180,126 @@ async function sendClinicReminder({ email, clinicName, message, html }) {
   return sendClinicEmail({ email, senderName: clinicName, subject: `${clinicName}: pet care reminder`, message, html });
 }
 
-async function sendDemoSchedule({ email, date, time, representative, mode, meetingLink, address }) {
-  const message = [
-    'Your VetIntel demonstration is scheduled.',
-    '',
-    'Date: ' + date,
-    'Time: ' + time + ' Philippine time (UTC+8)',
-    'VetIntel representative: ' + representative,
-    mode === 'online' ? 'Join the video call: ' + meetingLink : 'Location: ' + (address || 'Your clinic'),
-  ].join('\n');
-  return sendClinicEmail({ email, senderName: 'VetIntel', subject: 'Your VetIntel demo is scheduled', message });
+const demoDateFormat = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'Asia/Manila', weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
+});
+const demoTimeFormat = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'Asia/Manila', hour: 'numeric', minute: '2-digit', hour12: true,
+});
+
+function escapeEmailHtml(value) {
+  const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  return String(value).replace(/[&<>"']/g, character => entities[character]);
 }
 
-async function sendClinicEmail({ email, senderName, subject, message, html }) {
+function demoConfirmationHtml({ greeting, intro, details, joinUrl, joinLabel, walkthrough, reply }) {
+  const rows = details.map(([icon, label, value], index) => {
+    const divider = index < details.length - 1 ? 'border-bottom:1px solid #d9e1e0;' : '';
+    return `<tr>
+      <td width="46" align="center" valign="middle" style="padding:10px 8px;color:#006e64;font-size:24px;${divider}"><span aria-hidden="true">${icon}</span></td>
+      <td valign="middle" style="padding:9px 10px;color:#242929;${divider}">
+        <span style="font-size:12px;color:#505b5b;">${label}</span><br>
+        <strong style="font-size:15px;">${escapeEmailHtml(value)}</strong>
+      </td>
+    </tr>`;
+  }).join('');
+  const join = joinUrl ? `<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:16px;">
+    <tr><td bgcolor="#005c56" align="center" style="border-radius:9px;">
+      <a href="${escapeEmailHtml(joinUrl)}" style="display:block;border:11px solid #005c56;border-radius:9px;color:#ffffff;font-size:17px;font-weight:bold;text-decoration:none;">${joinLabel}</a>
+    </td></tr>
+    <tr><td align="center" style="padding-top:7px;color:#4e5858;font-size:12px;">Please join at the scheduled time.</td></tr>
+  </table>` : '';
+
+  const content = `
+          <p style="margin:0 0 5px;"><strong>${escapeEmailHtml(greeting)}</strong></p>
+          <p style="margin:0 0 16px;">${intro}</p>
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+            <tr><td colspan="2" bgcolor="#c7eee5" style="padding:7px 13px;border-radius:9px;color:#0b4645;">
+              <h2 style="margin:0;font-size:17px;">Your Demo Details</h2>
+            </td></tr>
+            ${rows}
+          </table>
+          ${join}
+          <p style="margin:16px 0 10px;">${walkthrough}</p>
+          <p style="margin:0 0 10px;">${reply}</p>
+          <p style="margin:0 0 10px;">We look forward to meeting you!</p>`;
+  return brandedClinicEmailHtml({
+    title: 'Your Demo Is Confirmed', content,
+    footer: 'This email was sent regarding a VetIntel demonstration you requested.',
+  });
+}
+
+function brandedClinicEmailHtml({ title, content, footer }) {
+  const heading = escapeEmailHtml(title);
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${heading}</title></head>
+<body style="margin:0;padding:0;background-color:#edf8f5;font-family:Arial,Helvetica,sans-serif;">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#edf8f5">
+<tr><td align="center" style="padding:12px 8px;">
+  <table role="presentation" width="600" cellspacing="0" cellpadding="0" bgcolor="#ffffff" style="width:100%;max-width:600px;border:2px solid #d9f2ed;border-radius:16px;">
+    <tr><td style="padding:8px;">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+        <tr><td bgcolor="#c7eee5" style="padding:14px 20px;border-radius:10px;background-image:linear-gradient(110deg,#d2f2eb,#bbeae0);color:#0b4645;">
+          <strong style="color:#006e64;font-size:14px;">VETINTEL</strong>
+          <h1 style="margin:4px 0 1px;font-size:25px;line-height:1.16;">${heading}</h1>
+          <p style="margin:0;color:#3b5555;font-size:14px;">Better Care. Healthier Pets.</p>
+        </td></tr>
+        <tr><td style="padding:12px 16px 14px;color:#252b2b;font-size:14px;line-height:1.45;">
+          ${content}
+          <p style="margin:0;color:#005c56;"><strong>The VetIntel Team</strong></p>
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:24px;">
+            <tr><td align="center" style="border-top:1px solid #d9e1e0;padding-top:10px;color:#4e5858;font-size:11px;">
+              ${escapeEmailHtml(footer)}<br>
+              <strong style="display:inline-block;padding-top:7px;color:#006e64;">VetIntel | Better Care. Healthier Pets.</strong>
+            </td></tr>
+          </table>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</td></tr>
+</table>
+</body></html>`;
+}
+
+async function sendDemoSchedule({ email, contactName, date, time, representative, mode, meetingLink, address }) {
+  const scheduledAt = new Date(`${date}T${time}:00+08:00`);
+  let joinUrl;
+  if (mode === 'online') {
+    try {
+      joinUrl = new URL(meetingLink);
+    } catch {
+      return { sent: false, reason: 'The demo meeting link is invalid.' };
+    }
+    if (joinUrl.protocol !== 'https:' || joinUrl.username || joinUrl.password) {
+      return { sent: false, reason: 'The demo meeting link is invalid.' };
+    }
+  }
+  const googleMeet = joinUrl?.hostname === 'meet.google.com';
+  const joinLabel = googleMeet ? 'Join Google Meet' : 'Join the Video Call';
+  const greeting = contactName?.trim() ? `Hello, ${contactName.trim()},` : 'Hello,';
+  const intro = 'Thank you for your interest in VetIntel. Your demonstration has been scheduled, and we look forward to showing you how our platform can support your veterinary clinic.';
+  const walkthrough = "During the demonstration, we'll walk you through VetIntel's clinic management features and answer questions about how the system can support your clinic.";
+  const reply = 'If you need to reschedule or have questions before the demonstration, please reply to this email.';
+  const details = [
+    ['&#x1F4C5;', 'Date', demoDateFormat.format(scheduledAt)],
+    ['&#x25F7;', 'Time', `${demoTimeFormat.format(scheduledAt)} (Philippine Time)`],
+    [joinUrl ? '&#x1F4F9;&#xFE0E;' : '&#x2302;', 'Demo Mode', googleMeet ? 'Online via Google Meet' : joinUrl ? 'Online via video call' : 'On-site at your clinic'],
+    ['&#x1F464;&#xFE0E;', 'VetIntel Representative', representative],
+  ];
+  if (!joinUrl && address?.trim()) details.push(['&#x2302;', 'Location', address.trim()]);
+  const message = [
+    'Your Demo Is Confirmed', '', greeting, '', intro, '', 'Your Demo Details',
+    ...details.map(([, label, value]) => `${label}: ${value}`),
+    ...(joinUrl ? ['', `${joinLabel}: ${joinUrl.href}`, 'Please join at the scheduled time.'] : []),
+    '', walkthrough, '', reply, '', 'We look forward to meeting you!', 'The VetIntel Team',
+    '', 'This email was sent regarding a VetIntel demonstration you requested.', 'VetIntel | Better Care. Healthier Pets.',
+  ].join('\n');
+  const html = demoConfirmationHtml({ greeting, intro, details, joinUrl: joinUrl?.href, joinLabel, walkthrough, reply });
+  return sendClinicEmail({ email, senderName: 'VetIntel', subject: 'Your VetIntel Demo Is Confirmed', message, html });
+}
+
+async function sendClinicEmail({ email, senderName, subject, message, html, replyTo }) {
   if (process.env.BREVO_API_KEY) {
     const senderEmail = process.env.BREVO_SENDER_EMAIL || process.env.SENDER_EMAIL;
     if (!senderEmail) return { sent: false, reason: 'Brevo sender email is not configured.' };
@@ -208,7 +308,8 @@ async function sendClinicEmail({ email, senderName, subject, message, html }) {
         method: 'POST',
         headers: { 'api-key': process.env.BREVO_API_KEY, accept: 'application/json', 'content-type': 'application/json' },
         body: JSON.stringify({ sender: { email: senderEmail, name: process.env.BREVO_SENDER_NAME || senderName },
-          to: [{ email }], subject, textContent: message, htmlContent: html }),
+          to: [{ email }], subject, textContent: message, htmlContent: html,
+          ...(replyTo ? { replyTo: { email: replyTo } } : {}) }),
         signal: AbortSignal.timeout(15000),
       });
       const payload = await response.json().catch(() => ({}));
@@ -225,7 +326,7 @@ async function sendClinicEmail({ email, senderName, subject, message, html }) {
   const transport = getTransport();
   if (!transport) return { sent: false, reason: 'Clinic email is not configured.' };
   const result = await transport.sendMail({ from: process.env.SMTP_FROM || process.env.SMTP_USER,
-    to: email, subject, text: message, html });
+    to: email, subject, text: message, html, replyTo });
   const accepted = (result.accepted || []).some(value => String(value).toLowerCase() === email.toLowerCase());
   return { sent: accepted, messageId: result.messageId || null };
 }
@@ -268,20 +369,44 @@ async function sendVerificationCode({ email, code, purpose = 'verification' }) {
   } catch { return { sent: false, reason: 'Could not reach the verification email server.', errorCode: 'email_provider_unreachable' }; }
 }
 const sendPasswordResetCode = data => sendVerificationCode({ ...data, purpose: 'password_reset' });
-async function sendApplicationRevision({ email, clinicName, reason, url }) {
-  const transport = getTransport();
-  if (!transport) return { sent: false };
-  await transport.sendMail({
-    from: process.env.SMTP_FROM || process.env.SMTP_USER,
-    to: email,
-    subject: 'More information is needed for your VetIntel clinic application',
-    text: ['Application for ' + clinicName, '', reason, '', 'Review and revise your application:', url, '', 'This link expires in seven days.'].join('\n'),
+async function sendApplicationInformationRequest({ email, applicantName, clinicName, reason, revisionUrl }) {
+  const greeting = applicantName?.trim() ? `Hello, ${applicantName.trim()},` : 'Hello,';
+  const intro = `We’re reviewing the VetIntel application for ${clinicName} and need the following information.`;
+  const instructions = 'Open your application to make the requested changes and submit them to Super Admin for review. This link expires in seven days.';
+  const message = [
+    greeting, '', intro, '', 'What We Need From You', reason, '', instructions, revisionUrl,
+    '', 'Thank you,', 'The VetIntel Team',
+  ].join('\n');
+  const html = brandedClinicEmailHtml({
+    title: 'More Information Needed',
+    footer: 'This email was sent regarding your VetIntel clinic application.',
+    content: `
+      <p style="margin:0 0 5px;"><strong>${escapeEmailHtml(greeting)}</strong></p>
+      <p style="margin:0 0 16px;">${escapeEmailHtml(intro)}</p>
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+        <tr><td bgcolor="#c7eee5" style="padding:7px 13px;border-radius:9px;color:#0b4645;">
+          <h2 style="margin:0;font-size:17px;">What We Need From You</h2>
+        </td></tr>
+        <tr><td bgcolor="#f0f8f6" style="padding:12px 13px;color:#252b2b;overflow-wrap:anywhere;">
+          ${escapeEmailHtml(reason).replace(/\r\n|\r|\n/g, '<br>')}
+        </td></tr>
+      </table>
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-top:16px;">
+        <tr><td bgcolor="#005c56" align="center" style="border-radius:9px;">
+          <a href="${escapeEmailHtml(revisionUrl)}" style="display:block;border:11px solid #005c56;border-radius:9px;color:#ffffff;font-size:17px;font-weight:bold;text-decoration:none;">Edit Your Application</a>
+        </td></tr>
+      </table>
+      <p style="margin:10px 0;">${instructions}</p>
+      <p style="margin:0 0 10px;">Thank you,</p>`,
   });
-  return { sent: true };
+  return sendClinicEmail({
+    email, senderName: 'VetIntel', subject: 'More information is needed for your VetIntel clinic application',
+    message, html, replyTo: process.env.CLINIC_APPLICATION_REPLY_TO?.trim(),
+  });
 }
 
 module.exports = {
-  sendApplicationRevision,
+  sendApplicationInformationRequest,
   sendOwnerCredentials,
   sendMessageNotification,
   sendPurchaseOrder,

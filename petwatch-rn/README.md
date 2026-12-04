@@ -65,6 +65,12 @@ This launches Expo SDK 58 and displays a QR code. On Android, open the SDK 58-co
 
 On the same Wi-Fi, the app can detect the computer's LAN address from the Expo bundle URL. The backend must be running on port 3000 and reachable from the phone. An explicit `EXPO_PUBLIC_API_URL` in `petwatch-rn/.env` takes precedence; update it if your computer's Wi-Fi address changes. Restart Expo after editing this file. Never use `localhost` as the backend address on a physical phone.
 
+### Google sign-in
+
+Set `GOOGLE_WEB_CLIENT_ID` in the backend environment and `EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID` in `petwatch-rn/.env` to the same Google OAuth Web client ID. Register Android package `com.petwatch.app` and the signing certificate SHA-1 for the build in the same Google Cloud project. For iOS, register bundle ID `com.petwatch.app` and set `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` to that iOS client ID. Build a new native app or development build after configuring the client IDs. Expo Go does not include the native Google account picker.
+
+Google sign-in uses the verified PetLaya owner account with the same email as the clinic owner record. Enter the existing PetLaya password once, then tap **Continue with Google** to link the Google account. Later sign-ins use the linked Google identity. Use HTTPS for the production API.
+
 Expo's tunnel exposes the Metro development server so your phone can load the app. It does not expose the backend API. To use API features from a physical device, start the backend and expose its port separately with ngrok:
 
 ```bash
