@@ -465,7 +465,7 @@ export default function App() {
         />}
 
         {page === 'risk' && <RiskMonitoringPage user={user} initialFilters={monitoringFilters} onFiltersChange={setMonitoringFilters} onNavigate={navigateSurveillance} />}
-        {page === 'settings' && <SettingsPage user={user} />}
+        {page === 'settings' && <SettingsPage user={user} onUserChange={setUser} />}
         {page === 'reports' && <ReportsPage user={user} initialFilters={monitoringFilters} generatedReports={generatedReports} onReportsChange={setGeneratedReports} />}
 
         {page === 'clinics' && <ClinicOverviewPage user={user} onNavigate={setPage} />}

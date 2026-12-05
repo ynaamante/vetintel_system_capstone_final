@@ -20,6 +20,16 @@ const serializeClinic = (row) => ({
   status: row.status || row.metadata?.status || 'active',
 });
 
+const auditClinicSnapshot = row => {
+  if (!row) return row;
+  const snapshot = { ...row, metadata: { ...(row.metadata || {}) } };
+  const clinicProfile = snapshot.metadata.clinicProfile;
+  if (clinicProfile?.logoDataUrl) {
+    snapshot.metadata.clinicProfile = { ...clinicProfile, logoDataUrl: '[clinic logo stored]' };
+  }
+  return snapshot;
+};
+
 exports.serializeClinic = serializeClinic;
 
 exports.list = async (req, res, next) => {
@@ -51,6 +61,9 @@ exports.list = async (req, res, next) => {
 exports.getById = async (req, res, next) => {
   try {
     const { id } = req.params;
+    const isSuperAdmin = String(req.user?.role || '').trim().toLowerCase().replace(/[\s-]+/g, '_') === 'super_admin';
+    const isClinicMember = String(req.user?.clinic_id || '') === String(id);
+    if (!isSuperAdmin && !isClinicMember) return res.status(403).json({ error: 'You do not have access to this clinic.' });
     const result = await db.query(
       `SELECT c.id, c.name, c.owner, c.email, c.phone, c.address, c.timezone, c.metadata, c.created_at, c.updated_at,
               (SELECT COUNT(*) FROM users u WHERE u.clinic_id = c.id) AS total_users,
@@ -180,9 +193,27 @@ exports.update = async (req, res, next) => {
     const { id } = req.params;
     const { name, owner, email, phone, address, timezone, status } = req.body;
 
+    const role = String(req.user?.role || '').trim().toLowerCase().replace(/[\s-]+/g, '_');
+    const isSuperAdmin = role === 'super_admin';
+    const isSameClinic = String(req.user?.clinic_id || '') === String(id);
+    const hasOwnerProfileSettings = Object.prototype.hasOwnProperty.call(req.body || {}, 'clinicProfile');
+    if (!isSuperAdmin && !isSameClinic) return res.status(403).json({ error: 'You do not have access to this clinic.' });
+    if (!isSuperAdmin && !['owner', 'clinic_owner'].includes(role)) {
+      return res.status(403).json({ error: 'Clinic owner access is required to update clinic details.' });
+    }
+    if (hasOwnerProfileSettings && (!isSameClinic || !['owner', 'clinic_owner'].includes(role))) {
+      return res.status(403).json({ error: 'Only the owner of this clinic can update its settings.' });
+    }
+
+    const profileFields = ['municipality', 'province', 'zipCode', 'about', 'operatingDays', 'operatingHours', 'clinicType'];
+    const clinicProfile = req.body.clinicProfile && typeof req.body.clinicProfile === 'object' && !Array.isArray(req.body.clinicProfile)
+      ? Object.fromEntries(profileFields
+        .filter(key => typeof req.body.clinicProfile[key] === 'string')
+        .map(key => [key, req.body.clinicProfile[key].trim().slice(0, key === 'about' ? 250 : 120)]))
+      : null;
     const before = await db.query('SELECT * FROM clinics WHERE id = $1', [id]);
     const current = before.rows[0];
-    if (status !== undefined && req.user?.role !== 'super_admin') {
+    if (status !== undefined && !isSuperAdmin) {
       return res.status(403).json({ error: 'Super Admin access is required to change clinic status.' });
     }
     if (status !== undefined && status !== (current?.metadata?.status || 'active')) {
@@ -197,10 +228,13 @@ exports.update = async (req, res, next) => {
            phone = COALESCE($4, phone),
            address = COALESCE($5, address),
            timezone = COALESCE($6, timezone),
+           metadata = CASE WHEN $7::jsonb IS NULL THEN metadata
+             ELSE jsonb_set(COALESCE(metadata, '{}'::jsonb), '{clinicProfile}',
+               COALESCE(metadata->'clinicProfile', '{}'::jsonb) || $7::jsonb, true) END,
            updated_at = now()
-       WHERE id = $7
+       WHERE id = $8
        RETURNING id, name, owner, email, phone, address, timezone, metadata, created_at, updated_at`,
-      [name, owner, email, phone, address, timezone, id],
+      [name, owner, email, phone, address, timezone, clinicProfile ? JSON.stringify(clinicProfile) : null, id],
     );
     if (result.rows.length === 0) return res.status(404).json({ error: 'Clinic not found' });
 
@@ -210,8 +244,8 @@ exports.update = async (req, res, next) => {
       action: 'Updated clinic',
       table_name: 'clinics',
       record_id: id,
-      old_data: before.rows[0] || null,
-      new_data: result.rows[0],
+      old_data: auditClinicSnapshot(before.rows[0] || null),
+      new_data: auditClinicSnapshot(result.rows[0]),
       ip_address: req.ip || req.connection.remoteAddress,
     });
 
